@@ -6,6 +6,7 @@ use App\Service\SerialNumberComparator;
 use App\Entity\CarteSim;
 use App\Form\CarteSimType;
 use App\Repository\CarteSimRepository;
+use App\Repository\SimTypeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -115,6 +116,33 @@ final class CarteSimController extends AbstractController
         ]);
     }
 
+    #[Route(
+        '/type/{code}',
+        name: 'app_carte_sim_by_type',
+        methods: ['GET'],
+        requirements: ['code' => '[A-Za-z0-9_-]+'],
+        priority: 20
+    )]
+    public function byType(
+        string $code,
+        CarteSimRepository $carteSimRepository,
+        SimTypeRepository $simTypeRepository
+    ): Response {
+        $simType = $simTypeRepository->findOneBy(['code' => $code]);
+
+        if (!$simType) {
+            $this->addFlash('warning', sprintf('Le type de carte SIM « %s » n’existe plus.', $code));
+
+            return $this->redirectToRoute('app_carte_sim_types_block_index');
+        }
+
+        return $this->render('carte_sim/by_type.html.twig', [
+            'sim_type' => $simType,
+            'carte_sims' => $carteSimRepository->findBy(['type' => $simType], ['updatedAt' => 'DESC']),
+            'hasMissingSerialNumbers' => $this->serialNumberComparator->compareSerialNumbers(),
+        ]);
+    }
+
     #[Route('/new', name: 'app_carte_sim_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -135,17 +163,64 @@ final class CarteSimController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_carte_sim_show', methods: ['GET'])]
-    public function show(CarteSim $carteSim): Response
+    #[Route(
+        '/{legacyCode}',
+        name: 'app_carte_sim_legacy_type',
+        methods: ['GET'],
+        requirements: ['legacyCode' => '[A-Za-z][A-Za-z0-9_-]*']
+    )]
+    public function legacyType(string $legacyCode, SimTypeRepository $simTypeRepository): Response
     {
+        $normalizedLegacyCode = self::normalizeTypeIdentifier($legacyCode);
+
+        foreach ($simTypeRepository->findAll() as $simType) {
+            if (
+                self::normalizeTypeIdentifier($simType->getCode()) === $normalizedLegacyCode
+                || self::normalizeTypeIdentifier($simType->getNom()) === $normalizedLegacyCode
+            ) {
+                return $this->redirectToRoute('app_carte_sim_by_type', [
+                    'code' => $simType->getCode(),
+                ]);
+            }
+        }
+
+        $this->addFlash('warning', sprintf('Le type de carte SIM « %s » n’existe pas.', $legacyCode));
+
+        return $this->redirectToRoute('app_carte_sim_types_block_index');
+    }
+
+    #[Route('/{id}', name: 'app_carte_sim_show', methods: ['GET'], requirements: ['id' => '\\d+'])]
+    public function show(int $id, CarteSimRepository $carteSimRepository): Response
+    {
+        $carteSim = $carteSimRepository->find($id);
+
+        if (!$carteSim) {
+            $this->addFlash('warning', 'Cette carte SIM n’existe plus ou a été supprimée.');
+
+            return $this->redirectToRoute('app_carte_sim_types_block_index');
+        }
+
         return $this->render('carte_sim/show.html.twig', [
             'carte_sim' => $carteSim,
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_carte_sim_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, CarteSim $carteSim, EntityManagerInterface $entityManager): Response
+    #[Route('/{id}/edit', name: 'app_carte_sim_edit', methods: ['GET', 'POST'], requirements: ['id' => '\\d+'])]
+    public function edit(
+        int $id,
+        Request $request,
+        CarteSimRepository $carteSimRepository,
+        EntityManagerInterface $entityManager
+    ): Response
     {
+        $carteSim = $carteSimRepository->find($id);
+
+        if (!$carteSim) {
+            $this->addFlash('warning', 'Cette carte SIM n’existe plus ou a été supprimée.');
+
+            return $this->redirectToRoute('app_carte_sim_types_block_index');
+        }
+
         $form = $this->createForm(CarteSimType::class, $carteSim);
         $form->handleRequest($request);
 
@@ -161,14 +236,32 @@ final class CarteSimController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_carte_sim_delete', methods: ['POST'])]
-    public function delete(Request $request, CarteSim $carteSim, EntityManagerInterface $entityManager): Response
+    #[Route('/{id}', name: 'app_carte_sim_delete', methods: ['POST'], requirements: ['id' => '\\d+'])]
+    public function delete(
+        int $id,
+        Request $request,
+        CarteSimRepository $carteSimRepository,
+        EntityManagerInterface $entityManager
+    ): Response
     {
+        $carteSim = $carteSimRepository->find($id);
+
+        if (!$carteSim) {
+            $this->addFlash('warning', 'Cette carte SIM n’existe plus ou a déjà été supprimée.');
+
+            return $this->redirectToRoute('app_carte_sim_types_block_index');
+        }
+
         if ($this->isCsrfTokenValid('delete'.$carteSim->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($carteSim);
             $entityManager->flush();
         }
 
         return $this->redirectToRoute('app_carte_sim_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    private static function normalizeTypeIdentifier(?string $value): string
+    {
+        return preg_replace('/[^a-z0-9]+/', '', strtolower($value ?? '')) ?? '';
     }
 }

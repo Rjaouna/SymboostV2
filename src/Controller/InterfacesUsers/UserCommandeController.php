@@ -3,15 +3,16 @@
 namespace App\Controller\InterfacesUsers;
 
 use App\Entity\Commande;
-use App\Form\CommandeType;
+use App\Entity\User;
 use App\Repository\CommandeRepository;
 use App\Repository\SimTypeRepository;
+use App\Service\SimOrderAvailability;
+use App\Service\SimUsageUpdater;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Service\SimUsageUpdater;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 
@@ -44,15 +45,20 @@ final class UserCommandeController extends AbstractController
 	}
 
 	#[Route('/new', name: 'user_app_commande_new', methods: ['GET', 'POST'])]
-	public function new(Request $request, EntityManagerInterface $entityManager, CommandeRepository $commandeRepository, SimTypeRepository $simTypeRepository, SimUsageUpdater $simUsageUpdater): Response
+	public function new(
+		Request $request,
+		EntityManagerInterface $entityManager,
+		CommandeRepository $commandeRepository,
+		SimTypeRepository $simTypeRepository,
+		SimUsageUpdater $simUsageUpdater,
+		SimOrderAvailability $availability
+	): Response
 	{
 		$user = $this->getUser();
-		if (!$user) {
+		if (!$user instanceof User) {
 			// Si l'utilisateur n'est pas authentifié, renvoie une erreur ou redirige
 			throw $this->createAccessDeniedException('Vous devez être connecté pour accéder à cette fonctionnalité.');
 		}
-		$simTypeCode = $request->request->get('simType');  // Récupère le code sélectionné dans le formulaire
-		$quantity = $request->request->get('quantity');    // Récupère la quantité sélectionnée dans le formulaire
 		$codeClient = $user->getCodeClient();
 
 		if (!$codeClient) {
@@ -60,15 +66,63 @@ final class UserCommandeController extends AbstractController
 			return $this->redirectToRoute('app_syma_business');  // Rediriger vers une route appropriée
 		}
 
-		// Récupérer l'objet SimType correspondant à partir du code
-		$typeSim = $simTypeRepository->findOneBy(['code' => $simTypeCode]);
+		$simTypes = $simTypeRepository->findBy([], ['nom' => 'ASC']);
+		$orderOptions = [];
+		foreach ($simTypes as $simType) {
+			if (!$availability->isOrderable($simType)) {
+				continue;
+			}
 
-		if (!$typeSim) {
-			$this->addFlash('danger', 'Aucun type de SIM trouvé.');  // Message flash d'erreur
-			return $this->redirectToRoute('app_syma_business');  // Rediriger vers une route appropriée
+			$orderOptions[] = [
+				'type' => $simType,
+				'denomination' => $availability->getDenomination($simType),
+				'remaining' => $availability->getRemainingChapelets($user, $simType),
+			];
 		}
 
-		$prix = $typeSim->getPrix();  // Récupérer le prix du type de SIM
+		if ($request->isMethod('GET')) {
+			return $this->render('interfaces_users/commande/new.html.twig', [
+				'order_options' => $orderOptions,
+			]);
+		}
+
+		if (!$this->isCsrfTokenValid('create_sim_order', $request->request->getString('_token'))) {
+			$this->addFlash('danger', 'Le formulaire a expiré. Veuillez réessayer.');
+
+			return $this->redirectToRoute('user_app_commande_new');
+		}
+
+		$simTypeId = $request->request->getInt('simType');
+		$quantity = $request->request->getInt('quantity');
+		$typeSim = $simTypeId > 0 ? $simTypeRepository->find($simTypeId) : null;
+
+		if (!$typeSim) {
+			$this->addFlash('danger', 'Sélectionnez un type de carte SIM disponible.');
+
+			return $this->redirectToRoute('user_app_commande_new');
+		}
+
+		if (!$availability->isOrderable($typeSim)) {
+			$this->addFlash('danger', sprintf(
+				'Le type « %s » n’est pas disponible pour les commandes revendeur.',
+				$typeSim->getNom()
+			));
+
+			return $this->redirectToRoute('user_app_commande_new');
+		}
+
+		$remaining = $availability->getRemainingChapelets($user, $typeSim);
+		if ($quantity < 1 || $quantity > $remaining) {
+			$this->addFlash('danger', sprintf(
+				'Quantité invalide. Vous pouvez commander entre 1 et %d chapelet%s pour ce type.',
+				$remaining,
+				$remaining > 1 ? 's' : ''
+			));
+
+			return $this->redirectToRoute('user_app_commande_new');
+		}
+
+		$prix = (float) str_replace(',', '.', (string) $typeSim->getPrix());
 
 		// Générer un nouveau numéro de commande
 		$lastCommande = $commandeRepository->findOneBy([], ['id' => 'DESC']);
@@ -107,18 +161,12 @@ final class UserCommandeController extends AbstractController
 
 
 		$entityManager->persist($commande);
+		$simUsageUpdater->updateSimUsage($user, $typeSim, $quantity);
 		$entityManager->flush();
-		// Utilise le service pour mettre à jour l'usage
-		try {
-			$simUsageUpdater->updateSimUsage($user, $typeSim->getcode(), $quantity);
-			$this->addFlash('success', 'Votre commande a bien été enregistrer.');
-		} catch (\InvalidArgumentException $e) {
-			$this->addFlash('danger', $e->getMessage());
-		}
 
-		$this->addFlash('light', 'Commande créée avec succès, veuillez vous rapprocher a l\'administrateur du système afin de valider votre commande.');  // Message flash de succès
+		$this->addFlash('success', 'Commande créée avec succès. Elle est maintenant en attente de validation.');
 
-		return $this->redirectToRoute('app_syma_business');
+		return $this->redirectToRoute('app_syma_business', [], Response::HTTP_SEE_OTHER);
 	}
 
 

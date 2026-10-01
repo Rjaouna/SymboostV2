@@ -42,9 +42,9 @@
                 <td>{{ user.email }}</td>
                 <td>{{ user.telephoneMobile }}</td>
                 <td>
-                    <a class="btn btn-success" href="{{ path('app_user_show', {'id': user.id}) }}"><i class="bi bi-three-dots"></i></a>
+                    <a class="btn btn-secondary" href="{{ path('app_user_show', {'id': user.id}) }}"><i class="bi bi-three-dots"></i></a>
                         {% if is_granted('ROLE_SUPER_ADMIN')  %}
-                    <a class="btn btn-danger" href="{{ path('app_user_edit', {'id': user.id}) }}">Ajouter un code ?</a>
+                    <a class="btn btn-primary" href="{{ path('app_user_edit', {'id': user.id}) }}">Ajouter un code ?</a>
                     {% endif %}
                 </td>
             </tr>

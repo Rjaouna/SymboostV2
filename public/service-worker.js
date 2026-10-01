@@ -1,51 +1,45 @@
-const CACHE_NAME = "symboost-cache-v1";
+const CACHE_NAME = "symboost-cache-v2";
 const urlsToCache = [
-  "/",
-  "/index.php", // Si vous utilisez Symfony avec le contrôleur par défaut
   "/manifest.json",
   "/icons/icon-192x192.png",
-  "/icons/icon-512x512.png",
   "/assets/css/bootstrap.css",
   "/assets/js/bootstrap.bundle.min.js",
-  // Ajoutez ici d'autres ressources essentielles à mettre en cache
 ];
 
-// Installation du service worker et mise en cache des ressources
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log("Cache ouvert");
-      return cache.addAll(urlsToCache);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(urlsToCache))
   );
+  self.skipWaiting();
 });
 
-// Activation du service worker et nettoyage des caches anciens
 self.addEventListener("activate", (event) => {
-  const cacheWhitelist = [CACHE_NAME];
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (!cacheWhitelist.includes(cacheName)) {
-            console.log("Suppression du cache:", cacheName);
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys().then((cacheNames) => Promise.all(
+      cacheNames
+        .filter((cacheName) => cacheName.startsWith("symboost-cache-") && cacheName !== CACHE_NAME)
+        .map((cacheName) => caches.delete(cacheName))
+    ))
   );
+  self.clients.claim();
 });
 
-// Interception des requêtes pour servir les ressources depuis le cache
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET" || event.request.mode === "navigate") {
+    return;
+  }
+
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((response) => {
-      // Ressource trouvée dans le cache
       if (response) {
         return response;
       }
-      // Ressource non trouvée dans le cache, la télécharger
+
       return fetch(event.request);
     })
   );

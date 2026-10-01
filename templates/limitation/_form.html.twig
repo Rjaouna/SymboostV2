@@ -13,7 +13,7 @@
         {{ form_widget(form.prix, { 'attr': { 'class': 'form-control', 'placeholder': 'Entrez le prix' } }) }}
         <label for="{{ form.prix.vars.id }}">Prix (le prix à appliquer pour cette limitation)</label>
     </div>
-    <a class="btn btn-danger" href="{{ path('app_limitation_index') }}">Annuler</a>
-    <button class="btn btn-success">{{ button_label|default('Enregistrer') }}</button>
+    <a class="btn btn-secondary" href="{{ path('app_limitation_index') }}">Annuler</a>
+    <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
 
 {{ form_end(form) }}

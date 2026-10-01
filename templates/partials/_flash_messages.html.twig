@@ -1,0 +1,26 @@
+{% set flash_icons = {
+    success: 'bi-check-circle',
+    danger: 'bi-x-circle',
+    error: 'bi-x-circle',
+    warning: 'bi-exclamation-triangle',
+    info: 'bi-info-circle',
+    notice: 'bi-info-circle'
+} %}
+
+{% set flash_messages = app.flashes %}
+
+{% if flash_messages is not empty %}
+    <div class="sb-flash-stack" aria-live="polite" aria-atomic="true">
+        {% for label, messages in flash_messages %}
+            {% for message in messages %}
+                <div class="alert sb-flash sb-flash-{{ label }} alert-dismissible fade show"
+                     role="{{ label in ['danger', 'error'] ? 'alert' : 'status' }}"
+                     data-auto-dismiss="true">
+                    <i class="bi {{ flash_icons[label]|default('bi-info-circle') }} sb-flash-icon" aria-hidden="true"></i>
+                    <div>{{ message|raw }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

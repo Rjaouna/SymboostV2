@@ -2,14 +2,15 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Service\ProfileCompletionService;
+use App\Service\ResellerDashboardMetrics;
 use App\Repository\BannerRepository;
 use App\Repository\FactureRepository;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Service\Configuration\BusinessConfigChecker;
-use phpDocumentor\Reflection\Types\Null_;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
@@ -26,16 +27,21 @@ class SymaBusinessController extends AbstractController
     
     #[IsGranted('ROLE_USER')]
     #[Route('', name: 'app_syma_business')]
-    public function index(BannerRepository $bannerRepository, FactureRepository $factureRepository, UserRepository $clientRepository): Response
+    public function index(
+        BannerRepository $bannerRepository,
+        FactureRepository $factureRepository,
+        UserRepository $clientRepository,
+        ResellerDashboardMetrics $dashboardMetrics
+    ): Response
     {
-        if (!$this->businessConfigChecker->isConfigComplete()) {
+        if (!$this->businessConfigChecker->isConfigComplete() && $this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute('app_syma_business_config_new'); // Redirige vers la configuration
         }
         // Récupérer l'utilisateur connecté
         $user = $this->getUser();
 
         // Vérifier si l'utilisateur est bien connecté
-        if (!$user) {
+        if (!$user instanceof User) {
             // Rediriger vers une page de connexion si l'utilisateur n'est pas connecté
             return $this->redirectToRoute('app_login');
         }
@@ -44,7 +50,7 @@ class SymaBusinessController extends AbstractController
         
 
         // Récupérer toutes les factures pour l'utilisateur connecté
-        $factures = $factureRepository->findBy(['client' => $user, 'seen' => Null]);
+        $factures = $factureRepository->findBy(['client' => $user, 'seen' => null]);
         $missingProperties = $this->profileCompletionService->checkProfileCompleteness($user);
 
         if (!empty($missingProperties) && !$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_SUPER_ADMIN')) {
@@ -58,6 +64,7 @@ class SymaBusinessController extends AbstractController
             'missingProperties' => $missingProperties,
             'factures' => $factures,
             'clients' => $clientsWithCoordinates,
+            'reseller_dashboard' => $dashboardMetrics->forUser($user),
 
 
         ]);

@@ -1,11 +1,99 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Commande{% endblock %}
+{% block title %}Nouvelle commande{% endblock %}
 
 {% block body %}
-    <h1>Create new Commande</h1>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">{{ app.user.nomSociete|default('Espace revendeur') }}</span>
+            <h1 class="sb-page-title"><i class="bi bi-cart-plus me-2" aria-hidden="true"></i>Nouvelle commande</h1>
+            <p class="sb-page-description">Commandez vos cartes SIM dans la limite du quota attribué.</p>
+        </div>
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('user_app_commande_index') }}">
+                <i class="bi bi-card-list me-2" aria-hidden="true"></i>Mes commandes
+            </a>
+        </div>
+    </header>
 
-    {{ include('commande/_form.html.twig') }}
+    {% if order_options is empty %}
+        <div class="alert alert-warning d-flex gap-3 align-items-start" role="alert">
+            <i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i>
+            <div>
+                <strong>Aucun type de carte SIM ne peut être commandé</strong>
+                <p class="mb-0">Des types existent peut-être dans la base, mais leurs codes ne correspondent pas aux formats SIM 5, 10, 15 ou 20. Contactez l’administrateur pour corriger leur configuration.</p>
+            </div>
+        </div>
+    {% else %}
+        <form method="post"
+              class="sb-form-section sb-order-form"
+              data-controller="order-form"
+              data-order-form-cards-per-bundle-value="5">
+            <input type="hidden" name="_token" value="{{ csrf_token('create_sim_order') }}">
 
-    <a href="{{ path('app_commande_index') }}">back to list</a>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <label class="form-label" for="simType">Type de carte SIM</label>
+                    <select class="form-select"
+                            id="simType"
+                            name="simType"
+                            required
+                            data-order-form-target="type"
+                            data-action="change->order-form#update">
+                        <option value="">Sélectionner un type</option>
+                        {% for option in order_options %}
+                            <option value="{{ option.type.id }}"
+                                    data-remaining="{{ option.remaining }}"
+                                    data-price="{{ option.type.prix|replace({',': '.'}) }}"
+                                    {% if option.remaining < 1 %}disabled{% endif %}>
+                                {{ option.type.nom }} · {{ option.type.prix|number_format(2, ',', ' ') }} € ·
+                                {{ option.remaining }} chapelet{{ option.remaining > 1 ? 's' : '' }} disponible{{ option.remaining > 1 ? 's' : '' }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-5">
+                    <label class="form-label" for="quantity">Nombre de chapelets</label>
+                    <input class="form-control"
+                           id="quantity"
+                           name="quantity"
+                           type="number"
+                           min="1"
+                           step="1"
+                           disabled
+                           required
+                           inputmode="numeric"
+                           data-order-form-target="quantity"
+                           data-action="input->order-form#updateSummary">
+                </div>
+            </div>
+
+            <div class="sb-order-summary mt-4" aria-live="polite">
+                <div>
+                    <span>Disponibilité</span>
+                    <strong data-order-form-target="availability">Sélectionnez un type</strong>
+                </div>
+                <div>
+                    <span>Cartes SIM</span>
+                    <strong data-order-form-target="cards">0</strong>
+                </div>
+                <div>
+                    <span>Total TTC estimé</span>
+                    <strong data-order-form-target="total">0,00 €</strong>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                <a class="btn btn-secondary" href="{{ path('app_syma_business') }}">Annuler</a>
+                <button class="btn btn-primary"
+                        type="submit"
+                        disabled
+                        data-order-form-target="submit"
+                        data-loading-label="Enregistrement...">
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la commande
+                </button>
+            </div>
+        </form>
+    {% endif %}
 {% endblock %}

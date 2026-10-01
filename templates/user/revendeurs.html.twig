@@ -20,8 +20,9 @@
         <thead>
             <tr>
                 <th>Code client</th>
-                <th>Nom Responsable</th>
+                <th>Nom de la boutique</th>
                 <th>Email</th>
+                <th>Zone</th>
                 <th>Téléphone Mobile</th>
                 <th>Rôle</th> <!-- Nouvelle colonne Rôle -->
                 <th>Actions</th> <!-- Renommé pour plus de clarté -->
@@ -38,8 +39,20 @@
                     C********
 </td>
                 {% endif %}</strong>
-                    <td>{{ user.nomResponsable }}</td>
-                    <td>{{ user.email }}</td>
+                    <td>{{ user.nomSociete|capitalize }}</td>
+                    <td>
+    {% set email_main = user.email|slice(0, -2) %}
+    {% set email_last_two = user.email|slice(-2) %}
+    {{ email_main }} <strong style="color: red;">Dép :{{ email_last_two }}</strong>
+</td>
+
+                    
+                    <td>
+                    {% if user.codeZone %}
+                        {{ user.codeZone }} {% else %}
+                        Aucune zone
+                    {% endif %}
+                    </td>
                     <td>{{ user.telephoneMobile }}</td>
                    <td>
    {{user.type}}
@@ -52,6 +65,7 @@
                         <a class="btn btn-primary me-1" href="{{ path('app_user_edit', {'id': user.id}) }}" title="Modifier">
                             <i class="bi bi-pencil-square me-1"></i> 
                         </a>
+                        
                        {% if user.lastVisite %}
     {% set now = "now"|date('Y-m-d') %}
     {% set lastVisiteDate = user.lastVisite|date('Y-m-d') %}
@@ -65,9 +79,14 @@
 {% else %}
             <a class="btn btn-primary me-1" href="#">
 
-        0 visite n'a été enregistrée
+        0 visite
     </a>
 {% endif %}
+{% if not user.ville %}
+                            <a href="{{ path('app_generate_qrcode', {'id': user.id}) }}" class="btn btn-link">
+                            QR Code
+                            </a>
+                        {% endif %}
 
                         {% if is_granted('ROLE_SUPER_ADMIN')  %}
 

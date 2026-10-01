@@ -9,9 +9,14 @@
         section_title: 'Gestion des factures',
         button_text: 'Générer les factures',
         button_link: path('generate_all_invoices_fac'),
-        button_style :'success'
+        button_style: 'success',
+        button_icon_class: 'bi bi-receipt',
+        button_disabled: not invoice_generation_ready,
+        button_disabled_reason: invoice_generation_unavailable_reason
 
     } %}
+
+{{ include('interfaces_admin/factures/_generation_unavailable.html.twig') }}
 
 <!-- Bloc d'explications pour la génération des factures -->
 <div class=" alert alert-info">

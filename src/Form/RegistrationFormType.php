@@ -23,14 +23,14 @@ class RegistrationFormType extends AbstractType
     {
         $builder
             ->add('nomResponsable', TextType::class, [
-                'label' => 'Nom du Responsable',
+                'label' => 'Nom du responsable',
                 'constraints' => [
                     new Regex([
                         'pattern' => '/^\w+\s\w+$/',
                         'message' => 'Le nom du responsable doit contenir un prénom et un nom séparés par un espace.',
                     ]),
                 ],
-                'attr' => ['class' => 'form-control', 'placeholder' => 'Prénom Nom']
+                'attr' => ['placeholder' => 'Prénom Nom'],
             ])
             ->add('adresse', TextType::class, [
                 'constraints' => [
@@ -38,19 +38,19 @@ class RegistrationFormType extends AbstractType
                         'message' => 'L\'adresse est obligatoire.',
                     ]),
                     new Assert\Length([
-                        'min' => 30,
+                        'min' => 20,
                         'minMessage' => 'L\'adresse doit contenir au moins {{ limit }} caractères.',
                         'max' => 100,
                         'maxMessage' => 'L\'adresse ne peut pas dépasser {{ limit }} caractères.',
                     ]),
                 ],
                 'attr' => [
-                    'placeholder' => 'Adresse postale',
+                    'placeholder' => 'Numéro et voie, code postal, ville',
                 ],
                 'label' => 'Adresse',
             ])
             ->add('telephoneMobile', TextType::class, [
-                'label' => 'Téléphone Mobile',
+                'label' => 'Téléphone mobile',
                 'constraints' => [
                     new Length([
                         'min' => 10,
@@ -63,27 +63,28 @@ class RegistrationFormType extends AbstractType
                         'message' => 'Veuillez entrer un numéro de téléphone valide (ex : +1234567890).'
                     ])
                 ],
-                'attr' => ['class' => 'form-control', 'placeholder' => 'Numéro de téléphone mobile']
+                'attr' => ['placeholder' => 'Ex. 0612345678'],
             ])
             ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,
-            'label' => 'J\'accepte les termes et conditions',
+                'label' => 'J’accepte les conditions générales',
                 'constraints' => [
                     new IsTrue([
-                        'message' => 'You should agree to our terms.',
+                        'message' => 'Vous devez accepter les conditions générales.',
                     ]),
                 ],
             ])
             ->add('email', EmailType::class, [
-                'label' => 'Adresse E-mail',
+                'label' => 'Adresse e-mail',
                 'constraints' => [
                     new Email([
                         'message' => 'L\'adresse e-mail "{{ value }}" n\'est pas valide.', // Message d'erreur personnalisé
                     ]),
                 ],
-                'attr' => ['class' => 'form-control', 'placeholder' => 'Adresse E-mail']
+                'attr' => ['placeholder' => 'nom@entreprise.fr'],
             ])
             ->add('nomSociete', TextType::class, [
+                'label' => 'Nom de la société',
                 'constraints' => [
                     new Assert\NotBlank([
                         'message' => 'Le nom de la société ne peut pas être vide.',
@@ -97,8 +98,12 @@ class RegistrationFormType extends AbstractType
                         'message' => 'Le nom de la société ne peut contenir que des lettres, des chiffres, des espaces, des tirets et des points.',
                     ]),
                 ],
+                'attr' => [
+                    'placeholder' => 'Ex. SYM Boost',
+                ],
             ])
-            ->add('numeroSiret', null, [
+            ->add('numeroSiret', TextType::class, [
+                'label' => 'Numéro SIRET',
                 'constraints' => [
                     new Assert\NotBlank(['message' => 'Le numéro SIRET ne peut pas être vide.']),
                     new Assert\Length([
@@ -112,22 +117,26 @@ class RegistrationFormType extends AbstractType
                     ]),
                 ],
                 'attr' => [
-                    'class' => 'form-control-lg ps-5 w-100',
-                    'placeholder' => 'Numéro SIRET'
+                    'inputmode' => 'numeric',
+                    'placeholder' => '14 chiffres',
                 ],
             ])
             ->add('plainPassword', PasswordType::class, [
+                'label' => 'Mot de passe',
                 // instead of being set onto the object directly,
                 // this is read and encoded in the controller
                 'mapped' => false,
-                'attr' => ['autocomplete' => 'new-password'],
+                'attr' => [
+                    'autocomplete' => 'new-password',
+                    'placeholder' => '6 caractères minimum',
+                ],
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'Please enter a password',
+                        'message' => 'Veuillez saisir un mot de passe.',
                     ]),
                     new Length([
                         'min' => 6,
-                        'minMessage' => 'Your password should be at least {{ limit }} characters',
+                        'minMessage' => 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
                         // max length allowed by Symfony for security reasons
                         'max' => 4096,
                     ]),

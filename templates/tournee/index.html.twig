@@ -46,7 +46,7 @@
                                         <select class="form-select" name="client_id" required>
                                             <option value="" disabled selected>Choisir un client</option>
                                             {% for client in tournee.clients %}
-                                                <option value="{{ client.id }}">{{ client.nomResponsable }}</option>
+                                                <option value="{{ client.id }}">{{ client.nomSociete|upper }}</option>
                                             {% endfor %}
                                         </select>
                                     </div>

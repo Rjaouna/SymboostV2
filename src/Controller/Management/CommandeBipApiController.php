@@ -14,9 +14,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CommandeBipApiController extends AbstractController
 {
+	#[IsGranted('ROLE_ADMIN')]
 	#[Route('/management/list/commande/{clientId}', name: 'biper_commande')]
 	public function showBiperCommande(string $clientId): Response
 	{
@@ -25,6 +27,7 @@ class CommandeBipApiController extends AbstractController
 		]);
 	}
 
+	#[IsGranted('ROLE_ADMIN')]
 	#[Route('/api/commandes/{clientId}', name: 'api_commandes_client', methods: ['GET'])]
 	public function getCommandesClient(string $clientId, CommandeRepository $commandeRepo): JsonResponse
 	{
@@ -55,6 +58,7 @@ class CommandeBipApiController extends AbstractController
 		return new JsonResponse($commandesData);
 	}
 
+	#[IsGranted('ROLE_COMMERCIAL')]
 	#[Route('/advinced/api/commandes/{clientId}', name: 'advinced_api_commandes_client', methods: ['GET'])]
 	public function getAdvincedCommandesClient($clientId, CommandeRepository $commandeRepo): JsonResponse
 	{
@@ -89,6 +93,7 @@ class CommandeBipApiController extends AbstractController
 
 
 
+	#[IsGranted('ROLE_COMMERCIAL')]
 	#[Route('/advinced/api/commandes/{clientId}/facturer', name: 'advinced_api_commandes_facturer', methods: ['POST'])]
 	public function facturerCommandesClient(
 		$clientId,
@@ -122,6 +127,7 @@ class CommandeBipApiController extends AbstractController
 	}
 
 
+	#[IsGranted('ROLE_ADMIN')]
 	#[Route('/api/biper/{clientId}', name: 'api_biper', methods: ['POST'])]
 	public function biperChaplet(
 		Request $request,

@@ -1,21 +1,27 @@
-<div class="container-fluid text-center">
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        page_title: 'Bien venue sur votre espace',
-        section_icon_class: '',
-        section_title: 'Bienvenue sur votre espace',
-        button_text: 'Déconnexion',
-        button_link: path('app_logout'),
-        button_style :'danger'
-    } %}
-        <i class="bi bi-upc-scan me-2" style="font-size: 3rem;"></i>
-        <h2 class="mt-3 text-dark" style="font-weight: 600; letter-spacing: -0.5px;">
-            Veuillez scanner le <span class="text-primary">QR Code</span> du client
-        </h2>
-        <p class="text-muted" style="font-size: 1.1rem;">
-            Une fois le code scanné, vous pourrez commencer la livraison.
-        </p>
-        <div class="d-grid gap-2">
-  <a href="{{path('tournee_index')}}" class="btn btn-lg btn-primary" type="button">Mes tournées</a>
-</div>
+{% include 'partials/header_card.html.twig' with {
+    icon_class: 'bi bi-geo-alt',
+    section_title: 'Espace commercial',
+    section_description: 'Préparez votre tournée et accédez rapidement au parcours de livraison.',
+    button_text: 'Déconnexion',
+    button_link: path('app_logout'),
+    button_style: 'secondary'
+} %}
+
+<div class="sb-commercial-focus">
+    <section class="sb-scan-panel" aria-labelledby="commercial-scan-title">
+        <div>
+            <span class="sb-scan-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span>
+            <h2 class="sb-section-title mb-2" id="commercial-scan-title">Scannez le QR code du client</h2>
+            <p class="text-muted mb-0">Le code client ouvre directement le parcours de livraison correspondant.</p>
+        </div>
+    </section>
+
+    <aside class="sb-panel" aria-labelledby="commercial-next-action-title">
+        <span class="sb-page-eyebrow">Prochaine action</span>
+        <h2 class="sb-section-title mb-2" id="commercial-next-action-title">Consulter mes tournées</h2>
+        <p class="text-muted mb-4">Retrouvez les clients affectés, l'ordre de passage et l'état de chaque livraison.</p>
+        <a href="{{ path('tournee_index') }}" class="btn btn-primary w-100">
+            <i class="bi bi-map me-2" aria-hidden="true"></i>Ouvrir mes tournées
+        </a>
+    </aside>
 </div>

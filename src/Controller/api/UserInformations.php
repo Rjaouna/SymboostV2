@@ -11,6 +11,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class UserInformations extends AbstractController
 {
@@ -22,6 +23,7 @@ class UserInformations extends AbstractController
 	}
 
 	#[Route('/api/user', name: 'api_user_information', methods: ['GET'])]
+	#[IsGranted('ROLE_USER')]
 	public function getUserInformation(): JsonResponse
 	{
 		// Récupère l'utilisateur connecté
@@ -38,6 +40,7 @@ class UserInformations extends AbstractController
 	}
 
 	#[Route('/api/users', name: 'api_users_list', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
 	public function getUsersList(UserRepository $user): JsonResponse
 	{
 		// Récupère tous les utilisateurs
@@ -55,10 +58,11 @@ class UserInformations extends AbstractController
 	}
 
 	#[Route('/api/users/count/no-code-client', name: 'api_users_count_no_code_client', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
 	public function getUsersCountWithoutCodeClientApi(UserRepository $user): JsonResponse
 	{
 		// Récupère tous les utilisateurs
-		$users = $user->findAll();
+		$users = $user->findBy(['type' => 'Revendeur']);
 
 		// Filtrer les utilisateurs sans code_client
 		$usersWithoutCodeClient = array_filter($users, function ($user) {
@@ -75,7 +79,8 @@ class UserInformations extends AbstractController
 
 		return new JsonResponse(['count' => $count, 'responsableNames' => $responsableNames], JsonResponse::HTTP_OK);
 	}
-	#[Route('/api/commandes/statistiques', name: 'api_commandes_statistics', methods: ['GET'])]
+	#[Route('/api/commandes/statistiques', name: 'api_commandes_statistics', methods: ['GET'], priority: 10)]
+	#[IsGranted('ROLE_ADMIN')]
 	public function getCommandesStatistics(CommandeRepository $commandeRepo): JsonResponse
 	{
 		// Récupère toutes les commandes
@@ -109,6 +114,7 @@ class UserInformations extends AbstractController
 
 
 	#[Route('/users/count/no-code-client', name: 'users_count_no_code_client', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
 	public function getUsersCountWithoutCodeClient(UserRepository $user): Response
 	{
 		// Récupère tous les utilisateurs

@@ -1,286 +1,142 @@
 {% if app.user %}
-        {% if is_granted('ROLE_ADMIN') %}
+    {% set display_name = app.user.nomResponsable|default(app.user.userIdentifier) %}
+    {% set company_name = app.user.nomSociete|default('SYM Boost') %}
+    {% set initials = display_name|slice(0, 2)|upper %}
+    {% set role_label = is_granted('ROLE_ADMIN') ? 'Administration' : (is_granted('ROLE_COMMERCIAL') ? 'Espace commercial' : 'Espace revendeur') %}
 
-<nav class="navbar navbar-expand-lg bg-light py-1" data-bs-theme="light">
-  <div class="container-fluid">
-    <a href="{{path('app_syma_business')}}"><img src="{{asset('/assets/img/logo-syma@4x.jpg')}}" alt="Logo Syma" style="width:100px"></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor03" aria-controls="navbarColor03" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarColor03">
-      <!-- Push dropdown to the right -->
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Commandes</a>
-          <!-- Align dropdown menu to the right -->
-          <div class="dropdown-menu dropdown-menu-end">
-            <a class="dropdown-item" href="{{ path('app_commande_index') }}">Liste des commandes</a>
-            <a class="dropdown-item" href="{{ path('users_with_orders') }}">Livrer une commande</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item" href="{{ path('select_client') }}">Vente directe (comptoir)</a>
-          </div>
-        </li>
-      <li class="nav-item">
-          <a class="nav-link active" href="{{ path('select_client') }}">Vente directe (comptoir)
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link active" href="{{ path('app_facture_list') }}">Gestion des factures 
-          </a>
-        </li>
-
-
-        
-
-        
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"> Gestion & Programmation</a>
-          <!-- Align dropdown menu to the right -->
-          <div class="dropdown-menu dropdown-menu-end">
-            <a class="dropdown-item" href="{{ path('app_bonus_index') }}">Gestion des Bonus</a>
-            <a class="dropdown-item" href="{{ path('app_quota_index') }}">Gestion des Quotas</a>
-            <a class="dropdown-item" href="{{ path('app_banner_index') }}">Gestion des Bannières</a>
-            <a class="dropdown-item" href="{{ path('scan_chapelet') }}">Alimenter le stock (Scan)</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item" href="{{ path('management_import_carte_sim') }}">Importation des cartes SIM (CSV)</a>
-            <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#confirmModal">Usage mensuel
+    <aside class="sb-sidebar" aria-label="Navigation principale">
+        <a class="sb-sidebar-brand" href="{{ path('app_syma_business') }}" aria-label="Accueil SYM Boost">
+            <img class="sb-brand-logo" src="{{ asset(brand_logo_path) }}" alt="SYM Boost">
         </a>
-          </div>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link active" href="{{ path('geocoding_update_coordinates') }}">Géolocaliser <i class="bi bi-bullseye"></i>
-          </a>
-        </li>
-<li class="nav-item d-none" id="newUserWithoutCode">
-    <a class="nav-link active" href="{{ path('users_count_no_code_client') }}">
-        <span class="toggle-icon toggle-icon-closed mx-2">
-            <i class="bi bi-exclamation-circle-fill text-danger fs-5"></i>
-        </span> 
-        <span class="toggle-icon toggle-icon-open d-none mx-2">
-            <i class="bi bi-exclamation-circle-fill text-danger fs-5"></i> 
-            <span id="UserWithoutCode"></span>
-        </span>
-    </a>
-</li>
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"><i class="bi bi-person-bounding-box"></i> {{app.user.nomResponsable}}</a>
-          <!-- Align dropdown menu to the right -->
-          <div class="dropdown-menu dropdown-menu-end">
-            <a class="dropdown-item" href="#">Action</a>
-            <a class="dropdown-item" href="#">Another action</a>
-            <a class="dropdown-item" href="{{path('app_syma_business_config_index')}}">Configurer l'agent</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item" href="{{path('app_logout')}}">Déconnexion</a>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </div>
-</nav>
 
+        <nav class="sb-sidebar-nav">
+            {{ include('_nav/_navigation_items.html.twig') }}
+        </nav>
 
-
-
-
-
-<div class="container-fluid ">
-  <div class="row bg-light py-2">
-    
-    <!-- Commerciaux Button Group -->
-    <div class="col-12 col-sm-6 col-md-2">
-      <div class="btn-group w-100" role="group" aria-label="Button group with nested dropdown">
-        <button type="button" class="btn btn-primary w-100"><i class="bi bi-people me-2"></i> Utilisateurs</button>
-        <div class="btn-group" role="group">
-          <button id="btnGroupDropCommerciaux" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-          <div class="dropdown-menu" aria-labelledby="btnGroupDropCommerciaux">
-            <a class="dropdown-item" href="{{path('app_user_index')}}">Liste des administrateur</a>
-            <a class="dropdown-item" href="{{path('app_user_revendeurs')}}">Liste des revendeurs</a>
-            <a class="dropdown-item" href="{{path('app_user_commerciaux')}}">Liste des commerciaux</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item" href="{{path('app_user_new_commercial')}}">Ajouter un utilisateur</a>
-
-          </div>
-        </div>
-      </div>
-    </div>
-    
-   
-    
-    <!-- Cartes Sim Button Group -->
-    <div class="col-12 col-sm-6 col-md-2">
-      <div class="btn-group w-100" role="group" aria-label="Button group with nested dropdown">
-        <button type="button" class="btn btn-primary w-100"><i class="bi bi-sim me-2"></i> Cartes Sim</button>
-        <div class="btn-group" role="group">
-          <button id="btnGroupDropCartesSim" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-          <div class="dropdown-menu" aria-labelledby="btnGroupDropCartesSim">
-            <a class="dropdown-item" href="{{ path('app_carte_sim_types_block_index') }}">Base de données</a>
-            <a class="dropdown-item" href="{{ path('app_sim_type_index') }}">Types de cartes Sim</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item" href="{{ path('scan_chapelet') }}">Alimenter le stock (Scan)</a>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Limitations Button Group -->
-    <div class="col-12 col-sm-6 col-md-2">
-      <div class="btn-group w-100" role="group" aria-label="Button group with nested dropdown">
-        <button type="button" class="btn btn-primary w-100"><i class="bi bi-arrow-down-up me-2"></i> Limitations</button>
-        <div class="btn-group" role="group">
-          <button id="btnGroupDropLimitations" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-          <div class="dropdown-menu" aria-labelledby="btnGroupDropLimitations">
-            <a class="dropdown-item" href="{{ path('app_limitation_index') }}">Liste des limitations</a>
-            <a class="dropdown-item" href="{{ path('app_limitation_new') }}">Ajouter une limitation</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Commandes Button Group -->
-    <div class="col-12 col-sm-6 col-md-2">
-      <div class="btn-group w-100" role="group" aria-label="Button group with nested dropdown">
-        <button type="button" class="btn btn-primary w-100"><i class="bi bi-truck me-2"></i> Livraison</button>
-        <div class="btn-group" role="group">
-          <button id="btnGroupDropLimitations" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-          <div class="dropdown-menu" aria-labelledby="btnGroupDropLimitations">
-            <a class="dropdown-item" href="{{ path('app_commande_index') }}">Liste des livraisons</a>
-            <a class="dropdown-item" href="{{ path('select_advinced_client') }}">Faire livraisons</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-     <!-- Afficheurs Button Group -->
-    <div class="col-12 col-sm-6 col-md-2">
-      <div class="btn-group w-100" role="group" aria-label="Button group with nested dropdown">
-        <button type="button" class="btn btn-primary w-100"><i class="bi bi-megaphone me-2"></i> Tournées</button>
-        <div class="btn-group" role="group">
-          <button id="btnGroupDropAfficheurs" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-          <div class="dropdown-menu" aria-labelledby="btnGroupDropAfficheurs">
-            <a class="dropdown-item" href="{{path('zone_index')}}">Gestion des zones</a>
-            <a class="dropdown-item" href="{{path('tournee_index')}}">Gestion des tournées</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Outils Button Group -->
-    <div class="col-12 col-sm-6 col-md-2">
-      <div class="btn-group w-100" role="group" aria-label="Button group with nested dropdown">
-        <button type="button" class="btn btn-primary w-100"><i class="bi bi-gear me-2"></i> Outils</button>
-        <div class="btn-group" role="group">
-          <button id="btnGroupDropLimitations" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-          <div class="dropdown-menu" aria-labelledby="btnGroupDropLimitations">
-            <a class="dropdown-item" href="{{ path('reset_consommation') }}">Réinitialiser l'usage (Beta)</a>
-            
-          </div>
-        </div>
-      </div>
-    </div>
-    
-  </div>
-</div>
-
-
-
-
-<!-- Modal pour la réinitialisation -->
-<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-    <!-- Contenu du modal -->
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirmer la réinitialisation</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        <div class="sb-sidebar-footer">
+            <div class="sb-sidebar-user">
+                <span class="sb-avatar" aria-hidden="true">{{ initials }}</span>
+                <span class="sb-user-copy">
+                    <span class="sb-user-name">{{ display_name }}</span>
+                    <span class="sb-user-meta">{{ role_label }}</span>
+                </span>
             </div>
-            <div class="modal-body">
-                <p>Êtes-vous sûr de vouloir réinitialiser les usages mensuels de tous les utilisateurs ? Cette action est irréversible.</p>
-                <form action="{{ path('reset_user_properties') }}" method="POST">
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Entrez le mot de passe pour réinitialiser les usages :</label>
-                        <input type="password" class="form-control" id="passwordDom" name="password" placeholder="Mot de passe secret" required>
+        </div>
+    </aside>
+
+    <div class="offcanvas offcanvas-start sb-mobile-nav" tabindex="-1" id="mobileNavigation" aria-labelledby="mobileNavigationLabel">
+        <div class="offcanvas-header">
+            <div class="sb-mobile-brand" id="mobileNavigationLabel">
+                <img class="sb-brand-logo" src="{{ asset(brand_logo_path) }}" alt="SYM Boost">
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer la navigation"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <nav class="sb-sidebar-nav" aria-label="Navigation mobile">
+                {{ include('_nav/_navigation_items.html.twig') }}
+            </nav>
+        </div>
+    </div>
+
+    <header class="sb-topbar">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <button class="sb-icon-button d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavigation" aria-controls="mobileNavigation" aria-label="Ouvrir la navigation">
+                <i class="bi bi-list fs-5" aria-hidden="true"></i>
+            </button>
+            <div class="sb-topbar-title">
+                <span class="sb-topbar-kicker">{{ role_label }}</span>
+                <span class="sb-topbar-context">{{ company_name }}</span>
+            </div>
+        </div>
+
+        <div class="sb-topbar-actions">
+            <button id="install-button" class="sb-icon-button" type="button" hidden data-bs-toggle="tooltip" data-bs-title="Installer l'application" aria-label="Installer l'application">
+                <i class="bi bi-download" aria-hidden="true"></i>
+            </button>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <a id="newUserWithoutCode" class="sb-icon-button d-none" href="{{ path('users_count_no_code_client') }}" data-bs-toggle="tooltip" data-bs-title="Comptes à valider" aria-label="Comptes à valider">
+                    <i class="bi bi-person-exclamation" aria-hidden="true"></i>
+                </a>
+            {% endif %}
+
+            <div class="dropdown">
+                <button class="sb-account-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="sb-avatar" aria-hidden="true">{{ initials }}</span>
+                    <span class="sb-account-name">{{ display_name }}</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="dropdown-item" href="{{ path('app_syma_business_config_index') }}">
+                            <i class="bi bi-sliders me-2" aria-hidden="true"></i>Configurer l'agent
+                        </a>
+                    {% elseif is_granted('ROLE_USER') and not is_granted('ROLE_COMMERCIAL') %}
+                        <a class="dropdown-item" href="{{ path('app_profile') }}">
+                            <i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil
+                        </a>
+                    {% endif %}
+
+                    {% if app.environment in ['dev', 'test'] and is_granted('ROLE_ADMIN') %}
+                        <button class="dropdown-item text-danger" type="button" data-reset-database-url="{{ path('reset_database', {key: 'SECRET123'}) }}">
+                            <i class="bi bi-database-x me-2" aria-hidden="true"></i>Réinitialiser la base locale
+                        </button>
+                    {% endif %}
+
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{{ path('app_logout') }}">
+                        <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="confirmModalLabel">Réinitialiser les usages mensuels</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
-                    <button type="submit" class="btn btn-success w-100 my-1">Confirmer la réinitialisation pour tous les utilisateurs</button>
-                    <button type="button" class="btn btn-danger w-100 my-1" data-bs-dismiss="modal">Annuler</button>
-                </form>
+                    <form action="{{ path('reset_user_properties') }}" method="POST">
+                        <div class="modal-body">
+                            <p>Cette action réinitialise les usages mensuels de tous les utilisateurs et ne peut pas être annulée.</p>
+                            <label for="passwordDom" class="form-label">Mot de passe de confirmation</label>
+                            <input type="password" class="form-control" id="passwordDom" name="password" autocomplete="current-password" required>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-danger" data-loading-label="Réinitialisation...">Réinitialiser</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
-</div>
-  <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // Gestion des icônes toggle
-    const closedIcons = document.querySelectorAll('.toggle-icon-closed');
-    closedIcons.forEach(closedIcon => {
-        const openIcon = closedIcon.nextElementSibling;
-        if (openIcon && openIcon.classList.contains('toggle-icon-open')) {
-            closedIcon.addEventListener('mouseenter', () => {
-                closedIcon.classList.add('d-none');
-                openIcon.classList.remove('d-none');
-            });
-            openIcon.addEventListener('mouseleave', () => {
-                openIcon.classList.add('d-none');
-                closedIcon.classList.remove('d-none');
-            });
-        }
-    });
 
-    // Fonction pour récupérer les utilisateurs sans code
-    function fetchUsersWithoutCode() {
-        axios.get('/api/users/count/no-code-client')
-            .then(response => {
-                const count = response.data.count;
-                // console.log('Nombre d\'utilisateurs sans code_client :', count);
-                const newUserWithoutCodeElement = document.getElementById('newUserWithoutCode');
-                const UserWithoutCodeElement = document.getElementById('UserWithoutCode');
-                if (count >= 1) {
-                    if (newUserWithoutCodeElement) {
-                        newUserWithoutCodeElement.classList.remove('d-none');
-                        if (UserWithoutCodeElement) {
-                            UserWithoutCodeElement.innerHTML = `${count} <a href="{{ path('users_count_no_code_client') }}">client(s) sans code !</a>`;
-                        }
-                    }
-                } else {
-                    if (newUserWithoutCodeElement) {
-                        newUserWithoutCodeElement.classList.add('d-none');
-                    }
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const notification = document.getElementById('newUserWithoutCode');
+
+                if (!notification || typeof axios === 'undefined') {
+                    return;
                 }
-            })
-            .catch(error => {
-                console.error('Erreur lors de la récupération des utilisateurs :', error.response ? error.response.data : error.message);
-            });
-    }
 
-    // Appel initial et intervalle pour rafraîchir les données toutes les 10 secondes
-    fetchUsersWithoutCode();
-    setInterval(fetchUsersWithoutCode, 10000);
+                const refreshPendingUsers = async () => {
+                    try {
+                        const response = await axios.get('/api/users/count/no-code-client');
+                        const count = Number(response.data.count || 0);
+                        notification.classList.toggle('d-none', count < 1);
+                        notification.setAttribute('data-bs-title', `${count} compte${count > 1 ? 's' : ''} à valider`);
+                        notification.setAttribute('aria-label', `${count} compte${count > 1 ? 's' : ''} à valider`);
+                    } catch (error) {
+                        console.error('Impossible de charger les comptes à valider.', error);
+                    }
+                };
 
-    // Gestion du formulaire de changement de rôle
-    const switchRoleForm = document.getElementById('switchRoleForm');
-    if (switchRoleForm) {
-        switchRoleForm.addEventListener('submit', function(event) {
-            event.preventDefault();
-            const roleSelect = document.getElementById('roleSelect');
-            const role = roleSelect.value;
-            axios.post('/user/switch-role', new URLSearchParams({ 'role': role }), {
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-            })
-            .then(response => {
-                // Recharge la page pour appliquer le changement de rôle
-                location.reload();
-            })
-            .catch(error => {
-                if (error.response) {
-                    console.error('Erreur lors du changement de rôle:', error.response.data.error || error.response.statusText);
-                } else if (error.request) {
-                    console.error('Aucune réponse reçue:', error.request);
-                } else {
-                    console.error('Erreur', error.message);
-                }
+                refreshPendingUsers();
+                window.setInterval(refreshPendingUsers, 30000);
             });
-        });
-    }
-});
-</script>
-{% endif %}
+        </script>
+    {% endif %}
 {% endif %}

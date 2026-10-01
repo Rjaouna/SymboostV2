@@ -32,9 +32,9 @@
 
     <div class="row">
         <div class="col-md-6">
-            <!-- Champ Utilisateur -->
+            <!-- Champ Revendeur -->
             <div class="mb-3">
-                <label for="{{ form.user.vars.id }}" class="form-label">Utilisateur</label>
+                <label for="{{ form.user.vars.id }}" class="form-label">Revendeur</label>
                 {{ form_widget(form.user, {
                     'attr': {
                         'class': 'form-select' ~ (form.user.vars.errors|length > 0 ? ' is-invalid' : '')
@@ -48,10 +48,10 @@
 
     <!-- Boutons de Soumission -->
     <div class="d-flex justify-content-end mt-4">
-        <a href="{{ path('app_bonus_index') }}" class="btn btn-danger me-2">
+        <a href="{{ path('app_bonus_index') }}" class="btn btn-secondary me-2">
             Annuler
         </a>
-        <button type="submit" class="btn btn-success">
+        <button type="submit" class="btn btn-primary">
             {{ button_label|default('Attribuer le bonus') }}
         </button>
     </div>

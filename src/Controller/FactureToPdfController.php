@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Repository\FactureRepository;
 use App\Repository\SymaBusinessConfigRepository;
 use Dompdf\Dompdf;
@@ -9,7 +10,9 @@ use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_USER')]
 class FactureToPdfController extends AbstractController
 {
 	#[Route('/invoice/pdf/{id}/processor', name: 'app_invoice_pdf_processor')]
@@ -28,6 +31,14 @@ class FactureToPdfController extends AbstractController
 
 		if (!$facture) {
 			throw $this->createNotFoundException('Facture introuvable.');
+		}
+
+		$currentUser = $this->getUser();
+		if (
+			!$currentUser instanceof User
+			|| (!$this->isGranted('ROLE_ADMIN') && $facture->getClient()?->getId() !== $currentUser->getId())
+		) {
+			throw $this->createAccessDeniedException('Vous ne pouvez pas consulter cette facture.');
 		}
 
 		// Générer le contenu HTML à partir du template Twig

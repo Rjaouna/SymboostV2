@@ -1,87 +1,62 @@
-{{ form_start(form) }}
-        <div class="row">
-            <div class="col-md-6">
-                <!-- Nom du Responsable -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.nomDuResponsable) }}
-                    <label for="{{ form.nomDuResponsable.vars.id }}">Nom du responsable</label>
-                </div>
+{% macro floating_field(field, label, row_class) %}
+    <div class="{{ row_class|default('mb-3') }}">
+        <div class="form-floating">
+            {{ form_widget(field) }}
+            {{ form_label(field, label) }}
+        </div>
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}
+
+{% import _self as fields %}
+
+{{ form_start(form, {attr: {class: 'needs-validation', novalidate: 'novalidate'}}) }}
+    <section class="sb-form-section mb-3" aria-labelledby="business-branding-title">
+        <h2 class="sb-form-section-title" id="business-branding-title">Identité visuelle</h2>
+
+        <div class="sb-branding-editor">
+            <div class="sb-logo-preview" aria-label="Logo actuellement utilisé">
+                <img src="{{ asset(symboost_logo_path()) }}" alt="Logo actuel de SYM Boost">
             </div>
-            <div class="col-md-6">
-                <!-- Adresse e-mail -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.email) }}
-                    <label for="{{ form.email.vars.id }}">Adresse e-mail</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Numéro de téléphone -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.numeroDeTelephone) }}
-                    <label for="{{ form.numeroDeTelephone.vars.id }}">Numéro de téléphone</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Numéro de fixe -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.numeroDeFixe) }}
-                    <label for="{{ form.numeroDeFixe.vars.id }}">Numéro de fixe</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Raison sociale -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.raisonSociale) }}
-                    <label for="{{ form.raisonSociale.vars.id }}">Raison sociale</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Numéro de registre -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.numeroDeRegistre) }}
-                    <label for="{{ form.numeroDeRegistre.vars.id }}">Numéro de registre</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Forme juridique -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.formeJuridique) }}
-                    <label for="{{ form.formeJuridique.vars.id }}">Forme juridique</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Code APE/NAF -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.codeApeNaf) }}
-                    <label for="{{ form.codeApeNaf.vars.id }}">Code APE/NAF</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Capital social -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.capitalSocial) }}
-                    <label for="{{ form.capitalSocial.vars.id }}">Capital social</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Numéro de TVA intracommunautaire -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.numeroDeTvaIntracommunautaire) }}
-                    <label for="{{ form.numeroDeTvaIntracommunautaire.vars.id }}">Numéro de TVA intracommunautaire</label>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <!-- Numéro SIRET -->
-                <div class="form-floating mb-3">
-                    {{ form_widget(form.numeroSiret) }}
-                    <label for="{{ form.numeroSiret.vars.id }}">Numéro SIRET</label>
-                </div>
+            <div class="sb-branding-upload">
+                {{ form_row(form.logoFile, {
+                    row_attr: {class: 'mb-0'}
+                }) }}
             </div>
         </div>
-        
-        <!-- Boutons de Soumission et d'Annulation -->
-        <div class="d-flex justify-content-end">
-            <a class="btn btn-secondary btn-sm me-2" href="{{ path('app_syma_business_config_index') }}">Annuler</a>
-            <button class="btn btn-primary btn-sm">{{ button_label|default('Enregistrer') }}</button>
+    </section>
+
+    <div class="row g-3">
+        <div class="col-12 col-xl-6">
+            <section class="sb-form-section h-100" aria-labelledby="business-contact-title">
+                <h2 class="sb-form-section-title" id="business-contact-title">Responsable et contact</h2>
+
+                {{ fields.floating_field(form.nomDuResponsable, 'Nom du responsable') }}
+                {{ fields.floating_field(form.email, 'Adresse e-mail') }}
+                {{ fields.floating_field(form.numeroDeTelephone, 'Téléphone mobile') }}
+                {{ fields.floating_field(form.numeroDeFixe, 'Téléphone fixe', 'mb-0') }}
+            </section>
         </div>
-    {{ form_end(form) }}
+
+        <div class="col-12 col-xl-6">
+            <section class="sb-form-section h-100" aria-labelledby="business-legal-title">
+                <h2 class="sb-form-section-title" id="business-legal-title">Informations de la société</h2>
+
+                {{ fields.floating_field(form.raisonSociale, 'Raison sociale') }}
+                {{ fields.floating_field(form.numeroDeRegistre, 'Numéro de registre') }}
+                {{ fields.floating_field(form.formeJuridique, 'Forme juridique') }}
+                {{ fields.floating_field(form.codeApeNaf, 'Code APE / NAF') }}
+                {{ fields.floating_field(form.capitalSocial, 'Capital social') }}
+                {{ fields.floating_field(form.numeroDeTvaIntracommunautaire, 'Numéro de TVA intracommunautaire') }}
+                {{ fields.floating_field(form.numeroSiret, 'Numéro SIRET', 'mb-0') }}
+            </section>
+        </div>
+    </div>
+
+    <div class="sb-form-actions">
+        <a class="btn btn-secondary" href="{{ cancel_path|default(path('app_syma_business_config_index')) }}">Annuler</a>
+        <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement...">
+            <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+{{ form_end(form) }}

@@ -18,10 +18,11 @@ class CarteSimRepository extends ServiceEntityRepository
     public function countByType(): array
     {
         return $this->createQueryBuilder('c')
-            ->select('t.nom as typeName, COUNT(c.id) as count')
+            ->select('t.nom AS typeName, t.code AS typeCode, COUNT(c.id) AS count')
             ->leftJoin('c.type', 't') // Utilisation de LEFT JOIN pour inclure les types même sans cartes réservées
             ->where('c.reserved = 0 OR c.reserved IS NULL') // Vérifier les cartes réservées à 0 ou non réservées
-            ->groupBy('t.id')
+            ->groupBy('t.id, t.nom, t.code')
+            ->orderBy('t.nom', 'ASC')
             ->getQuery()
             ->getResult();
     }

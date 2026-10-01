@@ -33,7 +33,14 @@
 
     <div class="container-fluid mt-5">
 {% if is_granted('ROLE_ADMIN') %}
-<a href="{{ path('generate_all_invoices_fac') }}" class="btn btn-primary my-3">Générer les factures</a>
+    {% if invoice_generation_ready %}
+        <a href="{{ path('generate_all_invoices_fac') }}" class="btn btn-primary my-3">Générer les factures</a>
+    {% else %}
+        <button type="button" class="btn btn-primary my-3" disabled aria-disabled="true" data-invoice-generation-disabled>
+            Générer les factures
+        </button>
+        {{ include('interfaces_admin/factures/_generation_unavailable.html.twig') }}
+    {% endif %}
 {% endif %}
         <div class="card">
             

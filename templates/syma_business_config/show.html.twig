@@ -1,65 +1,119 @@
-{# templates/syma_business_config/show.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Configuration de l'entité{% endblock %}
+{% block title %}{{ syma_business_config.raisonSociale|default('Entreprise') }} | SYM Boost{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Gestion de types cartes SIM',
-        button_text: 'Aller à la page d\'accuei',
-        button_link: path('app_syma_business'),
-        button_style :'success'
-
-    } %}
-
-        <!-- Carte des Informations Société -->
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-secondary text-dark">
-                Informations Société
-            </div>
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item">
-                    <strong>Raison Sociale :</strong> {{ syma_business_config.raisonSociale }}
-                </li>
-                <li class="list-group-item">
-                    <strong>Numéro De Registre :</strong> {{ syma_business_config.numeroDeRegistre }}
-                </li>
-                <li class="list-group-item">
-                    <strong>Forme Juridique :</strong> {{ syma_business_config.formeJuridique }}
-                </li>
-                <li class="list-group-item">
-                    <strong>Code APE/NAF :</strong> {{ syma_business_config.codeApeNaf }}
-                </li>
-                <li class="list-group-item">
-                    <strong>Capital Social :</strong> {{ syma_business_config.capitalSocial }}
-                </li>
-                <li class="list-group-item">
-                    <strong>Numéro De TVA Intracommunautaire :</strong> {{ syma_business_config.numeroDeTvaIntracommunautaire }}
-                </li>
-                <li class="list-group-item">
-                    <strong>Numéro SIRET :</strong> {{ syma_business_config.numeroSiret }}
-                </li>
-            </ul>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Configuration</span>
+            <h1 class="sb-page-title">Fiche entreprise</h1>
+            <p class="sb-page-description">Identité, coordonnées et informations légales utilisées dans l’application.</p>
         </div>
-
-        <!-- Boutons de Navigation -->
-        <div class="d-flex">
-            <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-primary me-2">
-                Quitter
+        <div class="sb-page-actions">
+            <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux configurations
             </a>
-            <a href="{{ path('app_syma_business_config_edit', {'id': syma_business_config.id}) }}" class="btn btn-danger me-2">
-                    Modifier
-                </a>
-          {% if is_granted('ROLE_SUPER_ADMIN') %}
-            <div>
-                {# Formulaire pour Supprimer l'entité #}
-                {{ include('syma_business_config/_delete_form.html.twig') }}
-            </div>
-            {% endif %}
         </div>
+    </header>
+
+    <section class="sb-identity-panel" aria-labelledby="company-identity-title">
+        <div class="sb-identity-main">
+            <span class="sb-company-logo" aria-hidden="true">
+                <img src="{{ asset(symboost_logo_path()) }}" alt="">
+            </span>
+            <div>
+                <h2 class="sb-identity-title" id="company-identity-title">
+                    {{ syma_business_config.raisonSociale|default('Raison sociale non renseignée') }}
+                </h2>
+                <p class="sb-identity-meta">
+                    {{ syma_business_config.formeJuridique|default('Forme juridique non renseignée') }}
+                    · SIRET {{ syma_business_config.numeroSiret|default('non renseigné') }}
+                </p>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="sb-status sb-status-success">Configuration active</span>
+            <span class="sb-status {{ syma_business_config.logoFilename ? 'sb-status-info' : 'sb-status-neutral' }}">
+                {{ syma_business_config.logoFilename ? 'Logo personnalisé' : 'Logo par défaut' }}
+            </span>
+        </div>
+    </section>
+
+    <div class="sb-detail-grid">
+        <section class="sb-panel" aria-labelledby="company-contact-title">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title" id="company-contact-title">Responsable et contact</h2>
+                    <p class="sb-section-description">Coordonnées principales de l’entreprise.</p>
+                </div>
+            </div>
+
+            <dl class="sb-description-list">
+                <dt>Responsable</dt>
+                <dd>{{ syma_business_config.nomDuResponsable|default('Non renseigné') }}</dd>
+
+                <dt>Adresse e-mail</dt>
+                <dd>
+                    {% if syma_business_config.email %}
+                        <a href="mailto:{{ syma_business_config.email }}">{{ syma_business_config.email }}</a>
+                    {% else %}
+                        <span class="text-muted">Non renseignée</span>
+                    {% endif %}
+                </dd>
+
+                <dt>Téléphone mobile</dt>
+                <dd>
+                    {% if syma_business_config.numeroDeTelephone %}
+                        <a href="tel:{{ syma_business_config.numeroDeTelephone|replace({' ': '', '.': ''}) }}">
+                            {{ syma_business_config.numeroDeTelephone }}
+                        </a>
+                    {% else %}
+                        <span class="text-muted">Non renseigné</span>
+                    {% endif %}
+                </dd>
+
+                <dt>Téléphone fixe</dt>
+                <dd>
+                    {% if syma_business_config.numeroDeFixe %}
+                        <a href="tel:{{ syma_business_config.numeroDeFixe|replace({' ': '', '.': ''}) }}">
+                            {{ syma_business_config.numeroDeFixe }}
+                        </a>
+                    {% else %}
+                        <span class="text-muted">Non renseigné</span>
+                    {% endif %}
+                </dd>
+
+                <dt>Adresse</dt>
+                <dd class="sb-preline">{{ syma_business_config.adresse|default('Non renseignée') }}</dd>
+            </dl>
+        </section>
+
+        <section class="sb-panel" aria-labelledby="company-legal-title">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title" id="company-legal-title">Informations légales</h2>
+                    <p class="sb-section-description">Références administratives et fiscales.</p>
+                </div>
+            </div>
+
+            <dl class="sb-description-list">
+                <dt>Raison sociale</dt><dd>{{ syma_business_config.raisonSociale|default('Non renseignée') }}</dd>
+                <dt>Forme juridique</dt><dd>{{ syma_business_config.formeJuridique|default('Non renseignée') }}</dd>
+                <dt>Registre</dt><dd>{{ syma_business_config.numeroDeRegistre|default('Non renseigné') }}</dd>
+                <dt>Code APE / NAF</dt><dd>{{ syma_business_config.codeApeNaf|default('Non renseigné') }}</dd>
+                <dt>Capital social</dt><dd>{{ syma_business_config.capitalSocial|default('Non renseigné') }}</dd>
+                <dt>TVA intracommunautaire</dt><dd>{{ syma_business_config.numeroDeTvaIntracommunautaire|default('Non renseignée') }}</dd>
+                <dt>Numéro SIRET</dt><dd>{{ syma_business_config.numeroSiret|default('Non renseigné') }}</dd>
+            </dl>
+        </section>
     </div>
 
-  
+    <div class="sb-form-actions">
+        {% if is_granted('ROLE_SUPER_ADMIN') %}
+            {{ include('syma_business_config/_delete_form.html.twig') }}
+        {% endif %}
+        <a href="{{ path('app_syma_business_config_edit', {id: syma_business_config.id}) }}" class="btn btn-primary">
+            <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier la configuration
+        </a>
+    </div>
 {% endblock %}

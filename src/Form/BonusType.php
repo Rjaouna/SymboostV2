@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Bonus;
 use App\Entity\User;
+use App\Repository\UserRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -32,11 +33,9 @@ class BonusType extends AbstractType
                 ]),
             ],
             'attr' => [
-                'min' => 10, // Pour le contrôle dans l'interface utilisateur (HTML5)
+                'min' => 10,
                 'max' => 500,
-                'step' => 1, // Optionnel : uniquement des entiers
-            ],
-            'attr' => [
+                'step' => 1,
                 'placeholder' => 'Entrez la valeur de bonus',
             ],
         ])
@@ -56,10 +55,21 @@ class BonusType extends AbstractType
                 ],
             ])
             ->add('user', EntityType::class, [
-            'label' => false,
+                'label' => false,
                 'class' => User::class,
-            'choice_label' => 'nomResponsable', // Cela affichera l'email dans le choix des utilisateurs
-                'placeholder' => 'Sélectionnez un utilisateur',
+                'choice_label' => static function (User $reseller): string {
+                    $company = trim((string) $reseller->getNomSociete());
+                    $responsible = trim((string) $reseller->getNomResponsable());
+                    $name = '' !== $company ? $company : $responsible;
+                    $details = array_filter([
+                        '' !== $responsible && 0 !== strcasecmp($responsible, $name) ? $responsible : null,
+                        $reseller->getCodeClient(),
+                    ]);
+
+                    return [] === $details ? $name : sprintf('%s - %s', $name, implode(' - ', $details));
+                },
+                'placeholder' => 'Sélectionnez un revendeur',
+                'query_builder' => static fn (UserRepository $userRepository) => $userRepository->createResellerQueryBuilder(),
             ])
         ;
     }

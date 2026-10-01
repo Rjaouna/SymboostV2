@@ -1,76 +1,79 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}Connexion | SYM Boost{% endblock %}
 
 {% block body %}
-<section class="py-5" style="background-color: #ffffff;">
-
-
-  <div class="container-fluid h-100 px-0">
-    <div class="row d-flex justify-content-center align-items-center h-100">
-    {% for message in app.flashes('success') %}
-    <div class="alert alert-success">
-        {{ message }}
-    </div>
-{% endfor %}
-      <div class="col col-xl-10">
-        <div class="card" style="border-radius: 1rem;">
-          <div class="row g-0">
-            <!-- Section image -->
-            <div class="col-md-6 col-lg-5 d-flex align-items-center justify-content-center">
-              <img src="{{ asset('/assets/img/logo-syma@4x.jpg') }}"
-                alt="login form" class="img-fluid py-4" style="max-width: 60%; border-radius: 1rem 0 0 1rem;" />
+    <div class="sb-login">
+        <section class="sb-login-brand" aria-labelledby="login-brand-title">
+            <div class="sb-login-brand-content">
+                <img class="sb-login-logo" src="{{ asset(brand_logo_path) }}" alt="SYM Boost">
+                <h1 id="login-brand-title">Pilotez votre activité télécom avec précision.</h1>
+                <p>Commandes, stocks, quotas, factures et opérations terrain réunis dans un espace professionnel sécurisé.</p>
             </div>
-            <!-- Section formulaire -->
-            <div class="col-md-6 col-lg-7 d-flex align-items-center">
-              <div class="card-body p-4 p-lg-5 text-black">
-                <form method="post" class="w-100">
-                  {% if error %}
-                      <div class="alert alert-danger rounded">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                  {% endif %}
+        </section>
 
-                  {% if app.user %}
-                      <div class="mb-3">
-                          Vous êtes connecté en tant que {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}">Déconnexion</a>
-                      </div>
-                  {% endif %}
+        <section class="sb-login-form-wrap" aria-labelledby="login-form-title">
+            <form method="post" class="sb-login-form">
+                <span class="sb-page-eyebrow">Accès sécurisé</span>
+                <h2 id="login-form-title">Connexion</h2>
+                <p class="sb-login-intro">Saisissez vos identifiants pour accéder à votre espace.</p>
 
-                 
+                {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
 
-                  <h5 class="fw-normal mb-3 pb-3" style="letter-spacing: 1px;">Identifiez-vous</h5>
+                {% if app.user %}
+                    <div class="alert alert-info" role="status">
+                        Vous êtes connecté avec {{ app.user.userIdentifier }}.
+                        <a href="{{ path('app_logout') }}">Changer de compte</a>
+                    </div>
+                {% endif %}
 
-                  <div data-mdb-input-init class="form-floating my-2">
-                    <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" placeholder="Entrez votre adresse email" autocomplete="email" required autofocus>
-                    <label class="form-label" for="inputEmail">Adresse email</label>
-                  </div>
+                <div class="mb-3">
+                    <label class="form-label" for="inputEmail">Adresse e-mail</label>
+                    <input type="email"
+                           value="{{ last_username }}"
+                           name="email"
+                           id="inputEmail"
+                           class="form-control"
+                           autocomplete="email"
+                           data-autofocus-desktop
+                           required>
+                </div>
 
-                  <div data-mdb-input-init class="form-floating my-2">
-                    <input type="password" name="password" id="inputPassword" class="form-control" placeholder="Entrez votre mot de passe" autocomplete="current-password" required>
-                    <label class="form-label" for="inputPassword">Mot de passe</label>
-                  </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+                        <label class="form-label" for="inputPassword">Mot de passe</label>
+                        <a class="small" href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a>
+                    </div>
+                    <input type="password"
+                           value="{{ login_password }}"
+                           name="password"
+                           id="inputPassword"
+                           class="form-control"
+                           autocomplete="current-password"
+                           required>
+                </div>
 
-                  <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-                  <div class="form-check mb-2 text-left">
-                    <input type="checkbox" class="form-check-input" id="customControlInline" name="remember_me">
-                    <label class="custom-control-label" for="customControlInline">{{ 'Se souvenir de moi'|trans }}</label>
-                  </div>
+                <div class="form-check mb-4">
+                    <input type="checkbox" class="form-check-input" id="rememberMe" name="remember_me">
+                    <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
+                </div>
 
-                  <div class="pt-1 mb-4">
-                    <button class="btn btn-dark  btn-block w-100" type="submit">S'identifier</button>
-                  </div>
+                <button class="btn btn-primary w-100" type="submit" data-loading-label="Connexion...">
+                    Se connecter
+                </button>
 
-                  <a class="small text-muted" href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a>
-                  <p class="mb-5 pb-lg-2" style="color: #393f81;">Vous n'avez pas encore de compte ? <a href="{{ path('app_register') }}" style="color: #393f81;">S'inscrire ici</a></p>
-                  <a href="#!" class="small text-muted">Conditions d'utilisation</a>
-                  <a href="#!" class="small text-muted">Politique de confidentialité</a>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+                <p class="text-center text-muted mt-4 mb-0">
+                    Nouveau sur SYM Boost ?
+                    <a href="{{ path('app_register') }}">Créer un compte</a>
+                </p>
+            </form>
+        </section>
     </div>
-  </div>
-</section>
 {% endblock %}

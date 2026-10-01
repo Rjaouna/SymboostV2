@@ -1,48 +1,69 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Configuration de l'entitée{% endblock %}
-
+{% block title %}Configuration de SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Gestion de types cartes SIM',
-        button_text: 'Aller à la page d\'accuei',
-        button_link: path('app_syma_business'),
-        button_style :'success'
-
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-sliders',
+        section_title: 'Configuration de SYM Boost',
+        section_description: 'Gérez l’identité visuelle et les informations de votre société.',
+        button_text: syma_business_configs is empty ? 'Créer la configuration' : null,
+        button_link: syma_business_configs is empty ? path('app_syma_business_config_new') : null,
+        button_style: 'primary',
+        button_icon_class: 'bi bi-plus-lg'
     } %}
-</div> 
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Nom Du Responsable</th>
-                <th>Email</th>
-                <th>Numéro De Téléphone</th>
-                <th>Numero De Fixe</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for syma_business_config in syma_business_configs %}
-            <tr>
-                <td>{{ syma_business_config.nomDuResponsable }}</td>
-                <td>{{ syma_business_config.email }}</td>
-                <td>{{ syma_business_config.numeroDeTelephone }}</td>
-                <td>{{ syma_business_config.numeroDeFixe }}</td>
-                <td>
-                    <a class="btn btn-success" href="{{ path('app_syma_business_config_show', {'id': syma_business_config.id}) }}">Détails</a>
-                    <a class="btn btn-danger" href="{{ path('app_syma_business_config_edit', {'id': syma_business_config.id}) }}">Modifier</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="13">Veuillez configurer une entitée</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    {% if syma_business_configs is empty %}
+        <section class="sb-empty-state" aria-labelledby="business-config-empty-title">
+            <i class="bi bi-building-gear" aria-hidden="true"></i>
+            <h2 id="business-config-empty-title">Configuration à compléter</h2>
+            <p>Ajoutez les informations de la société et son logo.</p>
+        </section>
+    {% else %}
+        <div class="table-responsive sb-table-shell">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Logo</th>
+                        <th scope="col">Société</th>
+                        <th scope="col">Responsable</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for config in syma_business_configs %}
+                        <tr>
+                            <td>
+                                <img class="sb-config-logo" src="{{ asset(symboost_logo_path()) }}" alt="Logo de {{ config.raisonSociale }}">
+                            </td>
+                            <td>
+                                <strong>{{ config.raisonSociale }}</strong>
+                                <div class="text-body-secondary small">SIRET {{ config.numeroSiret }}</div>
+                            </td>
+                            <td>{{ config.nomDuResponsable }}</td>
+                            <td>
+                                <a href="mailto:{{ config.email }}">{{ config.email }}</a>
+                                <div class="text-body-secondary small">{{ config.numeroDeTelephone }}</div>
+                            </td>
+                            <td>
+                                <div class="sb-row-actions justify-content-end" aria-label="Actions pour {{ config.raisonSociale }}">
+                                    <a class="btn btn-secondary btn-sm sb-row-action"
+                                       href="{{ path('app_syma_business_config_show', {id: config.id}) }}"
+                                       aria-label="Voir les détails">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn btn-primary btn-sm sb-row-action"
+                                       href="{{ path('app_syma_business_config_edit', {id: config.id}) }}"
+                                       aria-label="Modifier la configuration">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
 {% endblock %}

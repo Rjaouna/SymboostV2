@@ -11,15 +11,24 @@ use Doctrine\ORM\EntityManagerInterface;
 class InvoiceService
 {
 	private EntityManagerInterface $entityManager;
+	private InvoiceGenerationReadiness $generationReadiness;
 
-	public function __construct(EntityManagerInterface $entityManager)
+	public function __construct(
+		EntityManagerInterface $entityManager,
+		InvoiceGenerationReadiness $generationReadiness
+	)
 	{
 		$this->entityManager = $entityManager;
+		$this->generationReadiness = $generationReadiness;
 	}
 
 	// Générer la facture pour un utilisateur spécifique
-	public function generateInvoiceForUser(User $client)
+	public function generateInvoiceForUser(User $client): bool
 	{
+		if (!$this->generationReadiness->isReady()) {
+			return false;
+		}
+
 		// Récupérer tous les utilisateurs
 		$types = $this->entityManager->getRepository(SimType::class)->findAll();
 		$totalMontant = 0;
@@ -43,7 +52,7 @@ class InvoiceService
 
 		if (!$hasValue) {
 			// Si toutes les quantités sont nulles ou égales à zéro, on ne génère pas d'avoir
-			return;
+			return true;
 		}
 
 		// Créer la facture
@@ -90,11 +99,17 @@ class InvoiceService
 		// Sauvegarder la facture dans la base de données
 		$this->entityManager->persist($facture);
 		$this->entityManager->flush();
+
+		return true;
 	}
 
 	// Générer des factures pour tous les utilisateurs
-	public function generateInvoicesForAllUsers()
+	public function generateInvoicesForAllUsers(): bool
 	{
+		if (!$this->generationReadiness->isReady()) {
+			return false;
+		}
+
 		// Récupérer tous les utilisateurs
 		$users = $this->entityManager->getRepository(User::class)->findAll();
 
@@ -111,6 +126,8 @@ class InvoiceService
 		}
 		// Sauvegarder toutes les modifications en une seule transaction
 		$this->entityManager->flush();
+
+		return true;
 	}
 
 }

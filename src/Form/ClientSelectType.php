@@ -16,22 +16,26 @@ class ClientSelectType extends AbstractType
 		$builder
 			->add('client', EntityType::class, [
 				'class' => User::class,
-				'choice_label' => 'nomResponsable', // Ce qui sera affiché dans la liste déroulante
+				'choice_label' => static function (User $client): string {
+					$company = trim((string) $client->getNomSociete());
+					$responsible = trim((string) $client->getNomResponsable());
+					$name = $company !== '' ? $company : $responsible;
+					$details = array_filter([
+						$responsible !== '' && strcasecmp($responsible, $name) !== 0 ? $responsible : null,
+						$client->getCodeClient(),
+					]);
+
+					return $details === [] ? $name : sprintf('%s - %s', $name, implode(' - ', $details));
+				},
 				'placeholder' => 'Sélectionnez un client',
 				'label' => false,
-			'required' => true,
-			'query_builder' => function (UserRepository $userRepository) {
-				return $userRepository->createQueryBuilder('u')
-					->where('u.sim5Usage >= 0 AND u.sim10Usage >= 0 AND u.sim15Usage >= 0 AND u.sim20Usage >= 0');
-			}
-
+				'required' => true,
+				'query_builder' => static fn (UserRepository $userRepository) => $userRepository->createSelectableClientQueryBuilder(),
 			]);
 	}
 
 	public function configureOptions(OptionsResolver $resolver): void
 	{
-		$resolver->setDefaults([
-			// Pas besoin de mapper à une entité spécifique ici
-		]);
+		$resolver->setDefaults([]);
 	}
 }

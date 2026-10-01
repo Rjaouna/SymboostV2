@@ -3,7 +3,9 @@
 
 namespace App\Controller\InterfacesUsers;
 
+use App\Entity\User;
 use App\Form\ProfileType;
+use App\Service\GeocodingService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,16 +29,32 @@ class ProfileController extends AbstractController
 	}
 
 	#[Route('/profile/edit', name: 'app_profile_edit')]
-	public function edit(Request $request, EntityManagerInterface $entityManager): Response
+	public function edit(
+		Request $request,
+		EntityManagerInterface $entityManager,
+		GeocodingService $geocodingService
+	): Response
 	{
-		$user = $this->getUser(); // Récupérer l'utilisateur connecté
+		/** @var User $user */
+		$user = $this->getUser();
+		$previousAddress = $geocodingService->buildAddress($user);
 
 		// Créer le formulaire pour éditer l'utilisateur
 		$form = $this->createForm(ProfileType::class, $user);
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
-			// Enregistrer les modifications
+			$addressChanged = $previousAddress !== $geocodingService->buildAddress($user);
+
+			if ($addressChanged) {
+				$user->setLatitude(null);
+				$user->setLongitude(null);
+			}
+
+			if ($addressChanged || $user->getLatitude() === null || $user->getLongitude() === null) {
+				$geocodingService->updateCoordinates($user);
+			}
+
 			$entityManager->flush();
 
 

@@ -1,102 +1,88 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscription{% endblock %}
+{% block title %}Créer un compte | SYM Boost{% endblock %}
 
 {% block body %}
-<section class="py-5" style="background-color: #ffffff;">
-    <div class="container h-100">
-        <div class="row d-flex justify-content-center align-items-center h-100">
+    <div class="sb-login sb-register">
+        <section class="sb-login-brand" aria-labelledby="register-brand-title">
+            <div class="sb-login-brand-content">
+                <img class="sb-login-logo" src="{{ asset(brand_logo_path) }}" alt="SYM Boost">
+                <h1 id="register-brand-title">Pilotez votre activité télécom avec précision.</h1>
+                <p>Créez votre espace professionnel pour centraliser commandes, stocks, quotas et opérations terrain.</p>
+            </div>
+        </section>
+
+        <section class="sb-login-form-wrap sb-register-form-wrap" aria-labelledby="register-form-title">
+            <div class="sb-register-panel">
+                <span class="sb-page-eyebrow">Nouvel espace professionnel</span>
+                <h2 id="register-form-title">Créer un compte</h2>
+                <p class="sb-login-intro">Renseignez les informations du responsable et de l’entreprise.</p>
+
             {% for flash_error in app.flashes('verify_email_error') %}
                 <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
             {% endfor %}
-            <div class="col col-xl-10">
-                <div class="card" style="border-radius: 1rem;">
-                    <div class="row g-0">
-                        <!-- Section image -->
-                        <div class="col-md-6 col-lg-5 d-flex align-items-center justify-content-center">
-                            <img src="{{ asset('/assets/img/logo-syma@4x.jpg') }}"
-                                alt="register form" class="img-fluid py-4" style="max-width: 60%; border-radius: 1rem 0 0 1rem;" />
-                        </div>
-                        <!-- Section formulaire -->
-                        <div class="col-md-6 col-lg-7 d-flex align-items-center">
-                            <div class="card-body p-4 p-lg-5 text-black">
-                                <form method="post" class="w-100">
-                                    <h5 class="fw-normal mb-3 pb-3" style="letter-spacing: 1px;">Créer un compte</h5>
 
-                                    <h6>Informations du Gérant</h6>
-                                    <div data-mdb-input-init class="form-floating mb-3">
-                                        {{ form_widget(registrationForm.nomResponsable, {
-                                            'attr': {'class': 'form-control', 'placeholder': 'Nom du Responsable'}
-                                        }) }}
-                                        <label for="{{ registrationForm.nomResponsable.vars.id }}">Nom du Responsable</label>
-                                        {{ form_errors(registrationForm.nomResponsable) }}
-                                    </div>
-
-                                    <div data-mdb-input-init class="form-floating mb-3">
-                                        {{ form_widget(registrationForm.email, {
-                                            'attr': {'class': 'form-control', 'placeholder': 'Adresse E-mail'}
-                                        }) }}
-                                        <label for="{{ registrationForm.email.vars.id }}">Adresse E-mail</label>
-                                        {{ form_errors(registrationForm.email) }}
-                                    </div>
-
-                                    <div data-mdb-input-init class="form-floating mb-3">
-                                        {{ form_widget(registrationForm.telephoneMobile, {
-                                            'attr': {'class': 'form-control', 'placeholder': 'Téléphone Mobile'}
-                                        }) }}
-                                        <label for="{{ registrationForm.telephoneMobile.vars.id }}">Téléphone Mobile</label>
-                                        {{ form_errors(registrationForm.telephoneMobile) }}
-                                    </div>
-
-                                    <div data-mdb-input-init class="form-floating mb-3">
-                                        {{ form_widget(registrationForm.adresse, {
-                                            'attr': {'class': 'form-control', 'placeholder': 'Adresse Postale'}
-                                        }) }}
-                                        <label for="{{ registrationForm.adresse.vars.id }}">Adresse Postale</label>
-                                        {{ form_errors(registrationForm.adresse) }}
-                                    </div>
-
-                                    <h6>Informations de l'Entreprise</h6>
-                                    <div data-mdb-input-init class="form-floating mb-3">
-                                        {{ form_widget(registrationForm.nomSociete, {
-                                            'attr': {'class': 'form-control', 'placeholder': 'Raison Sociale'}
-                                        }) }}
-                                        <label for="{{ registrationForm.nomSociete.vars.id }}">Raison Sociale</label>
-                                        {{ form_errors(registrationForm.nomSociete) }}
-                                    </div>
-
-                                    <div data-mdb-input-init class="form-floating mb-3">
-                                        {{ form_widget(registrationForm.numeroSiret, {
-                                            'attr': {'class': 'form-control', 'placeholder': 'N° SIRET'}
-                                        }) }}
-                                        <label for="{{ registrationForm.numeroSiret.vars.id }}">N° SIRET</label>
-                                        {{ form_errors(registrationForm.numeroSiret) }}
-                                    </div>
-
-                                    <div data-mdb-input-init class="form-floating mb-3">
-                                        {{ form_widget(registrationForm.plainPassword, {
-                                            'attr': {'class': 'form-control', 'placeholder': 'Mot de Passe'}
-                                        }) }}
-                                        <label for="{{ registrationForm.plainPassword.vars.id }}">Mot de Passe</label>
-                                        {{ form_errors(registrationForm.plainPassword) }}
-                                    </div>
-
-                                    <div class="form-check mb-3 ps-0">
-                                        {{ form_widget(registrationForm.agreeTerms) }}
-                                    </div>
-
-                                    <button type="submit" class="btn btn-dark btn-block w-100">S'inscrire</button>
-
-                                    {{ form_end(registrationForm) }}
-
-                                    <p class="mb-5 pb-lg-2 mt-3 ">Vous avez déjà un compte ? <a href="{{ path('app_login') }}" style="color: #393f81;">S'identifier</a></p>
-                                </form>
+                {{ form_start(registrationForm, {'attr': {'class': 'sb-register-form'}}) }}
+                    <fieldset class="sb-register-section">
+                        <legend>Informations du responsable</legend>
+                        <div class="sb-register-grid">
+                            {{ form_row(registrationForm.nomResponsable, {
+                                'row_attr': {'class': 'mb-0'},
+                                'attr': {'autocomplete': 'name'}
+                            }) }}
+                            {{ form_row(registrationForm.email, {
+                                'row_attr': {'class': 'mb-0'},
+                                'attr': {'autocomplete': 'email'}
+                            }) }}
+                            {{ form_row(registrationForm.telephoneMobile, {
+                                'row_attr': {'class': 'mb-0'},
+                                'attr': {'autocomplete': 'tel'}
+                            }) }}
+                            <div class="sb-register-span-2">
+                                {{ form_row(registrationForm.adresse, {
+                                    'row_attr': {'class': 'mb-0'},
+                                    'attr': {'autocomplete': 'street-address'}
+                                }) }}
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </fieldset>
+
+                    <fieldset class="sb-register-section">
+                        <legend>Informations de l’entreprise</legend>
+                        <div class="sb-register-grid">
+                            {{ form_row(registrationForm.nomSociete, {
+                                'row_attr': {'class': 'mb-0'},
+                                'attr': {'autocomplete': 'organization'}
+                            }) }}
+                            {{ form_row(registrationForm.numeroSiret, {
+                                'row_attr': {'class': 'mb-0'},
+                                'attr': {'inputmode': 'numeric'}
+                            }) }}
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="sb-register-section">
+                        <legend>Sécurité du compte</legend>
+                        {{ form_row(registrationForm.plainPassword, {
+                            'row_attr': {'class': 'mb-0'},
+                            'attr': {'autocomplete': 'new-password'}
+                        }) }}
+                    </fieldset>
+
+                    {{ form_row(registrationForm.agreeTerms, {
+                        'row_attr': {'class': 'form-check sb-register-consent mb-0'}
+                    }) }}
+
+                    <button type="submit" class="btn btn-primary w-100" data-loading-label="Création du compte...">
+                        Créer mon compte
+                    </button>
+                {{ form_end(registrationForm) }}
+
+                <p class="text-center text-muted mt-4 mb-0">
+                    Vous avez déjà un compte ?
+                    <a href="{{ path('app_login') }}">Se connecter</a>
+                </p>
             </div>
-        </div>
+        </section>
     </div>
-</section>
 {% endblock %}

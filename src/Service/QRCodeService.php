@@ -37,7 +37,7 @@ class QRCodeService
 			->data($url)
 			->encoding(new Encoding('UTF-8'))
 			->errorCorrectionLevel(new ErrorCorrectionLevelHigh())
-			->size(300) // Taille en pixels
+			->size(200) // Taille en pixels
 			->margin(10) // Marge en pixels
 			->roundBlockSizeMode(new RoundBlockSizeModeMargin())
 			->backgroundColor(new Color(255, 255, 255)) // Couleur de fond blanche

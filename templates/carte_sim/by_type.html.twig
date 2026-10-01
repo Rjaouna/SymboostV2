@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ sim_type.nom }}{% endblock %}
+
+{% block body %}
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-sim',
+        section_title: sim_type.nom,
+        section_description: 'Cartes SIM enregistrées pour le code ' ~ sim_type.code ~ '.',
+        button_text: 'Retour aux stocks',
+        button_link: path('app_carte_sim_types_block_index'),
+        button_style: 'secondary',
+        button_icon_class: 'bi bi-arrow-left'
+    } %}
+
+    {% if hasMissingSerialNumbers %}
+        <div class="alert alert-warning">
+            Une mise à jour de la base Pro est en attente.
+            <a class="alert-link" href="{{ path('migrate_sim_cards') }}">Synchroniser les stocks</a>
+        </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table id="myDataTable" class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Numéro de série</th>
+                    <th>Chapelet</th>
+                    <th>Prix</th>
+                    <th>Réservée</th>
+                    <th>Canal de vente</th>
+                    <th>Vendeur</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for carte_sim in carte_sims %}
+                    <tr>
+                        <td class="font-monospace">{{ carte_sim.serialNumber }}</td>
+                        <td>{{ carte_sim.chapelet ? carte_sim.chapelet.codeChapelet : 'Non renseigné' }}</td>
+                        <td>{{ carte_sim.type.prix|number_format(2, ',', ' ') }} €</td>
+                        <td>{{ carte_sim.reserved ? 'Oui' : 'Non' }}</td>
+                        <td>{{ carte_sim.canalVente|default('Non renseigné') }}</td>
+                        <td>{{ carte_sim.soldBy|default('Non renseigné') }}</td>
+                        <td class="text-end">
+                            <a class="btn btn-secondary btn-sm" href="{{ path('app_carte_sim_show', {id: carte_sim.id}) }}">
+                                Détails
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">
+                            {% include 'partials/empty_state.html.twig' with {
+                                title: 'Aucune carte SIM',
+                                description: 'Aucune carte n’est enregistrée pour ce type.'
+                            } %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

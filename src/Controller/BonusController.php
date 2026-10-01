@@ -72,7 +72,7 @@ final class BonusController extends AbstractController
 
                 // Création de l'e-mail
                 $email = (new Email())
-                    ->from('contact@cartemenu.fr')
+                    ->from('service@sym-boost.com')
                     ->to($user->getEmail())
                     ->subject('Bonus info')
                 ->html($emailContent);

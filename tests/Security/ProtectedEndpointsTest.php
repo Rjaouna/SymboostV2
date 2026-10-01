@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Tests\Security;
+
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Routing\RouterInterface;
+
+class ProtectedEndpointsTest extends WebTestCase
+{
+    public function testLoginPageDoesNotRequireTheLegacyCommercialSession(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/login');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#login-form-title', 'Connexion');
+        self::assertSelectorExists('img.sb-login-logo[src]');
+        self::assertSame('/login', $client->getRequest()->getPathInfo());
+    }
+
+    /**
+     * @dataProvider protectedEndpointProvider
+     */
+    public function testSensitiveEndpointsRequireAuthentication(string $method, string $path): void
+    {
+        $client = static::createClient();
+        $client->request($method, $path);
+
+        self::assertTrue(
+            in_array($client->getResponse()->getStatusCode(), [302, 401, 403], true),
+            sprintf(
+                'Expected %s %s to require authentication or authorization, got HTTP %d.',
+                $method,
+                $path,
+                $client->getResponse()->getStatusCode()
+            )
+        );
+    }
+
+    public function testCommandStatisticsRouteIsNotCapturedByClientRoute(): void
+    {
+        static::createClient();
+        $router = static::getContainer()->get(RouterInterface::class);
+
+        self::assertSame(
+            'api_commandes_statistics',
+            $router->match('/api/commandes/statistiques')['_route']
+        );
+    }
+
+    public function testSimTypeAndNumericCardRoutesAreDistinct(): void
+    {
+        static::createClient();
+        $router = static::getContainer()->get(RouterInterface::class);
+
+        self::assertSame(
+            'app_carte_sim_by_type',
+            $router->match('/carte/sim/type/sim20')['_route']
+        );
+        self::assertSame(
+            'app_carte_sim_show',
+            $router->match('/carte/sim/123')['_route']
+        );
+    }
+
+    public function testLegacyTypeNameUsesTheCompatibilityRoute(): void
+    {
+        static::createClient();
+        $router = static::getContainer()->get(RouterInterface::class);
+
+        self::assertSame(
+            'app_carte_sim_legacy_type',
+            $router->match('/carte/sim/im20')['_route']
+        );
+    }
+
+    public static function protectedEndpointProvider(): iterable
+    {
+        yield 'users list api' => ['GET', '/api/users'];
+        yield 'orders api' => ['GET', '/api/commande'];
+        yield 'client orders api' => ['GET', '/api/commandes/CLIENT001'];
+        yield 'biper api' => ['POST', '/api/biper/CLIENT001'];
+        yield 'database reset' => ['DELETE', '/reset-database/SECRET123'];
+        yield 'command statistics api' => ['GET', '/api/commandes/statistiques'];
+        yield 'admin password reset' => ['POST', '/app/utilisateurs/3/reset-password'];
+        yield 'SIM type catalog import' => ['POST', '/syma/business/config/1/sim-types/import'];
+    }
+}

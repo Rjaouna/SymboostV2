@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use phpDocumentor\Reflection\Types\Null_;
 use App\Repository\EmailSettingsRepository;
 use App\Repository\QuotaRepository;
+use App\Service\GeocodingService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,7 +31,15 @@ class RegistrationController extends AbstractController
     }
 
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager, EmailSettingsRepository $emailSettingsRepository, QuotaRepository $quota): Response
+    public function register(
+        Request $request,
+        UserPasswordHasherInterface $userPasswordHasher,
+        Security $security,
+        EntityManagerInterface $entityManager,
+        EmailSettingsRepository $emailSettingsRepository,
+        QuotaRepository $quota,
+        GeocodingService $geocodingService
+    ): Response
     {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_syma_business');
@@ -61,6 +70,7 @@ class RegistrationController extends AbstractController
                 $this->addFlash('error', 'Le quota demandé n\'existe pas.');
             }
             $user->setRoles(['ROLE_USER']);
+            $geocodingService->updateCoordinates($user);
             $entityManager->persist($user);
             $entityManager->flush();
 
@@ -69,7 +79,7 @@ class RegistrationController extends AbstractController
                 'app_verify_email',
                 $user,
                 (new TemplatedEmail())
-                    ->from(new Address('contact@cartemenu.fr', 'Sym boost'))
+                    ->from(new Address('service@sym-boost.com', 'Sym boost'))
                     ->to((string) $user->getEmail())
                     ->subject('Please Confirm your Email')
                     ->htmlTemplate('registration/confirmation_email.html.twig')

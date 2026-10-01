@@ -8,12 +8,14 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Serializer\SerializerInterface;
 use App\Repository\CommandeRepository;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CommandInformationController extends AbstractController
 {
 	public function __construct(private SerializerInterface $serializer) {}
 
 	#[Route('/api/commande', name: 'api_commandes_information', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
 	public function getCommandes(CommandeRepository $commandeRepository): JsonResponse
 	{
 		// Récupérer toutes les commandes avec leur statut et code client

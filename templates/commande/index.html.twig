@@ -40,7 +40,7 @@
                 <td>{{ commande.total|number_format(2, ',', ' ') }} €</td>
                 <td>{{ commande.createdAt ? commande.createdAt|date('Y-m-d H:i:s') : '' }}</td>
                 <td>
-                    <a  class="btn btn-success" href="{{ path('lignes_commande_show', {'numeroCommande': commande.numero}) }}"><i class="bi bi-three-dots"></i></a>
+                    <a class="btn btn-secondary" href="{{ path('lignes_commande_show', {'numeroCommande': commande.numero}) }}"><i class="bi bi-three-dots"></i></a>
 
                 </td>
                 <td>

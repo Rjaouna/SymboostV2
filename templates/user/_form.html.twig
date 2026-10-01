@@ -1,181 +1,42 @@
+{{ form_start(form, {attr: {class: 'needs-validation', novalidate: 'novalidate'}}) }}
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <section class="sb-form-section" aria-labelledby="user-personal-form-title">
+                <h2 class="sb-form-section-title" id="user-personal-form-title">Informations personnelles</h2>
 
-        {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
-            <div class="row">
-                <div class="col-md-6">
-                    <!-- Section pour les Informations Personnelles -->
-                    <div class="card bg-light mb-3">
-                        <div class="card-header bg-secondary text-white">
-                            Informations Personnelles
-                        </div>
-                        <div class="card-body">
-                            {% if is_granted('ROLE_ADMIN') %}
-                                <!-- Champ Code Client -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.codeClient, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Code Client'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.codeClient.vars.id }}">Code Client</label>
-                                    {{ form_errors(form.codeClient) }}
-                                </div>
-                                
-                                <!-- Champ Roles -->
-                                <div class="mb-4">
-                                    <label class="form-label d-block">Rôles</label>
-                                    {{ form_widget(form.roles) }}
-                                    {{ form_errors(form.roles) }}
-                                </div>
-                            {% endif %}
-                            
-                            <!-- Champ Nom Responsable -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.nomResponsable, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Nom du Responsable'
-                                    }
-                                }) }}
-                                <label for="{{ form.nomResponsable.vars.id }}">Nom du Responsable</label>
-                                {{ form_errors(form.nomResponsable) }}
-                            </div>
+                {% if is_granted('ROLE_ADMIN') and form.codeClient is defined %}
+                    {{ form_row(form.codeClient, {label: 'Code client', row_attr: {class: 'mb-3'}}) }}
+                {% endif %}
+                {{ form_row(form.nomResponsable, {label: 'Nom du responsable', row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.email, {label: 'Adresse e-mail', row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.telephoneMobile, {label: 'Téléphone mobile', row_attr: {class: 'mb-0'}}) }}
+            </section>
+        </div>
 
-                            <!-- Champ Email -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.email, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Adresse e-mail'
-                                    }
-                                }) }}
-                                <label for="{{ form.email.vars.id }}">Adresse e-mail</label>
-                                {{ form_errors(form.email) }}
-                            </div>
+        <div class="col-12 col-lg-6">
+            <section class="sb-form-section" aria-labelledby="user-company-form-title">
+                <h2 class="sb-form-section-title" id="user-company-form-title">Société et implantation</h2>
 
-                            <!-- Champ Téléphone Mobile -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.telephoneMobile, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Numéro de Téléphone Mobile'
-                                    }
-                                }) }}
-                                <label for="{{ form.telephoneMobile.vars.id }}">Numéro de Téléphone Mobile</label>
-                                {{ form_errors(form.telephoneMobile) }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                {{ form_row(form.nomSociete, {label: 'Raison sociale', row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.numeroSiret, {label: 'Numéro SIRET', row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.adresse, {label: 'Adresse postale', row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.codeZone, {label: 'Zone géographique', row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.pays, {label: 'Pays', row_attr: {class: 'mb-0'}}) }}
+            </section>
+        </div>
 
-                <div class="col-md-6">
-                    <!-- Section pour les Informations de la Société -->
-                    <div class="card bg-light mb-3">
-                        <div class="card-header bg-secondary text-white">
-                            Informations Société
-                        </div>
-                        <div class="card-body">
-                            <!-- Champ Nom Société -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.nomSociete, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Nom de la Société'
-                                    }
-                                }) }}
-                                <label for="{{ form.nomSociete.vars.id }}">Nom de la Société</label>
-                                {{ form_errors(form.nomSociete) }}
-                            </div>
+        <div class="col-12">
+            <section class="sb-form-section" aria-labelledby="user-quota-form-title">
+                <h2 class="sb-form-section-title" id="user-quota-form-title">Paramètres commerciaux</h2>
+                {{ form_row(form.quotas, {label: 'Quota attribué', row_attr: {class: 'mb-0'}}) }}
+            </section>
+        </div>
+    </div>
 
-                            <!-- Champ Numéro SIRET -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.numeroSiret, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Numéro SIRET'
-                                    }
-                                }) }}
-                                <label for="{{ form.numeroSiret.vars.id }}">Numéro SIRET</label>
-                                {{ form_errors(form.numeroSiret) }}
-                            </div>
-
-                            <!-- Champ Adresse -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.adresse, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Adresse'
-                                    }
-                                }) }}
-                                <label for="{{ form.adresse.vars.id }}">Adresse</label>
-                                {{ form_errors(form.adresse) }}
-                            </div>
-
-                            <!-- Champ Zone -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.codeZone, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Adresse'
-                                    }
-                                }) }}
-                                <label for="{{ form.codeZone.vars.id }}">Zone</label>
-                                {{ form_errors(form.codeZone) }}
-                            </div>
-
-                            <!-- Champ Pays -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.pays, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Pays'
-                                    }
-                                }) }}
-                                <label for="{{ form.pays.vars.id }}">Pays</label>
-                                {{ form_errors(form.pays) }}
-                            </div>
-
-                            
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section pour les Quotas -->
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card bg-light shadow-sm">
-                        <div class="card-header bg-secondary text-white">
-                            Quotas
-                        </div>
-                        <div class="card-body">
-                            <!-- Champ Quotas -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.quotas, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Quotas'
-                                    }
-                                }) }}
-                                <label for="{{ form.quotas.vars.id }}">Quotas</label>
-                                {{ form_errors(form.quotas) }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section pour les Boutons -->
-            <div class="d-flex justify-content-between">
-                <a href="{{ path('app_user_index') }}" class="btn btn-danger">
-                    <i class="bi bi-arrow-left-circle me-1"></i> Annuler
-                </a>
-
-                <div>
-                    <button type="submit" class="btn btn-success">
-                        {{ button_label|default('Ajouter') }}
-                    </button>
-                </div>
-            </div>
-        {{ form_end(form) }}
-
+    <div class="sb-form-actions">
+        <a href="{{ cancel_path|default(path('app_user_index')) }}" class="btn btn-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement...">
+            <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+{{ form_end(form) }}

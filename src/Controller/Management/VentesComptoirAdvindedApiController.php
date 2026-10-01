@@ -2,34 +2,35 @@
 
 namespace App\Controller\Management;
 
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Email;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-
 use App\Entity\User;
 use App\Entity\Usage;
+use App\Repository\TourneeRepository;
+
 use App\Entity\CarteSim;
 use App\Entity\Commande;
-use App\Entity\LignesCommande;
 use App\Entity\Limitation;
+use Psr\Log\LoggerInterface;
+use App\Entity\LignesCommande;
+use Symfony\Component\Mime\Email;
 use App\Repository\UserRepository;
 use App\Repository\UsageRepository;
+use App\Repository\SimTypeRepository;
 use App\Form\ClientSelectAdvincedType;
 use App\Repository\CarteSimRepository;
 use App\Repository\ChapeletRepository;
 use App\Repository\CommandeRepository;
-use App\Repository\LignesCommandeRepository;
 use App\Repository\LimitationRepository;
-use App\Repository\SimTypeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use App\Repository\LignesCommandeRepository;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 #[IsGranted('ROLE_COMMERCIAL')]
 class VentesComptoirAdvindedApiController extends AbstractController
@@ -107,10 +108,12 @@ class VentesComptoirAdvindedApiController extends AbstractController
 		UsageRepository $usageRepository,
 		LimitationRepository $limitationRepository,
 		MailerInterface $mailer,
-		LoggerInterface $logger
+		LoggerInterface $logger,
+		TourneeRepository $tourneeRepository
 	): JsonResponse {
 		$data = json_decode($request->getContent(), true);
 		$chapeletCode = $data['chapeletCode'] ?? null;
+		
 
 		if (!$chapeletCode) {
 			return $this->json(['error' => 'Le code chapelet est requis.'], 400);
@@ -135,6 +138,11 @@ class VentesComptoirAdvindedApiController extends AbstractController
 			return $this->json(['error' => 'Client introuvable.'], 404);
 		}
 
+		$tournee = $tourneeRepository->findOneBy([]);
+		if (!$tournee) {
+			return $this->json(['error' => 'Aucune tournée associée au client.'], 404);
+		}
+
 		// Récupérer les cartes SIM associées au chapelet
 		$cartesSim = $carteSimRepo->findBy([
 			'chapelet' => $chapelet,
@@ -157,20 +165,40 @@ class VentesComptoirAdvindedApiController extends AbstractController
 			if ($usage && $usage->getConsomation() >= ($chapelet->getTypeCartes()->getQuotaSimOffertes()) * 5) {
 				return $this->json(['error' => 'Vous avez atteint le quota autorisé de ' . $chapelet->getTypeCartes()->getQuotaSimOffertes() . ' chapelets gratuits.'], 400);
 			}
+				$client->setDelivered(true); // Assurez-vous que l'entité User a cette propriété et méthode
+				$client->setTournee(Null);
 			if ($usage && $usage->getConsomation() == ((($chapelet->getTypeCartes()->getQuotaSimOffertes()) - 1)) * 5) {
 				$client->setLastVisite(new \DateTimeImmutable());
 				// Persister les modifications de l'entité User
+				
 				$entityManager->persist($client);
+				$entityManager->flush();
+
+
+				// Vérifiez si tous les clients sont livrés
+				$allDelivered = true;
+				foreach ($tournee->getClients() as $c) {
+					if (!$c->isDelivered()) { // Assurez-vous que l'entité User a cette méthode
+						$allDelivered = false;
+						break;
+					}
+				}
+
+				if ($allDelivered) {
+					$tournee->setCompleted(true);
+					$entityManager->persist($tournee);
+				}
+
 				$entityManager->flush();
 				// Récupérer les informations supplémentaires
 				$dateLivraison = (new \DateTimeImmutable())->format('d/m/Y'); // Date actuelle
-				$nomClient = $client->getNomResponsable(); // Assurez-vous que la méthode getNom() existe
+				$nomClient = $client->getNomSociete(); // Assurez-vous que la méthode getNom() existe
 				$nomCommercial = ($this->getUser()->getNomResponsable()); // Nom du commercial
 				$nombreCartesLivrees = ($chapelet->getTypeCartes()->getQuotaSimOffertes()); // Nombre de cartes livrées
-
+				
 				// Composer l'email
 				$email = (new Email())
-					->from('contact@cartemenu.fr') // Remplacez par l'adresse de l'expéditeur
+					->from('service@sym-boost.com') // Remplacez par l'adresse de l'expéditeur
 					->to('promobile59810@gmail.com') // Remplacez par l'adresse du destinataire
 					->subject('Quota de Chapelets Atteint')
 					->text(sprintf(

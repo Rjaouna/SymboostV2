@@ -1,0 +1,157 @@
+{% set current_route = app.request.attributes.get('_route') %}
+
+<a class="sb-nav-link {{ current_route == 'app_syma_business' ? 'is-active' : '' }}"
+   href="{{ path('app_syma_business') }}"
+   {% if current_route == 'app_syma_business' %}aria-current="page"{% endif %}>
+    <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+    <span>Vue d'ensemble</span>
+</a>
+
+{% if is_granted('ROLE_ADMIN') %}
+    {% set operations_routes = [
+        'app_commande_index',
+        'users_with_orders',
+        'select_client',
+        'select_advinced_client',
+        'app_facture_list'
+    ] %}
+    {% set stock_routes = [
+        'app_carte_sim_types_block_index',
+        'app_pending_sim_cards_index',
+        'app_sim_type_index',
+        'scan_chapelet',
+        'management_import_carte_sim'
+    ] %}
+    {% set network_routes = [
+        'app_user_index',
+        'app_user_revendeurs',
+        'app_user_commerciaux',
+        'app_user_new_commercial',
+        'zone_index',
+        'tournee_index',
+        'geocoding_update_coordinates'
+    ] %}
+    {% set settings_routes = [
+        'app_bonus_index',
+        'app_quota_index',
+        'app_limitation_index',
+        'app_banner_index',
+        'app_syma_business_config_index',
+        'reset_consommation'
+    ] %}
+
+    <div class="sb-nav-label">Activité</div>
+    <details class="sb-nav-group {{ current_route in operations_routes ? 'is-active' : '' }}" {% if current_route in operations_routes %}open{% endif %}>
+        <summary>
+            <i class="bi bi-bag-check" aria-hidden="true"></i>
+            <span>Opérations</span>
+            <i class="bi bi-chevron-down sb-nav-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="sb-nav-submenu">
+            <a class="sb-nav-link {{ current_route == 'app_commande_index' ? 'is-active' : '' }}" href="{{ path('app_commande_index') }}">Commandes</a>
+            <a class="sb-nav-link {{ current_route == 'users_with_orders' ? 'is-active' : '' }}" href="{{ path('users_with_orders') }}">Valider une commande</a>
+            <a class="sb-nav-link {{ current_route == 'select_client' ? 'is-active' : '' }}" href="{{ path('select_client') }}">Vente comptoir</a>
+            <a class="sb-nav-link {{ current_route == 'select_advinced_client' ? 'is-active' : '' }}" href="{{ path('select_advinced_client') }}">Vente terrain</a>
+            <a class="sb-nav-link {{ current_route == 'app_facture_list' ? 'is-active' : '' }}" href="{{ path('app_facture_list') }}">Factures</a>
+        </div>
+    </details>
+
+    <details class="sb-nav-group {{ current_route in stock_routes ? 'is-active' : '' }}" {% if current_route in stock_routes %}open{% endif %}>
+        <summary>
+            <i class="bi bi-sim" aria-hidden="true"></i>
+            <span>Stock SIM</span>
+            <i class="bi bi-chevron-down sb-nav-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="sb-nav-submenu">
+            <a class="sb-nav-link {{ current_route == 'app_carte_sim_types_block_index' ? 'is-active' : '' }}" href="{{ path('app_carte_sim_types_block_index') }}">Base de production</a>
+            <a class="sb-nav-link {{ current_route == 'app_pending_sim_cards_index' ? 'is-active' : '' }}" href="{{ path('app_pending_sim_cards_index') }}">Préproduction</a>
+            <a class="sb-nav-link {{ current_route == 'app_sim_type_index' ? 'is-active' : '' }}" href="{{ path('app_sim_type_index') }}">Types de cartes</a>
+            <a class="sb-nav-link {{ current_route == 'scan_chapelet' ? 'is-active' : '' }}" href="{{ path('scan_chapelet') }}">Alimenter le stock</a>
+            <a class="sb-nav-link {{ current_route == 'management_import_carte_sim' ? 'is-active' : '' }}" href="{{ path('management_import_carte_sim') }}">Import CSV</a>
+        </div>
+    </details>
+
+    <div class="sb-nav-label">Réseau</div>
+    <details class="sb-nav-group {{ current_route in network_routes ? 'is-active' : '' }}" {% if current_route in network_routes %}open{% endif %}>
+        <summary>
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <span>Utilisateurs</span>
+            <i class="bi bi-chevron-down sb-nav-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="sb-nav-submenu">
+            <a class="sb-nav-link {{ current_route == 'app_user_revendeurs' ? 'is-active' : '' }}" href="{{ path('app_user_revendeurs') }}">Revendeurs</a>
+            <a class="sb-nav-link {{ current_route == 'app_user_commerciaux' ? 'is-active' : '' }}" href="{{ path('app_user_commerciaux') }}">Commerciaux</a>
+            <a class="sb-nav-link {{ current_route == 'app_user_index' ? 'is-active' : '' }}" href="{{ path('app_user_index') }}">Administrateurs</a>
+            <a class="sb-nav-link {{ current_route == 'app_user_new_commercial' ? 'is-active' : '' }}" href="{{ path('app_user_new_commercial') }}">Ajouter un utilisateur</a>
+        </div>
+    </details>
+
+    <details class="sb-nav-group {{ current_route in ['zone_index', 'tournee_index', 'geocoding_update_coordinates'] ? 'is-active' : '' }}" {% if current_route in ['zone_index', 'tournee_index', 'geocoding_update_coordinates'] %}open{% endif %}>
+        <summary>
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            <span>Territoires</span>
+            <i class="bi bi-chevron-down sb-nav-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="sb-nav-submenu">
+            <a class="sb-nav-link {{ current_route == 'zone_index' ? 'is-active' : '' }}" href="{{ path('zone_index') }}">Zones</a>
+            <a class="sb-nav-link {{ current_route == 'tournee_index' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}">Tournées</a>
+            <a class="sb-nav-link {{ current_route == 'geocoding_update_coordinates' ? 'is-active' : '' }}" href="{{ path('geocoding_update_coordinates') }}">Géolocalisation</a>
+        </div>
+    </details>
+
+    <div class="sb-nav-label">Pilotage</div>
+    <details class="sb-nav-group {{ current_route in settings_routes ? 'is-active' : '' }}" {% if current_route in settings_routes %}open{% endif %}>
+        <summary>
+            <i class="bi bi-sliders" aria-hidden="true"></i>
+            <span>Configuration</span>
+            <i class="bi bi-chevron-down sb-nav-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="sb-nav-submenu">
+            <a class="sb-nav-link {{ current_route == 'app_quota_index' ? 'is-active' : '' }}" href="{{ path('app_quota_index') }}">Quotas</a>
+            <a class="sb-nav-link {{ current_route == 'app_bonus_index' ? 'is-active' : '' }}" href="{{ path('app_bonus_index') }}">Bonus</a>
+            <a class="sb-nav-link {{ current_route == 'app_limitation_index' ? 'is-active' : '' }}" href="{{ path('app_limitation_index') }}">Limitations</a>
+            <a class="sb-nav-link {{ current_route == 'app_banner_index' ? 'is-active' : '' }}" href="{{ path('app_banner_index') }}">Bannières</a>
+            <a class="sb-nav-link {{ current_route == 'app_syma_business_config_index' ? 'is-active' : '' }}" href="{{ path('app_syma_business_config_index') }}">Agent SYM Boost</a>
+            <a class="sb-nav-link {{ current_route == 'reset_consommation' ? 'is-active' : '' }}" href="{{ path('reset_consommation') }}">Usage mensuel</a>
+            <a class="sb-nav-link" href="#" data-bs-toggle="modal" data-bs-target="#confirmModal">Réinitialisation globale</a>
+        </div>
+    </details>
+{% elseif is_granted('ROLE_COMMERCIAL') %}
+    <div class="sb-nav-label">Terrain</div>
+    <a class="sb-nav-link {{ current_route == 'tournee_index' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}" {% if current_route == 'tournee_index' %}aria-current="page"{% endif %}>
+        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+        <span>Mes tournées</span>
+    </a>
+{% elseif is_granted('ROLE_USER') %}
+    <div class="sb-nav-label">Commandes</div>
+    <a class="sb-nav-link {{ current_route == 'user_app_commande_new' ? 'is-active' : '' }}" href="{{ path('user_app_commande_new') }}">
+        <i class="bi bi-plus-square" aria-hidden="true"></i>
+        <span>Nouvelle commande</span>
+    </a>
+    <a class="sb-nav-link {{ current_route in ['user_app_commande_attente', 'user_app_commande_encours'] ? 'is-active' : '' }}" href="{{ path('user_app_commande_attente') }}">
+        <i class="bi bi-clock-history" aria-hidden="true"></i>
+        <span>Suivi des commandes</span>
+    </a>
+    <a class="sb-nav-link {{ current_route == 'user_app_commande_index' ? 'is-active' : '' }}" href="{{ path('user_app_commande_index') }}">
+        <i class="bi bi-card-list" aria-hidden="true"></i>
+        <span>Historique</span>
+    </a>
+
+    <div class="sb-nav-label">Mon activité</div>
+    <a class="sb-nav-link {{ current_route == 'cartesim_purchased' ? 'is-active' : '' }}" href="{{ path('cartesim_purchased') }}">
+        <i class="bi bi-sim" aria-hidden="true"></i>
+        <span>Mes cartes SIM</span>
+    </a>
+    <a class="sb-nav-link {{ current_route == 'app_user_Bonus_Controller' ? 'is-active' : '' }}" href="{{ path('app_user_Bonus_Controller') }}">
+        <i class="bi bi-gift" aria-hidden="true"></i>
+        <span>Mes bonus</span>
+    </a>
+    <a class="sb-nav-link {{ current_route == 'app_facture_client' ? 'is-active' : '' }}" href="{{ path('app_facture_client') }}">
+        <i class="bi bi-receipt" aria-hidden="true"></i>
+        <span>Mes factures</span>
+    </a>
+    <a class="sb-nav-link {{ current_route in ['app_profile', 'app_profile_edit'] ? 'is-active' : '' }}" href="{{ path('app_profile') }}">
+        <i class="bi bi-person" aria-hidden="true"></i>
+        <span>Mon profil</span>
+    </a>
+{% endif %}

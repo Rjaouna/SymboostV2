@@ -28,12 +28,6 @@ class TourneeController extends AbstractController
 	public function index(TourneeRepository $tourneeRepository, CommercialRepository $commercialRepository): Response
 	{
 		$user = $this->getUser();
-		$commercial = $commercialRepository->findBy(['email' => $user->getEmail()]);
-		if ($commercial) {
-			$userActive = $commercial[0]->getId();
-		}
-
-
 		$tournees = [];
 
 		if ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN')) {
@@ -41,7 +35,10 @@ class TourneeController extends AbstractController
 			$tournees = $tourneeRepository->findAll();
 		} elseif ($this->isGranted('ROLE_COMMERCIAL')) {
 			// Commerciaux voient uniquement leurs tournées
-			$tournees = $tourneeRepository->findBy(['commercial' => $userActive]);
+			$commercial = $commercialRepository->findOneBy(['email' => $user->getUserIdentifier()]);
+			if ($commercial) {
+				$tournees = $tourneeRepository->findBy(['commercial' => $commercial]);
+			}
 		} else {
 			// Autres rôles ou non authentifié : liste vide ou redirection
 			$tournees = [];
@@ -98,6 +95,8 @@ class TourneeController extends AbstractController
 	#[Route('/{id}/livrer', name: 'tournee_livrer', methods: ['POST'])]
 	public function livrer(Request $request, Tournee $tournee, EntityManagerInterface $entityManager): Response
 	{
+		$this->denyAccessUnlessCanManageTournee($tournee);
+
 		$clientId = $request->request->get('client_id');
 		$csrfToken = $request->request->get('_csrf_token');
 
@@ -137,13 +136,15 @@ class TourneeController extends AbstractController
 	}
 
 	#[Route('/tournee/{id}', name: 'tournee_show', methods: ['GET'])]
-	public function show(Tournee $tournee, UserRepository $clientRepository, DistanceCalculator $distanceCalculator): Response
+	public function show(Tournee $tournee, DistanceCalculator $distanceCalculator): Response
 	{
-		$clients = $clientRepository->findAll();
-		// Vos coordonnées (stockées dans les paramètres)
+		$this->denyAccessUnlessCanManageTournee($tournee);
+
 		$userLatitude = $this->getUser()->getLatitude();
 		$userLongitude = $this->getUser()->getLongitude();
-		// Calculer la distance pour chaque client
+
+		$clients = $tournee->getClients()->toArray();
+
 		foreach ($clients as $client) {
 			if ($client->getLatitude() && $client->getLongitude()) {
 				$distance = $distanceCalculator->calculateDistance(
@@ -152,20 +153,28 @@ class TourneeController extends AbstractController
 					$client->getLatitude(),
 					$client->getLongitude()
 				);
-				$client->setDistanceFromUser($distance); // Vous devez ajouter ce champ virtuel ou gérer autrement
+				$client->setDistanceFromUser($distance);
 			} else {
 				$client->setDistanceFromUser(null);
 			}
 		}
 
+		// Tri par distance croissante
+		usort($clients, function ($a, $b) {
+			return ($a->getDistanceFromUser() ?? INF) <=> ($b->getDistanceFromUser() ?? INF);
+		});
+
 		return $this->render('tournee/show.html.twig', [
 			'tournee' => $tournee,
+			'clients' => $clients,
 		]);
 	}
 
 	#[Route('/tournee/{id}/delete', name: 'tournee_delete', methods: ['POST'])]
 	public function delete(Tournee $tournee, Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
 	{
+		$this->denyAccessUnlessCanManageTournee($tournee);
+
 		$submittedToken = $request->request->get('_token');
 
 		// Vérifie la validité du jeton CSRF
@@ -179,7 +188,7 @@ class TourneeController extends AbstractController
 				$entityManager->flush();
 				// Envoi de l'email
 				$email = (new Email())
-					->from('contact@cartemenu.fr') // Adresse de l'expéditeur
+					->from('service@sym-boost.com') // Adresse de l'expéditeur
 					->to('promobile59810@gmail.com') // Adresse du destinataire
 					->subject('Tournée efféctuée et clutorée')
 					->html(
@@ -207,5 +216,17 @@ class TourneeController extends AbstractController
 
 
 		return $this->redirectToRoute('tournee_index');
+	}
+
+	private function denyAccessUnlessCanManageTournee(Tournee $tournee): void
+	{
+		if ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN')) {
+			return;
+		}
+
+		$user = $this->getUser();
+		if (!$user || $tournee->getCommercial()?->getEmail() !== $user->getUserIdentifier()) {
+			throw $this->createAccessDeniedException('Vous ne pouvez pas accéder à cette tournée.');
+		}
 	}
 }

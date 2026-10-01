@@ -45,7 +45,7 @@
         <h2 style="text-align:right ; background-color:#eeeeee; padding:5px">Facture N° : {{ facture.numeroFacture }}</h2>
 		<hr>
 		<div>
-      <img src="{{ asset('assets/img/logo-syma@4x.jpg') }}" alt="Logo sym boost" style="width:120px">
+      <img src="{{ asset(symboost_logo_path()) }}" alt="Logo SYM Boost" style="width:120px">
 		</div>
         <p>Date : {{ facture.createdAt | date('d/m/Y') }}</p>
 

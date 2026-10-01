@@ -1,48 +1,96 @@
 <?php
-// src/Service/GeocodingService.php
 
 namespace App\Service;
 
+use App\Entity\User;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-class GeocodingService
+final class GeocodingService
 {
-	private $client;
-	private $baseUrl = 'https://nominatim.openstreetmap.org/search';
+    private const BASE_URL = 'https://api-adresse.data.gouv.fr/search/';
 
-	public function __construct(HttpClientInterface $client)
-	{
-		$this->client = $client;
-	}
+    public function __construct(private readonly HttpClientInterface $client)
+    {
+    }
 
-	/**
-	 * Géocode une adresse et retourne les coordonnées.
-	 *
-	 * @param string $address
-	 * @return array|null
-	 */
-	public function geocode(string $address): ?array
-	{
-		$response = $this->client->request('GET', $this->baseUrl, [
-			'query' => [
-				'q' => $address,
-				'format' => 'json',
-				'limit' => 1,
-			],
-			'headers' => [
-				'User-Agent' => 'SymfonyApp/1.0', // Important pour Nominatim
-			],
-		]);
+    /**
+     * @return array{latitude: float, longitude: float}|null
+     */
+    public function geocode(string $address): ?array
+    {
+        $address = trim($address);
 
-		$data = $response->toArray();
+        if ($address === '') {
+            return null;
+        }
 
-		if (count($data) === 0) {
-			return null;
-		}
+        try {
+            $response = $this->client->request('GET', self::BASE_URL, [
+                'query' => [
+                    'q' => $address,
+                    'limit' => 1,
+                ],
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'User-Agent' => 'SYM Boost/1.0',
+                ],
+                'timeout' => 5,
+            ]);
+            $data = $response->toArray(false);
+        } catch (ExceptionInterface) {
+            return null;
+        }
 
-		return [
-			'latitude' => (float) $data[0]['lat'],
-			'longitude' => (float) $data[0]['lon'],
-		];
-	}
+        $coordinates = $data['features'][0]['geometry']['coordinates'] ?? null;
+
+        if (!is_array($coordinates)
+            || !isset($coordinates[0], $coordinates[1])
+            || !is_numeric($coordinates[0])
+            || !is_numeric($coordinates[1])) {
+            return null;
+        }
+
+        $longitude = (float) $coordinates[0];
+        $latitude = (float) $coordinates[1];
+
+        if ($longitude < -180 || $longitude > 180 || $latitude < -90 || $latitude > 90) {
+            return null;
+        }
+
+        return [
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+        ];
+    }
+
+    public function updateCoordinates(User $user): bool
+    {
+        $address = $this->buildAddress($user);
+
+        if ($address === null) {
+            return false;
+        }
+
+        $coordinates = $this->geocode($address);
+
+        if ($coordinates === null) {
+            return false;
+        }
+
+        $user->setLatitude($coordinates['latitude']);
+        $user->setLongitude($coordinates['longitude']);
+
+        return true;
+    }
+
+    public function buildAddress(User $user): ?string
+    {
+        $parts = array_values(array_unique(array_filter(array_map(
+            static fn (?string $part): string => trim((string) $part),
+            [$user->getAdresse(), $user->getVille(), $user->getPays()]
+        ))));
+
+        return $parts === [] ? null : implode(', ', $parts);
+    }
 }

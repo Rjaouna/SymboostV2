@@ -108,8 +108,8 @@
 
   toggleThemeMenu();
 
-  // Prevent empty `a` elements or `submit` buttons from navigating away
-  const targets = document.querySelectorAll('[href="#"], [type="submit"]');
+  // Prevent placeholder links from navigating away.
+  const targets = document.querySelectorAll('a[href="#"]');
 
   for (const element of targets) {
     element.addEventListener("click", (event) => {

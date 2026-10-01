@@ -18,7 +18,7 @@ class MailerController extends AbstractController
 	{
 		// Création de l'e-mail
 		$email = (new Email())
-		->from('contact@cartemenu.fr')
+		->from('service@sym-boost.com')
 		->to('jaouna.ridouane@gmail.com')
 		->subject('Test Email')
 		->html('<p>This is a test email!</p>');

@@ -7,6 +7,7 @@ use App\Entity\Facture;
 use App\Entity\LigneFacture;
 use App\Repository\CommandeRepository;
 use App\Repository\UserRepository;
+use App\Service\InvoiceGenerationReadiness;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,17 +21,35 @@ class FactureController extends AbstractController
 	private $commandeRepository;
 	private $entityManager;
 	private $userRepository;
+	private InvoiceGenerationReadiness $invoiceGenerationReadiness;
 
-	public function __construct(CommandeRepository $commandeRepository, EntityManagerInterface $entityManager, UserRepository $userRepository)
+	public function __construct(
+		CommandeRepository $commandeRepository,
+		EntityManagerInterface $entityManager,
+		UserRepository $userRepository,
+		InvoiceGenerationReadiness $invoiceGenerationReadiness
+	)
 	{
 		$this->commandeRepository = $commandeRepository;
 		$this->entityManager = $entityManager;
 		$this->userRepository = $userRepository;
+		$this->invoiceGenerationReadiness = $invoiceGenerationReadiness;
 	}
 
 	#[Route('/generate-invoices-fac', name: 'generate_all_invoices_fac')]
 	public function generateInvoices(): Response
 	{
+		$missingSimTypes = $this->invoiceGenerationReadiness->getMissingSimTypes();
+
+		if ([] !== $missingSimTypes) {
+			$this->addFlash(
+				'warning',
+				$this->invoiceGenerationReadiness->getUnavailableReason($missingSimTypes)
+			);
+
+			return $this->redirectToRoute('app_facture_list');
+		}
+
 		// Vérifier si des commandes sont encore en état "en_cours"
 		$commandesEnCours = $this->commandeRepository->findBy(['status' => 'en_cours']);
 

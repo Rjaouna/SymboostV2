@@ -1,19 +1,26 @@
 {% if is_granted('ROLE_ADMIN') %}
       {% if app.user.activeRole == 'ROLE_ADMIN' %}
-      {{ include('_sidebars/right/admin/stat_quotas_by_client.html.twig') }}
-      {{ include('_sidebars/right/admin/stat_ventes_cartes_sim_by_type.html.twig') }}
-      {{ include('_sidebars/right/video.html.twig') }}
+      <div
+            data-controller="dashboard-charts"
+            data-dashboard-charts-orders-url-value="{{ path('api_commandes_information') }}"
+            data-dashboard-charts-users-url-value="{{ path('api_users_list') }}"
+            data-dashboard-charts-sales-url-value="{{ path('api_commandes_statistics') }}"
+      >
+            {{ include('_Sidebars/right/admin/stat_quotas_by_client.html.twig') }}
+            {{ include('_Sidebars/right/admin/stat_ventes_cartes_sim_by_type.html.twig') }}
+      </div>
+      {{ include('_Sidebars/right/video.html.twig') }}
 
       {% else %}
-      {{ include('_sidebars/right/user/stat_stack.html.twig') }}
-      {{ include('_sidebars/right/video.html.twig') }}
+      {{ include('_Sidebars/right/user/stat_stack.html.twig') }}
+      {{ include('_Sidebars/right/video.html.twig') }}
       {% endif %}
 
       {% else %}
         {% if is_granted('ROLE_USER') %}
 
-      {{ include('_sidebars/right/user/stat_stack.html.twig') }}
-      {{ include('_sidebars/right/video.html.twig') }}
+      {{ include('_Sidebars/right/user/stat_stack.html.twig') }}
+      {{ include('_Sidebars/right/video.html.twig') }}
       
               
       {% endif %}

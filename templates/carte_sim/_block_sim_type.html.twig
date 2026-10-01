@@ -51,7 +51,7 @@
 
 
             <div class="card-footer bg-light text-center">
-                <a href="/carte/sim/{{ type.typeName|replace({' ': ''})|lower }}" class="btn btn-outline-dark w-100">
+                <a href="{{ path('app_carte_sim_by_type', {code: type.typeCode}) }}" class="btn btn-outline-dark w-100">
                     Voir les cartes
                 </a>
             </div>

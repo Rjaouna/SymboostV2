@@ -1,211 +1,75 @@
-{# templates/user/edit.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Configuration de l'utilisateur{% endblock %}
+{% block title %}Modifier {{ user.nomResponsable }} | SYM Boost{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Modifier un utilisateur',
-        button_text: 'Liste des utilisateur',
-        button_link: path('app_user_index'),
-        button_style :'success'
+    {% set user_list_route = user.type == 'Commercial'
+        ? 'app_user_commerciaux'
+        : (user.type == 'Revendeur' ? 'app_user_revendeurs' : 'app_user_index') %}
+    {% set user_list_path = path(user_list_route) %}
 
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-pencil-square',
+        section_title: 'Modifier un utilisateur',
+        section_description: 'Mettez à jour les informations du compte sans modifier son historique.',
+        button_text: 'Retour à la liste',
+        button_link: user_list_path,
+        button_style: 'secondary',
+        button_icon_class: 'bi bi-arrow-left'
     } %}
 
-<div class="container-fluid">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            {{ form_start(form, {'action': path('app_user_edit', {'id': user.id})}) }}
-                <div class="row">
-                    <div class="col-md-6">
-                        <!-- Section pour les informations personnelles -->
-                        <div class="card bg-light mb-3">
-                            <div class="card-header bg-secondary text-white">
-                                Informations Personnelles
-                            </div>
-                            <div class="card-body">
-                                {% if is_granted('ROLE_ADMIN') %}
-                                    <!-- Champ Code Client -->
-                                    <div class="form-floating mb-4">
-                                        {{ form_widget(form.codeClient, {
-                                            'attr': {
-                                                'class': 'form-control',
-                                                'id': form.codeClient.vars.id,
-                                                'placeholder': 'Code Client'
-                                            }
-                                        }) }}
-                                        <label for="{{ form.codeClient.vars.id }}">Code Client</label>
-                                        {{ form_errors(form.codeClient) }}
-                                    </div>
-                                    
-                                   
-                                {% endif %}
-                                
-                                <!-- Champ Nom Responsable -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.nomResponsable, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.nomResponsable.vars.id,
-                                            'placeholder': 'Nom du Responsable'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.nomResponsable.vars.id }}">Nom du Responsable</label>
-                                    {{ form_errors(form.nomResponsable) }}
-                                </div>
+    {{ include('user/_form.html.twig', {
+        button_label: 'Enregistrer les modifications',
+        cancel_path: user_list_path
+    }) }}
 
-                                <!-- Champ Email -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.email, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.email.vars.id,
-                                            'placeholder': 'Adresse e-mail'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.email.vars.id }}">Adresse e-mail</label>
-                                    {{ form_errors(form.email) }}
-                                </div>
+    {% if password_reset_form %}
+        <section class="sb-form-section mt-4" aria-labelledby="user-password-reset-title">
+            <div class="d-flex align-items-start gap-3 mb-4">
+                <span class="text-primary fs-4 lh-1" aria-hidden="true">
+                    <i class="bi bi-key"></i>
+                </span>
+                <div>
+                    <h2 class="sb-form-section-title mb-1" id="user-password-reset-title">Réinitialiser le mot de passe</h2>
+                    <p class="text-body-secondary mb-0">
+                        Définissez les nouveaux accès de {{ user.nomResponsable }}.
+                    </p>
+                </div>
+            </div>
 
-                                <!-- Champ Téléphone Mobile -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.telephoneMobile, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.telephoneMobile.vars.id,
-                                            'placeholder': 'Numéro de Téléphone Mobile'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.telephoneMobile.vars.id }}">Numéro de Téléphone Mobile</label>
-                                    {{ form_errors(form.telephoneMobile) }}
-                                </div>
-                            </div>
-                        </div>
+            {{ form_start(password_reset_form, {
+                attr: {
+                    class: 'needs-validation',
+                    novalidate: 'novalidate'
+                }
+            }) }}
+                <div class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        {{ form_row(password_reset_form.plainPassword.first, {
+                            row_attr: {class: 'mb-0'},
+                            attr: {
+                                autocomplete: 'new-password',
+                                placeholder: '12 caractères minimum'
+                            }
+                        }) }}
                     </div>
-
-                    <div class="col-md-6">
-                        <!-- Section pour les informations de la société -->
-                        <div class="card bg-light mb-3">
-                            <div class="card-header bg-secondary text-white">
-                                Informations Société
-                            </div>
-                            <div class="card-body">
-                                <!-- Champ Nom Société -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.nomSociete, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.nomSociete.vars.id,
-                                            'placeholder': 'Nom de la Société'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.nomSociete.vars.id }}">Nom de la Société</label>
-                                    {{ form_errors(form.nomSociete) }}
-                                </div>
-
-                                <!-- Champ Numéro SIRET -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.numeroSiret, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.numeroSiret.vars.id,
-                                            'placeholder': 'Numéro SIRET'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.numeroSiret.vars.id }}">Numéro SIRET</label>
-                                    {{ form_errors(form.numeroSiret) }}
-                                </div>
-
-                                <!-- Champ Adresse -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.adresse, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.adresse.vars.id,
-                                            'placeholder': 'Adresse'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.adresse.vars.id }}">Adresse</label>
-                                    {{ form_errors(form.adresse) }}
-                                </div>
-                                <!-- Champ Zone -->
-                            <div class="form-floating mb-4">
-                                {{ form_widget(form.codeZone, {
-                                    'attr': {
-                                        'class': 'form-control',
-                                        'placeholder': 'Adresse'
-                                    }
-                                }) }}
-                                <label for="{{ form.codeZone.vars.id }}">Zone</label>
-                                {{ form_errors(form.codeZone) }}
-                            </div>
-
-                                <!-- Champ Pays -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.pays, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.pays.vars.id,
-                                            'placeholder': 'Pays'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.pays.vars.id }}">Pays</label>
-                                    {{ form_errors(form.pays) }}
-                                </div>
-
-                                
-                                 {# {% if is_granted('ROLE_ADMIN') %}
-                                    
-                                    
-                                    <!-- Champ Roles -->
-                                    <div class="mb-4">
-                                        <label class="form-label d-block">Rôles</label>
-                                        {{ form_widget(form.roles) }}
-                                        {{ form_errors(form.roles) }}
-                                    </div>
-                                {% endif %} #}
-                            </div>
-                        </div>
+                    <div class="col-12 col-lg-6">
+                        {{ form_row(password_reset_form.plainPassword.second, {
+                            row_attr: {class: 'mb-0'},
+                            attr: {
+                                autocomplete: 'new-password',
+                                placeholder: 'Saisissez-le à nouveau'
+                            }
+                        }) }}
                     </div>
                 </div>
 
-                <!-- Section pour les quotas -->
-                <div class="row mb-4">
-                    <div class="col-md-12">
-                        <div class="card bg-light shadow-sm">
-                            <div class="card-header bg-secondary text-white">
-                                Quotas
-                            </div>
-                            <div class="card-body">
-                                <!-- Champ Quotas -->
-                                <div class="form-floating mb-4">
-                                    {{ form_widget(form.quotas, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'id': form.quotas.vars.id,
-                                            'placeholder': 'Quotas'
-                                        }
-                                    }) }}
-                                    <label for="{{ form.quotas.vars.id }}">Quotas</label>
-                                    {{ form_errors(form.quotas) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="sb-form-actions">
+                    <button type="submit" class="btn btn-primary" data-loading-label="Réinitialisation...">
+                        <i class="bi bi-key me-2" aria-hidden="true"></i>Réinitialiser le mot de passe
+                    </button>
                 </div>
-
-                <!-- Section pour les boutons -->
-                <div class="d-flex">
-                        <button type="submit" class="btn btn-danger">
-                           {{ button_label|default('Mise à jour') }}
-                        </button>
-                </div>
-            {{ form_end(form) }}
-        </div>
-    </div>
-
-  
-</div>
+            {{ form_end(password_reset_form) }}
+        </section>
+    {% endif %}
 {% endblock %}

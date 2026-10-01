@@ -1,147 +1,85 @@
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Client
-        </h1>
+{% set unseen_invoices = 0 %}
+{% for facture in factures %}
+    {% if not facture.seen %}{% set unseen_invoices = unseen_invoices + 1 %}{% endif %}
+{% endfor %}
+
+<header class="sb-page-header">
+    <div class="sb-page-heading">
+        <span class="sb-page-eyebrow">{{ app.user.nomSociete|default('Espace revendeur') }}</span>
+        <h1 class="sb-page-title">Bonjour {{ app.user.nomResponsable }}</h1>
+        <p class="sb-page-description">Retrouvez vos commandes, cartes SIM, bonus et documents dans un même espace.</p>
     </div>
+    <div class="sb-page-actions">
+        <a class="btn btn-primary" href="{{ path('user_app_commande_new') }}">
+            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Nouvelle commande
+        </a>
+    </div>
+</header>
 
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Espace client
-            </li>
-        </ol>
-    </nav>
-            <div class=" d-flex justify-content-center ">
-        <div class="row my-4 w-100">
-            <!-- Colonne 1 -->
-            <div class="col-md-2 my-2 text-secondary">
-                <a href="{{path('user_app_commande_attente')}}" class="shadow-sm btn btn-secondary position-relative d-flex flex-column align-items-center w-100">
-                    <i class="bi bi-arrow-repeat fs-4 text-secondary"></i>
-                    <span class="mt-2">Commandes en <br>attente</span>
-                    <span id ="nombreEnAttente" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">
-                        00+
-                    </span>
-                </a>
-            </div>
-
-            <!-- Colonne 2 -->
-            <div class="col-md-2 my-2">
-                <a href="{{path('user_app_commande_encours')}}" class="shadow-sm btn btn-secondary position-relative d-flex flex-column align-items-center w-100">
-                    <i class="bi bi-x-circle fs-4 text-secondary"></i>
-                    <span class="mt-2">Livraisons en <br>attente</span>
-                    <span id ="nombreEnCours" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">
-                        00+
-                    </span>
-                </a>
-            </div>
-
-            <!-- Colonne 3 -->
-            <div class="col-md-2 my-2">
-                <a href="{{path('user_app_commande_index')}}" class="shadow-sm btn btn-secondary position-relative d-flex flex-column align-items-center w-100">
-                    <i class="bi bi-cart fs-4 text-secondary"></i>
-                    <span class="mt-2">Historique des <br>commandes</span>
-                    <span id ="nombreValidee" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">
-                       00+
-                    </span>
-                </a>
-            </div>
-            <!-- Colonne 4 -->
-            <div class="col-md-2 my-2">
-                <a href="{{path('app_user_Bonus_Controller')}}" type="button" class="shadow-sm btn btn-secondary position-relative d-flex flex-column align-items-center w-100">
-                    <i class="bi bi bi-gift fs-4 text-secondary"></i>
-                    <span class="mt-2">Utiliser mon <br>bonus</span>
-                    <span id="totalBonus" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
-                        00+
-                    </span>
-                </a>
-            </div>
-            <!-- Colonne 4 -->
-            <div class="col-md-2 my-2">
-                <a href="{{path('cartesim_purchased')}}" type="button" class="shadow-sm btn btn-secondary position-relative d-flex flex-column align-items-center w-100">
-                    <i class="bi bi-sim fs-4 text-secondary"></i>
-                    <span class="mt-2">Mes cartes SIM <br>attribuées</span>
-                    <span id="totalQuantiteValidee" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">
-                        99+
-                    </span>
-                </a>
-            </div>
-            <!-- Colonne 4 -->
-            <div class="col-md-2 my-2">
-                <a href="{{path('app_facture_client')}}" type="button" class="shadow-sm btn btn-secondary position-relative d-flex flex-column align-items-center w-100">
-                    <i class="bi bi-cloud-download fs-4 text-secondary"></i>
-                    <span class="mt-2">Télécharger mes <br>factures</span>
-                        {% for facture in factures %}
-                        {% if not facture.seen %}
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">
-
-                            {{facture.numeroFacture}}
-                    </span>
-                            
-                        {% endif %}
-                    {% endfor %}
-                </a>
-            </div>
-        </div>
+<section aria-labelledby="client-activity-title">
+    <div class="sb-section-header">
+        <div>
+            <h2 class="sb-section-title" id="client-activity-title">Mon activité</h2>
+            <p class="sb-section-description">Un aperçu de vos opérations récentes et éléments à suivre.</p>
         </div>
     </div>
 
-<script>
-async function displayUserAndCommandes() {
-    // Récupérer les données de l'utilisateur depuis localStorage
-    const userData = localStorage.getItem('userData');
+    <div class="sb-kpi-grid"
+         data-controller="reseller-dashboard"
+         data-reseller-dashboard-url-value="{{ path('api_user_information') }}"
+         data-reseller-dashboard-refresh-interval-value="30000">
+        <a href="{{ path('user_app_commande_attente') }}" class="sb-kpi">
+            <span class="sb-kpi-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <span class="sb-kpi-value" id="nombreEnAttente" data-reseller-dashboard-target="pending" aria-live="polite">{{ reseller_dashboard.pending }}</span>
+            <span class="sb-kpi-label">Commandes en attente</span>
+        </a>
+        <a href="{{ path('user_app_commande_encours') }}" class="sb-kpi">
+            <span class="sb-kpi-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+            <span class="sb-kpi-value" id="nombreEnCours" data-reseller-dashboard-target="active" aria-live="polite">{{ reseller_dashboard.active }}</span>
+            <span class="sb-kpi-label">Livraisons en cours</span>
+        </a>
+        <a href="{{ path('user_app_commande_index') }}" class="sb-kpi">
+            <span class="sb-kpi-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <span class="sb-kpi-value" id="nombreValidee" data-reseller-dashboard-target="validated" aria-live="polite">{{ reseller_dashboard.validated }}</span>
+            <span class="sb-kpi-label">Commandes validées</span>
+        </a>
+        <a href="{{ path('app_user_Bonus_Controller') }}" class="sb-kpi">
+            <span class="sb-kpi-icon"><i class="bi bi-gift" aria-hidden="true"></i></span>
+            <span class="sb-kpi-value" id="totalBonus" data-reseller-dashboard-target="bonus" aria-live="polite">{{ reseller_dashboard.bonus }}</span>
+            <span class="sb-kpi-label">Bonus disponible</span>
+        </a>
+        <a href="{{ path('cartesim_purchased') }}" class="sb-kpi">
+            <span class="sb-kpi-icon"><i class="bi bi-sim" aria-hidden="true"></i></span>
+            <span class="sb-kpi-value" id="totalQuantiteValidee" data-reseller-dashboard-target="sims" aria-live="polite">{{ reseller_dashboard.sims }}</span>
+            <span class="sb-kpi-label">Cartes SIM attribuées</span>
+        </a>
+        <a href="{{ path('app_facture_client') }}" class="sb-kpi">
+            <span class="sb-kpi-icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+            <span class="sb-kpi-value">{{ unseen_invoices }}</span>
+            <span class="sb-kpi-label">Factures non consultées</span>
+        </a>
+    </div>
+</section>
 
-    // Vérifier si les données existent
-    if (userData) {
-        const user = JSON.parse(userData); // Convertir la chaîne JSON en objet
-
-        // Compter le nombre de commandes par statut
-        let nombreEnAttente = 0;
-        let nombreEnCours = 0;
-        let nombreValidee = 0;
-        let totalQuantiteValidee = 0;
-
-        // Vérifier si des commandes existent et compter les statuts
-        if (user.commandes && user.commandes.length > 0) {
-            user.commandes.forEach(commande => {
-                if (commande.status === 'en_attente') {
-                    nombreEnAttente++;
-                } else if (commande.status === 'en_cours') {
-                    nombreEnCours++;
-                } else if (commande.status === 'validee') {
-                    nombreValidee++;
-                    totalQuantiteValidee += commande.qtevalidee;
-                }
-            });
-        }
-
-        // Mettre à jour le DOM avec les résultats
-        document.getElementById('nombreEnAttente').textContent = nombreEnAttente;
-        document.getElementById('nombreEnCours').textContent = nombreEnCours;
-        document.getElementById('nombreValidee').textContent = nombreValidee;
-        document.getElementById('totalBonus').textContent = user.totalBonus;
-        document.getElementById('totalQuantiteValidee').textContent = totalQuantiteValidee;
-
-    } else {
-        console.log('Aucune donnée utilisateur trouvée dans localStorage.');
-    }
-}
-
-// Appeler la fonction une première fois pour afficher les informations
-displayUserAndCommandes();
-
-// Mettre à jour les informations toutes les 80 secondes
-setInterval(displayUserAndCommandes, 3000);
-</script>
+<section aria-labelledby="client-shortcuts-title">
+    <div class="sb-section-header">
+        <div>
+            <h2 class="sb-section-title" id="client-shortcuts-title">Accès rapides</h2>
+            <p class="sb-section-description">Consultez votre historique ou mettez à jour vos informations.</p>
+        </div>
+    </div>
+    <div class="sb-action-grid">
+        <a class="sb-action-tile" href="{{ path('user_app_commande_index') }}">
+            <span class="sb-action-tile-icon"><i class="bi bi-card-list" aria-hidden="true"></i></span>
+            <span><strong>Historique des commandes</strong><small>Voir toutes les opérations validées</small></span>
+        </a>
+        <a class="sb-action-tile" href="{{ path('app_facture_client') }}">
+            <span class="sb-action-tile-icon"><i class="bi bi-download" aria-hidden="true"></i></span>
+            <span><strong>Mes factures</strong><small>Consulter et télécharger les documents</small></span>
+        </a>
+        <a class="sb-action-tile" href="{{ path('app_profile') }}">
+            <span class="sb-action-tile-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
+            <span><strong>Mon profil</strong><small>Vérifier mes coordonnées</small></span>
+        </a>
+    </div>
+</section>

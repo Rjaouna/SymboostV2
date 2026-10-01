@@ -48,7 +48,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $nomResponsable = null;
 
    
-    #[ORM\Column(length: 10)]
+    #[ORM\Column(length: 20)]
     #[Groups('user_info')]
     private ?string $telephoneMobile = null;
 
@@ -535,6 +535,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Collection $factures;
 
     #[ORM\Column(length: 20)]
+    #[Groups('user_info')]
     private ?string $type = null;
 
     #[ORM\ManyToOne(inversedBy: 'users')]

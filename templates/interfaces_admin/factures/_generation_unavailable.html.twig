@@ -1,0 +1,15 @@
+{% if not invoice_generation_ready %}
+    <div class="alert alert-warning d-flex gap-3 align-items-start" role="alert" data-invoice-generation-warning>
+        <i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i>
+        <div>
+            <strong>Génération des factures indisponible</strong>
+            <p class="mb-2">{{ invoice_generation_unavailable_reason }}</p>
+            <ul class="mb-2 ps-3">
+                {% for code, name in invoice_generation_missing_types %}
+                    <li>{{ name }} <code>{{ code }}</code></li>
+                {% endfor %}
+            </ul>
+            <a class="alert-link" href="{{ path('app_sim_type_index') }}">Configurer les types de cartes SIM</a>
+        </div>
+    </div>
+{% endif %}

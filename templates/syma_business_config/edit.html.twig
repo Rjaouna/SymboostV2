@@ -1,132 +1,74 @@
-{# templates/syma_business_config/edit.html.twig #}
-
 {% extends 'base.html.twig' %}
 
-{% block title %}Configuration de l'entité{% endblock %}
+{% block title %}Configuration de SYM Boost{% endblock %}
 
 {% block body %}
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Administrateur
-        </h1>
-    </div>
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-sliders',
+        section_title: 'Configuration de SYM Boost',
+        section_description: 'Gérez l’identité visuelle et les informations légales de l’application.',
+        button_text: 'Retour',
+        button_link: path('app_syma_business_config_index'),
+        button_style: 'secondary',
+        button_icon_class: 'bi bi-arrow-left'
+    } %}
 
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Modifier les informations de {{ syma_business_config.raisonSociale }}
-            </li>
-        </ol>
-    </nav>
+    {{ include('syma_business_config/_form.html.twig', {
+        button_label: 'Enregistrer les modifications',
+        cancel_path: path('app_syma_business_config_index')
+    }) }}
 
-    {{ form_start(form, {'action': path('app_syma_business_config_edit', {'id': syma_business_config.id})}) }}
-
-        <div class="row">
-            <div class="col-md-6">
-                <!-- Section pour les informations personnelles -->
-                <div class="card bg-light mb-3">
-                    <div class="card-header">Informations Personnelles</div>
-                    <div class="card-body">
-                        <!-- Nom du Responsable -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.nomDuResponsable) }}
-                            <label for="{{ form.nomDuResponsable.vars.id }}">Nom du responsable</label>
-                        </div>
-
-                        <!-- Adresse e-mail -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.email) }}
-                            <label for="{{ form.email.vars.id }}">Adresse e-mail</label>
-                        </div>
-
-                        <!-- Numéro de téléphone -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.numeroDeTelephone) }}
-                            <label for="{{ form.numeroDeTelephone.vars.id }}">Numéro de téléphone</label>
-                        </div>
-
-                        <!-- Numéro de fixe -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.numeroDeFixe) }}
-                            <label for="{{ form.numeroDeFixe.vars.id }}">Numéro de fixe</label>
-                        </div>
-                    </div>
-                </div>
+    <section class="sb-sim-catalog-section" aria-labelledby="sim-type-import-title">
+        <div class="sb-sim-import-header">
+            <div>
+                <span class="sb-page-eyebrow">Référentiel commercial</span>
+                <h2 class="sb-section-title" id="sim-type-import-title">Catalogue des cartes SIM</h2>
+                <p class="sb-sim-import-description">
+                    Les types existants sont conservés ; seuls les éléments manquants peuvent être importés.
+                </p>
             </div>
-
-            <div class="col-md-6">
-                <!-- Section pour les informations de la société -->
-                <div class="card bg-light mb-3">
-                    <div class="card-header">Informations Société</div>
-                    <div class="card-body">
-                        <!-- Raison sociale -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.raisonSociale) }}
-                            <label for="{{ form.raisonSociale.vars.id }}">Raison sociale</label>
-                        </div>
-
-                        <!-- Numéro de registre -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.numeroDeRegistre) }}
-                            <label for="{{ form.numeroDeRegistre.vars.id }}">Numéro de registre</label>
-                        </div>
-
-                        <!-- Forme juridique -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.formeJuridique) }}
-                            <label for="{{ form.formeJuridique.vars.id }}">Forme juridique</label>
-                        </div>
-
-                        <!-- Code APE/NAF -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.codeApeNaf) }}
-                            <label for="{{ form.codeApeNaf.vars.id }}">Code APE/NAF</label>
-                        </div>
-
-                        <!-- Capital social -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.capitalSocial) }}
-                            <label for="{{ form.capitalSocial.vars.id }}">Capital social</label>
-                        </div>
-
-                        <!-- Numéro de TVA intracommunautaire -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.numeroDeTvaIntracommunautaire) }}
-                            <label for="{{ form.numeroDeTvaIntracommunautaire.vars.id }}">Numéro de TVA intracommunautaire</label>
-                        </div>
-
-                        <!-- Numéro SIRET -->
-                        <div class="form-floating mb-3">
-                            {{ form_widget(form.numeroSiret) }}
-                            <label for="{{ form.numeroSiret.vars.id }}">Numéro SIRET</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <span class="sb-status {{ sim_type_import_status.missing == 0 ? 'sb-status-success' : 'sb-status-warning' }}">
+                {{ sim_type_import_status.present }}/{{ sim_type_import_status.total }} présents
+            </span>
         </div>
 
-        <!-- Section pour les boutons -->
-        <div class="d-flex justify-content-between">
-            <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-secondary">
-                Annuler
-            </a>
+        <div class="sb-sim-type-grid" aria-label="État des types de cartes SIM">
+            {% for sim_type in sim_type_import_status.types %}
+                <article class="sb-sim-type-card {{ sim_type.present ? 'is-present' : 'is-missing' }}">
+                    <div class="sb-sim-type-card-top">
+                        <span class="sb-sim-type-icon" aria-hidden="true">
+                            <i class="bi bi-sim"></i>
+                        </span>
+                        <span class="sb-status {{ sim_type.present ? 'sb-status-success' : 'sb-status-neutral' }}">
+                            {{ sim_type.present ? 'Présent' : 'Manquant' }}
+                        </span>
+                    </div>
 
-            <button type="submit" class="btn btn-primary">
-                {{ button_label|default('Mise à jour') }}
+                    <div>
+                        <h3 class="sb-sim-type-name">{{ sim_type.nom }}</h3>
+                        <span class="sb-sim-type-code">{{ sim_type.code }}</span>
+                    </div>
+
+                    <div class="sb-sim-type-price">
+                        <strong>{{ sim_type.prix|number_format(2, ',', ' ') }} €</strong>
+                        <span>Prix unitaire</span>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <form method="post"
+              action="{{ path('app_syma_business_config_import_sim_types', {id: syma_business_config.id}) }}"
+              class="sb-sim-import-action">
+            <input type="hidden" name="_token" value="{{ csrf_token('import_sim_types_' ~ syma_business_config.id) }}">
+            <button type="submit" class="btn btn-primary" {% if sim_type_import_status.missing == 0 %}disabled{% endif %}>
+                <i class="bi bi-download me-2" aria-hidden="true"></i>
+                {% if sim_type_import_status.missing == 0 %}
+                    Catalogue complet
+                {% else %}
+                    Importer {{ sim_type_import_status.missing }} type{{ sim_type_import_status.missing > 1 ? 's' : '' }} manquant{{ sim_type_import_status.missing > 1 ? 's' : '' }}
+                {% endif %}
             </button>
-        </div>
-
-    {{ form_end(form) }}
+        </form>
+    </section>
 {% endblock %}

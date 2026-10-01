@@ -1,76 +1,89 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Détails de l'utilisateur{% endblock %}
+{% block title %}{{ user.nomResponsable }} | SYM Boost{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Détails utilisateur',
-        button_text: 'Liste utilisateur',
-        button_link: path('app_user_index'),
-        button_style :'success'
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Utilisateurs</span>
+            <h1 class="sb-page-title">Détail du compte</h1>
+            <p class="sb-page-description">Informations d’identité, coordonnées et paramètres attribués.</p>
+        </div>
+        <div class="sb-page-actions">
+            <a href="{{ path('app_user_index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour à la liste
+            </a>
+        </div>
+    </header>
 
-    } %}
-
-<div class="row">
-    <div class="col-md-6">
-        <!-- Section pour les informations personnelles -->
-        <div class="card bg-light mb-3">
-            <div class="card-header">Informations Personnelles</div>
-            <div class="card-body">
-                <p><strong>Code Client:</strong> {{ user.codeClient }}</p>
-                <p>{% for role in user.roles %}
-    <span class="badge bg-primary">{{ role }}</span>
-{% endfor %}</p>
-                <p><strong>Nom Responsable:</strong> {{ user.nomResponsable }}</p>
-                <p><strong>Email:</strong> {{ user.email }}</p>
-                <p><strong>Téléphone Mobile:</strong> {{ user.telephoneMobile }}</p>
-                <p><strong>Is Verified:</strong> {{ user.isVerified ? 'Oui' : 'Non' }}</p>
+    <section class="sb-identity-panel" aria-labelledby="user-identity-title">
+        <div class="sb-identity-main">
+            <span class="sb-identity-avatar" aria-hidden="true">{{ user.nomResponsable|slice(0, 2)|upper }}</span>
+            <div>
+                <h2 class="sb-identity-title" id="user-identity-title">{{ user.nomResponsable }}</h2>
+                <p class="sb-identity-meta">{{ user.nomSociete|default('Société non renseignée') }} · {{ user.codeClient|default('Code client à attribuer') }}</p>
             </div>
         </div>
-    </div>
-{% if user.type != 'Commercial' %}
-    
-
-    <div class="col-md-6">
-        <!-- Section pour les informations de la société -->
-        <div class="card bg-light mb-3">
-            <div class="card-header">Informations Société</div>
-            <div class="card-body">
-                <p><strong>Raison sociale:</strong> {{ user.nomSociete }}</p>
-                <p><strong>Numéro SIRET:</strong> {{ user.numeroSiret }}</p>
-                <p><strong>Adresse:</strong> {{ user.adresse }}</p>
-                <p><strong>Pays:</strong> {{ user.pays }}</p>
-                <p><strong>Ville:</strong> {{ user.ville }}</p>
-                
-            </div>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="sb-status {{ user.isVerified ? 'sb-status-success' : 'sb-status-warning' }}">
+                {{ user.isVerified ? 'Compte vérifié' : 'Vérification en attente' }}
+            </span>
+            <span class="sb-status sb-status-neutral">{{ user.type|default('Type non défini') }}</span>
         </div>
-    </div>
-</div>
- <!-- Section pour les quotas et boutons -->
-    <div class="row mb-5">
-        <div class="col-md-12">
-            <div class="card bg-light mb-3">
-                <div class="card-body">
-            <p><strong>Le quota activé:</strong></p>
-                    {{ (user.quotas) }}
+    </section>
+
+    <div class="sb-detail-grid">
+        <section class="sb-panel" aria-labelledby="personal-information-title">
+            <div class="sb-section-header">
+                <h2 class="sb-section-title" id="personal-information-title">Informations personnelles</h2>
+            </div>
+            <dl class="sb-description-list">
+                <dt>Responsable</dt><dd>{{ user.nomResponsable }}</dd>
+                <dt>E-mail</dt><dd><a href="mailto:{{ user.email }}">{{ user.email }}</a></dd>
+                <dt>Téléphone</dt><dd>{{ user.telephoneMobile|default('Non renseigné') }}</dd>
+                <dt>Rôles</dt>
+                <dd>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for role in user.roles %}<span class="badge text-bg-light border">{{ role }}</span>{% endfor %}
+                    </div>
+                </dd>
+            </dl>
+        </section>
+
+        {% if user.type != 'Commercial' %}
+            <section class="sb-panel" aria-labelledby="company-information-title">
+                <div class="sb-section-header">
+                    <h2 class="sb-section-title" id="company-information-title">Société et adresse</h2>
                 </div>
-            </div>
-        </div>
+                <dl class="sb-description-list">
+                    <dt>Raison sociale</dt><dd>{{ user.nomSociete|default('Non renseignée') }}</dd>
+                    <dt>SIRET</dt><dd>{{ user.numeroSiret|default('Non renseigné') }}</dd>
+                    <dt>Adresse</dt><dd>{{ user.adresse|default('Non renseignée') }}</dd>
+                    <dt>Ville</dt><dd>{{ user.ville|default('Non renseignée') }}</dd>
+                    <dt>Pays</dt><dd>{{ user.pays|default('Non renseigné') }}</dd>
+                </dl>
+            </section>
+        {% endif %}
     </div>
 
+    {% if user.type != 'Commercial' %}
+        <section class="sb-panel mt-3" aria-labelledby="quota-information-title">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title" id="quota-information-title">Quota attribué</h2>
+                    <p class="sb-section-description">Offre actuellement appliquée à ce compte.</p>
+                </div>
+                <span class="sb-status {{ user.quotas ? 'sb-status-info' : 'sb-status-warning' }}">{{ user.quotas|default('Aucun quota') }}</span>
+            </div>
+        </section>
     {% endif %}
-    
-<div class="d-flex">
-    <a href="{{ path('app_user_index') }}" class="btn btn-success me-2">Retour à la liste</a>
-    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-danger me-2">Modifier</a>
-    {# Lien pour télécharger le QR code #}
-    <a href="{{ path('app_generate_qrcode', {'id': user.id}) }}" class="btn btn-primary">
-        Télécharger le QR Code
-    </a>
-</div>
 
-
-
+    <div class="sb-form-actions">
+        <a href="{{ path('app_generate_qrcode', {id: user.id}) }}" class="btn btn-secondary">
+            <i class="bi bi-qr-code me-2" aria-hidden="true"></i>Télécharger le QR code
+        </a>
+        <a href="{{ path('app_user_edit', {id: user.id}) }}" class="btn btn-primary">
+            <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le compte
+        </a>
+    </div>
 {% endblock %}

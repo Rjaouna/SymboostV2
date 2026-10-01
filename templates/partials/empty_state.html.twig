@@ -1,0 +1,17 @@
+<div class="sb-empty-state">
+    <div class="sb-empty-state-content">
+        <span class="sb-empty-state-icon" aria-hidden="true">
+            <i class="{{ icon|default('bi bi-inbox') }}"></i>
+        </span>
+        <h2 class="sb-empty-state-title">{{ title|default('Aucune donnée disponible') }}</h2>
+        {% if description is defined and description %}
+            <p class="sb-empty-state-text">{{ description }}</p>
+        {% endif %}
+        {% if action_label is defined and action_url is defined and action_label and action_url %}
+            <a class="btn btn-primary" href="{{ action_url }}">
+                {% if action_icon is defined %}<i class="{{ action_icon }} me-2" aria-hidden="true"></i>{% endif %}
+                {{ action_label }}
+            </a>
+        {% endif %}
+    </div>
+</div>

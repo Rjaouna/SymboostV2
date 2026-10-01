@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Commercial;
 use App\Entity\User;
+use App\Form\ChangePasswordFormType;
 use App\Form\UserType;
 use App\Form\CommercialType;
 use Symfony\Component\Mime\Email;
@@ -15,10 +16,12 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Service\CodeClientGenerator;
+use App\Service\GeocodingService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Form\FormInterface;
 
 
 #[IsGranted('ROLE_ADMIN')]
@@ -102,13 +105,21 @@ final class UserController extends AbstractController
 
 
     #[Route('/new', name: 'app_user_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        GeocodingService $geocodingService
+    ): Response
     {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($user->getType() === 'Revendeur') {
+                $geocodingService->updateCoordinates($user);
+            }
+
             $entityManager->persist($user);
             $entityManager->flush();
 
@@ -128,7 +139,8 @@ final class UserController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         MailerInterface $mailer,
         QuotaRepository $quota,
-        CodeClientGenerator $codeClientGenerator
+        CodeClientGenerator $codeClientGenerator,
+        GeocodingService $geocodingService
     ): Response {
         // Créer une nouvelle instance de User
         $user = new User();
@@ -188,6 +200,9 @@ final class UserController extends AbstractController
             } else {
                 $user->setRoles(['ROLE_USER']);
                 $user->setType('Revendeur');
+                $user->setLastUpdatedQuotaAt(new \DateTimeImmutable());
+                $geocodingService->updateCoordinates($user);
+
             }
 
             // Persister le User
@@ -231,7 +246,7 @@ final class UserController extends AbstractController
     {
         try {
             $email = (new Email())
-                ->from('contact@cartemenu.fr')
+                ->from('service@sym-boost.com')
                 ->to($user->getEmail())
                 ->subject('Bienvenue chez Sym Boost')
                 ->html($this->renderView('commercial/emails/welcome.html.twig', [
@@ -255,12 +270,30 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_user_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, User $user, EntityManagerInterface $entityManager): Response
-    {
+    public function edit(
+        Request $request,
+        User $user,
+        EntityManagerInterface $entityManager,
+        GeocodingService $geocodingService
+    ): Response {
+        $previousAddress = $geocodingService->buildAddress($user);
         $form = $this->createForm(UserType::class, $user);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($user->getType() === 'Revendeur') {
+                $addressChanged = $previousAddress !== $geocodingService->buildAddress($user);
+
+                if ($addressChanged) {
+                    $user->setLatitude(null);
+                    $user->setLongitude(null);
+                }
+
+                if ($addressChanged || $user->getLatitude() === null || $user->getLongitude() === null) {
+                    $geocodingService->updateCoordinates($user);
+                }
+            }
+
             $entityManager->flush();
 
             if (in_array('ROLE_COMMERCIAL', $user->getRoles())) {
@@ -275,6 +308,48 @@ final class UserController extends AbstractController
         return $this->render('user/edit.html.twig', [
             'user' => $user,
             'form' => $form,
+            'password_reset_form' => $this->canResetPassword($user)
+                ? $this->createPasswordResetForm($user)
+                : null,
+        ]);
+    }
+
+    #[Route('/{id}/reset-password', name: 'app_user_reset_password', methods: ['POST'])]
+    public function resetPassword(
+        Request $request,
+        User $user,
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $passwordHasher
+    ): Response {
+        if (!$this->canResetPassword($user)) {
+            throw $this->createAccessDeniedException('Ce type de compte ne peut pas être réinitialisé ici.');
+        }
+
+        $passwordResetForm = $this->createPasswordResetForm($user);
+        $passwordResetForm->handleRequest($request);
+
+        if ($passwordResetForm->isSubmitted() && $passwordResetForm->isValid()) {
+            /** @var string $plainPassword */
+            $plainPassword = $passwordResetForm->get('plainPassword')->getData();
+            $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+            $entityManager->flush();
+
+            $this->addFlash(
+                'success',
+                sprintf('Le mot de passe de %s a été réinitialisé.', $user->getNomResponsable())
+            );
+
+            return $this->redirectToRoute('app_user_edit', ['id' => $user->getId()]);
+        }
+
+        $userForm = $this->createForm(UserType::class, $user, [
+            'action' => $this->generateUrl('app_user_edit', ['id' => $user->getId()]),
+        ]);
+
+        return $this->render('user/edit.html.twig', [
+            'user' => $user,
+            'form' => $userForm,
+            'password_reset_form' => $passwordResetForm,
         ]);
     }
 
@@ -287,5 +362,19 @@ final class UserController extends AbstractController
         }
 
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    private function canResetPassword(User $user): bool
+    {
+        return in_array($user->getType(), ['Revendeur', 'Commercial'], true);
+    }
+
+    private function createPasswordResetForm(User $user): FormInterface
+    {
+        return $this->createForm(ChangePasswordFormType::class, null, [
+            'action' => $this->generateUrl('app_user_reset_password', ['id' => $user->getId()]),
+            'method' => 'POST',
+            'csrf_token_id' => 'reset-password-'.$user->getId(),
+        ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Controller\InterfacesUsers;
 
 use App\Repository\CommandeRepository;
+use App\Entity\User;
 use App\Repository\LignesCommandeRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +24,14 @@ class UserLignesCommande extends AbstractController
 		if (!$commande) {
 			$this->addFlash('error', 'Commande non trouvée.');
 			return $this->redirectToRoute('app_syma_business'); // Remplacez par une route existante
+		}
+
+		$currentUser = $this->getUser();
+		if (
+			!$currentUser instanceof User
+			|| (!$this->isGranted('ROLE_ADMIN') && $commande->getUser()?->getId() !== $currentUser->getId())
+		) {
+			throw $this->createAccessDeniedException('Vous ne pouvez pas consulter les lignes de cette commande.');
 		}
 
 		// Récupérer les lignes de commande associées à cette commande
