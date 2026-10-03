@@ -31,6 +31,9 @@ final class RegistrationEmailFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => null]);
+        $resolver->setDefaults([
+            'data_class' => null,
+            'csrf_token_id' => 'registration_email',
+        ]);
     }
 }
