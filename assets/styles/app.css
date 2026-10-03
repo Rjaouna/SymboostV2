@@ -3340,7 +3340,7 @@ form ul li {
     z-index: 3;
     top: 50%;
     left: 0;
-    width: 52px;
+    width: 46px;
     color: #64748b;
     font-size: 1.25rem;
     pointer-events: none;
@@ -3349,15 +3349,15 @@ form ul li {
 }
 
 .sb-login-input-floating > .form-control {
-    height: 62px;
-    min-height: 62px;
-    padding-top: 1.35rem !important;
-    padding-left: 52px !important;
+    height: 56px;
+    min-height: 56px;
+    padding-top: 1.2rem !important;
+    padding-left: 46px !important;
 }
 
 .sb-login-input-floating > label {
-    left: 40px;
-    padding-left: 12px;
+    left: 34px;
+    padding-left: 10px;
 }
 
 .sb-login-input-floating > .form-control:focus ~ label,
@@ -3373,7 +3373,7 @@ form ul li {
 .sb-login-input-floating .sb-login-password-toggle {
     position: absolute;
     z-index: 4;
-    top: 5px;
+    top: 2px;
     right: 6px;
 }
 
