@@ -3654,7 +3654,8 @@ form ul li {
         min-height: 100dvh;
         padding: max(24px, env(safe-area-inset-top)) 22px max(32px, calc(env(safe-area-inset-bottom) + 16px));
         border-radius: 0;
-        overflow: visible !important;
+        overflow: hidden !important;
+        overflow: clip !important;
     }
 
     .sb-public-auth-content {
