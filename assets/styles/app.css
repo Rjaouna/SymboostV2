@@ -3240,6 +3240,10 @@ form ul li {
     width: clamp(142px, 11vw, 210px);
 }
 
+.sb-public-auth-mobile-brand {
+    display: none;
+}
+
 .sb-public-auth-brand img {
     display: block;
     width: 100%;
@@ -3601,47 +3605,65 @@ form ul li {
 }
 
 @media (max-width: 767.98px) {
+    html:has(body.sb-guest .sb-public-auth),
+    body.sb-guest:has(.sb-public-auth) {
+        height: auto !important;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto !important;
+    }
+
     .sb-guest:has(.sb-public-auth),
     .sb-guest:has(.sb-public-auth) .sb-guest-main {
-        height: auto;
+        height: auto !important;
         min-height: 100dvh;
-        overflow: visible;
+        overflow: visible !important;
     }
 
     .sb-public-auth {
         display: block;
-        height: auto;
+        height: auto !important;
         min-height: 100dvh;
-        overflow: visible;
+        overflow: visible !important;
         padding: 0;
         background: #fff;
     }
 
     .sb-public-auth-visual {
-        height: 210px;
-        min-height: 0;
-        border-radius: 0;
+        display: none;
     }
 
-    .sb-public-auth-photo { object-position: center 42%; }
-
-    .sb-public-auth-visual::after {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
-        content: '';
+    .sb-public-auth-mobile-brand {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        width: 150px;
+        margin-bottom: 28px;
     }
 
-    .sb-public-auth-brand { top: 22px; left: 22px; width: 138px; }
+    .sb-public-auth-mobile-brand img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
 
     .sb-public-auth-stage {
-        height: auto;
-        min-height: calc(100dvh - 210px);
-        padding: 38px 22px 42px;
+        display: block;
+        box-sizing: border-box;
+        height: auto !important;
+        min-height: 100dvh;
+        padding: max(24px, env(safe-area-inset-top)) 22px max(32px, calc(env(safe-area-inset-bottom) + 16px));
         border-radius: 0;
-        place-items: start center;
-        overflow: visible;
+        overflow: visible !important;
     }
+
+    .sb-public-auth-content {
+        display: grid;
+        min-height: calc(100dvh - 134px);
+        align-content: center;
+    }
+
+    .sb-login-form-wrap { padding: 0; }
 
     .sb-public-auth-decor { top: -120px; right: -130px; width: 250px; }
     .sb-login-form h1 { margin-bottom: 30px; }
@@ -3651,8 +3673,9 @@ form ul li {
 }
 
 @media (max-width: 420px) {
-    .sb-public-auth-visual { height: 170px; min-height: 0; }
-    .sb-public-auth-stage { min-height: calc(100dvh - 170px); padding-inline: 18px; }
+    .sb-public-auth-stage { padding-inline: 18px; }
+    .sb-public-auth-mobile-brand { width: 132px; margin-bottom: 22px; }
+    .sb-public-auth-content { min-height: calc(100dvh - 122px); }
     .sb-login-input { min-height: 60px; margin-bottom: 14px; }
     .sb-guest-main .sb-login-input input { min-height: 58px; }
     .sb-login-options { margin-bottom: 22px; }

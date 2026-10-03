@@ -18,6 +18,9 @@
         </section>
 
         <section class="sb-public-auth-stage" aria-label="Espace d’authentification">
+            <a class="sb-public-auth-mobile-brand" href="{{ path('app_login') }}" aria-label="Retour à la connexion SYM Boost">
+                <img src="{{ asset(symboost_logo_path()) }}" alt="SYM Boost" width="150" height="50">
+            </a>
             <span class="sb-public-auth-decor" aria-hidden="true"></span>
             <div class="sb-public-auth-content">
                 {% block public_auth_stepper %}{% endblock %}

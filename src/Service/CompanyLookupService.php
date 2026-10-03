@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Dto\CompanyProfile;
+use App\Exception\CompanyLookupException;
 use App\Exception\CompanyLookupUnavailableException;
 use App\Exception\CompanyNotFoundException;
 use App\Exception\InactiveCompanyException;
@@ -47,6 +48,50 @@ final class CompanyLookupService
             }
 
             $payload = $response->toArray(false);
+            if (!is_array($payload) || !is_array($payload['results'] ?? null)) {
+                throw new \UnexpectedValueException('Réponse SIRET invalide.');
+            }
+
+            foreach ($payload['results'] as $company) {
+                if (!is_array($company)) {
+                    continue;
+                }
+
+                $establishment = $this->findEstablishment($company, $siret);
+                if ($establishment === null) {
+                    continue;
+                }
+
+                if (($establishment['etat_administratif'] ?? $company['etat_administratif'] ?? null) !== 'A') {
+                    throw new InactiveCompanyException('Cet établissement est enregistré comme fermé ou inactif.');
+                }
+
+                $legalName = trim((string) ($company['nom_raison_sociale'] ?? $company['nom_complet'] ?? ''));
+                if ($legalName === '') {
+                    $legalName = 'Entreprise '.($company['siren'] ?? substr($siret, 0, 9));
+                }
+
+                $legalFormCode = (string) ($company['nature_juridique'] ?? '');
+
+                return new CompanyProfile(
+                    $siret,
+                    (string) ($company['siren'] ?? substr($siret, 0, 9)),
+                    $legalName,
+                    trim((string) ($establishment['adresse'] ?? '')),
+                    (string) ($establishment['code_postal'] ?? ''),
+                    (string) ($establishment['libelle_commune'] ?? ''),
+                    !empty($establishment['libelle_pays_etranger'])
+                        ? (string) $establishment['libelle_pays_etranger']
+                        : 'France',
+                    $this->legalFormLabel($legalFormCode),
+                    isset($establishment['activite_principale']) ? (string) $establishment['activite_principale'] : null,
+                    $this->firstStringValue($company['tva'] ?? null),
+                    $this->nullableFloat($establishment['latitude'] ?? null),
+                    $this->nullableFloat($establishment['longitude'] ?? null),
+                );
+            }
+        } catch (CompanyLookupException $exception) {
+            throw $exception;
         } catch (TransportExceptionInterface|DecodingExceptionInterface $exception) {
             $this->logger->warning('La recherche SIRET a échoué.', [
                 'siret' => $siret,
@@ -57,40 +102,15 @@ final class CompanyLookupService
                 'Le service public de vérification est momentanément indisponible. Réessayez dans quelques instants.',
                 previous: $exception,
             );
-        }
+        } catch (\Throwable $exception) {
+            $this->logger->error('Réponse inattendue pendant la recherche SIRET.', [
+                'siret' => $siret,
+                'exception' => $exception,
+            ]);
 
-        foreach ($payload['results'] ?? [] as $company) {
-            $establishment = $this->findEstablishment($company, $siret);
-            if ($establishment === null) {
-                continue;
-            }
-
-            if (($establishment['etat_administratif'] ?? $company['etat_administratif'] ?? null) !== 'A') {
-                throw new InactiveCompanyException('Cet établissement est enregistré comme fermé ou inactif.');
-            }
-
-            $legalName = trim((string) ($company['nom_raison_sociale'] ?? $company['nom_complet'] ?? ''));
-            if ($legalName === '') {
-                $legalName = 'Entreprise '.$company['siren'];
-            }
-
-            $legalFormCode = (string) ($company['nature_juridique'] ?? '');
-
-            return new CompanyProfile(
-                $siret,
-                (string) ($company['siren'] ?? substr($siret, 0, 9)),
-                $legalName,
-                trim((string) ($establishment['adresse'] ?? '')),
-                (string) ($establishment['code_postal'] ?? ''),
-                (string) ($establishment['libelle_commune'] ?? ''),
-                !empty($establishment['libelle_pays_etranger'])
-                    ? (string) $establishment['libelle_pays_etranger']
-                    : 'France',
-                $this->legalFormLabel($legalFormCode),
-                isset($establishment['activite_principale']) ? (string) $establishment['activite_principale'] : null,
-                $this->firstStringValue($company['tva'] ?? null),
-                $this->nullableFloat($establishment['latitude'] ?? null),
-                $this->nullableFloat($establishment['longitude'] ?? null),
+            throw new CompanyLookupUnavailableException(
+                'La recherche d’entreprise est temporairement indisponible. Réessayez dans quelques instants.',
+                previous: $exception,
             );
         }
 
@@ -103,12 +123,13 @@ final class CompanyLookupService
      */
     private function findEstablishment(array $company, string $siret): ?array
     {
-        if (($company['siege']['siret'] ?? null) === $siret) {
-            return $company['siege'];
+        $headOffice = $company['siege'] ?? null;
+        if (is_array($headOffice) && ($headOffice['siret'] ?? null) === $siret) {
+            return $headOffice;
         }
 
-        foreach ($company['matching_etablissements'] ?? [] as $establishment) {
-            if (($establishment['siret'] ?? null) === $siret) {
+        foreach (is_array($company['matching_etablissements'] ?? null) ? $company['matching_etablissements'] : [] as $establishment) {
+            if (is_array($establishment) && ($establishment['siret'] ?? null) === $siret) {
                 return $establishment;
             }
         }

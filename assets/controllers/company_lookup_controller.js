@@ -24,7 +24,18 @@ export default class extends Controller {
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json' },
             });
-            const payload = await response.json();
+            const body = await response.text();
+            let payload = {};
+
+            try {
+                payload = body ? JSON.parse(body) : {};
+            } catch {
+                if (!response.ok) {
+                    throw new Error(`La recherche a échoué (erreur serveur ${response.status}).`);
+                }
+
+                throw new Error('La réponse de recherche est invalide.');
+            }
 
             if (!response.ok) {
                 throw new Error(payload.error || 'La recherche de l’entreprise a échoué.');
