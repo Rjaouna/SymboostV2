@@ -16,8 +16,11 @@
         {{ include('interfaces_users/accueil/index.html.twig') }}
 
     {% else %}
-        {# Optionnel : Contenu pour les utilisateurs non authentifiés ou sans rôle spécifique #}
-        <p>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+        {{ include('partials/empty_state.html.twig', {
+            icon: 'bi bi-shield-lock',
+            title: 'Espace en cours d’activation',
+            description: 'Votre compte ne dispose pas encore d’un espace de travail associé. Contactez un administrateur pour finaliser son activation.'
+        }) }}
     {% endif %}
 
 {% endblock %}

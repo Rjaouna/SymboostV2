@@ -1,60 +1,34 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}User index{% endblock %}
+{% block title %}Demandes d’inscription{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Utilisateurs sans code client !',
-        button_text: 'Liste des utilisateur',
-        button_link: path('app_user_index'),
-        button_style :'success'
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-person-exclamation', section_title: 'Demandes d’inscription', section_description: 'Contrôlez et validez les nouveaux comptes revendeurs avant leur activation.'} %}
 
-    } %}
+    <div class="sb-guidance mb-4" role="note"><span class="sb-guidance-icon"><i class="bi bi-info-lg" aria-hidden="true"></i></span><div><strong>Validation administrateur</strong><p>La validation attribue un code client et envoie au revendeur un mot de passe temporaire à modifier dès sa première connexion.</p></div></div>
 
-    <div class="alert alert-warning mt-4" role="alert">
-    <h4 class="alert-heading">Code client manquant</h4>
-    <p>
-        Certains clients n'ont pas de code associé. Pour ajouter un code client, veuillez vous connecter en tant que <strong>Super Admin</strong> et accéder au <strong>Dashboard</strong>.
-    </p>
-    <p>
-        Une fois dans le Dashboard, vous pourrez ajouter le code client nécessaire pour chaque client. <strong>Ce code est essentiel pour le traitement des commandes</strong>, alors assurez-vous de l'ajouter dès que possible.
-    </p>
-</div>
-
-    <table id="myDataTable" class="table table-striped">
-        <thead>
-            <tr>
-                <th>Code client</th>
-                <th>Nom Responsable</th>
-                <th>Email</th>
-                <th>Telephone Mobile</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for user in users %}
-            <tr>
-                <td>C********</td>
-                <td>{{ user.nomResponsable }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.telephoneMobile }}</td>
-                <td>
-                    <a class="btn btn-secondary" href="{{ path('app_user_show', {'id': user.id}) }}"><i class="bi bi-three-dots"></i></a>
-                        {% if is_granted('ROLE_SUPER_ADMIN')  %}
-                    <a class="btn btn-primary" href="{{ path('app_user_edit', {'id': user.id}) }}">Ajouter un code ?</a>
-                    {% endif %}
+    {% if users is empty %}
+        {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-check2-circle', title: 'Aucune demande en attente', description: 'Tous les comptes revendeurs ont été traités.'} %}
+    {% else %}
+        <div class="sb-table-shell"><div class="table-responsive"><table id="myDataTable" class="table table-hover align-middle">
+            <thead><tr><th>Code client</th><th>Responsable</th><th>Adresse e-mail</th><th>Téléphone</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>{% for user in users %}<tr>
+                <td><span class="sb-status sb-status-warning">À attribuer</span></td>
+                <td><strong>{{ user.nomResponsable }}</strong></td>
+                <td><a href="mailto:{{ user.email }}">{{ user.email }}</a></td>
+                <td>{{ user.telephoneMobile|default('Non renseigné') }}</td>
+                <td class="text-end">
+                    <span class="sb-row-actions">
+                        <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <form method="post" action="{{ path('app_user_approve', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Activer ce compte et envoyer un mot de passe temporaire par e-mail ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('approve-user-' ~ user.id) }}">
+                            <button class="btn btn-primary btn-sm" type="submit">
+                                <i class="bi bi-person-check me-2" aria-hidden="true"></i>Valider le compte
+                            </button>
+                        </form>
+                    </span>
                 </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="7">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
- 
+            </tr>{% endfor %}</tbody>
+        </table></div></div>
+    {% endif %}
 {% endblock %}

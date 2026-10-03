@@ -1,0 +1,71 @@
+{% set status_labels = {
+    'en_attente': 'En attente',
+    'validee': 'Validée',
+    'en_cours': 'En cours',
+    'livree': 'Livrée',
+    'annulee': 'Annulée'
+} %}
+{% set status_classes = {
+    'en_attente': 'sb-status-warning',
+    'validee': 'sb-status-success',
+    'en_cours': 'sb-status-info',
+    'livree': 'sb-status-success',
+    'annulee': 'sb-status-danger'
+} %}
+
+{% if commandes is empty %}
+    {% include 'partials/empty_state.html.twig' with {
+        icon: 'bi bi-bag-check',
+        title: empty_title|default('Aucune commande'),
+        description: empty_description|default('Les commandes correspondant à ce filtre apparaîtront ici.'),
+        action_label: 'Passer une commande',
+        action_url: path('user_app_commande_new'),
+        action_icon: 'bi bi-plus-lg'
+    } %}
+{% else %}
+    <div class="sb-table-shell">
+        <div class="table-responsive">
+            <table id="myDataTable" class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Commande</th>
+                        <th>Type de SIM</th>
+                        <th>Demandé</th>
+                        <th>Validé</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                        <th>Créée le</th>
+                        <th>Mise à jour</th>
+                        <th class="text-end"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for commande in commandes %}
+                    <tr>
+                        <td><strong class="sb-code-value">{{ commande.numero }}</strong></td>
+                        <td>{{ commande.simType }}</td>
+                        <td>{{ commande.qte }}</td>
+                        <td>{{ commande.qtevalidee|default(0) }}</td>
+                        <td><strong>{{ commande.total|number_format(2, ',', ' ') }} €</strong></td>
+                        <td>
+                            <span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">
+                                {{ status_labels[commande.status]|default(commande.status|default('Non renseigné')) }}
+                            </span>
+                        </td>
+                        <td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                        <td>{{ commande.updatedAt ? commande.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                        <td class="text-end">
+                            <a class="btn btn-secondary btn-sm sb-row-action"
+                               href="{{ path('lignes_commande_show', {'numeroCommande': commande.numero}) }}"
+                               title="Voir la commande {{ commande.numero }}"
+                               aria-label="Voir la commande {{ commande.numero }}">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}

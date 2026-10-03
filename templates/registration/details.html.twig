@@ -1,0 +1,95 @@
+{% extends 'registration/layout.html.twig' %}
+{% set current_step = 3 %}
+
+{% block registration_title %}Finaliser votre demande{% endblock %}
+
+{% block registration_content %}
+    <div class="sb-registration-heading is-compact">
+        <span class="sb-page-eyebrow">Étape 3 sur 3</span>
+        <h2>Finalisez votre demande</h2>
+        <p>Vérifiez les données officielles, puis renseignez les coordonnées du responsable.</p>
+    </div>
+
+    <section class="sb-registration-company" aria-labelledby="verified-company-title">
+        <div class="sb-registration-company-header">
+            <span aria-hidden="true"><i class="bi bi-building"></i></span>
+            <div>
+                <small>Établissement vérifié</small>
+                <h3 id="verified-company-title">{{ company.legalName }}</h3>
+                <p>{{ company.siret }} · {{ company.city }}</p>
+            </div>
+            <i class="bi bi-patch-check-fill" aria-label="Données vérifiées"></i>
+        </div>
+
+        <div class="sb-registration-official-grid">
+            <div class="form-floating sb-field-floating sb-readonly-field sb-registration-span-2">
+                <input id="official-email" class="form-control" value="{{ registration.email }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-email">Adresse e-mail</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field sb-registration-span-2">
+                <input id="official-company" class="form-control" value="{{ company.legalName }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-company">Raison sociale</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-siret" class="form-control" value="{{ company.siret }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-siret">Numéro SIRET</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-siren" class="form-control" value="{{ company.siren }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-siren">Numéro SIREN</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field sb-registration-span-2">
+                <input id="official-address" class="form-control" value="{{ company.address }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-address">Adresse de l’établissement</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-postal-code" class="form-control" value="{{ company.postalCode|default('Non renseigné') }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-postal-code">Code postal</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-city" class="form-control" value="{{ company.city|default('Non renseignée') }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-city">Ville</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-legal-form" class="form-control" value="{{ company.legalForm }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-legal-form">Forme juridique</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-country" class="form-control" value="{{ company.country|default('France') }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-country">Pays</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-activity" class="form-control" value="{{ company.activityCode|default('Non renseigné') }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-activity">Code APE / NAF</label>
+            </div>
+            <div class="form-floating sb-field-floating sb-readonly-field">
+                <input id="official-vat" class="form-control" value="{{ company.vatNumber|default('Non renseignée') }}" placeholder=" " readonly tabindex="-1">
+                <label for="official-vat">TVA intracommunautaire</label>
+            </div>
+        </div>
+
+        <a class="sb-registration-change-company" href="{{ path('app_register_company') }}">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>Vérifier un autre SIRET
+        </a>
+    </section>
+
+    {{ form_start(detailsForm, {attr: {class: 'sb-registration-form sb-registration-details-form', novalidate: 'novalidate'}}) }}
+        <fieldset>
+            <legend>Coordonnées du responsable</legend>
+            <div class="sb-registration-form-grid">
+                {{ form_row(detailsForm.firstName, {row_attr: {class: 'mb-0'}}) }}
+                {{ form_row(detailsForm.lastName, {row_attr: {class: 'mb-0'}}) }}
+                {{ form_row(detailsForm.telephoneMobile, {row_attr: {class: 'mb-0'}}) }}
+                {{ form_row(detailsForm.telephoneFixe, {row_attr: {class: 'mb-0'}}) }}
+            </div>
+        </fieldset>
+
+        {{ form_row(detailsForm.agreeTerms, {
+            row_attr: {class: 'form-check sb-register-consent mb-0'}
+        }) }}
+
+        <button type="submit" class="btn btn-primary w-100" data-loading-label="Envoi de la demande...">
+            <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Envoyer ma demande
+        </button>
+    {{ form_end(detailsForm) }}
+{% endblock %}

@@ -1,0 +1,4 @@
+<div data-chapelet-code-format-list-target="modalContent">
+    <p class="text-body-secondary mb-4">{{ modal_title == 'Ajouter un format de chapelet' ? 'Définissez le préfixe et le nombre de chiffres attendu après celui-ci.' : 'Modifiez les règles de lecture de ce format.' }}</p>
+    {{ include('chapelet_code_format/_form.html.twig', {button_label: button_label, modal: true}) }}
+</div>

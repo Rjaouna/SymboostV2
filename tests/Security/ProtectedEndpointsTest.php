@@ -46,6 +46,10 @@ class ProtectedEndpointsTest extends WebTestCase
             'api_commandes_statistics',
             $router->match('/api/commandes/statistiques')['_route']
         );
+        self::assertSame(
+            'api_cartes_sim_stock_by_type',
+            $router->match('/api/cartes-sim/stock-par-type')['_route']
+        );
     }
 
     public function testSimTypeAndNumericCardRoutesAreDistinct(): void
@@ -80,9 +84,12 @@ class ProtectedEndpointsTest extends WebTestCase
         yield 'orders api' => ['GET', '/api/commande'];
         yield 'client orders api' => ['GET', '/api/commandes/CLIENT001'];
         yield 'biper api' => ['POST', '/api/biper/CLIENT001'];
+        yield 'stock scanner api' => ['POST', '/api/scan-chapelet'];
         yield 'database reset' => ['DELETE', '/reset-database/SECRET123'];
         yield 'command statistics api' => ['GET', '/api/commandes/statistiques'];
+        yield 'SIM stock statistics api' => ['GET', '/api/cartes-sim/stock-par-type'];
         yield 'admin password reset' => ['POST', '/app/utilisateurs/3/reset-password'];
         yield 'SIM type catalog import' => ['POST', '/syma/business/config/1/sim-types/import'];
+        yield 'bonus redemption' => ['POST', '/management/bonus/management/redeem'];
     }
 }

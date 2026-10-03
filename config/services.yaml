@@ -26,6 +26,13 @@ services:
         class: App\EventListener\UserQuotaListener
         tags:
             - { name: doctrine.event_listener, event: preUpdate }
+
+    App\Service\CompanyLookupService:
+        arguments:
+            $baseUrl: '%env(resolve:COMPANY_LOOKUP_BASE_URL)%'
+
+    App\Controller\Management\CommandeBipApiController:
+        tags: ['controller.service_arguments']
     
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

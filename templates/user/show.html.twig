@@ -3,6 +3,13 @@
 {% block title %}{{ user.nomResponsable }} | SYM Boost{% endblock %}
 
 {% block body %}
+    {% set account_active = user.isVerified and user.codeClient %}
+    <div{% if user.type == 'Revendeur' %} data-controller="account-status"
+        data-account-status-active-value="{{ account_active ? 'true' : 'false' }}"
+        data-account-status-activate-url-value="{{ path('app_user_approve', {id: user.id}) }}"
+        data-account-status-deactivate-url-value="{{ path('app_user_deactivate', {id: user.id}) }}"
+        data-account-status-activate-token-value="{{ csrf_token('approve-user-' ~ user.id) }}"
+        data-account-status-deactivate-token-value="{{ csrf_token('deactivate-user-' ~ user.id) }}"{% endif %}>
     <header class="sb-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Utilisateurs</span>
@@ -25,8 +32,8 @@
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <span class="sb-status {{ user.isVerified ? 'sb-status-success' : 'sb-status-warning' }}">
-                {{ user.isVerified ? 'Compte vérifié' : 'Vérification en attente' }}
+            <span class="sb-status {{ account_active ? 'sb-status-success' : 'sb-status-warning' }}"{% if user.type == 'Revendeur' %} data-account-status-target="status"{% endif %}>
+                <i class="bi {{ account_active ? 'bi-unlock-fill' : 'bi-lock-fill' }} me-1" aria-hidden="true"></i>{{ account_active ? 'Actif' : 'À activer' }}
             </span>
             <span class="sb-status sb-status-neutral">{{ user.type|default('Type non défini') }}</span>
         </div>
@@ -41,6 +48,7 @@
                 <dt>Responsable</dt><dd>{{ user.nomResponsable }}</dd>
                 <dt>E-mail</dt><dd><a href="mailto:{{ user.email }}">{{ user.email }}</a></dd>
                 <dt>Téléphone</dt><dd>{{ user.telephoneMobile|default('Non renseigné') }}</dd>
+                <dt>Téléphone fixe</dt><dd>{{ user.telephoneFixe|default('Non renseigné') }}</dd>
                 <dt>Rôles</dt>
                 <dd>
                     <div class="d-flex flex-wrap gap-1">
@@ -58,7 +66,12 @@
                 <dl class="sb-description-list">
                     <dt>Raison sociale</dt><dd>{{ user.nomSociete|default('Non renseignée') }}</dd>
                     <dt>SIRET</dt><dd>{{ user.numeroSiret|default('Non renseigné') }}</dd>
+                    <dt>SIREN</dt><dd>{{ user.siren|default('Non renseigné') }}</dd>
+                    <dt>Forme juridique</dt><dd>{{ user.formeJuridique|default('Non renseignée') }}</dd>
+                    <dt>Code APE / NAF</dt><dd>{{ user.codeApeNaf|default('Non renseigné') }}</dd>
+                    <dt>TVA intracommunautaire</dt><dd>{{ user.numeroTvaIntracommunautaire|default('Non renseignée') }}</dd>
                     <dt>Adresse</dt><dd>{{ user.adresse|default('Non renseignée') }}</dd>
+                    <dt>Code postal</dt><dd>{{ user.codePostal|default('Non renseigné') }}</dd>
                     <dt>Ville</dt><dd>{{ user.ville|default('Non renseignée') }}</dd>
                     <dt>Pays</dt><dd>{{ user.pays|default('Non renseigné') }}</dd>
                 </dl>
@@ -79,11 +92,21 @@
     {% endif %}
 
     <div class="sb-form-actions">
+        {% if user.type == 'Revendeur' %}
+            <form method="post" action="{{ account_active ? path('app_user_deactivate', {id: user.id}) : path('app_user_approve', {id: user.id}) }}" data-account-status-target="form" data-action="submit->account-status#submit">
+                <input type="hidden" name="_token" value="{{ account_active ? csrf_token('deactivate-user-' ~ user.id) : csrf_token('approve-user-' ~ user.id) }}" data-account-status-target="token">
+                <button type="submit" class="btn {{ account_active ? 'btn-success' : 'btn-danger' }}" title="{{ account_active ? 'Désactiver le compte' : 'Activer le compte et envoyer les accès' }}" data-account-status-target="button">
+                    <i class="bi {{ account_active ? 'bi-unlock-fill' : 'bi-lock-fill' }} me-2" aria-hidden="true" data-account-status-target="icon"></i><span data-account-status-target="label">{{ account_active ? 'Désactiver le compte' : 'Activer le compte' }}</span>
+                </button>
+            </form>
+            <span class="visually-hidden" role="status" data-account-status-target="feedback"></span>
+        {% endif %}
         <a href="{{ path('app_generate_qrcode', {id: user.id}) }}" class="btn btn-secondary">
             <i class="bi bi-qr-code me-2" aria-hidden="true"></i>Télécharger le QR code
         </a>
         <a href="{{ path('app_user_edit', {id: user.id}) }}" class="btn btn-primary">
             <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le compte
         </a>
+    </div>
     </div>
 {% endblock %}

@@ -1,11 +1,6 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Edit Limitation{% endblock %}
-
+{% block title %}Modifier une limitation | SYM Boost{% endblock %}
 {% block body %}
-    <h1>Edit Limitation</h1>
-
-    {{ include('limitation/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
-
-
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-pencil-square', section_title: 'Modifier la limitation', section_description: limitation.typeCarte ~ ' · palier de ' ~ limitation.limite ~ ' cartes', button_text: 'Retour aux limitations', button_link: path('app_limitation_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-panel" aria-label="Modification de la limitation">{{ include('limitation/_form.html.twig', {button_label: 'Mettre à jour'}) }}</section>
 {% endblock %}

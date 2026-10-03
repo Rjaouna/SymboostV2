@@ -16,6 +16,20 @@ class BonusRepository extends ServiceEntityRepository
         parent::__construct($registry, Bonus::class);
     }
 
+    /**
+     * @return list<Bonus>
+     */
+    public function findAllWithResellers(): array
+    {
+        return $this->createQueryBuilder('bonus')
+            ->innerJoin('bonus.user', 'reseller')
+            ->addSelect('reseller')
+            ->orderBy('bonus.createdAt', 'DESC')
+            ->addOrderBy('bonus.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return Bonus[] Returns an array of Bonus objects
     //     */

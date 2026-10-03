@@ -43,7 +43,7 @@ class Factures extends AbstractController
 		));
 	}
 
-	#[Route('/facture/{id}/update-paiement', name: 'facture_update_paiement')]
+	#[Route('/facture/{id}/update-paiement', name: 'facture_update_paiement', methods: ['POST'])]
 	#[IsGranted('ROLE_ADMIN')]
 	public function factureUpdatePaiement(int $id, Request $request): Response
 	{
@@ -51,8 +51,21 @@ class Factures extends AbstractController
 		$facture = $this->factureRepository->find($id);
 
 		if (!$facture) {
+			if ($request->isXmlHttpRequest()) {
+				return $this->json(['success' => false, 'message' => 'Facture non trouvée.'], Response::HTTP_NOT_FOUND);
+			}
+
 			// Si la facture n'existe pas, rediriger ou afficher une erreur
 			throw $this->createNotFoundException('Facture non trouvée.');
+		}
+
+		if (!$this->isCsrfTokenValid('update-paiement-'.$facture->getId(), $request->request->get('_token'))) {
+			if ($request->isXmlHttpRequest()) {
+				return $this->json(['success' => false, 'message' => 'Jeton de sécurité invalide.'], Response::HTTP_FORBIDDEN);
+			}
+
+			$this->addFlash('error', 'Jeton de sécurité invalide.');
+			return $this->redirectToRoute('app_facture_list');
 		}
 
 		// Récupérer la valeur envoyée depuis le formulaire
@@ -61,9 +74,19 @@ class Factures extends AbstractController
 		// Mettre à jour le statut de la facture et éventuellement d'autres champs
 		$facture->setStatutPaiement('Payé');
 		$facture->setModePaiement($modePaiement);
+		$facture->setPaiementAt(new \DateTimeImmutable());
 
 		// Sauvegarder la facture
 		$this->entityManager->flush();
+
+		if ($request->isXmlHttpRequest()) {
+			return $this->json([
+				'success' => true,
+				'message' => 'Le paiement a été validé avec succès.',
+				'modePaiement' => $modePaiement,
+				'paidAt' => $facture->getPaiementAt()?->format('d/m/Y'),
+			]);
+		}
 
 		// Rediriger vers la liste des factures avec un message flash
 		$this->addFlash('success', 'Le paiement a été validé avec succès.');

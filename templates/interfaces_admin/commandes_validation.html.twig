@@ -1,82 +1,91 @@
-{# templates/user_command/index.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des Utilisateurs et Commandes{% endblock %}
+{% block title %}Validation des commandes{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 px-4 mb-4 shadow-sm border-bottom">
-        <h1 class="text-dark fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Administrateur
-        </h1>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Pointage</span>
+            <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Validation des commandes</h1>
+            <p class="sb-page-description">Scannez les cartes puis contrôlez les quantités restant à valider.</p>
+        </div>
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('users_with_orders') }}">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Commandes à traiter
+            </a>
+        </div>
+    </header>
+
+    <section class="sb-scan-workspace mb-4" aria-labelledby="manual-scan-title">
+        <div class="sb-scan-workspace-heading">
+            <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+            <div>
+                <h2 class="sb-section-title" id="manual-scan-title">Scanner une carte SIM</h2>
+                <p class="sb-section-description">Le numéro lu sera rattaché à la prochaine ligne disponible.</p>
+            </div>
+        </div>
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider le scan
+            </button>
+        {{ form_end(form) }}
+    </section>
+
+    <div class="sb-section-header">
+        <div>
+            <h2 class="sb-section-title">Commandes du client</h2>
+            <p class="sb-section-description">État courant des quantités demandées et pointées.</p>
+        </div>
     </div>
 
-    <!-- Fil d'Ariane -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb bg-white rounded shadow-sm px-4 py-3 mb-4">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Validation des Commandes Clients
-            </li>
-        </ol>
-    </nav>
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm d-flex justify-content-center align-items-center">
-    <i class="bi bi-upc-scan me-2"></i> Scannez
- </button>
-
-
-    {{ form_end(form) }}
-<h6 class="mt-3">Liste de commandes du Client </h6>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Numéro</th>
-            <th>Client</th>
-            <th>Type carte Sim</th>
-            <th>Status</th>
-            <th>Quantité</th>
-            <th>Reste à valider</th>
-            <th>Date création</th>
-            <th>Dernière modification</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for commande in commandesClient %}
-    <tr>
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ commande.numero }}</td>
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ commande.user.nomResponsable }}</td>
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ commande.SimType }}</td>
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ commande.status }}</td> <!-- Appliquez la classe si le statut est 'en_cours' -->
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ commande.qte }}</td>
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ (commande.qte - commande.qtevalidee) }}</td> <!-- Assurez-vous que 'qte' est le bon champ -->
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ commande.createdAt ? commande.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-        <td {% if commande.status == 'en_cours' %} class="table-primary" {% endif %}>{{ commande.updatedAt ? commande.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-        <td> <a  href="{{ path('Commande_Ligne_Auto_Validato', {'numeroCommande': commande.numero}) }}">Auto</a></td>
-
-    </tr>
-{% else %}
-    <tr>
-        <td colspan="8" class="text-center">Aucune commande trouvée.</td>
-    </tr>
-{% endfor %}
-
-    </tbody>
-</table>
-</div>
+    {% if commandesClient is empty %}
+        {% include 'partials/empty_state.html.twig' with {
+            icon: 'bi bi-bag-check',
+            title: 'Aucune commande trouvée',
+            description: 'Ce client ne possède aucune commande ouverte.'
+        } %}
+    {% else %}
+        <div class="sb-table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Commande</th>
+                            <th>Client</th>
+                            <th>Type de SIM</th>
+                            <th>Statut</th>
+                            <th class="text-end">Quantité</th>
+                            <th class="text-end">Reste à valider</th>
+                            <th>Créée le</th>
+                            <th>Mise à jour</th>
+                            <th class="text-end"><span class="visually-hidden">Action</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for commande in commandesClient %}
+                        <tr>
+                            <td><strong class="sb-code-value">{{ commande.numero }}</strong></td>
+                            <td>{{ commande.user.nomResponsable }}</td>
+                            <td>{{ commande.SimType }}</td>
+                            <td><span class="sb-status {{ commande.status == 'en_cours' ? 'sb-status-info' : 'sb-status-warning' }}">{{ commande.status == 'en_cours' ? 'En cours' : commande.status }}</span></td>
+                            <td class="text-end">{{ commande.qte }}</td>
+                            <td class="text-end"><strong>{{ commande.qte - commande.qtevalidee }}</strong></td>
+                            <td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                            <td>{{ commande.updatedAt ? commande.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-secondary btn-sm sb-row-action"
+                                   href="{{ path('Commande_Ligne_Auto_Validato', {'numeroCommande': commande.numero}) }}"
+                                   title="Validation automatique"
+                                   aria-label="Valider automatiquement la commande {{ commande.numero }}">
+                                    <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}
-
-
-

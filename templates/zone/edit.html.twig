@@ -1,26 +1,22 @@
-{# templates/zone/edit.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Modifier la Zone{% endblock %}
+{% block title %}Modifier la zone{% endblock %}
 
 {% block body %}
     {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-geo-alt',
-        section_icon_class: '',
-        section_title: 'Modifier la Zone',
-        button_text: 'Retour à la liste des zones',
-        button_link: path('zone_index'),
-        button_style: 'secondary'
+        icon_class: 'bi bi-pencil-square',
+        section_title: 'Modifier la zone',
+        section_description: 'Mettez à jour le nom et le périmètre géographique de cette zone.'
     } %}
 
-    <div class="card">
-        <div class="card-body">
-            {{ form_start(form) }}
-                {{ form_row(form.nom) }}
-                {{ form_row(form.description) }}
-                {# Ajoutez d'autres champs de formulaire selon votre entité Zone #}
-                <button type="submit" class="btn btn-primary">Mettre à Jour</button>
-            {{ form_end(form) }}
-        </div>
-    </div>
+    <section class="sb-panel">
+        {{ form_start(form) }}
+            {{ form_row(form.nom) }}
+            {{ form_row(form.description) }}
+            <div class="sb-form-actions">
+                <a class="btn btn-secondary" href="{{ path('zone_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Mettre à jour</button>
+            </div>
+        {{ form_end(form) }}
+    </section>
 {% endblock %}

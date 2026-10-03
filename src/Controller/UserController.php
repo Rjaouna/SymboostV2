@@ -7,12 +7,16 @@ use App\Entity\User;
 use App\Form\ChangePasswordFormType;
 use App\Form\UserType;
 use App\Form\CommercialType;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mime\Email;
 use App\Repository\UserRepository;
+use App\Repository\CommercialRepository;
 use App\Repository\QuotaRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Service\CodeClientGenerator;
@@ -64,13 +68,28 @@ final class UserController extends AbstractController
     }
 
     #[Route('/commeciaux', name: 'app_user_commerciaux', methods: ['GET'])]
-    public function commerciaux(UserRepository $userRepository): Response
+    public function commerciaux(
+        UserRepository $userRepository,
+        CommercialRepository $commercialRepository,
+    ): Response
     {
-        // Récupérer les utilisateurs avec un type différent de Commercial et Revendeur
         $users = $userRepository->findBy(['type' => 'Commercial']);
+        $tourneeMetricsByEmail = $commercialRepository->getTourneeMetricsByEmail();
+
+        $completedTournees = 0;
+        $commercialsOnTour = 0;
+
+        foreach ($users as $user) {
+            $metrics = $tourneeMetricsByEmail[strtolower((string) $user->getEmail())] ?? ['completed' => 0, 'active' => 0];
+            $completedTournees += $metrics['completed'];
+            $commercialsOnTour += $metrics['active'] > 0 ? 1 : 0;
+        }
 
         return $this->render('user/commerciaux.html.twig', [
-            'users' => $users
+            'users' => $users,
+            'tournee_metrics_by_email' => $tourneeMetricsByEmail,
+            'commercials_on_tour' => $commercialsOnTour,
+            'completed_tournees' => $completedTournees,
         ]);
     }
 
@@ -262,11 +281,110 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_user_show', methods: ['GET'])]
-    public function show(User $user): Response
+    public function show(Request $request, User $user): Response
     {
+        $this->setNavigationSubjectType($request, $user);
+
         return $this->render('user/show.html.twig', [
             'user' => $user,
         ]);
+    }
+
+    #[Route('/{id}/approve', name: 'app_user_approve', methods: ['POST'])]
+    public function approve(
+        Request $request,
+        User $user,
+        CodeClientGenerator $codeClientGenerator,
+        MailerInterface $mailer,
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $passwordHasher,
+    ): Response {
+        if (!$this->isCsrfTokenValid(
+            'approve-user-'.$user->getId(),
+            $request->getPayload()->getString('_token'),
+        )) {
+            if ($this->expectsJson($request)) {
+                return $this->json(['success' => false, 'message' => 'Le jeton de sécurité a expiré. Actualisez la page et réessayez.'], Response::HTTP_FORBIDDEN);
+            }
+
+            throw $this->createAccessDeniedException('Le jeton de validation a expiré.');
+        }
+
+        if ($user->getType() !== 'Revendeur') {
+            throw $this->createNotFoundException('Cette validation concerne uniquement les comptes revendeurs.');
+        }
+
+        if ($user->isVerified() && $user->getCodeClient() !== null) {
+            return $this->accountStatusResponse($request, $user, 'Ce compte est déjà actif.', 'info');
+        }
+
+        $temporaryPassword = $this->generateTemporaryPassword();
+
+        $user
+            ->setCodeClient($user->getCodeClient() ?? $codeClientGenerator->generateUniqueCodeClient())
+            ->setPassword($passwordHasher->hashPassword($user, $temporaryPassword))
+            ->setVerified(true)
+            ->setMustChangePassword(true);
+        $entityManager->flush();
+
+        try {
+            $message = (new TemplatedEmail())
+                ->from(new Address('service@sym-boost.com', 'SYM Boost Services'))
+                ->to((string) $user->getEmail())
+                ->subject('Votre compte SYM Boost est activé')
+                ->htmlTemplate('registration/account_approved_credentials_email.html.twig')
+                ->context([
+                    'user' => $user,
+                    'temporaryPassword' => $temporaryPassword,
+                ]);
+
+            $mailer->send($message);
+        } catch (TransportExceptionInterface $exception) {
+            return $this->accountStatusResponse(
+                $request,
+                $user,
+                'Le compte est validé, mais l’e-mail contenant le mot de passe temporaire n’a pas pu être envoyé. Utilisez la réinitialisation de mot de passe depuis le compte administrateur.',
+                'warning',
+            );
+        }
+
+        return $this->accountStatusResponse(
+            $request,
+            $user,
+            sprintf('Le compte de %s est activé. Ses identifiants temporaires ont été envoyés par e-mail.', $user->getNomResponsable()),
+        );
+    }
+
+    #[Route('/{id}/deactivate', name: 'app_user_deactivate', methods: ['POST'])]
+    public function deactivate(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isCsrfTokenValid(
+            'deactivate-user-'.$user->getId(),
+            $request->getPayload()->getString('_token'),
+        )) {
+            if ($this->expectsJson($request)) {
+                return $this->json(['success' => false, 'message' => 'Le jeton de sécurité a expiré. Actualisez la page et réessayez.'], Response::HTTP_FORBIDDEN);
+            }
+
+            throw $this->createAccessDeniedException('Le jeton de désactivation a expiré.');
+        }
+
+        if ($user->getType() !== 'Revendeur') {
+            throw $this->createNotFoundException('Cette action concerne uniquement les comptes revendeurs.');
+        }
+
+        if (!$user->isVerified()) {
+            return $this->accountStatusResponse($request, $user, 'Ce compte est déjà inactif.', 'info');
+        }
+
+        $user->setVerified(false);
+        $entityManager->flush();
+
+        return $this->accountStatusResponse(
+            $request,
+            $user,
+            sprintf('Le compte de %s est désactivé. Il ne peut plus se connecter.', $user->getNomResponsable()),
+        );
     }
 
     #[Route('/{id}/edit', name: 'app_user_edit', methods: ['GET', 'POST'])]
@@ -276,8 +394,11 @@ final class UserController extends AbstractController
         EntityManagerInterface $entityManager,
         GeocodingService $geocodingService
     ): Response {
+        $this->setNavigationSubjectType($request, $user);
         $previousAddress = $geocodingService->buildAddress($user);
-        $form = $this->createForm(UserType::class, $user);
+        $form = $this->createForm(UserType::class, $user, [
+            'protect_official_company_data' => true,
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -321,6 +442,8 @@ final class UserController extends AbstractController
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher
     ): Response {
+        $this->setNavigationSubjectType($request, $user);
+
         if (!$this->canResetPassword($user)) {
             throw $this->createAccessDeniedException('Ce type de compte ne peut pas être réinitialisé ici.');
         }
@@ -344,6 +467,7 @@ final class UserController extends AbstractController
 
         $userForm = $this->createForm(UserType::class, $user, [
             'action' => $this->generateUrl('app_user_edit', ['id' => $user->getId()]),
+            'protect_official_company_data' => true,
         ]);
 
         return $this->render('user/edit.html.twig', [
@@ -356,9 +480,19 @@ final class UserController extends AbstractController
     #[Route('/{id}', name: 'app_user_delete', methods: ['POST'])]
     public function delete(Request $request, User $user, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$user->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($user);
-            $entityManager->flush();
+        if (!$this->isCsrfTokenValid('delete'.$user->getId(), $request->getPayload()->getString('_token'))) {
+            if ($this->expectsJson($request)) {
+                return $this->json(['success' => false, 'message' => 'Le jeton de sécurité a expiré.'], Response::HTTP_FORBIDDEN);
+            }
+
+            return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $entityManager->remove($user);
+        $entityManager->flush();
+
+        if ($this->expectsJson($request)) {
+            return $this->json(['success' => true, 'message' => 'Le compte a été supprimé.']);
         }
 
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
@@ -367,6 +501,44 @@ final class UserController extends AbstractController
     private function canResetPassword(User $user): bool
     {
         return in_array($user->getType(), ['Revendeur', 'Commercial'], true);
+    }
+
+    private function setNavigationSubjectType(Request $request, User $user): void
+    {
+        $request->attributes->set('_navigation_subject_type', $user->getType());
+    }
+
+    private function expectsJson(Request $request): bool
+    {
+        return $request->isXmlHttpRequest()
+            || str_contains((string) $request->headers->get('Accept'), 'application/json');
+    }
+
+    private function accountStatusResponse(Request $request, User $user, string $message, string $level = 'success'): Response
+    {
+        $active = $user->isVerified() && $user->getCodeClient() !== null;
+
+        if ($this->expectsJson($request)) {
+            return $this->json([
+                'success' => true,
+                'active' => $active,
+                'message' => $message,
+                'level' => $level,
+            ]);
+        }
+
+        $this->addFlash($level, $message);
+
+        return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
+    }
+
+    private function generateTemporaryPassword(): string
+    {
+        return sprintf('%s-%s-%s',
+            strtoupper(bin2hex(random_bytes(3))),
+            strtoupper(bin2hex(random_bytes(3))),
+            random_int(100, 999),
+        );
     }
 
     private function createPasswordResetForm(User $user): FormInterface

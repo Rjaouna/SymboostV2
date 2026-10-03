@@ -1,88 +1,30 @@
-{% extends 'base.html.twig' %}
+{% extends 'registration/layout.html.twig' %}
+{% set current_step = 1 %}
 
-{% block title %}Créer un compte | SYM Boost{% endblock %}
+{% block registration_title %}Vérifier votre e-mail{% endblock %}
 
-{% block body %}
-    <div class="sb-login sb-register">
-        <section class="sb-login-brand" aria-labelledby="register-brand-title">
-            <div class="sb-login-brand-content">
-                <img class="sb-login-logo" src="{{ asset(brand_logo_path) }}" alt="SYM Boost">
-                <h1 id="register-brand-title">Pilotez votre activité télécom avec précision.</h1>
-                <p>Créez votre espace professionnel pour centraliser commandes, stocks, quotas et opérations terrain.</p>
-            </div>
-        </section>
-
-        <section class="sb-login-form-wrap sb-register-form-wrap" aria-labelledby="register-form-title">
-            <div class="sb-register-panel">
-                <span class="sb-page-eyebrow">Nouvel espace professionnel</span>
-                <h2 id="register-form-title">Créer un compte</h2>
-                <p class="sb-login-intro">Renseignez les informations du responsable et de l’entreprise.</p>
-
-            {% for flash_error in app.flashes('verify_email_error') %}
-                <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
-            {% endfor %}
-
-                {{ form_start(registrationForm, {'attr': {'class': 'sb-register-form'}}) }}
-                    <fieldset class="sb-register-section">
-                        <legend>Informations du responsable</legend>
-                        <div class="sb-register-grid">
-                            {{ form_row(registrationForm.nomResponsable, {
-                                'row_attr': {'class': 'mb-0'},
-                                'attr': {'autocomplete': 'name'}
-                            }) }}
-                            {{ form_row(registrationForm.email, {
-                                'row_attr': {'class': 'mb-0'},
-                                'attr': {'autocomplete': 'email'}
-                            }) }}
-                            {{ form_row(registrationForm.telephoneMobile, {
-                                'row_attr': {'class': 'mb-0'},
-                                'attr': {'autocomplete': 'tel'}
-                            }) }}
-                            <div class="sb-register-span-2">
-                                {{ form_row(registrationForm.adresse, {
-                                    'row_attr': {'class': 'mb-0'},
-                                    'attr': {'autocomplete': 'street-address'}
-                                }) }}
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    <fieldset class="sb-register-section">
-                        <legend>Informations de l’entreprise</legend>
-                        <div class="sb-register-grid">
-                            {{ form_row(registrationForm.nomSociete, {
-                                'row_attr': {'class': 'mb-0'},
-                                'attr': {'autocomplete': 'organization'}
-                            }) }}
-                            {{ form_row(registrationForm.numeroSiret, {
-                                'row_attr': {'class': 'mb-0'},
-                                'attr': {'inputmode': 'numeric'}
-                            }) }}
-                        </div>
-                    </fieldset>
-
-                    <fieldset class="sb-register-section">
-                        <legend>Sécurité du compte</legend>
-                        {{ form_row(registrationForm.plainPassword, {
-                            'row_attr': {'class': 'mb-0'},
-                            'attr': {'autocomplete': 'new-password'}
-                        }) }}
-                    </fieldset>
-
-                    {{ form_row(registrationForm.agreeTerms, {
-                        'row_attr': {'class': 'form-check sb-register-consent mb-0'}
-                    }) }}
-
-                    <button type="submit" class="btn btn-primary w-100" data-loading-label="Création du compte...">
-                        Créer mon compte
-                    </button>
-                {{ form_end(registrationForm) }}
-
-                <p class="text-center text-muted mt-4 mb-0">
-                    Vous avez déjà un compte ?
-                    <a href="{{ path('app_login') }}">Se connecter</a>
-                </p>
-            </div>
-        </section>
+{% block registration_content %}
+    <div class="sb-registration-heading">
+        <span class="sb-registration-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+        <span class="sb-page-eyebrow">Étape 1 sur 3</span>
+        <h2>Commencez avec votre e-mail</h2>
+        <p>Nous vous enverrons un lien sécurisé pour poursuivre la création de votre compte.</p>
     </div>
+
+    {{ form_start(emailForm, {attr: {class: 'sb-registration-form', novalidate: 'novalidate'}}) }}
+        {{ form_row(emailForm.email, {row_attr: {class: 'mb-0'}}) }}
+
+        <button type="submit" class="btn btn-primary w-100" data-loading-label="Envoi du lien...">
+            <i class="bi bi-arrow-right-circle me-2" aria-hidden="true"></i>Vérifier mon e-mail
+        </button>
+    {{ form_end(emailForm) }}
+
+    <div class="sb-registration-reassurance" role="note">
+        <i class="bi bi-lock" aria-hidden="true"></i>
+        <span>Le lien est personnel, utilisable une seule fois et valable pendant 24 heures.</span>
+    </div>
+
+    <p class="sb-registration-login-link">
+        Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a>
+    </p>
 {% endblock %}

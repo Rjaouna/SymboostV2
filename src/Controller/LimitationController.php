@@ -95,9 +95,19 @@ final class LimitationController extends AbstractController
     #[Route('/{id}', name: 'app_limitation_delete', methods: ['POST'])]
     public function delete(Request $request, Limitation $limitation, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete' . $limitation->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($limitation);
-            $entityManager->flush();
+        if (!$this->isCsrfTokenValid('delete' . $limitation->getId(), $request->getPayload()->getString('_token'))) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json(['success' => false, 'message' => 'Le jeton de sécurité a expiré.'], Response::HTTP_FORBIDDEN);
+            }
+
+            return $this->redirectToRoute('app_limitation_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $entityManager->remove($limitation);
+        $entityManager->flush();
+
+        if ($request->isXmlHttpRequest()) {
+            return $this->json(['success' => true, 'message' => 'La limitation a été supprimée.']);
         }
 
         return $this->redirectToRoute('app_limitation_index', [], Response::HTTP_SEE_OTHER);

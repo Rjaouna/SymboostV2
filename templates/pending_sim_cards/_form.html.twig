@@ -1,7 +1,7 @@
 {{ form_start(form) }}
     {{ form_widget(form) }}
-    <button class="btn btn-primary btn-sm me-2">{{ button_label|default('Ajouter') }}</button>
-    <a class="btn btn-secondary btn-sm me-2" href="{{ path('app_pending_sim_cards_index') }}">Retour à la liste</a>
-
-
+    <div class="sb-form-actions">
+        <a class="btn btn-secondary" href="{{ path('app_pending_sim_cards_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+        <button class="btn btn-primary"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Ajouter') }}</button>
+    </div>
 {{ form_end(form) }}

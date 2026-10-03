@@ -16,7 +16,7 @@ class Chapelet
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 14, unique: true)]
+    #[ORM\Column(length: 64, unique: true)]
     private ?string $codeChapelet = null;
 
     /**

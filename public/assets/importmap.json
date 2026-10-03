@@ -1,0 +1,114 @@
+{
+    "app": {
+        "path": "\/assets\/app-9b6ea5efd26bc8a9a1787edb3a4692c7.js",
+        "type": "js"
+    },
+    "\/assets\/bootstrap.js": {
+        "path": "\/assets\/bootstrap-35dfd2b82f939969e253383bb203b6ea.js",
+        "type": "js"
+    },
+    "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-a6875fe9aa44f03bff042fab5e372441.js",
+        "type": "js"
+    },
+    "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
+        "path": "\/assets\/@symfony\/ux-turbo\/turbo_controller-ce5e32dafdec0b7752f02e3e2cb25751.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/account_status_controller.js": {
+        "path": "\/assets\/controllers\/account_status_controller-a1c21ee3844e78085c5660ca925413ee.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/ajax_action_controller.js": {
+        "path": "\/assets\/controllers\/ajax_action_controller-57dde5142cf3e9096adb15050980be1f.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/auth_transition_controller.js": {
+        "path": "\/assets\/controllers\/auth_transition_controller-9f4a63151f93a9f4bf1c2165286e12d0.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/bonus_redemption_controller.js": {
+        "path": "\/assets\/controllers\/bonus_redemption_controller-b263b484611f42ae99894d4c85b06e51.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/chapelet_code_format_list_controller.js": {
+        "path": "\/assets\/controllers\/chapelet_code_format_list_controller-de5ffd19a71f2c0c949d874ca9918c36.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/client_map_controller.js": {
+        "path": "\/assets\/controllers\/client_map_controller-a441403e5fc48944423aa85dcbe6c779.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/client_search_controller.js": {
+        "path": "\/assets\/controllers\/client_search_controller-69564fab1e9eb55cefdb4f8d0934540d.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/dashboard_charts_controller.js": {
+        "path": "\/assets\/controllers\/dashboard_charts_controller-4d80a22f8f1c57c590fe318a1deb942a.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/delivery_scanner_controller.js": {
+        "path": "\/assets\/controllers\/delivery_scanner_controller-c9e1ad47d37954714ce238b39de3f0c4.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/hello_controller.js": {
+        "path": "\/assets\/controllers\/hello_controller-55882fcad241d2bea50276ea485583bc.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/invoice_payment_controller.js": {
+        "path": "\/assets\/controllers\/invoice_payment_controller-5daca5ebd90f9335a042d6b7fd64c4cb.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/loading_controller.js": {
+        "path": "\/assets\/controllers\/loading_controller-2635e151b0e91426e34d88fd47d356e7.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/order_form_controller.js": {
+        "path": "\/assets\/controllers\/order_form_controller-69716bbf203802a56b5bb394f39e5a08.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/reseller_dashboard_controller.js": {
+        "path": "\/assets\/controllers\/reseller_dashboard_controller-9cddc683fd3c26d9145c036fef6ba6a1.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sensitive_field_controller.js": {
+        "path": "\/assets\/controllers\/sensitive_field_controller-58ee8dccb141bce2137e276aaf2a3302.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sensitive_section_controller.js": {
+        "path": "\/assets\/controllers\/sensitive_section_controller-e1b48951d34ba2c31eca2d1129f87615.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sim_card_import_controller.js": {
+        "path": "\/assets\/controllers\/sim_card_import_controller-fd73350aef712244020f0e4ad1da8e50.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sim_card_publication_controller.js": {
+        "path": "\/assets\/controllers\/sim_card_publication_controller-f1b45ff4e852fd726955d4fc620c8eee.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/stock_scanner_controller.js": {
+        "path": "\/assets\/controllers\/stock_scanner_controller-9a1459494c415f42076528ec8470a5e0.js",
+        "type": "js"
+    },
+    "\/assets\/styles\/app.css": {
+        "path": "\/assets\/styles\/app-9f08925f25443c2988e1855704360a6e.css",
+        "type": "css"
+    },
+    "@hotwired\/stimulus": {
+        "path": "\/assets\/vendor\/@hotwired\/stimulus\/stimulus.index-b5b1d00e42695b8959b4a1e94e3bc92a.js",
+        "type": "js"
+    },
+    "@symfony\/stimulus-bundle": {
+        "path": "\/assets\/@symfony\/stimulus-bundle\/loader-870999a02e9fc147c034d522826ea70d.js",
+        "type": "js"
+    },
+    "@hotwired\/turbo": {
+        "path": "\/assets\/vendor\/@hotwired\/turbo\/turbo.index-810f44ef1a202a441e4866b7a4c72d11.js",
+        "type": "js"
+    },
+    "sweetalert2": {
+        "path": "\/assets\/vendor\/sweetalert2\/sweetalert2.index-a2cbf14ddfadb62185d1fab0bd229976.js",
+        "type": "js"
+    }
+}

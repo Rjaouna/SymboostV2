@@ -1,65 +1,39 @@
-{# templates/serial_generator/index.html.twig #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Générateur de numéros de série{% endblock %}
 
 {% block body %}
-    <div class="bg-light p-4 rounded shadow-sm my-3">
-    <h5 class="mb-3">Fonctionnement de la génération des cartes Sim</h5>
-    <p>
-        Le système de génération de codes SIM repose sur la combinaison de plusieurs éléments : un 
-        <strong>préfixe</strong>, un <strong>numéro de départ</strong>, un <strong>numéro de fin</strong> et un 
-        <strong>suffixe</strong>, qui définissent les plages de numéros disponibles pour chaque type de carte SIM. 
-        Le préfixe et le suffixe encadrent le <strong>numéro de série</strong>, tandis que les valeurs de début et de 
-        fin définissent la <strong>plage spécifique de numéros à générer</strong>.
-        
-    </p>
-    <div class="alert alert-light p-3 my-3 border rounded">
-    Exemple :
-    <strong>Début :</strong> 
-    <span class="text-primary">90045</span>
-    <span class="text-primary fw-bold">90</span>
-    <span class="text-primary">5847589</span>, 
-    <strong>fin :</strong> 
-    <span class="text-primary">90045</span>
-    <span class="text-primary fw-bold">99</span>
-    <span class="text-primary">5847589</span>
-</div>
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-hash', section_title: 'Générateur de numéros de série', section_description: 'Créez une plage continue de cartes SIM à partir d’un préfixe, de bornes et d’un suffixe.'} %}
 
-</div>
- {{ form_start(form) }}
-        {{ form_row(form.prefix) }}
-        {{ form_row(form.start) }}
-        {{ form_row(form.end) }}
-        {{ form_row(form.suffix) }}
-        {{ form_row(form.simType) }}
-        <button class="btn btn-primary my-3 btn-sm" type="submit">Générer les cartes Sim</button>
-    {{ form_end(form) }}
+    <div class="sb-guidance mb-4" role="note">
+        <span class="sb-guidance-icon" aria-hidden="true"><i class="bi bi-info-lg"></i></span>
+        <div><strong>Construction d’un numéro</strong><p>Le préfixe et le suffixe encadrent chaque valeur comprise entre les bornes de début et de fin. Exemple : <span class="sb-code-value">90045 + 90…99 + 5847589</span>.</p></div>
+    </div>
+
+    <section class="sb-panel mb-4">
+        {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-md-6">{{ form_row(form.prefix) }}</div>
+                <div class="col-md-6">{{ form_row(form.suffix) }}</div>
+                <div class="col-md-6">{{ form_row(form.start) }}</div>
+                <div class="col-md-6">{{ form_row(form.end) }}</div>
+                <div class="col-12">{{ form_row(form.simType) }}</div>
+            </div>
+            <div class="sb-form-actions"><button class="btn btn-primary" type="submit" data-loading-label="Génération en cours..."><i class="bi bi-magic me-2" aria-hidden="true"></i>Générer les cartes SIM</button></div>
+        {{ form_end(form) }}
+    </section>
 
     {% if serialNumbers is not empty %}
-        <div class="bg-light p-4 rounded shadow-sm mb-5">
-            <h6 class="mb-3">Numéros de série importés avec succès :</h6>
-            {% if count == 0 %} 
-                Aucun code n'a été importé
-                {% else %}
-                {{count}} carte(s) Sim importé, ci-dessous la liste :
+        <section class="sb-panel" aria-labelledby="generated-serials-title">
+            <div class="sb-section-header">
+                <div><h2 class="sb-section-title" id="generated-serials-title">Résultat de l’import</h2><p class="sb-section-description">{{ count }} carte{{ count > 1 ? 's' : '' }} ajoutée{{ count > 1 ? 's' : '' }} au stock.</p></div>
+                <span class="sb-status {{ count > 0 ? 'sb-status-success' : 'sb-status-warning' }}">{{ count }} importée{{ count > 1 ? 's' : '' }}</span>
+            </div>
+            {% if importedSerialNumbers is not empty %}
+                <div class="sb-code-grid">{% for serialNumber in importedSerialNumbers %}<span class="sb-code-value">{{ serialNumber }}</span>{% endfor %}</div>
+            {% else %}
+                <p class="mb-0 text-muted">Tous les numéros générés existaient déjà.</p>
             {% endif %}
-            <ul>
-                {% for serialNumber in importedSerialNumbers %}
-                    <li>{{ serialNumber }}</li>
-                {% endfor %}
-            </ul>
-        </div>
+        </section>
     {% endif %}
-
-    {# {% if notImportedSerialNumbers is not empty %}
-        <div class="bg-light p-4 rounded shadow-sm my-3 text-primary">
-            <h6 class="mb-3">Numéros de série non importés :</h6>
-            <ul>
-                {% for serialNumber in notImportedSerialNumbers %}
-                    <li>{{ serialNumber }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-    {% endif %} #}
 {% endblock %}

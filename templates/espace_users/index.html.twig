@@ -1,27 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Espace client{% endblock %}
+{% block title %}Mon espace{% endblock %}
 
 {% block body %}
-{% if app.user %}
-<div class="d-flex flex-column flex-md-row gap-2 my-2">
-  <a href="{{ path('app_profile') }}" class="btn btn-lg btn-secondary w-100 py-3">
-    <h6 class="mb-0"><i class="bi bi-person"></i> Mon profil</h6>
-  </a>
-  <a href="{{ path('app_logout') }}" class="btn btn-lg btn-secondary w-100 py-3">
-    <h6 class="mb-0"><i class="bi-box-arrow-right text-primary"></i> Déconnexion</h6>
-  </a>
-</div> 
-{% endif %}
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">SYM Boost</span>
+            <h1 class="sb-page-title"><i class="bi bi-grid me-2" aria-hidden="true"></i>Mon espace</h1>
+            <p class="sb-page-description">Accédez rapidement aux paramètres utiles de votre compte.</p>
+        </div>
+    </header>
 
-{% if is_granted('ROLE_ADMIN') %}
-<div class="d-flex flex-column flex-md-row gap-2 my-2">
-  <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-lg btn-secondary w-100 py-3">
-    <h6 class="mb-0"><i class="bi bi-person"></i> Config agent</h6>
-  </a>
-  <a href="{{ path('app_logout') }}" class="btn btn-lg btn-secondary w-100 py-3">
-    <h6 class="mb-0"><i class="bi-box-arrow-right text-primary"></i> Déconnexion</h6>
-  </a>
-</div>
-{% endif %}
+    <div class="sb-action-grid">
+        {% if app.user %}
+            <a href="{{ path('app_profile') }}" class="sb-action-tile"><span class="sb-action-tile-icon"><i class="bi bi-person"></i></span><span><strong>Mon profil</strong><small>Consulter mes coordonnées</small></span></a>
+        {% endif %}
+        {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_syma_business_config_index') }}" class="sb-action-tile"><span class="sb-action-tile-icon"><i class="bi bi-sliders"></i></span><span><strong>Configuration</strong><small>Identité et paramètres métier</small></span></a>
+        {% endif %}
+        <a href="{{ path('app_logout') }}" class="sb-action-tile"><span class="sb-action-tile-icon"><i class="bi bi-box-arrow-right"></i></span><span><strong>Déconnexion</strong><small>Fermer la session en cours</small></span></a>
+    </div>
 {% endblock %}

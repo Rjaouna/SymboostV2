@@ -1,0 +1,18 @@
+{% set public_registration_flow = true %}
+{% extends 'auth/layout.html.twig' %}
+
+{% block public_auth_title %}{% block registration_title %}Inscription{% endblock %}{% endblock %}
+
+{% block public_auth_stepper %}
+    {% include 'registration/_stepper.html.twig' with {current_step: current_step|default(1)} %}
+{% endblock %}
+
+{% block public_auth_content %}
+    <div class="sb-registration-panel">
+        {% block registration_content %}{% endblock %}
+    </div>
+
+    <p class="sb-registration-support">
+        Besoin d’aide ? <a href="mailto:service@sym-boost.com">service@sym-boost.com</a>
+    </p>
+{% endblock %}

@@ -29,9 +29,31 @@ final class BonusController extends AbstractController
     #[Route('/', name: 'app_bonus_index', methods: ['GET'])]
     public function index(BonusRepository $bonusRepository): Response
     {
-        // Rendre la vue d'index des bonus avec tous les bonus disponibles
+        $bonuses = $bonusRepository->findAllWithResellers();
+        $summaryByReseller = [];
+
+        foreach ($bonuses as $bonus) {
+            $reseller = $bonus->getUser();
+            if (!$reseller || null === $reseller->getId()) {
+                continue;
+            }
+
+            $resellerId = $reseller->getId();
+            $summaryByReseller[$resellerId] ??= [
+                'attributed' => 0.0,
+                'available' => max(0.0, (float) $reseller->getTotalBonus()),
+            ];
+            $summaryByReseller[$resellerId]['attributed'] += (float) $bonus->getValeur();
+        }
+
+        foreach ($summaryByReseller as &$summary) {
+            $summary['consumed'] = max(0.0, $summary['attributed'] - $summary['available']);
+        }
+        unset($summary);
+
         return $this->render('bonus/index.html.twig', [
-            'bonuses' => $bonusRepository->findAll(),
+            'bonuses' => $bonuses,
+            'summaryByReseller' => $summaryByReseller,
         ]);
     }
 
@@ -111,30 +133,23 @@ final class BonusController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_bonus_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Bonus $bonu, EntityManagerInterface $entityManager): Response
-    {
-        $form = $this->createForm(BonusType::class, $bonu);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_bonus_index', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->render('bonus/edit.html.twig', [
-            'bonu' => $bonu,
-            'form' => $form,
-        ]);
-    }
-
     #[Route('/{id}', name: 'app_bonus_delete', methods: ['POST'])]
     public function delete(Request $request, Bonus $bonu, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete' . $bonu->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($bonu);
-            $entityManager->flush();
+        if (!$this->isCsrfTokenValid('delete' . $bonu->getId(), $request->getPayload()->getString('_token'))) {
+            return $this->deleteResponse($request, false, 'Le jeton de sécurité a expiré.', Response::HTTP_FORBIDDEN);
+        }
+
+        $entityManager->remove($bonu);
+        $entityManager->flush();
+
+        return $this->deleteResponse($request, true, 'Le bonus a été supprimé.');
+    }
+
+    private function deleteResponse(Request $request, bool $success, string $message, int $status = Response::HTTP_OK): Response
+    {
+        if ($request->isXmlHttpRequest()) {
+            return $this->json(['success' => $success, 'message' => $message], $status);
         }
 
         return $this->redirectToRoute('app_bonus_index', [], Response::HTTP_SEE_OTHER);

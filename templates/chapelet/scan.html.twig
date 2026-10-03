@@ -1,193 +1,182 @@
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Alimenter le stock{% endblock %}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script src='https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js'></script>
-        <style>
-            .card {
-                margin-bottom: 1rem;
-            }
-            .badge {
-                font-size: 1rem;
-            }
-        </style>
-        <!-- Icône de la page -->
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        
-        <!-- Lien vers la bibliothèque Bootstrap Icons -->
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css">
+{% extends 'base.html.twig' %}
 
-        {% block stylesheets %}
-        <!-- Lien vers la feuille de style Bootstrap -->
-        <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.css') }}">
-        <!-- Table jQuery -->
-        <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-        {% endblock %}
-        
-        {% block javascripts %}
-        <!-- Scripts nécessaires pour le fonctionnement de Bootstrap -->
-        <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}" data-manual=""></script>
-        <!-- Script personnalisé -->
-        <script src="{{ asset('assets/js/custom.js') }}" data-manual=""></script>
-        <!-- Prism.js (peut-être pour la coloration syntaxique) -->
-        <script src="{{ asset('assets/js/prism.js') }}" data-manual=""></script>
-        <!-- API User information pour le left widget -->
-        <script type="module" src="{{ asset('assets/js/api/commandeInformations.js') }}"></script>
-        <!-- Initialisation de dataTable -->
-        <script type="module" src="{{ asset('assets/js/dataTableInit.js') }}" defer></script>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-        <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-        {% endblock %}
-    </head>
-    
-    <body>
-        <div class="container-fluid my-3 rounded bg-white">
-            <div class="container-fluid">
-                <!-- Titre principal avec icône -->
-                <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-                    <h4 class="text-dark fw-bold text-uppercase mb-0">
-                        <i class="bi bi-upc-scan mx-2"></i> Scannez un chapelet !
-                    </h4>
-                    <!-- Vous pouvez ajouter un élément ici si nécessaire -->
-                </div>
-                
-                
-                   
+{% block title %}Alimenter le stock{% endblock %}
 
-                
-                <!-- Message de réponse -->
-                <p class="fw-bold rounded shadow-sm px-4" id="responseMessage" style="background-color: #f8f9fa; color: #333; font-size: 1rem; border-left: 5px solid #ed1c24;">
-                    <!-- Message contenu ici -->
-                </p>
-                
-                <!-- Formulaire -->
-                <form id="biperForm">
-                    <div class="form-floating mb-3 position-relative">
-                        <input 
-                            class="form-control" 
-                            type="text" 
-                            id="chapeletCode" 
-                            name="chapeletCode" 
-                            required 
-                            maxlength="14" 
-                            placeholder="SBL00000000000">
-                        <label for="chapeletCode"><div class ="text-danger" id="selectedCardTypeInfo"  style="display: none;"></div></label>
-                    </div>
+{% block body %}
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Stock</span>
+            <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Alimenter le stock</h1>
+            <p class="sb-page-description">Sélectionnez le type de carte puis scannez chaque chapelet à intégrer.</p>
+        </div>
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('app_carte_sim_index') }}">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour au stock
+            </a>
+        </div>
+    </header>
 
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="mb-3 card p-2">
-                                <label class="form-label"><h5 class="fw-bold">Sélectionnez un type !</h5></label>
-                                {% for simType in simTypes %}
-                                    <div class="form-check border form-switch px-5 py-2 rounded">
-                                        <input 
-                                            class="form-check-input" 
-                                            type="radio" 
-                                            name="typeCarteId" 
-                                            id="typeCarte{{ simType.id }}" 
-                                            value="{{ simType.id }}" 
-                                            data-name="{{ simType.nom }}" 
-                                            {% if loop.first %}checked{% endif %}>
-                                        <label class="form-check-label" for="typeCarte{{ simType.id }}">
-                                            {{ simType.nom }}
-                                        </label>
-                                    </div>
-                                {% endfor %}
-                                
-                               
-                            </div>
+    {% if simTypes is empty %}
+        {% include 'partials/empty_state.html.twig' with {
+            icon: 'bi bi-sim',
+            title: 'Aucun type de SIM configuré',
+            description: 'Ajoutez les types de cartes avant d’alimenter le stock.',
+            action_label: 'Configurer les types',
+            action_url: path('app_sim_type_index'),
+            action_icon: 'bi bi-gear'
+        } %}
+    {% else %}
+        {% set defaultSimType = simTypes|first %}
+        <div class="sb-workspace-grid sb-stock-scanner-grid"
+             data-controller="stock-scanner"
+             data-stock-scanner-endpoint-value="{{ path('api_scan_chapelet') }}"
+             data-stock-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}"
+             data-stock-scanner-selected-type-id-value="{{ defaultSimType.id }}">
+            <section class="sb-scan-workspace" aria-labelledby="stock-scan-title">
+                <div class="sb-scan-workspace-heading">
+                    <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+                    <div>
+                        <h2 class="sb-section-title" id="stock-scan-title">Scanner un chapelet</h2>
+                        <div class="sb-scan-type-summary">
+                            <p class="sb-section-description" id="selectedCardTypeInfo" data-stock-scanner-target="typeInfo">Sélectionnez un type de carte.</p>
+                            <button class="sb-scan-type-trigger"
+                                    type="button"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#simTypeModal"
+                                    data-action="stock-scanner#prepareTypeSelection">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>Modifier le type
+                            </button>
                         </div>
                     </div>
+                </div>
 
-                   
+                {% set latestChapelet = recentChapelets|first %}
+                {% set latestPrefix = 'Aucun scan' %}
+                {% if latestChapelet %}
+                    {% for format in chapelet_code_formats() %}
+                        {% if latestChapelet.codeChapelet starts with format.prefix %}
+                            {% set latestPrefix = format.prefix %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                <dl class="sb-scan-context" aria-label="Contexte du scan en cours">
+                    <div>
+                        <dt>Type SIM sélectionné</dt>
+                        <dd data-stock-scanner-target="selectedTypeName">{{ defaultSimType.nom }}</dd>
+                    </div>
+                    <div>
+                        <dt>Préfixe du dernier scan</dt>
+                        <dd><span class="sb-code-value" data-stock-scanner-target="lastPrefix">{{ latestPrefix }}</span></dd>
+                    </div>
+                </dl>
+
+                <div class="sb-scan-feedback" id="responseMessage" role="status" aria-live="polite" data-stock-scanner-target="feedback">Prêt à scanner.</div>
+
+                <form id="biperForm" novalidate data-action="submit->stock-scanner#submit">
+                    <div class="form-floating sb-field-floating mb-3 position-relative">
+                        <input class="form-control"
+                               type="text"
+                               id="chapeletCode"
+                               name="chapeletCode"
+                               required
+                               placeholder="Code chapelet"
+                               autocomplete="off"
+                               autocapitalize="characters"
+                               spellcheck="false"
+                               aria-describedby="responseMessage selectedCardTypeInfo"
+                               data-autofocus-desktop
+                               data-stock-scanner-target="input"
+                               data-action="input->stock-scanner#handleInput">
+                        <label for="chapeletCode">Code chapelet</label>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button class="btn btn-primary" type="submit" data-stock-scanner-target="submit">
+                            <i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Ajouter au stock
+                        </button>
+                    </div>
                 </form>
-                <a href="{{ path('app_syma_business') }}" class="btn btn-success me-2 w-100">
-                        <i class="bi bi-arrow-left-short"></i> Retour à la page d'accueil
-                    </a>
+            </section>
+
+            {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details', last_scan_target: 'data-stock-scanner-target="lastScan"'} %}
+
+            <section class="sb-panel sb-scan-history" aria-labelledby="recent-scans-title">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Chapelet</th>
+                                <th scope="col">Type de carte</th>
+                                <th scope="col">Cartes</th>
+                                <th scope="col">Scanné le</th>
+                            </tr>
+                        </thead>
+                        <tbody data-stock-scanner-target="history">
+                            {% for chapelet in recentChapelets %}
+                                <tr data-history-entry>
+                                    <td><span class="sb-code-value">{{ chapelet.codeChapelet }}</span></td>
+                                    <td class="sb-scan-history-type">
+                                        <strong>{{ chapelet.typeCartes.nom|default('Type non renseigné') }}</strong>
+                                        <small>{{ chapelet.typeCartes.code|default('—') }}</small>
+                                    </td>
+                                    <td><span class="sb-status sb-status-success">5 cartes</span></td>
+                                    <td><time datetime="{{ chapelet.createdAt ? chapelet.createdAt|date('c') : '' }}">{{ chapelet.createdAt ? chapelet.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</time></td>
+                                </tr>
+                            {% else %}
+                                <tr data-stock-scanner-target="emptyHistory">
+                                    <td colspan="4" class="sb-scan-history-empty">Aucun chapelet scanné pour le moment.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="modal fade"
+                 id="simTypeModal"
+                 tabindex="-1"
+                 aria-labelledby="simTypeModalLabel"
+                 aria-hidden="true"
+                 data-stock-scanner-target="typeModal"
+                 data-action="hidden.bs.modal->stock-scanner#focusInput">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div>
+                                <h2 class="modal-title fs-5" id="simTypeModalLabel">Choisir le type de carte SIM</h2>
+                                <p class="sb-section-description mt-1">Le type choisi restera actif pour les scans suivants.</p>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="sb-choice-list">
+                                {% for simType in simTypes %}
+                                    <label class="sb-choice-row" for="typeCarteOption{{ simType.id }}">
+                                        <input class="form-check-input"
+                                               type="radio"
+                                               name="typeCarteCandidate"
+                                               id="typeCarteOption{{ simType.id }}"
+                                               value="{{ simType.id }}"
+                                               data-name="{{ simType.nom }}"
+                                               data-stock-scanner-target="typeOption"
+                                               {% if loop.first %}checked{% endif %}>
+                                        <span><strong>{{ simType.nom }}</strong><small>{{ simType.code }}</small></span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    data-bs-dismiss="modal"
+                                    data-action="stock-scanner#confirmType">
+                                <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider ce type
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        
-        <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Mettre le focus sur le champ de saisie
-            const chapeletCodeInput = document.getElementById('chapeletCode');
-            chapeletCodeInput.focus();
+    {% endif %}
 
-            // Écouter les changements sur le champ de saisie
-            chapeletCodeInput.addEventListener('input', function() {
-                const codeChapelet = chapeletCodeInput.value;
-
-                if (codeChapelet.length === 14) {
-                    // Récupérer l'ID et le nom du type de carte sélectionné
-                    const typeCarteInput = document.querySelector('input[name="typeCarteId"]:checked');
-                    const typeCarteId = typeCarteInput.value;
-                    const typeCarteName = typeCarteInput.getAttribute('data-name');
-
-                    // Désactiver le champ pour éviter des saisies supplémentaires
-                    chapeletCodeInput.disabled = true;
-
-                    // Effectuer la requête API avec Axios
-                    axios.post('{{ path('api_scan_chapelet') }}', {
-                        codeChapelet: codeChapelet,
-                        typeCarteId: typeCarteId
-                    })
-                    .then(response => {
-                        document.getElementById('responseMessage').innerHTML = '<div class="alert alert-success">' + response.data.message + '</div>';
-
-                        // Réinitialiser le champ de saisie après un court délai
-                        setTimeout(() => {
-                            chapeletCodeInput.value = '';
-                            chapeletCodeInput.disabled = false;
-                            chapeletCodeInput.focus();
-                            document.getElementById('responseMessage').innerHTML = '';
-                        }, 1000);
-                    })
-                    .catch(error => {
-                        console.error('Erreur lors de la requête API:', error);
-                        let errorMessage = 'Une erreur est survenue.';
-                        if (error.response && error.response.data && error.response.data.error) {
-                            errorMessage = error.response.data.error;
-                        } else if (error.response && error.response.data && error.response.data.message) {
-                            errorMessage = error.response.data.message;
-                        }
-                        document.getElementById('responseMessage').innerHTML = '<div class="alert alert-danger">' + errorMessage + '</div>';
-
-                        // Réactiver le champ de saisie pour permettre une nouvelle tentative
-                        chapeletCodeInput.disabled = false;
-                    });
-                }
-            });
-
-            // Sélectionner tous les boutons radio avec le nom "typeCarteId"
-            const typeCarteRadios = document.querySelectorAll('input[name="typeCarteId"]');
-            const selectedCardTypeInfo = document.getElementById('selectedCardTypeInfo');
-
-            // Fonction pour mettre à jour la div avec le type de carte sélectionné
-            function updateSelectedCardType() {
-                const selectedRadio = document.querySelector('input[name="typeCarteId"]:checked');
-                if (selectedRadio) {
-                    const typeCarteName = selectedRadio.getAttribute('data-name');
-                    selectedCardTypeInfo.innerHTML = 'Type de carte sélectionné : <strong>' + typeCarteName + '</strong>';
-                    selectedCardTypeInfo.style.display = 'block';
-                } else {
-                    selectedCardTypeInfo.innerHTML = '';
-                    selectedCardTypeInfo.style.display = 'none';
-                }
-            }
-
-            // Initialiser la div au chargement
-            updateSelectedCardType();
-
-            // Ajouter des écouteurs d'événements "change" sur les radio boutons
-            typeCarteRadios.forEach(function(radio) {
-                radio.addEventListener('change', function() {
-                    updateSelectedCardType();
-                    // Déplacer le focus vers le champ de saisie "chapeletCode"
-                    chapeletCodeInput.focus();
-                });
-            });
-        });
-        </script>
-    </body>
-</html>
+{% endblock %}

@@ -1,42 +1,45 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}PendingSimCards{% endblock %}
+{% block title %}Carte de préproduction {{ pending_sim_card.serialNumber }}{% endblock %}
 
 {% block body %}
-    <h1>PendingSimCards</h1>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Préproduction</span>
+            <h1 class="sb-page-title"><i class="bi bi-sim me-2" aria-hidden="true"></i>Détail de la carte SIM</h1>
+            <p class="sb-page-description">Contrôle des informations avant publication dans le stock principal.</p>
+        </div>
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('app_pending_sim_cards_index') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
+        </div>
+    </header>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ pending_sim_card.id }}</td>
-            </tr>
-            <tr>
-                <th>SerialNumber</th>
-                <td>{{ pending_sim_card.serialNumber }}</td>
-            </tr>
-            <tr>
-                <th>Type</th>
-                <td>{{ pending_sim_card.type }}</td>
-            </tr>
-            <tr>
-                <th>CreatedAt</th>
-                <td>{{ pending_sim_card.createdAt ? pending_sim_card.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>UpdatedAt</th>
-                <td>{{ pending_sim_card.updatedAt ? pending_sim_card.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>Migrated</th>
-                <td>{{ pending_sim_card.migrated ? 'Yes' : 'No' }}</td>
-            </tr>
-        </tbody>
-    </table>
+    <section class="sb-identity-panel" aria-labelledby="pending-card-title">
+        <div class="sb-identity-main">
+            <span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-sim"></i></span>
+            <div>
+                <h2 class="sb-identity-title" id="pending-card-title">{{ pending_sim_card.serialNumber }}</h2>
+                <p class="sb-identity-meta">{{ pending_sim_card.type }} · {{ pending_sim_card.chapelet|default('Chapelet non renseigné') }}</p>
+            </div>
+        </div>
+        <span class="sb-status {{ pending_sim_card.migrated ? 'sb-status-success' : 'sb-status-warning' }}">{{ pending_sim_card.migrated ? 'Publiée' : 'À publier' }}</span>
+    </section>
 
-    <a href="{{ path('app_pending_sim_cards_index') }}">back to list</a>
+    <section class="sb-panel">
+        <div class="sb-section-header"><h2 class="sb-section-title">Informations techniques</h2></div>
+        <dl class="sb-description-list">
+            <dt>Identifiant</dt><dd>{{ pending_sim_card.id }}</dd>
+            <dt>Numéro de série</dt><dd><span class="sb-code-value">{{ pending_sim_card.serialNumber }}</span></dd>
+            <dt>Type de carte</dt><dd>{{ pending_sim_card.type }}</dd>
+            <dt>Créée le</dt><dd>{{ pending_sim_card.createdAt ? pending_sim_card.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd>
+            <dt>Mise à jour</dt><dd>{{ pending_sim_card.updatedAt ? pending_sim_card.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd>
+        </dl>
+    </section>
 
-    <a href="{{ path('app_pending_sim_cards_edit', {'id': pending_sim_card.id}) }}">edit</a>
-
-    {{ include('pending_sim_cards/_delete_form.html.twig') }}
+    {% if not pending_sim_card.migrated %}
+        <div class="sb-danger-zone mt-3">
+            <div><strong>Retirer cette carte</strong><span>Supprime uniquement l’élément de préproduction.</span></div>
+            {{ include('pending_sim_cards/_delete_form.html.twig') }}
+        </div>
+    {% endif %}
 {% endblock %}

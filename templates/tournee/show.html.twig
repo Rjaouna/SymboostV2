@@ -1,169 +1,147 @@
-{# templates/tournee/show.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Détails de la Tournée{% endblock %}
+{% block title %}Tournée #{{ tournee.id }}{% endblock %}
 
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-map',
-        section_icon_class: '',
-        section_title: 'Détails de la Tournée',
-        button_text: 'Retour à la liste des tournées',
-        button_link: path('tournee_index'),
-        button_style: 'success'
-    } %}
- <!-- templates/tournee/new.html.twig -->
-<button id="get-location" class="btn btn-primary mt-3">Détecter ma Position</button>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Tournée #{{ tournee.id }}</span>
+            <h1 class="sb-page-title"><i class="bi bi-map me-2" aria-hidden="true"></i>{{ tournee.zone.nom }}</h1>
+            <p class="sb-page-description">Parcours des clients affectés et suivi de l’avancement terrain.</p>
+        </div>
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('tournee_index') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
+            <button id="get-location" type="button" class="btn btn-primary"><i class="bi bi-crosshair me-2" aria-hidden="true"></i>Actualiser ma position</button>
+        </div>
+    </header>
 
-<div id="location-status" class="mt-2"></div>
-
-<script>
-    document.getElementById('get-location').addEventListener('click', function() {
-        const statusDiv = document.getElementById('location-status');
-
-        if (!navigator.geolocation) {
-            statusDiv.innerHTML = '<p>La géolocalisation n\'est pas supportée par votre navigateur.</p>';
-            return;
-        }
-
-        statusDiv.innerHTML = '<p>Obtention de votre position...</p>';
-
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const latitude = position.coords.latitude;
-                const longitude = position.coords.longitude;
-
-                statusDiv.innerHTML = `<p>Position détectée : Latitude ${latitude}, Longitude ${longitude}</p>`;
-
-                // Envoyer les coordonnées au serveur via une requête AJAX
-                fetch('{{ path('geoloc_save') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-TOKEN': '{{ csrf_token("geoloc") }}' // Pour la protection CSRF
-                    },
-                    body: JSON.stringify({ latitude, longitude })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-    statusDiv.innerHTML += '<p>Position enregistrée avec succès.</p>';
-    setTimeout(function() {
-        window.location.reload();
-    }, 1000); // Actualise la page après 2000 millisecondes (2 secondes)
-} else {
-    statusDiv.innerHTML += `<p>Erreur : ${data.message}</p>`;
-}
-
-                })
-                .catch(error => {
-                    console.error('Erreur:', error);
-                    statusDiv.innerHTML += '<p>Une erreur est survenue lors de l\'enregistrement de la position.</p>';
-                });
-            },
-            function(error) {
-                switch(error.code) {
-                    case error.PERMISSION_DENIED:
-                        statusDiv.innerHTML = '<p>L\'utilisateur a refusé la demande de géolocalisation.</p>';
-                        break;
-                    case error.POSITION_UNAVAILABLE:
-                        statusDiv.innerHTML = '<p>Les informations de localisation ne sont pas disponibles.</p>';
-                        break;
-                    case error.TIMEOUT:
-                        statusDiv.innerHTML = '<p>La demande de localisation a expiré.</p>';
-                        break;
-                    default:
-                        statusDiv.innerHTML = '<p>Une erreur inconnue est survenue.</p>';
-                        break;
-                }
-            }
-        );
-    });
-</script>
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5 class="card-title">Tournée #{{ tournee.id }}</h5>
-            <p class="card-text"><strong>Commercial:</strong> {{ tournee.commercial.nom }}</p>
-            <p class="card-text"><strong>Zone:</strong> {{ tournee.zone.nom }}</p>
-            <h6>Clients Assignés</h6>
-            <ul class="list-group mb-3">
-                {% for client in clients %}
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <div>
-                            <div>
-							<strong>{{ client.nomSociete }}</strong>
-							</div>
-							<i class="bi bi-geo text-danger"></i> <a href="https://waze.com/ul?ll={{ client.latitude }},{{ client.longitude }}&navigate=yes" target="_blank" rel="noopener noreferrer">
-                                {{client.adresse}}</a>
-							{% if client.distanceFromUser %}
-                            <span class="badge rounded-pill bg-info">{{ client.distanceFromUser | number_format(2) }} Kms</span>
-                        {% else %}
-                            N/A
-                        {% endif %}
-                        </div>
-                        <div>
-                            {# Ajoutez d'autres actions si nécessaire #}
-                            {# <a href="{{ path('client_show', {id: client.id}) }}" class="btn btn-sm btn-info">Voir</a> #}
-                        </div>
-                    </li>
-                {% else %}
-                    <li class="list-group-item">Aucun client assigné à cette tournée.</li>
-                {% endfor %}
-            </ul>
-
-            <div class="d-flex justify-content-between">
-    {% if is_granted('ROLE_ADMIN') %}
-                
-                {# Formulaire de Suppression de la Tournée #}
-                <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette tournée ?');">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
-                    <button class="btn btn-danger" {% if not tournee.isCompleted() %}disabled{% endif %}>
-                        Cloturer la Tournée
-                    </button>
-                </form>
-				{% endif %}
+    <section class="sb-identity-panel" aria-labelledby="tour-identity-title">
+        <div class="sb-identity-main">
+            <span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-truck"></i></span>
+            <div>
+                <h2 class="sb-identity-title" id="tour-identity-title">Tournée #{{ tournee.id }}</h2>
+                <p class="sb-identity-meta">{{ tournee.commercial.nom|default('Commercial non renseigné') }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</p>
             </div>
         </div>
-        <div class="card-footer text-muted">
-            {% if tournee.isCompleted() %}
-                <span class="badge bg-success">Complétée</span>
-            {% else %}
-                <span class="badge bg-warning text-dark">En cours</span>
-            {% endif %}
-        </div>
-    </div>
-    {% if is_granted('ROLE_ADMIN') %}
+        <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }}">{{ tournee.isCompleted() ? 'Terminée' : 'En cours' }}</span>
+    </section>
 
-    {# Formulaire de livraison spécifique à cette tournée #}
-    <div class="card">
-        <div class="card-header">
-            Livrer à un Client
+
+    <section aria-labelledby="tour-clients-title">
+        <div class="sb-section-header">
+            <div>
+                <h2 class="sb-section-title" id="tour-clients-title">Clients de la tournée</h2>
+                <p class="sb-section-description">Liste classée par distance lorsque la géolocalisation est disponible.</p>
+            </div>
         </div>
-        <div class="card-body">
-            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="POST">
+
+        {% if clients is empty %}
+            {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-people', title: 'Aucun client affecté', description: 'Ajoutez des clients à la tournée pour préparer le parcours.'} %}
+        {% else %}
+            <div class="sb-route-list">
+                {% for client in clients %}
+                    <article class="sb-route-item">
+                        <span class="sb-route-index" aria-hidden="true">{{ loop.index }}</span>
+                        <div class="sb-route-content">
+                            <div class="sb-route-heading">
+                                <strong>{{ client.nomSociete }}</strong>
+                                <span class="sb-status {{ client.isDelivered() ? 'sb-status-success' : 'sb-status-warning' }}">{{ client.isDelivered() ? 'Livré' : 'À livrer' }}</span>
+                            </div>
+                            <p>{{ client.adresse|default('Adresse non renseignée') }}</p>
+                            <div class="sb-route-meta">
+                                <span><i class="bi bi-signpost" aria-hidden="true"></i>{{ client.distanceFromUser is not null ? client.distanceFromUser|number_format(2, ',', ' ') ~ ' km' : 'Distance indisponible' }}</span>
+                                {% if client.latitude is not null and client.longitude is not null %}
+                                    <a href="https://waze.com/ul?ll={{ client.latitude }},{{ client.longitude }}&navigate=yes" target="_blank" rel="noopener noreferrer"><i class="bi bi-navigation me-1" aria-hidden="true"></i>Itinéraire</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    {% if is_granted('ROLE_ADMIN') and not tournee.isCompleted() %}
+        <section class="sb-panel mt-4" aria-labelledby="tour-delivery-title">
+            <div class="sb-section-header">
+                <div><h2 class="sb-section-title" id="tour-delivery-title">Ouvrir une livraison</h2><p class="sb-section-description">Sélectionnez le prochain client à servir.</p></div>
+            </div>
+            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
-                <div class="mb-3">
-                    <label for="client_id" class="form-label">Choisir un Client</label>
+                <div class="form-floating sb-field-floating">
                     <select class="form-select" id="client_id" name="client_id" required>
-                        <option value="" disabled selected>-- Sélectionnez un client --</option>
+                        <option value="" disabled selected>Sélectionnez un client</option>
                         {% for client in tournee.clients %}
-                            {% if not client.isDelivered() %}
-                                <option value="{{ client.id }}">{{ client.nomResponsable }}</option>
-                            {% endif %}
+                            {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomResponsable }}</option>{% endif %}
                         {% endfor %}
                     </select>
+                    <label for="client_id">Client à livrer</label>
                 </div>
-                <button type="submit" class="btn btn-success">Livrer</button>
+                <div class="sb-form-actions"><button type="submit" class="btn btn-primary"><i class="bi bi-truck me-2" aria-hidden="true"></i>Ouvrir la livraison</button></div>
+            </form>
+        </section>
+    {% endif %}
+
+    {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() %}
+        <div class="sb-danger-zone mt-4">
+            <div><strong>Clôturer cette tournée</strong><span>La tournée terminée sera retirée de la liste active.</span></div>
+            <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" onsubmit="return confirm('Clôturer définitivement cette tournée ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
+                <button class="btn btn-danger"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
             </form>
         </div>
-      
-    </div>
-    
-	{% endif %}
-     {% if not is_granted('ROLE_ADMIN') %}
-<div class="d-grid gap-2 mt-2">
-  <a href="/" class="btn btn-lg btn-primary" type="button">Retour à la page d'accueil</a>
-</div>
-{% endif %}
+    {% endif %}
+
+    <script>
+        (() => {
+            const status = document.getElementById('location-status');
+            const button = document.getElementById('get-location');
+
+            const setStatus = (message, state = '') => {
+                status.textContent = message;
+                status.className = `sb-scan-feedback${state ? ` ${state}` : ''} mb-4`;
+            };
+
+            const requestLocation = () => {
+                if (!navigator.geolocation) {
+                    setStatus('La géolocalisation n’est pas prise en charge par ce navigateur.', 'is-error');
+                    return;
+                }
+
+                button.disabled = true;
+                setStatus('Détection de votre position en cours…', 'is-pending');
+
+                navigator.geolocation.getCurrentPosition(async position => {
+                    try {
+                        const response = await fetch('{{ path('geoloc_save') }}', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': '{{ csrf_token('geoloc') }}'},
+                            body: JSON.stringify({latitude: position.coords.latitude, longitude: position.coords.longitude})
+                        });
+                        const payload = await response.json();
+                        if (!response.ok || !payload.success) throw new Error(payload.message || 'Enregistrement impossible.');
+                        setStatus('Position enregistrée. Actualisation du parcours…', 'is-success');
+                        window.setTimeout(() => window.location.reload(), 700);
+                    } catch (error) {
+                        setStatus(error.message || 'Une erreur est survenue pendant l’enregistrement.', 'is-error');
+                        button.disabled = false;
+                    }
+                }, error => {
+                    const messages = {
+                        1: 'Autorisation de géolocalisation refusée.',
+                        2: 'Position actuellement indisponible.',
+                        3: 'La détection de position a expiré.'
+                    };
+                    setStatus(messages[error.code] || 'Impossible de détecter votre position.', 'is-error');
+                    button.disabled = false;
+                }, {enableHighAccuracy: true, timeout: 10000});
+            };
+
+            button.addEventListener('click', requestLocation);
+
+            {% if not hasCurrentPosition %}
+                requestLocation();
+            {% endif %}
+        })();
+    </script>
 {% endblock %}

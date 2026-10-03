@@ -28,18 +28,18 @@ final class CarteSimController extends AbstractController
     #[Route(name: 'app_carte_sim_index', methods: ['GET'])]
     public function index(CarteSimRepository $carteSimRepository): Response
     {
-        $this->serialNumberComparator->compareSerialNumbers();
+        $hasMissingSerialNumbers = $this->serialNumberComparator->compareSerialNumbers();
 
         return $this->render('carte_sim/index.html.twig', [
             'carte_sims' => $carteSimRepository->findAll(),
-            'hasMissingSerialNumbers' =>  $this->serialNumberComparator->compareSerialNumbers()
+            'hasMissingSerialNumbers' => $hasMissingSerialNumbers,
         ]);
     }
 
     #[Route('/cartesim05', name: 'app_cartesim05', methods: ['GET'])]
     public function cartesim05(CarteSimRepository $carteSimRepository): Response
     {
-        $this->serialNumberComparator->compareSerialNumbers();
+        $hasMissingSerialNumbers = $this->serialNumberComparator->compareSerialNumbers();
 
         return $this->render('carte_sim/cartesim05.html.twig', [
             'carte_sims' => $carteSimRepository->findBy(
@@ -48,14 +48,14 @@ final class CarteSimController extends AbstractController
                     'updatedAt' => 'DESC'
                 ]      // Ensuite tri par updatedAt en ordre décroissant
             ),
-            'hasMissingSerialNumbers' =>  $this->serialNumberComparator->compareSerialNumbers()
+            'hasMissingSerialNumbers' => $hasMissingSerialNumbers,
         ]);
     }
 
     #[Route('/cartesim10', name: 'app_cartesim10', methods: ['GET'])]
     public function cartesim10(CarteSimRepository $carteSimRepository): Response
     {
-        $this->serialNumberComparator->compareSerialNumbers();
+        $hasMissingSerialNumbers = $this->serialNumberComparator->compareSerialNumbers();
 
         return $this->render('carte_sim/cartesim10.html.twig', [
             'carte_sims' => $carteSimRepository->findBy(
@@ -64,14 +64,14 @@ final class CarteSimController extends AbstractController
                     'updatedAt' => 'DESC'
                 ]      // Ensuite tri par updatedAt en ordre décroissant
             ),
-            'hasMissingSerialNumbers' =>  $this->serialNumberComparator->compareSerialNumbers()
+            'hasMissingSerialNumbers' => $hasMissingSerialNumbers,
         ]);
     }
 
     #[Route('/cartesim15', name: 'app_cartesim15', methods: ['GET'])]
     public function cartesim15(CarteSimRepository $carteSimRepository): Response
     {
-        $this->serialNumberComparator->compareSerialNumbers();
+        $hasMissingSerialNumbers = $this->serialNumberComparator->compareSerialNumbers();
 
         return $this->render('carte_sim/cartesim15.html.twig', [
             'carte_sims' => $carteSimRepository->findBy(
@@ -80,14 +80,14 @@ final class CarteSimController extends AbstractController
                     'updatedAt' => 'DESC'
                 ]      // Ensuite tri par updatedAt en ordre décroissant
             ),
-            'hasMissingSerialNumbers' =>  $this->serialNumberComparator->compareSerialNumbers()
+            'hasMissingSerialNumbers' => $hasMissingSerialNumbers,
         ]);
     }
 
     #[Route('/cartesim20', name: 'app_cartesim20', methods: ['GET'])]
     public function cartesim20(CarteSimRepository $carteSimRepository): Response
     {
-        $this->serialNumberComparator->compareSerialNumbers();
+        $hasMissingSerialNumbers = $this->serialNumberComparator->compareSerialNumbers();
 
         return $this->render('carte_sim/cartesim20.html.twig', [
             'carte_sims' => $carteSimRepository->findBy(
@@ -96,14 +96,14 @@ final class CarteSimController extends AbstractController
                     'updatedAt' => 'DESC'
                 ]      // Ensuite tri par updatedAt en ordre décroissant
             ),
-            'hasMissingSerialNumbers' =>  $this->serialNumberComparator->compareSerialNumbers()
+            'hasMissingSerialNumbers' => $hasMissingSerialNumbers,
         ]);
     }
 
     #[Route('/cartesofferts', name: 'app_cartesofferts', methods: ['GET'])]
     public function cartesofferts(CarteSimRepository $carteSimRepository): Response
     {
-        $this->serialNumberComparator->compareSerialNumbers();
+        $hasMissingSerialNumbers = $this->serialNumberComparator->compareSerialNumbers();
 
         return $this->render('carte_sim/cartesofferts.html.twig', [
             'carte_sims' => $carteSimRepository->findBy(
@@ -112,7 +112,7 @@ final class CarteSimController extends AbstractController
                     'updatedAt' => 'DESC'
                 ]      // Ensuite tri par updatedAt en ordre décroissant
             ),
-            'hasMissingSerialNumbers' =>  $this->serialNumberComparator->compareSerialNumbers()
+            'hasMissingSerialNumbers' => $hasMissingSerialNumbers,
         ]);
     }
 
@@ -125,6 +125,7 @@ final class CarteSimController extends AbstractController
     )]
     public function byType(
         string $code,
+        Request $request,
         CarteSimRepository $carteSimRepository,
         SimTypeRepository $simTypeRepository
     ): Response {
@@ -136,9 +137,15 @@ final class CarteSimController extends AbstractController
             return $this->redirectToRoute('app_carte_sim_types_block_index');
         }
 
+        $prefix = strtoupper(trim((string) $request->query->get('prefix', '')));
+        $carteSims = $prefix !== ''
+            ? $carteSimRepository->findByTypeAndChapeletPrefix($simType, $prefix)
+            : $carteSimRepository->findBy(['type' => $simType], ['updatedAt' => 'DESC']);
+
         return $this->render('carte_sim/by_type.html.twig', [
             'sim_type' => $simType,
-            'carte_sims' => $carteSimRepository->findBy(['type' => $simType], ['updatedAt' => 'DESC']),
+            'carte_sims' => $carteSims,
+            'code_prefix' => $prefix,
             'hasMissingSerialNumbers' => $this->serialNumberComparator->compareSerialNumbers(),
         ]);
     }
@@ -247,14 +254,28 @@ final class CarteSimController extends AbstractController
         $carteSim = $carteSimRepository->find($id);
 
         if (!$carteSim) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json(['success' => false, 'message' => 'Cette carte SIM n’existe plus ou a déjà été supprimée.'], Response::HTTP_NOT_FOUND);
+            }
+
             $this->addFlash('warning', 'Cette carte SIM n’existe plus ou a déjà été supprimée.');
 
             return $this->redirectToRoute('app_carte_sim_types_block_index');
         }
 
-        if ($this->isCsrfTokenValid('delete'.$carteSim->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($carteSim);
-            $entityManager->flush();
+        if (!$this->isCsrfTokenValid('delete'.$carteSim->getId(), $request->getPayload()->getString('_token'))) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json(['success' => false, 'message' => 'Le jeton de sécurité a expiré.'], Response::HTTP_FORBIDDEN);
+            }
+
+            return $this->redirectToRoute('app_carte_sim_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $entityManager->remove($carteSim);
+        $entityManager->flush();
+
+        if ($request->isXmlHttpRequest()) {
+            return $this->json(['success' => true, 'message' => 'La carte SIM a été supprimée.']);
         }
 
         return $this->redirectToRoute('app_carte_sim_index', [], Response::HTTP_SEE_OTHER);

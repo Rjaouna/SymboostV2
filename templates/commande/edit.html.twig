@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier la commande {{ commande.numero }} | SYM Boost{% endblock %}
+{% block body %}
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-pencil-square', section_title: 'Modifier la commande', section_description: commande.numero, button_text: 'Retour aux commandes', button_link: path('app_commande_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-panel" aria-label="Modification de la commande {{ commande.numero }}">{{ include('commande/_form.html.twig', {button_label: 'Mettre à jour'}) }}</section>
+{% endblock %}

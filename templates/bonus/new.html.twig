@@ -1,18 +1,6 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}New Bonus{% endblock %}
-
+{% block title %}Attribuer un bonus | SYM Boost{% endblock %}
 {% block body %}
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Attribuer un bonus',
-        button_text: 'Retour a la liste des bonus',
-        button_link: path('app_bonus_index'),
-        button_style :'success'
-
-    } %}
-    {{ include('bonus/_form.html.twig') }}
-</div>
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-gift', section_title: 'Attribuer un bonus', section_description: 'Créditez le compte d’un revendeur et documentez le motif.', button_text: 'Retour aux bonus', button_link: path('app_bonus_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-panel" aria-label="Attribution d’un bonus">{{ include('bonus/_form.html.twig') }}</section>
 {% endblock %}

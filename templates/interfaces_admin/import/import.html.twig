@@ -1,49 +1,34 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Importation de cartes SIM{% endblock %}
+{% block title %}Importer des cartes SIM{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Commandes',
-        button_text: 'Faire une livraison (commercial/afficheur)',
-        button_link: path('select_advinced_client'),
-        button_style :'success'
-
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-filetype-csv',
+        section_title: 'Importer des cartes SIM',
+        section_description: 'Ajoutez un lot de numéros de série et de chapelets depuis un fichier CSV.'
     } %}
 
-    <!-- Bloc d'explications -->
-    <div class="alert alert-info">
-        <h5 class="fw-bold mb-2"><i class="bi bi-info-circle-fill me-2"></i> Instructions pour l'importation :</h5>
-        <ul class="mb-0">
-            <li>Le fichier doit être au format <strong>CSV</strong>.</li>
-            <li>Il doit contenir <strong>deux colonnes</strong> : la première avec les codes des cartes SIM, et la deuxième avec le numéro de chapelet pour chaque carte Sim.</li>
-            <li>Assurez-vous de sélectionner le <strong>type de carte</strong> avant de lancer l'importation.</li>
-        </ul>
+    <div class="sb-guidance mb-4" role="note">
+        <span class="sb-guidance-icon" aria-hidden="true"><i class="bi bi-info-lg"></i></span>
+        <div><strong>Format attendu</strong><p>Le fichier CSV doit contenir deux colonnes : le numero de serie de 19 chiffres puis le code du chapelet. Les separateurs <code>;</code> et <code>,</code> sont acceptes, avec ou sans ligne d'en-tete. Selectionnez le type avant de lancer l'import.</p></div>
     </div>
 
-<div class="container-fluid  mt-4">
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-danger">{{ message }}</div>
-    {% endfor %}
-
-    <div class="card">
-        <div class="card-body">
-            {{ form_start(form) }}
-                <div class="mb-3">
-                    {{ form_row(form.csvFile, { 'label': 'Fichier CSV', 'attr': { 'class': 'form-control' } }) }}
-                </div>
-                <div class="mb-3">
-                    {{ form_row(form.simType, { 'label': 'Type', 'attr': { 'class': 'form-select' } }) }}
-                </div>
-                <button type="submit" class="btn btn-primary btn-sm">Lancer l'importation !</button>
-            {{ form_end(form) }}
+    <section class="sb-panel sb-centered-form" data-controller="sim-card-import">
+        <div class="alert alert-info mb-3" role="status" hidden data-sim-card-import-target="feedback"></div>
+        <div class="mb-3" role="status" aria-live="polite" hidden data-sim-card-import-target="progress">
+            <div class="d-flex justify-content-between align-items-center mb-2"><strong class="small" data-sim-card-import-target="progressLabel">Preparation de l'import...</strong><span class="small text-body-secondary" data-sim-card-import-target="progressValue">0 %</span></div>
+            <div class="progress" style="height: 0.5rem;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="width: 0%" data-sim-card-import-target="progressBar"></div>
+            </div>
         </div>
-    </div>
-</div>
-
+        {{ form_start(form, {'attr': {'data-sim-card-import-target': 'form', 'data-action': 'submit->sim-card-import#submit'}}) }}
+            {{ form_row(form.csvFile, {'label': 'Fichier CSV', 'attr': {'class': 'form-control'}}) }}
+            {{ form_row(form.simType, {'label': 'Type de carte SIM', 'attr': {'class': 'form-select'}}) }}
+            <div class="sb-form-actions">
+                <a class="btn btn-secondary" href="{{ path('app_carte_sim_types_block_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <button type="submit" class="btn btn-primary" data-sim-card-import-target="submit"><i class="bi bi-upload me-2" aria-hidden="true"></i>Lancer l’importation</button>
+            </div>
+        {{ form_end(form) }}
+    </section>
 {% endblock %}

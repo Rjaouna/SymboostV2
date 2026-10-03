@@ -134,6 +134,7 @@ class CommandeBipController extends AbstractController
 		$carteSim->setPurchasedBy($commande->getUser());
 		$carteSim->setUser($commande->getUser());
 		$carteSim->setCanalVente('Vente via Application');
+		$carteSim->setSoldBy($this->getUser()?->getNomResponsable());
 
 
 		$entityManager->persist($ligneCommande);

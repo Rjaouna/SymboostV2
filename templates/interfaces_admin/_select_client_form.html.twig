@@ -1,0 +1,44 @@
+<section class="sb-panel sb-centered-form" aria-labelledby="client-selection-title">
+    <div class="sb-section-header">
+        <div>
+            <h2 class="sb-section-title" id="client-selection-title">Client concerné</h2>
+            <p class="sb-section-description">Recherchez puis sélectionnez le compte à traiter.</p>
+        </div>
+    </div>
+
+    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+        <div class="sb-client-search mb-4" data-controller="client-search">
+            <label class="sb-client-search-label" for="{{ form.client.vars.id }}_search">Client</label>
+            <div class="sb-client-search-control">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search"
+                       id="{{ form.client.vars.id }}_search"
+                       class="form-control"
+                       placeholder="Rechercher par boutique, nom, code ou téléphone"
+                       autocomplete="off"
+                       role="combobox"
+                       aria-autocomplete="list"
+                       aria-expanded="false"
+                       aria-controls="{{ form.client.vars.id }}_results"
+                       data-client-search-target="input"
+                       data-action="focus->client-search#open input->client-search#search keydown->client-search#handleKeydown blur->client-search#close">
+            {{ form_widget(form.client, {
+                'attr': {
+                    'class': 'visually-hidden',
+                    'id': form.client.vars.id,
+                    'data-client-search-target': 'select',
+                    'tabindex': '-1',
+                    'aria-hidden': 'true'
+                }
+            }) }}
+            </div>
+            <div class="sb-client-search-results" id="{{ form.client.vars.id }}_results" role="listbox" data-client-search-target="results" hidden></div>
+            {{ form_errors(form.client) }}
+        </div>
+        <div class="sb-form-actions mt-0">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-arrow-right me-2" aria-hidden="true"></i>{{ submit_label|default('Continuer') }}
+            </button>
+        </div>
+    {{ form_end(form) }}
+</section>

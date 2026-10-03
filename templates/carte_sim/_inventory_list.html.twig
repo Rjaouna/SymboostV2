@@ -1,0 +1,120 @@
+{% include 'partials/header_card.html.twig' with {
+    icon_class: 'bi bi-sim',
+    section_title: inventory_title,
+    section_description: inventory_description|default('Cartes SIM enregistrées dans ce stock.'),
+    button_text: 'Retour aux stocks',
+    button_link: path('app_carte_sim_types_block_index'),
+    button_style: 'secondary',
+    button_icon_class: 'bi bi-arrow-left'
+} %}
+
+{% if hasMissingSerialNumbers %}
+    <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">
+        <i class="bi bi-exclamation-triangle mt-1" aria-hidden="true"></i>
+        <div><strong>Synchronisation en attente</strong><p class="mb-0">Des numéros de série doivent encore être publiés. {% include 'partials/_stock_sync_form.html.twig' with {form_class: 'd-inline', button_class: 'btn btn-link alert-link p-0 border-0 align-baseline', button_label: 'Synchroniser le stock'} %}</p></div>
+    </div>
+{% endif %}
+
+{% if carte_sims is empty %}
+    {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-sim', title: 'Aucune carte SIM', description: 'Aucune carte n’est enregistrée pour ce type.'} %}
+{% else %}
+    <div class="sb-table-shell">
+        <div class="table-responsive">
+            <table id="myDataTable" class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Numéro de série</th>
+                        <th>Chapelet</th>
+                        <th>Type</th>
+                        <th class="text-end">Prix</th>
+                        <th>État</th>
+                        <th>Dernier mouvement</th>
+                        <th>Canal</th>
+                        <th>Affectation</th>
+                        <th class="text-end"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for carte_sim in carte_sims %}
+                    <tr>
+                        <td>
+                            <div class="sb-inventory-cell">
+                                <strong class="sb-code-value">{{ carte_sim.serialNumber }}</strong>
+                                <small>Carte SIM #{{ carte_sim.id }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if carte_sim.chapelet %}
+                                <div class="sb-inventory-cell">
+                                    <strong class="sb-code-value">{{ carte_sim.chapelet.codeChapelet }}</strong>
+                                    <small>Chapelet d’origine</small>
+                                </div>
+                            {% else %}
+                                <div class="sb-inventory-cell is-muted"><strong>Sans chapelet</strong><small>Origine non renseignée</small></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="sb-inventory-cell">
+                                <strong>{{ carte_sim.type.nom }}</strong>
+                                <small>{{ carte_sim.type.code }}</small>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="sb-inventory-cell sb-inventory-cell-end">
+                                <strong>{{ carte_sim.type.prix|number_format(2, ',', ' ') }} €</strong>
+                                <small>Valeur unitaire</small>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="sb-table-metric {{ carte_sim.reserved ? 'is-attention' : 'is-positive' }}">
+                                <i class="bi {{ carte_sim.reserved ? 'bi-box-arrow-up-right' : 'bi-check2-circle' }}" aria-hidden="true"></i>
+                                <span>
+                                    <strong>{{ carte_sim.reserved ? 'Affectée' : 'Stock libre' }}</strong>
+                                    <small>{{ carte_sim.reserved ? 'Sortie de stock enregistrée' : 'Disponible à la vente' }}</small>
+                                </span>
+                            </div>
+                        </td>
+                        <td data-order="{{ carte_sim.updatedAt ? carte_sim.updatedAt|date('U') : 0 }}">
+                            {% if carte_sim.updatedAt %}
+                                <div class="sb-inventory-cell">
+                                    <strong><time datetime="{{ carte_sim.updatedAt|date('c') }}">{{ carte_sim.updatedAt|date('d/m/Y') }}</time></strong>
+                                    <small>à {{ carte_sim.updatedAt|date('H:i') }}</small>
+                                </div>
+                            {% else %}
+                                <div class="sb-inventory-cell is-muted"><strong>Non daté</strong><small>Aucun mouvement connu</small></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if carte_sim.canalVente %}
+                                <div class="sb-inventory-cell">
+                                    <strong>{{ carte_sim.canalVente }}</strong>
+                                    <small>Canal de sortie</small>
+                                </div>
+                            {% else %}
+                                <div class="sb-inventory-cell is-muted"><strong>Sans canal</strong><small>Carte non affectée</small></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set recipient = carte_sim.purchasedBy ?: carte_sim.user %}
+                            {% if recipient %}
+                                <div class="sb-inventory-cell">
+                                    <strong>{{ recipient.nomSociete|default(recipient.nomResponsable) }}</strong>
+                                    <small>{{ carte_sim.soldBy ? 'Vente par ' ~ carte_sim.soldBy : 'Client destinataire' }}</small>
+                                </div>
+                            {% elseif carte_sim.soldBy %}
+                                <div class="sb-inventory-cell">
+                                    <strong>Vente enregistrée</strong>
+                                    <small>Par {{ carte_sim.soldBy }}</small>
+                                </div>
+                            {% else %}
+                                <div class="sb-inventory-cell is-muted"><strong>Non affectée</strong><small>Aucun client associé</small></div>
+                            {% endif %}
+                        </td>
+                        <td class="text-end"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_carte_sim_show', {id: carte_sim.id}) }}" title="Voir les détails" aria-label="Voir la carte {{ carte_sim.serialNumber }}"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}

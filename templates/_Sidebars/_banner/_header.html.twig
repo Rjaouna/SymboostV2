@@ -1,17 +1,15 @@
 {% set banner_items = banners is defined ? banners : symboost_banners() %}
 
 {% if banner_items is not empty %}
-  <div id="bannerCarousel" class="carousel slide{% if app.user and is_granted('ROLE_COMMERCIAL') %} d-none{% endif %}" data-bs-ride="carousel" data-bs-interval="5000">
+  <section id="bannerCarousel" class="sb-banner-strip carousel slide{% if app.user and is_granted('ROLE_COMMERCIAL') %} d-none{% endif %}" data-bs-ride="carousel" data-bs-interval="5000" aria-label="Informations et actualités">
     <div class="carousel-inner">
       {% for banner_batch in banner_items|batch(3) %}
         <div class="carousel-item{% if loop.first %} active{% endif %}">
-          <div class="row">
+          <div class="sb-banner-grid">
             {% for banner in banner_batch %}
-              <div class="col-md-4">
-                <div class="bg-white m-2 my-2">
-                  <img class="w-100 rounded shadow-sm" src="{{ asset('uploads/banners/' ~ banner.image) }}" alt="{{ banner.nom }}">
-                </div>
-              </div>
+              <figure class="sb-banner-item">
+                <img src="{{ asset('uploads/banners/' ~ banner.image) }}" alt="{{ banner.nom }}" loading="lazy">
+              </figure>
             {% endfor %}
           </div>
         </div>
@@ -20,5 +18,5 @@
 
     <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev" aria-label="Bannières précédentes"></button>
     <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next" aria-label="Bannières suivantes"></button>
-  </div>
+  </section>
 {% endif %}

@@ -2,28 +2,18 @@
 // src/Command/ResetUserPropertiesCommand.php
 namespace App\Command;
 
-use Symfony\Component\Mime\Email;
-use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Service\MonthlyUsageResetService;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
 #[AsCommand(name: 'app:reset-user-properties')]
-class ResetUserPropertiesCommand extends Command
+final class ResetUserPropertiesCommand extends Command
 {
-    private EntityManagerInterface $entityManager;
-    private UserRepository $userRepository;
-
-    public function __construct(EntityManagerInterface $entityManager, UserRepository $userRepository, MailerInterface $mailer)
+    public function __construct(private readonly MonthlyUsageResetService $monthlyUsageResetService)
     {
         parent::__construct();
-        $this->entityManager = $entityManager;
-        $this->userRepository = $userRepository;
-        $this->mailer = $mailer;
     }
 
     protected function configure(): void
@@ -33,34 +23,14 @@ class ResetUserPropertiesCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $users = $this->userRepository->findAll();
+        $result = $this->monthlyUsageResetService->reset();
 
-        foreach ($users as $user) {
-            // Réinitialisez les propriétés ici
-            $user->setSim5Usage(0);
-            $user->setSim10Usage(0);
-            $user->setSim15Usage(0);
-            $user->setSim20Usage(0);
-            // Ajoutez autant de propriétés que nécessaire
+        $output->writeln(sprintf('%d utilisateur(s) réinitialisé(s).', $result->usersReset));
+        $output->writeln(sprintf('%d notification(s) envoyée(s).', $result->notificationsSent));
 
-            $this->entityManager->persist($user);
-            // Envoyer un e-mail de notification
-            $email = (new TemplatedEmail())
-                ->from('service@sym-boost.com')
-            ->to($user->getEmail())
-            ->subject('Réinitialisation de vos usages de cartes SIM')
-            ->htmlTemplate('emails/usages/usage_reset.html.twig')
-            ->context([
-                'user' => $user,
-                'clientDashboardUrl' => 'https://yourapp.com/client-dashboard', // Remplacez par l'URL appropriée
-            ]);
-
-            $this->mailer->send($email);
+        if ($result->notificationsFailed > 0) {
+            $output->writeln(sprintf('%d notification(s) non envoyée(s).', $result->notificationsFailed));
         }
-
-        $this->entityManager->flush();
-
-        $output->writeln('All user properties have been reset to zero.');
 
         return Command::SUCCESS;
     }

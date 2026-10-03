@@ -1,78 +1,12 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Commande{% endblock %}
+{% block title %}Commande {{ commande.numero }} | SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark ps-3 fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Administrateur
-        </h1>
-    </div>
-
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb ps-3 mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Commande {{ commande.numero }} 
-            </li>
-        </ol>
-    </nav>
-</div>
-
-    <table class="table">
-        <tbody>
-            
-            <tr>
-                <th>Numero</th>
-                <td>{{ commande.numero }}</td>
-            </tr>
-            <tr>
-                <th>Qte</th>
-                <td>{{ commande.qte }}</td>
-            </tr>
-            <tr>
-                <th>Qtevalidee</th>
-                <td>{{ commande.qtevalidee }}</td>
-            </tr>
-            <tr>
-                <th>Total</th>
-                <td>{{ commande.total }}</td>
-            </tr>
-            <tr>
-                <th>Status</th>
-                <td>{{ commande.status }}</td>
-            </tr>
-            <tr>
-                <th>CreatedAt</th>
-                <td>{{ commande.createdAt ? commande.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>UpdatedAt</th>
-                <td>{{ commande.updatedAt ? commande.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>SimType</th>
-                <td>{{ commande.SimType }}</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <a class="btn btn-secondary" href="{{ path('app_commande_index') }}">Retour à la liste des commandes</a>
-{% if is_granted('ROLE_SUPER_ADMIN') and commande.status == 'en_attente' %}
-
-                                                {{ include('commande/_delete_form.html.twig') }}
-                                                 {% endif %}
-
+    {% set status_labels = {'en_attente': 'En attente', 'en_cours': 'En cours', 'validee': 'Validée'} %}
+    {% set status_classes = {'en_attente': 'sb-status-warning', 'en_cours': 'sb-status-info', 'validee': 'sb-status-success'} %}
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-bag-check', section_title: 'Commande ' ~ commande.numero, section_description: 'Synthèse et suivi de la commande.', button_text: 'Retour aux commandes', button_link: path('app_commande_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-identity-panel" aria-labelledby="order-identity-title"><div class="sb-identity-main"><span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-receipt"></i></span><div><h2 class="sb-identity-title" id="order-identity-title">{{ commande.user.nomResponsable|default('Client non renseigné') }}</h2><p class="sb-identity-meta">{{ commande.SimType }} · {{ commande.qte }} unité{{ commande.qte > 1 ? 's' : '' }}</p></div></div><span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">{{ status_labels[commande.status]|default(commande.status) }}</span></section>
+    <section class="sb-panel" aria-labelledby="order-details-title"><div class="sb-section-header"><h2 class="sb-section-title" id="order-details-title">Informations de la commande</h2></div><dl class="sb-description-list"><dt>Numéro</dt><dd>{{ commande.numero }}</dd><dt>Type de carte SIM</dt><dd>{{ commande.SimType }}</dd><dt>Quantité commandée</dt><dd>{{ commande.qte }}</dd><dt>Quantité validée</dt><dd>{{ commande.qtevalidee }}</dd><dt>Total</dt><dd>{{ commande.total|number_format(2, ',', ' ') }} €</dd><dt>Date de création</dt><dd>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd><dt>Dernière mise à jour</dt><dd>{{ commande.updatedAt ? commande.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd></dl></section>
+    <div class="sb-form-actions"><a class="btn btn-secondary" href="{{ path('lignes_commande_show', {numeroCommande: commande.numero}) }}"><i class="bi bi-list-check me-2" aria-hidden="true"></i>Voir les lignes</a>{% if is_granted('ROLE_SUPER_ADMIN') and commande.status == 'en_attente' %}{{ include('commande/_delete_form.html.twig') }}{% endif %}</div>
 {% endblock %}

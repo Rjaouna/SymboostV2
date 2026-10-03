@@ -1,20 +1,17 @@
-{% extends 'base.html.twig' %}
+{% extends 'auth/layout.html.twig' %}
 
-{% block title %}Email de Réinitialisation de Mot de Passe Envoyé{% endblock %}
+{% block public_auth_title %}E-mail envoyé{% endblock %}
 
-{% block body %}
-<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
-    <div class="col-12 col-md-5 mt-4 mb-2 px-4 py-3 rounded shadow-sm bg-white">
-        <h1 class="h3 mb-3 font-weight-normal text-center">Email de Réinitialisation Envoyé</h1>
-        
-        <p class="text-center">
-            Si un compte correspondant à votre adresse email existe, un email a été envoyé contenant un lien pour réinitialiser votre mot de passe.
-            Ce lien expirera dans {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
-        </p>
-        
-        <p class="text-center">
-            Si vous ne recevez pas d'email, veuillez vérifier votre dossier de spam ou <a href="{{ path('app_forgot_password_request') }}">réessayez</a>.
-        </p>
+{% block public_auth_content %}
+    <div class="sb-login-form-wrap">
+        <section class="sb-login-form sb-auth-completion" aria-labelledby="reset-email-title">
+            <span class="sb-public-auth-accent" aria-hidden="true"></span>
+            <span class="sb-state-icon is-success" aria-hidden="true"><i class="bi bi-envelope-check"></i></span>
+            <h1 id="reset-email-title">Consultez votre messagerie</h1>
+            <p class="sb-auth-intro">Si un compte correspond à l’adresse saisie, un lien de réinitialisation vient d’être envoyé. Il expirera {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>
+            <p class="text-muted small">Pensez à vérifier le dossier des courriers indésirables.</p>
+            <a class="sb-login-submit" href="{{ path('app_login') }}"><span>Retour à la connexion</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <p class="sb-login-register-link"><a href="{{ path('app_forgot_password_request') }}">Renvoyer un lien</a></p>
+        </section>
     </div>
-</div>
 {% endblock %}

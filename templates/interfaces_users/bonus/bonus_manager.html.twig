@@ -1,238 +1,127 @@
 {% extends 'base.html.twig' %}
-{% block title %}Gestion de bonus{% endblock %}
+
+{% block title %}Utiliser mes bonus{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark  fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace client
-        </h1>
-    </div>
+    {% set balanceCents = (user.totalBonus|default(0) * 100)|round %}
+    {% set lowestBundleCost = null %}
+    {% for item in bonusCatalog %}
+        {% if item.bundleCostCents > 0 and (lowestBundleCost is null or item.bundleCostCents < lowestBundleCost) %}
+            {% set lowestBundleCost = item.bundleCostCents %}
+        {% endif %}
+    {% endfor %}
 
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb  mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Gestion de bonus
-            </li>
-        </ol>
-    </nav>
-</div>
-<div class="alert alert-info mt-4" role="alert">
-    <h4 class="titleHeaderPage"> Votre bonus actuel est de : 
-    <span class="badge text-primary fw-900" id="bonusAmount">{{ user.totalBonus }} points</span> 
-</h4>
-    <p>
-        Choisissez les cartes SIM auxquelles vous souhaitez attribuer des points bonus. Le prix de chaque carte sera automatiquement réduit en fonction du nombre de points appliqués, dans la limite de votre solde.
-    </p>
-    
-</div>
-
-
-
-
-<div class="container">
-    <div class="row">
-        <div class="col-md-7 d-flex flex-column align-items-center shadow-sm mr-5 py-2">
-            <table class="table table-striped table-hover">
-                <thead class="thead-Secondary">
-                    <tr>
-                        <th style="width: 50%;">Type Carte SIM</th>
-                        <th style="width: 30%;">Prix chapelet</th>
-                        <th style="width: 30%;">Quota monsuel</th>
-                        <th style="width: 20%;">Usage</th>
-                        <th style="width: 20%;"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for carte in typesCartesSim %}
-                        <tr>
-                            <td>{{ carte.nom }}</td>
-                            <td>{{ (carte.prix * 5)|number_format(2, ',', ' ') }} €</td>
-                            <td>
-                                {% set quota = '' %}
-                                {% if carte.nom == "Carte Sim 05" %}
-                                    {% set quota = quotaSim5Quota %}
-                                {% elseif carte.nom == "Carte Sim 10" %}
-                                    {% set quota = quotaSim10Quota %}
-                                {% elseif carte.nom == "Carte Sim 15" %}
-                                    {% set quota = quotaSim15Quota %}
-                                {% elseif carte.nom == "Carte Sim 20" %}
-                                    {% set quota = quotaSim20Quota %}
-                                {% else %}
-                                    {% set quota = 'Aucun quota disponible' %}
-                                {% endif %}
-                                <p>{{ quota }} chapelets</p>
-                            </td>
-                            <td>{% if usages[carte.nom] < 0 %}
-                                {{usages[carte.nom]*-1}} <i class="bi bi-gift"></i> 
-                                {% else %}
-                                {{usages[carte.nom]}}
-                            {% endif %}</td> <!-- Usage de l'utilisateur pour ce type de carte -->
-                            <td>
-                                <button class="btn btn-sm btn-secondary ajouter-panier w-100" 
-                                        data-type="{{ carte.nom }}"
-                                        data-prix="{{ carte.prix }}">
-                                    Appliquer
-                                </button>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="col-md-4 d-flex flex-column align-items-center shadow-sm my-2 mx-3">
-            <div id="bonusProcessor">
-                <table class="table table-bordered table-striped my-2" id="tableCartesAchetees">
-                    <thead class="thead-Secondary">
-                        <tr>
-                            <th>Type de Carte</th>
-                            <th>Prix Unitaire</th>
-                            <th>Quantité</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {# Les cartes achetées seront ajoutées ici #}
-                    </tbody>
-                </table>
-                <div id="successMessage" class=""></div>
-                <button id="validateOrder" class="btn btn-secondary btn-sm mt-2 w-100 position-relative">Valider l'opération</button>
+    <div class="sb-bonus-page"
+         data-controller="bonus-redemption"
+         data-bonus-redemption-endpoint-value="{{ path('app_bonus_management_redeem') }}"
+         data-bonus-redemption-csrf-token-value="{{ csrf_token('bonus_redeem') }}"
+         data-bonus-redemption-balance-cents-value="{{ balanceCents }}">
+        <header class="sb-page-header">
+            <div class="sb-page-heading">
+                <span class="sb-page-eyebrow">Mon activité</span>
+                <h1 class="sb-page-title"><i class="bi bi-gift me-2" aria-hidden="true"></i>Utiliser mes bonus</h1>
+                <p class="sb-page-description">Transformez vos points en chapelets de cartes SIM depuis votre catalogue éligible.</p>
             </div>
+        </header>
+
+        <section class="sb-bonus-balance" aria-label="Solde de bonus">
+            <span class="sb-bonus-balance-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+            <div>
+                <span class="sb-bonus-balance-label">Bonus disponible</span>
+                <strong data-bonus-redemption-target="balance">{{ (balanceCents / 100)|number_format(2, ',', ' ') }} points</strong>
+            </div>
+            <div class="sb-bonus-balance-copy">
+                <p>Un chapelet correspond à cinq cartes. Le coût est déduit uniquement après validation.</p>
+                {% if lowestBundleCost is not null and balanceCents < lowestBundleCost %}
+                    <span class="sb-bonus-balance-warning"><i class="bi bi-info-circle" aria-hidden="true"></i>Solde insuffisant: le premier chapelet est à {{ (lowestBundleCost / 100)|number_format(2, ',', ' ') }} points.</span>
+                {% endif %}
+            </div>
+        </section>
+
+        <div class="sb-workspace-grid">
+            <section aria-labelledby="bonus-catalog-title">
+                <div class="sb-section-header">
+                    <div>
+                        <h2 class="sb-section-title" id="bonus-catalog-title">Catalogue éligible</h2>
+                        <p class="sb-section-description">Sélectionnez les chapelets à ajouter à votre prochaine régularisation.</p>
+                    </div>
+                </div>
+
+                {% if bonusCatalog is empty %}
+                    {% include 'partials/empty_state.html.twig' with {
+                        icon: 'bi bi-sim',
+                        title: 'Aucun type de SIM éligible',
+                        description: 'Les types de cartes standards doivent être configurés avant de pouvoir utiliser les bonus.'
+                    } %}
+                {% else %}
+                    <div class="sb-table-shell">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Type de carte</th>
+                                        <th>Prix du chapelet</th>
+                                        <th>Quota mensuel</th>
+                                        <th>Usage</th>
+                                        <th class="text-end"><span class="visually-hidden">Action</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for item in bonusCatalog %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.name }}</strong>
+                                            <small class="sb-table-subtext">{{ item.code|upper }}</small>
+                                        </td>
+                                        <td>{{ (item.bundleCostCents / 100)|number_format(2, ',', ' ') }} points</td>
+                                        <td>{{ item.quota is null ? 'Aucun quota disponible' : item.quota ~ ' chapelets' }}</td>
+                                        <td>
+                                            {% if item.usage < 0 %}
+                                                <span class="sb-status sb-status-success">{{ item.usage * -1 }} offert{{ item.usage * -1 > 1 ? 's' : '' }}</span>
+                                            {% else %}
+                                                {{ item.usage }}
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="button"
+                                                    class="btn btn-secondary btn-sm"
+                                                    data-action="bonus-redemption#add"
+                                                    data-type-id="{{ item.id }}"
+                                                    data-type-name="{{ item.name }}"
+                                                    data-bundle-cost-cents="{{ item.bundleCostCents }}">
+                                                <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Appliquer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+
+            <aside class="sb-panel sb-order-selection" aria-labelledby="bonus-selection-title">
+                <div class="sb-section-header">
+                    <div>
+                        <h2 class="sb-section-title" id="bonus-selection-title">Sélection</h2>
+                        <p class="sb-section-description">Votre opération est contrôlée avant enregistrement.</p>
+                    </div>
+                </div>
+
+                <div class="sb-bonus-selection-list" data-bonus-redemption-target="selection" data-action="click->bonus-redemption#adjust"></div>
+                <p class="sb-selection-empty" data-bonus-redemption-target="empty">Aucun chapelet sélectionné.</p>
+
+                <dl class="sb-bonus-summary" data-bonus-redemption-target="summary" hidden>
+                    <div><dt>Chapelets</dt><dd data-bonus-redemption-target="bundleCount">0</dd></div>
+                    <div><dt>Après validation</dt><dd data-bonus-redemption-target="remaining">0,00 points</dd></div>
+                </dl>
+
+                <p class="sb-inline-feedback" data-bonus-redemption-target="feedback" role="status" aria-live="polite" hidden></p>
+                <button type="button" class="btn btn-primary w-100" data-bonus-redemption-target="submit" data-action="bonus-redemption#submit" disabled>
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider l’opération
+                </button>
+            </aside>
         </div>
     </div>
-</div>
-
-
-
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const tableCartesAchetees = document.getElementById('tableCartesAchetees').querySelector('tbody');
-        const bonusAmount = document.getElementById('bonusAmount');
-        let currentBonus = parseFloat(bonusAmount.textContent);
-
-        // Gestion des boutons "Ajouter"
-        document.querySelectorAll('.ajouter-panier').forEach(button => {
-            button.addEventListener('click', () => {
-                const typeCarte = button.getAttribute('data-type');
-                const prix = parseFloat(button.getAttribute('data-prix'));
-
-                // Vérifier si le bonus est suffisant
-                if (currentBonus < prix*5) {
-                    alert(`Impossible d'ajouter ${typeCarte}. Bonus insuffisant !`);
-                    return;
-                }
-
-                let row = tableCartesAchetees.querySelector(`tr[data-type="${typeCarte}"]`);
-
-                if (row) {
-                    // Mise à jour de la quantité
-                    let quantityCell = row.querySelector('.quantity');
-                    let quantity = parseInt(quantityCell.textContent) + 1;
-                    quantityCell.textContent = quantity;
-                } else {
-                    // Ajout d'une nouvelle ligne
-                    row = createRow(typeCarte, prix);
-                    tableCartesAchetees.appendChild(row);
-                }
-
-                // Mettre à jour le bonus
-                currentBonus -= prix*5;
-                bonusAmount.textContent = currentBonus.toFixed(2) + 'points';
-
-                // Ajouter les événements pour les boutons de quantité
-                updateQuantityButtons(row, prix);
-            });
-        });
-
-        function createRow(typeCarte, prix) {
-            const row = document.createElement('tr');
-            row.setAttribute('data-type', typeCarte);
-            row.innerHTML = `
-                <td>${typeCarte}</td>
-                <td>${prix} €</td>
-                <td>
-                    <div class="text-center">
-                    <span class="quantity fw-bold text-primary">1</span> chapelet(s)
-                    </div>
-                </td>
-            `;
-            return row;
-        }
-
-        function updateQuantityButtons(row, prix) {
-            const quantityElement = row.querySelector('.quantity');
-            let decreaseButton = row.querySelector('.decrease-quantity');
-            let increaseButton = row.querySelector('.increase-quantity');
-
-            // Supprimer les anciens événements
-            decreaseButton.replaceWith(decreaseButton.cloneNode(true));
-            increaseButton.replaceWith(increaseButton.cloneNode(true));
-
-            // Re-sélectionner les boutons
-            decreaseButton = row.querySelector('.decrease-quantity');
-            increaseButton = row.querySelector('.increase-quantity');
-
-            decreaseButton.addEventListener('click', () => {
-                let quantity = parseInt(quantityElement.textContent);
-                if (quantity > 1) {
-                    quantity--;
-                    quantityElement.textContent = quantity;
-                    currentBonus += prix;
-                    bonusAmount.textContent = currentBonus.toFixed(2);
-                } else {
-                    alert("La quantité ne peut pas être inférieure à 1 !");
-                }
-            });
-
-            increaseButton.addEventListener('click', () => {
-                let quantity = parseInt(quantityElement.textContent);
-                if (currentBonus < prix) {
-                    alert("Impossible d'augmenter la quantité. Bonus insuffisant !");
-                    return;
-                }
-                quantity++;
-                quantityElement.textContent = quantity;
-                currentBonus -= prix;
-                bonusAmount.textContent = currentBonus.toFixed(2);
-            });
-        }
-
-        // Validation de la commande
-        document.getElementById('validateOrder').addEventListener('click', () => {
-            const orderItems = [];
-
-            if (tableCartesAchetees.querySelectorAll('tr').length === 0) {
-                alert('Veuillez ajouter au moins une carte !');
-                return;
-            }
-
-            tableCartesAchetees.querySelectorAll('tr').forEach(row => {
-                const typeCarte = row.getAttribute('data-type');
-                const quantity = (parseInt(row.querySelector('.quantity').textContent))*5;
-                orderItems.push({ typeCarte, quantity });
-            });
-
-            // Ajouter le bonus restant
-            const remainingBonus = currentBonus.toFixed(2);
-
-            // Créer une URL avec les données pour la redirection
-            const url = `/management/bonus/management/updater?remainingBonus=${remainingBonus}&orderItems=${encodeURIComponent(JSON.stringify(orderItems))}`;
-
-            // Rediriger vers le contrôleur
-            window.location.href = url;
-        });
-    });
-</script>
 {% endblock %}

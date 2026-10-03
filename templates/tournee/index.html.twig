@@ -1,89 +1,65 @@
-{# templates/tournee/list.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Liste des Tournées{% endblock %}
+{% block title %}Gestion des tournées{% endblock %}
 
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Gestion des Tournées',
-        button_text: 'Configurer une Tournée',
-        button_link: path('tournee_new'),
-        button_style: 'success'
-    } %}
-
-    <div class="container-fluid mt-4">
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-5 g-4">
-            {% for tournee in tournees %}
-                <div class="col">
-                    <div class="card h-100">
-                        <div class="card-header bg-primary text-white">
-                            <h5 class="card-title mb-0">Tournée #{{ tournee.id }}</h5>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <p class="card-text"><strong>Commercial :</strong> {{ tournee.commercial.nom }}</p>
-                            <p class="card-text"><strong>Zone :</strong> {{ tournee.zone.nom }}</p>
-                           
-
-<div class="col-md-12 my-2">
-                <a href="#" class="shadow-sm btn btn-secondary position-relative d-flex flex-column align-items-center w-100">
-                    <span class="mt-2">Nombre de clients :</span>
-                    <span id="totalEnAttente" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ tournee.clients|length }}</span>
-                </a>
-            </div>
-
-
-
-
-
-                            <div class="mt-auto">
-                                {# Formulaire de Livraison #}
-                                <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="POST" class="d-flex align-items-center mb-2">
-                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
-
-                                    <div class="me-2 flex-grow-1">
-                                        <select class="form-select" name="client_id" required>
-                                            <option value="" disabled selected>Choisir un client</option>
-                                            {% for client in tournee.clients %}
-                                                <option value="{{ client.id }}">{{ client.nomSociete|upper }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </div>
-                                    {% if is_granted('ROLE_ADMIN') %}
-                                    <button class="btn btn-success me-1" type="submit"><i class="bi bi-bag-check"></i></button>
-                                    {% endif %}
-                                    <a href="{{ path('tournee_show', {'id': tournee.id}) }}" class="btn btn-primary me-1"><i class="bi bi-three-dots"></i></a>
-                                </form>
-
-                                {# Formulaire de Suppression de la Tournée #}
-                                <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette tournée ?');">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
-                                   {% if  tournee.isCompleted() %} <button class="btn btn-danger w-100" >Cloturer la Tournée</button>{% endif %}
-                                </form>
-                            </div>
-                        </div>
-                        <div class="card-footer text-muted">
-                            {% if tournee.isCompleted() %}
-                                <span class="badge bg-success">Complétée</span>
-                            {% else %}
-                                <span class="badge bg-warning text-dark">En cours</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            {% else %}
-              <div class="alert alert-info text-center mt-2" role="alert">
-                Aucune tournées en cours.
-            </div>
-            {% endfor %}
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Terrain</span>
+            <h1 class="sb-page-title"><i class="bi bi-map me-2" aria-hidden="true"></i>Gestion des tournées</h1>
+            <p class="sb-page-description">Suivez les secteurs, les commerciaux et les clients à livrer.</p>
         </div>
-         {% if not is_granted('ROLE_ADMIN') %}
-<div class="d-grid gap-2 mt-2">
-  <a href="/" class="btn btn-lg btn-primary" type="button">Retour à la page d'accueil</a>
-</div>
-{% endif %}
-    </div>
-    
-   
+        {% if is_granted('ROLE_ADMIN') %}
+            <div class="sb-page-actions">
+                <a class="btn btn-primary" href="{{ path('tournee_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Configurer une tournée</a>
+            </div>
+        {% endif %}
+    </header>
+
+    {% if tournees is empty %}
+        {% include 'partials/empty_state.html.twig' with {
+            icon: 'bi bi-map',
+            title: 'Aucune tournée en cours',
+            description: 'Les tournées actives ou récemment terminées apparaîtront ici.',
+            action_label: is_granted('ROLE_ADMIN') ? 'Configurer une tournée' : null,
+            action_url: is_granted('ROLE_ADMIN') ? path('tournee_new') : null,
+            action_icon: 'bi bi-plus-lg'
+        } %}
+    {% else %}
+        <section class="sb-tournee-grid" aria-label="Liste des tournées">
+            {% for tournee in tournees %}
+                <article class="sb-tournee-card">
+                    <header class="sb-tournee-card-header">
+                        <span class="sb-tournee-card-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                        <div class="sb-tournee-card-title-group">
+                            <h2 class="sb-tournee-card-title">Tournée #{{ tournee.id }}</h2>
+                            <span class="sb-tournee-card-meta">{{ tournee.zone.nom }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</span>
+                        </div>
+                        <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }}">{{ tournee.isCompleted() ? 'Terminée' : 'En cours' }}</span>
+                    </header>
+
+                    <dl class="sb-tournee-details">
+                        <div><dt>Commercial</dt><dd>{{ tournee.commercial.nom|default('Commercial non renseigné') }}</dd></div>
+                        <div><dt>Zone</dt><dd>{{ tournee.zone.nom }}</dd></div>
+                    </dl>
+
+                    <footer class="sb-tournee-card-actions">
+                        <a href="{{ path('tournee_show', {id: tournee.id}) }}" class="btn btn-secondary btn-sm"><i class="bi bi-eye me-2" aria-hidden="true"></i>Voir la tournée</a>
+                        {% if is_granted('ROLE_ADMIN') and not tournee.isCompleted() %}
+                            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" class="sb-inline-delivery-form">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
+                                <select class="form-select form-select-sm" name="client_id" required aria-label="Client à livrer">
+                                    <option value="" disabled selected>Choisir un client</option>
+                                    {% for client in tournee.clients %}
+                                        {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomSociete|upper }}</option>{% endif %}
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-primary btn-sm sb-row-action" type="submit" title="Ouvrir la livraison" aria-label="Ouvrir la livraison"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                            </form>
+                        {% endif %}
+                    </footer>
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
 {% endblock %}

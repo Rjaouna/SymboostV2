@@ -27,6 +27,59 @@ class CarteSimRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Returns the complete production stock, including cards already reserved or sold.
+     *
+     * @return list<array{typeId: int, typeName: string, typeCode: string, chapeletCode: ?string, chapeletReserved: bool|null, cardCount: string, reservedCount: string}>
+     */
+    public function summarizeByTypeAndChapelet(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select('t.id AS typeId, t.nom AS typeName, t.code AS typeCode, ch.codeChapelet AS chapeletCode, ch.reserved AS chapeletReserved, COUNT(c.id) AS cardCount, SUM(CASE WHEN c.reserved = true THEN 1 ELSE 0 END) AS reservedCount')
+            ->leftJoin('c.type', 't')
+            ->leftJoin('c.chapelet', 'ch')
+            ->groupBy('t.id, t.nom, t.code, ch.codeChapelet, ch.reserved')
+            ->orderBy('t.nom', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return list<CarteSim> */
+    public function findByTypeAndChapeletPrefix(object $simType, string $prefix): array
+    {
+        return $this->createQueryBuilder('c')
+            ->leftJoin('c.chapelet', 'ch')
+            ->addSelect('ch')
+            ->andWhere('c.type = :type')
+            ->andWhere('ch.codeChapelet LIKE :prefix')
+            ->setParameter('type', $simType)
+            ->setParameter('prefix', $prefix . '%')
+            ->orderBy('c.updatedAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @param list<string> $serialNumbers
+     * @return list<CarteSim>
+     */
+    public function findBySerialNumbers(array $serialNumbers): array
+    {
+        if ($serialNumbers === []) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('card')
+            ->leftJoin('card.type', 'type')
+            ->addSelect('type')
+            ->leftJoin('card.chapelet', 'chapelet')
+            ->addSelect('chapelet')
+            ->andWhere('card.serialNumber IN (:serialNumbers)')
+            ->setParameter('serialNumbers', $serialNumbers)
+            ->getQuery()
+            ->getResult();
+    }
+
 
 
 //    /**

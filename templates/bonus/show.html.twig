@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block title %}Bonus de {{ bonu.user.nomResponsable }} | SYM Boost{% endblock %}
+{% block body %}
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-gift', section_title: 'Détail du bonus', section_description: bonu.user.nomResponsable, button_text: 'Retour aux bonus', button_link: path('app_bonus_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-panel" aria-labelledby="bonus-details-title"><div class="sb-section-header"><h2 class="sb-section-title" id="bonus-details-title">Attribution</h2><span class="sb-status sb-status-success">Crédité</span></div><dl class="sb-description-list"><dt>Revendeur</dt><dd>{{ bonu.user.nomResponsable }}</dd><dt>Valeur</dt><dd>{{ bonu.valeur|number_format(2, ',', ' ') }} €</dd><dt>Motif</dt><dd>{{ bonu.motif }}</dd><dt>Date d’attribution</dt><dd>{{ bonu.createdAt ? bonu.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd></dl></section>
+    <div class="sb-form-actions">{{ include('bonus/_delete_form.html.twig') }}</div>
+{% endblock %}

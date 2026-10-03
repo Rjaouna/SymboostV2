@@ -8,77 +8,25 @@
     }]) %}
 {% endfor %}
 
-<link rel="stylesheet" href="{{ asset('assets/vendor/openlayers/ol.css') }}" type="text/css">
-<style>
-    #map {
-        width: 100%;
-        height: 350px;
-        margin-top: 20px;
-        overflow: hidden;
-    }
-
-    .marker-icon {
-        padding: 0;
-        color: var(--sb-color-primary);
-        background: transparent;
-        border: 0;
-        font-size: 24px;
-        text-shadow: 1px 1px 2px #fff;
-        transform: translate(-50%, -100%);
-    }
-
-    .ol-popup {
-        width: min(260px, calc(100vw - 48px));
-        overflow-wrap: anywhere;
-    }
-
-    .ol-popup .card {
-        position: relative;
-        padding-right: 2.25rem !important;
-        border: 1px solid var(--sb-color-border);
-        background: var(--sb-color-surface);
-        color: var(--sb-color-text);
-        font-size: 0.875rem;
-    }
-
-    .ol-popup-closer {
-        position: absolute;
-        z-index: 1;
-        top: 0.35rem;
-        right: 0.35rem;
-        display: inline-grid;
-        width: 1.75rem;
-        height: 1.75rem;
-        padding: 0;
-        place-items: center;
-        border: 0;
-        background: transparent;
-        color: var(--sb-color-text-muted);
-    }
-
-    .ol-popup-closer:hover,
-    .ol-popup-closer:focus-visible {
-        color: var(--sb-color-primary);
-    }
-</style>
-
-<section
-    class="container-fluid mt-4"
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.6.1/ol.css" type="text/css">
+<section class="sb-dashboard-map" aria-labelledby="client-map-title"
     data-controller="client-map"
-    data-client-map-library-url-value="{{ asset('assets/vendor/openlayers/ol.js') }}"
+    data-client-map-library-url-value="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"
     data-client-map-clients-value="{{ client_markers|json_encode|e('html_attr') }}"
     {% if app.session.get('user_latitude') and app.session.get('user_longitude') %}
         data-client-map-user-latitude-value="{{ app.session.get('user_latitude') }}"
         data-client-map-user-longitude-value="{{ app.session.get('user_longitude') }}"
-    {% endif %}
->
-    <h2 class="h4">Carte des clients</h2>
-    <div id="map" data-client-map-target="canvas" aria-label="Localisation des clients"></div>
-
+    {% endif %}>
+    <div class="sb-dashboard-map-heading">
+        <div>
+            <h2 id="client-map-title"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Carte des clients</h2>
+            <p>Localisation des clients et points d’activité sur la zone.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="client-map#toggleFullscreen"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> Voir en plein écran</button>
+    </div>
+    <div id="map" class="sb-dashboard-map-canvas" data-client-map-target="canvas" aria-label="Localisation des clients"></div>
     <div class="ol-popup" data-client-map-target="popup" hidden>
-        <button class="ol-popup-closer" type="button" data-action="client-map#closePopup" aria-label="Fermer les informations">
-            <i class="bi bi-x" aria-hidden="true"></i>
-        </button>
-        <div class="card rounded shadow-sm p-2" data-client-map-target="content"></div>
+        <button class="ol-popup-closer" type="button" data-action="client-map#closePopup" aria-label="Fermer les informations"><i class="bi bi-x" aria-hidden="true"></i></button>
+        <div class="sb-map-popup-content" data-client-map-target="content"></div>
     </div>
 </section>

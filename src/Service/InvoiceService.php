@@ -94,7 +94,6 @@ class InvoiceService
 		$facture->setType('AVV');
 		$facture->setStatutPaiement('Non payé');
 		$facture->setModePaiement('Non défini');
-		$facture->setPaiementAt(new \DateTimeImmutable());
 
 		// Sauvegarder la facture dans la base de données
 		$this->entityManager->persist($facture);

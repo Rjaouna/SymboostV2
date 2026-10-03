@@ -43,7 +43,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups('user_info')]
     private bool $isVerified = false;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column]
+    private bool $mustChangePassword = false;
+
+    #[ORM\Column(length: 170)]
     #[Groups('user_info')]
     private ?string $nomResponsable = null;
 
@@ -51,6 +54,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 20)]
     #[Groups('user_info')]
     private ?string $telephoneMobile = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    #[Groups('user_info')]
+    private ?string $telephoneFixe = null;
 
     #[ORM\Column(length: 50, nullable: true)]
     #[Groups('user_info')]
@@ -75,7 +82,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $numeroSiret = null;
-    #[ORM\Column(length: 50, nullable: true)]
+
+    #[ORM\Column(length: 9, nullable: true)]
+    private ?string $siren = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $formeJuridique = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $codeApeNaf = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $numeroTvaIntracommunautaire = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $codePostal = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
     #[Groups('user_info')]
     private ?string $adresse = null;
 
@@ -271,6 +294,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function mustChangePassword(): bool
+    {
+        return $this->mustChangePassword;
+    }
+
+    public function setMustChangePassword(bool $mustChangePassword): static
+    {
+        $this->mustChangePassword = $mustChangePassword;
+
+        return $this;
+    }
+
     public function getNomResponsable(): ?string
     {
         return $this->nomResponsable;
@@ -297,6 +332,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getTelephoneFixe(): ?string
+    {
+        return $this->telephoneFixe;
+    }
+
+    public function setTelephoneFixe(?string $telephoneFixe): static
+    {
+        $this->telephoneFixe = $telephoneFixe;
+
+        return $this;
+    }
+
     public function getNomSociete(): ?string
     {
         return $this->nomSociete;
@@ -319,6 +366,66 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setNumeroSiret(?string $numeroSiret): static
     {
         $this->numeroSiret = $numeroSiret;
+
+        return $this;
+    }
+
+    public function getSiren(): ?string
+    {
+        return $this->siren;
+    }
+
+    public function setSiren(?string $siren): static
+    {
+        $this->siren = $siren;
+
+        return $this;
+    }
+
+    public function getFormeJuridique(): ?string
+    {
+        return $this->formeJuridique;
+    }
+
+    public function setFormeJuridique(?string $formeJuridique): static
+    {
+        $this->formeJuridique = $formeJuridique;
+
+        return $this;
+    }
+
+    public function getCodeApeNaf(): ?string
+    {
+        return $this->codeApeNaf;
+    }
+
+    public function setCodeApeNaf(?string $codeApeNaf): static
+    {
+        $this->codeApeNaf = $codeApeNaf;
+
+        return $this;
+    }
+
+    public function getNumeroTvaIntracommunautaire(): ?string
+    {
+        return $this->numeroTvaIntracommunautaire;
+    }
+
+    public function setNumeroTvaIntracommunautaire(?string $numeroTvaIntracommunautaire): static
+    {
+        $this->numeroTvaIntracommunautaire = $numeroTvaIntracommunautaire;
+
+        return $this;
+    }
+
+    public function getCodePostal(): ?string
+    {
+        return $this->codePostal;
+    }
+
+    public function setCodePostal(?string $codePostal): static
+    {
+        $this->codePostal = $codePostal;
 
         return $this;
     }

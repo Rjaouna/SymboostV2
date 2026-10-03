@@ -1,59 +1,33 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Liste des Quotas{% endblock %}
+{% block title %}Quotas | SYM Boost{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Gestion des quota',
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-speedometer2',
+        section_title: 'Quotas commerciaux',
+        section_description: 'Configurez les volumes de chapelets disponibles pour chaque offre.',
         button_text: 'Ajouter un quota',
         button_link: path('app_quota_new'),
-        button_style :'success'
-
+        button_style: 'primary',
+        button_icon_class: 'bi bi-plus-lg'
     } %}
-<div class="d-flex justify-content-end">
-    <a class="btn btn-secondary btn-sm" href="{{ path('app_quota_new') }}">Ajouter un nouveau quota</a>
-</div>
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Carte Sim 5 </th>
-                <th>Carte Sim 10</th>
-                <th>Carte Sim 15</th>
-                <th>Carte Sim 20</th>
-                <th>Date création </th>
-                <th>Date MAJ</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for quotum in quotas %}
-            <tr>
-                <td><strong>{{ quotum.nom }}</strong></td>
-                <td>{{ quotum.sim5Quota }} chapelets</td>
-                <td>{{ quotum.sim10Quota }} chapelets</td>
-                <td>{{ quotum.sim15Quota }} chapelets</td>
-                <td>{{ quotum.sim20Quota }} chapelets</td>
-                <td>{{ quotum.createdAt ? quotum.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ quotum.updatedAt ? quotum.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>
-                    <a class="btn btn-primary" href="{{ path('app_quota_edit', {'id': quotum.id}) }}">Modifier</a>
-                </td>
-                <td>
-                    {% if is_granted('ROLE_SUPER_ADMIN') %}
-                                            {{ include('quota/_delete_form.html.twig') }}
-                                        {% endif %}
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="9">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
+    {% if quotas is not empty %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th scope="col">Offre</th><th scope="col" class="text-end">SIM 5</th><th scope="col" class="text-end">SIM 10</th><th scope="col" class="text-end">SIM 15</th><th scope="col" class="text-end">SIM 20</th><th scope="col">Création</th><th scope="col">Mise à jour</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    {% for quotum in quotas %}
+                        <tr>
+                            <td class="fw-semibold">{{ quotum.nom }}</td><td class="text-end">{{ quotum.sim5Quota }}</td><td class="text-end">{{ quotum.sim10Quota }}</td><td class="text-end">{{ quotum.sim15Quota }}</td><td class="text-end">{{ quotum.sim20Quota }}</td>
+                            <td>{{ quotum.createdAt ? quotum.createdAt|date('d/m/Y H:i') : '—' }}</td><td>{{ quotum.updatedAt ? quotum.updatedAt|date('d/m/Y H:i') : '—' }}</td>
+                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour le quota {{ quotum.nom }}"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_quota_show', {id: quotum.id}) }}" aria-label="Voir {{ quotum.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_quota_edit', {id: quotum.id}) }}" aria-label="Modifier {{ quotum.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('quota/_delete_form.html.twig') }}{% endif %}</div></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-speedometer2', title: 'Aucun quota configuré', description: 'Ajoutez une offre pour définir les volumes disponibles.', action_label: 'Ajouter un quota', action_url: path('app_quota_new'), action_icon: 'bi bi-plus-lg'}) }}
+    {% endif %}
 {% endblock %}

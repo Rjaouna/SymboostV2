@@ -16,6 +16,32 @@ class CommercialRepository extends ServiceEntityRepository
         parent::__construct($registry, Commercial::class);
     }
 
+    /**
+     * @return array<string, array{completed: int, active: int}>
+     */
+    public function getTourneeMetricsByEmail(): array
+    {
+        $rows = $this->createQueryBuilder('commercial')
+            ->leftJoin('commercial.tournees', 'tournee')
+            ->select('commercial.email AS email')
+            ->addSelect('SUM(CASE WHEN tournee.completed = true THEN 1 ELSE 0 END) AS completedCount')
+            ->addSelect('SUM(CASE WHEN tournee.completed = false THEN 1 ELSE 0 END) AS activeCount')
+            ->groupBy('commercial.id, commercial.email')
+            ->getQuery()
+            ->getScalarResult();
+
+        $metrics = [];
+
+        foreach ($rows as $row) {
+            $metrics[strtolower((string) $row['email'])] = [
+                'completed' => (int) $row['completedCount'],
+                'active' => (int) $row['activeCount'],
+            ];
+        }
+
+        return $metrics;
+    }
+
 //    /**
 //     * @return Commercial[] Returns an array of Commercial objects
 //     */

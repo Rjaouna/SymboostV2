@@ -20,6 +20,8 @@ use App\Repository\CarteSimRepository;
 use App\Repository\ChapeletRepository;
 use App\Repository\CommandeRepository;
 use App\Repository\LimitationRepository;
+use App\Service\ChapeletCodeFormatValidator;
+use App\Service\ChapeletScanDetailsPresenter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Repository\LignesCommandeRepository;
@@ -109,10 +111,14 @@ class VentesComptoirAdvindedApiController extends AbstractController
 		LimitationRepository $limitationRepository,
 		MailerInterface $mailer,
 		LoggerInterface $logger,
-		TourneeRepository $tourneeRepository
+		TourneeRepository $tourneeRepository,
+		ChapeletCodeFormatValidator $codeFormatValidator,
+		ChapeletScanDetailsPresenter $scanDetailsPresenter,
 	): JsonResponse {
 		$data = json_decode($request->getContent(), true);
-		$chapeletCode = $data['chapeletCode'] ?? null;
+		$chapeletCode = isset($data['chapeletCode']) && is_scalar($data['chapeletCode'])
+			? $codeFormatValidator->normalize((string) $data['chapeletCode'])
+			: null;
 		
 
 		if (!$chapeletCode) {
@@ -303,7 +309,10 @@ class VentesComptoirAdvindedApiController extends AbstractController
 		// Enregistrer les modifications dans la base de données
 		$entityManager->flush();
 
-		return $this->json(['success' => 'Commande créée et chapelet réservé avec succès.']);
+		return $this->json([
+			'success' => 'Commande créée et chapelet réservé avec succès.',
+			'lastScan' => $scanDetailsPresenter->present($chapelet, $cartesSim),
+		]);
 	}
 
 	/**

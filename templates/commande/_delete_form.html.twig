@@ -1,4 +1,4 @@
-<form method="post" action="{{ path('app_commande_delete', {'id': commande.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
+<form method="post" action="{{ path('app_commande_delete', {'id': commande.id}) }}" class="d-inline" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement cette commande ?">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ commande.id) }}">
-    <button class="btn btn-danger"><i class="bi bi-trash"></i></button>
+    <button class="btn btn-danger btn-sm sb-row-action" type="submit" aria-label="Supprimer la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
 </form>

@@ -3,7 +3,10 @@
 namespace App\Controller\api;
 
 use App\Entity\User;
+use App\Entity\SimType;
+use App\Repository\CarteSimRepository;
 use App\Repository\UserRepository;
+use App\Repository\SimTypeRepository;
 use App\Repository\CommandeRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Response;
@@ -61,23 +64,21 @@ class UserInformations extends AbstractController
 	#[IsGranted('ROLE_ADMIN')]
 	public function getUsersCountWithoutCodeClientApi(UserRepository $user): JsonResponse
 	{
-		// Récupère tous les utilisateurs
-		$users = $user->findBy(['type' => 'Revendeur']);
+		return new JsonResponse(['count' => $user->countPendingResellers()], JsonResponse::HTTP_OK);
+	}
 
-		// Filtrer les utilisateurs sans code_client
-		$usersWithoutCodeClient = array_filter($users, function ($user) {
-			return $user->getCodeClient() === null;
-		});
+	#[Route('/api/dashboard/quotas', name: 'api_dashboard_quota_distribution', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
+	public function getQuotaDistribution(UserRepository $userRepository): JsonResponse
+	{
+		$counts = [];
+		foreach ($userRepository->countResellersByQuota() as $row) {
+			if ($row['quota'] !== null) {
+				$counts[$row['quota']] = (int) $row['count'];
+			}
+		}
 
-		// Compte le nombre d'utilisateurs sans code_client
-		$count = count($usersWithoutCodeClient);
-
-		// Récupérer les noms des responsables des utilisateurs sans code_client
-		$responsableNames = array_map(function ($user) {
-			return $user->getNomResponsable(); // Assurez-vous que cette méthode existe
-		}, $usersWithoutCodeClient);
-
-		return new JsonResponse(['count' => $count, 'responsableNames' => $responsableNames], JsonResponse::HTTP_OK);
+		return new JsonResponse(['counts' => $counts]);
 	}
 	#[Route('/api/commandes/statistiques', name: 'api_commandes_statistics', methods: ['GET'], priority: 10)]
 	#[IsGranted('ROLE_ADMIN')]
@@ -112,13 +113,51 @@ class UserInformations extends AbstractController
 		], JsonResponse::HTTP_OK);
 	}
 
+	#[Route('/api/cartes-sim/stock-par-type', name: 'api_cartes_sim_stock_by_type', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
+	public function getCarteSimStockByType(
+		CarteSimRepository $carteSimRepository,
+		SimTypeRepository $simTypeRepository,
+	): JsonResponse
+	{
+		$stockCounts = [];
+		foreach ($carteSimRepository->countByType() as $stock) {
+			$typeCode = $stock['typeCode'] ?? null;
+			if ($typeCode !== null) {
+				$stockCounts[$typeCode] = (int) ($stock['count'] ?? 0);
+			}
+		}
+
+		$simTypes = $simTypeRepository->findAll();
+		usort(
+			$simTypes,
+			static fn (SimType $first, SimType $second): int => strnatcasecmp(
+				(string) $first->getNom(),
+				(string) $second->getNom(),
+			),
+		);
+
+		return new JsonResponse([
+			'labels' => array_map(
+				static fn (SimType $simType): string => (string) $simType->getNom(),
+				$simTypes,
+			),
+			'data' => array_map(
+				static fn (SimType $simType): int => $stockCounts[$simType->getCode()] ?? 0,
+				$simTypes,
+			),
+		]);
+	}
+
 
 	#[Route('/users/count/no-code-client', name: 'users_count_no_code_client', methods: ['GET'])]
 	#[IsGranted('ROLE_ADMIN')]
 	public function getUsersCountWithoutCodeClient(UserRepository $user): Response
 	{
-		// Récupère tous les utilisateurs
-		$users = $user->findBy(['codeClient' => Null]);
+		$users = $user->findBy([
+			'type' => 'Revendeur',
+			'codeClient' => null,
+		]);
 		return $this->render('interfaces_admin/users_count_no_code_client/index.html.twig', [
 			'users' => $users
 		]);

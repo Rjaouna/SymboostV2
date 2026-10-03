@@ -1,51 +1,22 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Bonus index{% endblock %}
+{% block title %}Bonus revendeurs | SYM Boost{% endblock %}
 
 {% block body %}
-
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Gestion des bonus',
-        button_text: 'Attribuer un bonus',
-        button_link: path('app_bonus_new'),
-        button_style :'success'
-
-    } %}
-    
-   
-    <table class="table">
-        <thead>
-            <tr>
-                {# <th>Id</th> #}
-                <th>Valeur</th>
-                <th>Nom complet de Client</th>
-                <th>Motif de bonus</th>
-                <th>Date d'attribution</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for bonu in bonuses %}
-            <tr>
-                {# <td>{{ bonu.id }}</td> #}
-                <td><strong>{{ bonu.valeur|number_format(2, ',', ' ') }} €</strong></td>
-                <td>{{ bonu.user.nomResponsable }}</td>
-                <td>{{ bonu.motif }}</td>
-                <td>{{ bonu.createdAt ? bonu.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>
-                    <a class="btn btn-primary" href="{{ path('app_bonus_show', {'id': bonu.id}) }}">Détails</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="5">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
-    </div>
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-gift', section_title: 'Bonus revendeurs', section_description: 'Suivez les attributions, les consommations et le solde disponible.', button_text: 'Attribuer un bonus', button_link: path('app_bonus_new'), button_style: 'primary', button_icon_class: 'bi bi-plus-lg'} %}
+    {% if bonuses is not empty %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th scope="col">Attribué</th><th scope="col">Revendeur</th><th scope="col" class="text-end">Consommé</th><th scope="col" class="text-end">Solde</th><th scope="col">Motif</th><th scope="col">Date d’attribution</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    {% for bonu in bonuses %}
+                        {% set summary = summaryByReseller[bonu.user.id]|default({attributed: 0, consumed: 0, available: 0}) %}
+                        <tr><td class="fw-semibold">{{ bonu.valeur|number_format(2, ',', ' ') }} points</td><td><span class="fw-semibold">{{ bonu.user.nomResponsable }}</span>{% if bonu.user.nomSociete %}<span class="d-block small text-muted">{{ bonu.user.nomSociete }}</span>{% endif %}</td><td class="text-end">{{ summary.consumed|number_format(2, ',', ' ') }} points</td><td class="text-end"><span class="sb-status {{ summary.available > 0 ? 'sb-status-success' : 'sb-status-neutral' }}">{{ summary.available|number_format(2, ',', ' ') }} points</span></td><td>{{ bonu.motif }}</td><td>{{ bonu.createdAt ? bonu.createdAt|date('d/m/Y H:i') : '—' }}</td><td class="text-end"><div class="sb-row-actions" aria-label="Actions pour le bonus de {{ bonu.user.nomResponsable }}"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_bonus_show', {id: bonu.id}) }}" aria-label="Voir le bonus" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-gift', title: 'Aucun bonus attribué', description: 'Les bonus accordés aux revendeurs apparaîtront ici.', action_label: 'Attribuer un bonus', action_url: path('app_bonus_new'), action_icon: 'bi bi-plus-lg'}) }}
+    {% endif %}
 {% endblock %}

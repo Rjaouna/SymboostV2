@@ -1,66 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}CarteSim{% endblock %}
+{% block title %}Carte {{ carte_sim.serialNumber }} | SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Détails de la carte',
-        button_text: 'Revenir à la page des types de cartes',
-        button_link: path('app_carte_sim_types_block_index'),
-        button_style :'success'
-
-    } %}
-
-    <table class="table table-hover">
-        <tbody>
-            <tr>
-                <th>Numéro de serie</th>
-                <td>{{ carte_sim.serialNumber }}</td>
-            </tr>
-            <tr>
-                <th>Code chapelet</th>
-                <td>{{ carte_sim.chapelet.codeChapelet }}</td>
-            </tr>
-            <tr>
-                <th>Type</th>
-                <td>{{ carte_sim.type }}</td>
-            </tr>
-            <tr>
-                <th>Prix</th>
-                <td>{{ carte_sim.type.prix }}</td>
-            </tr>
-            <tr>
-                <th>Réservée par </th>
-                <td>{{ carte_sim.reserved ? 'Yes' : 'No' }}</td>
-            </tr>
-            
-            <tr>
-                <th>Attribuée à</th>
-                <td>{{ carte_sim.user }}</td>
-            </tr>
-            <tr class="table-active">
-                <th>Etat</th>
-                <td>{{ carte_sim.etat }}</td>
-            </tr>
-            <tr class="table-active">
-                <th>Usage Finale</th>
-                <td>{{ carte_sim.usageFinale }}</td>
-            </tr>
-            <tr>
-                <th>Date de création</th>
-                <td>{{ carte_sim.createdAt ? carte_sim.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>{{ carte_sim.reserved ? 'Date attribution' : 'Date de modification' }} </th>
-                <td>{{ carte_sim.updatedAt ? carte_sim.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-        </tbody>
-    </table>
-
-
-    {# <a class="btn btn-primary btn-sm" href="{{ path('app_carte_sim_edit', {'id': carte_sim.id}) }}">Modifier</a> #}
-
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-sim', section_title: 'Détail de la carte SIM', section_description: carte_sim.serialNumber, button_text: 'Retour au stock', button_link: path('app_carte_sim_types_block_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-identity-panel" aria-labelledby="sim-card-identity-title"><div class="sb-identity-main"><span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-sim"></i></span><div><h2 class="sb-identity-title" id="sim-card-identity-title">{{ carte_sim.serialNumber }}</h2><p class="sb-identity-meta">{{ carte_sim.type }} · {{ carte_sim.chapelet ? carte_sim.chapelet.codeChapelet : 'Chapelet non renseigné' }}</p></div></div><span class="sb-status {{ carte_sim.reserved ? 'sb-status-warning' : 'sb-status-success' }}">{{ carte_sim.reserved ? 'Réservée' : 'Disponible' }}</span></section>
+    <section class="sb-panel" aria-labelledby="sim-card-details-title"><div class="sb-section-header"><h2 class="sb-section-title" id="sim-card-details-title">Traçabilité</h2></div><dl class="sb-description-list"><dt>Type</dt><dd>{{ carte_sim.type }}</dd><dt>Prix</dt><dd>{{ carte_sim.type.prix|number_format(2, ',', ' ') }} €</dd><dt>Attribuée à</dt><dd>{{ carte_sim.user|default('Non attribuée') }}</dd><dt>Canal de vente</dt><dd>{{ carte_sim.canalVente|default('Non renseigné') }}</dd><dt>État</dt><dd>{{ carte_sim.etat|default('Non renseigné') }}</dd><dt>Usage final</dt><dd>{{ carte_sim.usageFinale|default('Non renseigné') }}</dd><dt>Date de création</dt><dd>{{ carte_sim.createdAt ? carte_sim.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd><dt>{{ carte_sim.reserved ? 'Date d’attribution' : 'Dernière modification' }}</dt><dd>{{ carte_sim.updatedAt ? carte_sim.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd></dl></section>
 {% endblock %}

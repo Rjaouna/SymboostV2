@@ -1,96 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Détails de la facture{% endblock %}
+{% block title %}Facture {{ facture.numeroFacture }}{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Administrateur
-        </h1>
-    </div>
-
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb ps-3 mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Détails de la facture <strong>{{ facture.numeroFacture }}</strong>
-            </li>
-        </ol>
-    </nav>
-</div>
-
-    <div class="container mt-5">
-        <div class="card p-2">
-          
-                <h4 class="card-title">Facture N° : {{ facture.numeroFacture }}</h4>
-                 <hr class="mt-1 mb-3"/>
-
-                <dl class="row">
-                    <dt class="col-sm-3">Client :</dt>
-                    <dd class="col-sm-9">{{ facture.client.nomResponsable }}</dd>
-
-                    <dt class="col-sm-3">Date de la facture :</dt>
-                    <dd class="col-sm-9">{{ facture.createdAt | date('d/m/Y') }}</dd>
-
-                    <dt class="col-sm-3">Montant HT :</dt>
-                    <dd class="col-sm-9">{{ facture.montantHT | number_format(2, '.', ',') }} €</dd>
-
-                    <dt class="col-sm-3">Montant TVA :</dt>
-                    <dd class="col-sm-9">{{ facture.montantTVA | number_format(2, '.', ',') }} €</dd>
-
-                    <dt class="col-sm-3">Montant TTC :</dt>
-                    <dd class="col-sm-9">{{ facture.montantTTC | number_format(2, '.', ',') }} €</dd>
-
-                    <dt class="col-sm-3">Statut paiement :</dt>
-                    <dd class="col-sm-9">
-                        <span class="badge {{ facture.statutPaiement == 'Non payé' ? 'bg-danger' : 'bg-success' }}">
-                            {{ facture.statutPaiement }}
-                        </span>
-                    </dd>
-                </dl>
-
-                <h4 class="mt-4">Lignes de facture</h4>
-                <table class="table table-striped table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Type de carte SIM</th>
-                            <th>Quantité</th>
-                            <th>Prix unitaire HT</th>
-                            <th>Montant total HT</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for ligne in facture.ligneFactures %}
-                            <tr>
-                                <td>{{ ligne.typeCarteSim }}</td>
-                                <td>{{ ligne.quantite }}</td>
-                                <td>{{ ligne.prixUnitaireHT | number_format(2, '.', ',') }} €</td>
-                                <td>{{ ligne.montantTotalHT | number_format(2, '.', ',') }} €</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-
-                
-                <a href="{{ path('app_facture_client') }}" class="btn btn-secondary mt-3">Retour à la liste des factures</a>
-           
-           
-           <a href="{{ path('app_invoice_pdf_processor', { id: facture.id }) }}" class="btn btn-primary mt-3">
-    <i class="bi bi-file-earmark-pdf-fill"></i> Télécharger la facture
-</a>
-           
-            </div>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Mes factures</span>
+            <h1 class="sb-page-title"><i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Détail de la facture</h1>
+            <p class="sb-page-description">Consultez les montants et les lignes du document {{ facture.numeroFacture }}.</p>
         </div>
+    </header>
+
+    {% include 'interfaces_admin/factures/_detail.html.twig' with {back_route: 'app_facture_client'} %}
 {% endblock %}

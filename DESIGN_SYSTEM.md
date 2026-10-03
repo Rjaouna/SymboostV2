@@ -75,7 +75,7 @@ Contient le titre, un contexte court facultatif et au plus une action principale
 - `primary` : enregistrer, créer, continuer ;
 - `secondary` ou outline : retour, annuler, action secondaire ;
 - `danger` : suppression ou action irréversible ;
-- icône seule : actions compactes de tableau, avec `aria-label` et tooltip.
+- icône seule : actions compactes de tableau, avec `aria-label` et tooltip. Elles utilisent un rendu ghost sans fond permanent ; une teinte sémantique et un fond léger au survol signalent l'action.
 
 ### Cartes et panneaux
 
@@ -83,11 +83,13 @@ Rayon 6px, bordure légère et ombre minimale. Une carte ne doit pas être plac�
 
 ### Tableaux
 
-Le tableau est placé dans `.table-shell` et `.table-responsive`. En-tête sur surface atténuée, libellés courts, nombres alignés à droite et actions regroupées. Sur mobile, les premières migrations utilisent un défilement contrôlé ; les tables prioritaires seront ensuite converties en cartes structurées.
+Le tableau est placé dans `.table-shell` et `.table-responsive`. En-tête sur surface atténuée, libellés courts, nombres alignés à droite et actions regroupées. Les actions de ligne utilisent systématiquement `.sb-row-actions` dans une colonne alignée à droite : chaque icône est un bouton carré `40 x 40px`, centré, avec un espacement constant, afin que les actions restent exactement sur le même axe d’une ligne à l’autre. Sur mobile, les premières migrations utilisent un défilement contrôlé ; les tables prioritaires seront ensuite converties en cartes structurées.
 
 ### Formulaires
 
-Labels persistants au-dessus des contrôles. Les champs liés sont regroupés dans `.form-section`. La grille passe de deux colonnes à une colonne sous 768px. Les erreurs sont placées immédiatement après le champ.
+Le composant standard utilise un libellé flottant dans le contour du contrôle. Il est produit automatiquement par le thème Symfony `form/symboost_layout.html.twig`; les champs HTML manuels utilisent `form-floating sb-field-floating`. La grille passe de deux colonnes à une colonne sous 768px et les erreurs restent immédiatement après le champ.
+
+Les checkbox, radios, fichiers, plages, couleurs et contrôles compacts de tableau gardent leur présentation spécialisée. Un champ sensible est en lecture seule par défaut et ne devient modifiable qu’après une action explicite sur un bouton icône accessible.
 
 ### Badges
 

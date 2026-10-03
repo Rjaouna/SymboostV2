@@ -9,11 +9,19 @@ function loadOpenLayers(url) {
 
     if (!openLayersPromise) {
         openLayersPromise = new Promise((resolve, reject) => {
+            const runtimeUrl = new URL(url, window.location.href).href;
             let script = document.querySelector('script[data-openlayers-runtime]');
+
+            if (script && (script.src !== runtimeUrl || script.dataset.openlayersFailed === 'true')) {
+                script.remove();
+                script = null;
+            }
+
             const shouldAppendScript = !script;
 
             const handleLoad = () => {
                 if (window.ol) {
+                    script.dataset.openlayersLoaded = 'true';
                     resolve(window.ol);
                     return;
                 }
@@ -21,7 +29,10 @@ function loadOpenLayers(url) {
                 reject(new Error("OpenLayers ne s'est pas initialisé."));
             };
 
-            const handleError = () => reject(new Error("OpenLayers n'a pas pu être chargé."));
+            const handleError = () => {
+                script.dataset.openlayersFailed = 'true';
+                reject(new Error("OpenLayers n'a pas pu être chargé."));
+            };
 
             if (!script) {
                 script = document.createElement('script');
@@ -35,6 +46,8 @@ function loadOpenLayers(url) {
 
             if (shouldAppendScript) {
                 document.head.appendChild(script);
+            } else if (script.dataset.openlayersLoaded === 'true') {
+                handleLoad();
             }
         }).catch((error) => {
             openLayersPromise = undefined;
@@ -215,6 +228,16 @@ export default class extends Controller {
         event.preventDefault();
         this.popupOverlay?.setPosition(undefined);
         this.popupTarget.hidden = true;
+    }
+
+    async toggleFullscreen() {
+        if (document.fullscreenElement === this.element) {
+            await document.exitFullscreen?.();
+            return;
+        }
+
+        await this.element.requestFullscreen?.();
+        window.setTimeout(() => this.map?.updateSize(), 150);
     }
 
     teardownMap() {

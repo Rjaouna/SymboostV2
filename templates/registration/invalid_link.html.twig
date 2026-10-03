@@ -1,0 +1,17 @@
+{% extends 'registration/layout.html.twig' %}
+{% set current_step = 1 %}
+
+{% block registration_title %}Lien expiré{% endblock %}
+
+{% block registration_content %}
+    <div class="sb-registration-heading">
+        <span class="sb-registration-icon is-warning" aria-hidden="true"><i class="bi bi-link-45deg"></i></span>
+        <span class="sb-page-eyebrow">Lien indisponible</span>
+        <h2>Ce lien n’est plus valide</h2>
+        <p>Il a peut-être déjà été utilisé, remplacé par un nouvel envoi ou a dépassé sa durée de validité de 24 heures.</p>
+    </div>
+
+    <a class="btn btn-primary w-100" href="{{ path('app_register') }}">
+        <i class="bi bi-envelope me-2" aria-hidden="true"></i>Demander un nouveau lien
+    </a>
+{% endblock %}

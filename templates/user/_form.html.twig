@@ -5,21 +5,84 @@
                 <h2 class="sb-form-section-title" id="user-personal-form-title">Informations personnelles</h2>
 
                 {% if is_granted('ROLE_ADMIN') and form.codeClient is defined %}
-                    {{ form_row(form.codeClient, {label: 'Code client', row_attr: {class: 'mb-3'}}) }}
+                    <div class="mb-3 sb-sensitive-field"
+                         data-controller="sensitive-field"
+                         data-sensitive-field-confirmation-value="Le code client est utilisé dans les commandes, factures et livraisons. Confirmez-vous sa modification ?">
+                        <div class="form-floating sb-field-floating">
+                            {{ form_widget(form.codeClient, {
+                                attr: {
+                                    placeholder: 'Ex : C41027544',
+                                    'data-sensitive-field-target': 'input'
+                                }
+                            }) }}
+                            {{ form_label(form.codeClient, 'Code client') }}
+                            <button type="button"
+                                    class="sb-sensitive-field-toggle"
+                                    data-sensitive-field-target="toggle"
+                                    data-action="sensitive-field#toggle"
+                                    aria-label="Modifier le code client"
+                                    aria-pressed="false"
+                                    title="Modifier le code client">
+                                <i class="bi bi-pencil" data-sensitive-field-target="icon" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <small class="sb-sensitive-field-hint">
+                            <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                            <span data-sensitive-field-target="status">Champ sensible verrouillé</span>
+                        </small>
+                        {{ form_errors(form.codeClient) }}
+                    </div>
                 {% endif %}
                 {{ form_row(form.nomResponsable, {label: 'Nom du responsable', row_attr: {class: 'mb-3'}}) }}
                 {{ form_row(form.email, {label: 'Adresse e-mail', row_attr: {class: 'mb-3'}}) }}
-                {{ form_row(form.telephoneMobile, {label: 'Téléphone mobile', row_attr: {class: 'mb-0'}}) }}
+                {{ form_row(form.telephoneMobile, {label: 'Téléphone mobile', row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.telephoneFixe, {label: 'Téléphone fixe', row_attr: {class: 'mb-0'}}) }}
             </section>
         </div>
 
         <div class="col-12 col-lg-6">
-            <section class="sb-form-section" aria-labelledby="user-company-form-title">
-                <h2 class="sb-form-section-title" id="user-company-form-title">Société et implantation</h2>
+            <section class="sb-form-section sb-sensitive-section"
+                     aria-labelledby="user-company-form-title"
+                     {% if form.vars.protect_official_company_data %}
+                         data-controller="sensitive-section"
+                         data-sensitive-section-name-value="les informations de l’entreprise"
+                         data-sensitive-section-confirmation-value="Ces informations proviennent de l’identification officielle de l’entreprise. Confirmez-vous leur modification ?"
+                     {% endif %}>
+                <div class="sb-sensitive-section-heading">
+                    <h2 class="sb-form-section-title" id="user-company-form-title">Société et implantation</h2>
+                    {% if form.vars.protect_official_company_data %}
+                        <button type="button"
+                                class="sb-sensitive-section-toggle"
+                                data-sensitive-section-target="toggle"
+                                data-action="sensitive-section#toggle"
+                                aria-label="Modifier les informations de l’entreprise"
+                                aria-pressed="false"
+                                title="Modifier les informations de l’entreprise">
+                            <i class="bi bi-pencil" data-sensitive-section-target="icon" aria-hidden="true"></i>
+                        </button>
+                    {% endif %}
+                </div>
+
+                {% if form.vars.protect_official_company_data %}
+                    <small class="sb-sensitive-section-hint">
+                        <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                        <span data-sensitive-section-target="status">Informations officielles verrouillées</span>
+                    </small>
+                {% endif %}
 
                 {{ form_row(form.nomSociete, {label: 'Raison sociale', row_attr: {class: 'mb-3'}}) }}
                 {{ form_row(form.numeroSiret, {label: 'Numéro SIRET', row_attr: {class: 'mb-3'}}) }}
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">{{ form_row(form.siren, {row_attr: {class: 'mb-0'}}) }}</div>
+                    <div class="col-12 col-md-6">{{ form_row(form.codeApeNaf, {row_attr: {class: 'mb-0'}}) }}</div>
+                </div>
+                {{ form_row(form.formeJuridique, {row_attr: {class: 'mb-3'}}) }}
+                {{ form_row(form.numeroTvaIntracommunautaire, {row_attr: {class: 'mb-3'}}) }}
                 {{ form_row(form.adresse, {label: 'Adresse postale', row_attr: {class: 'mb-3'}}) }}
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-4">{{ form_row(form.codePostal, {row_attr: {class: 'mb-0'}}) }}</div>
+                    <div class="col-12 col-md-8">{{ form_row(form.ville, {row_attr: {class: 'mb-0'}}) }}</div>
+                </div>
                 {{ form_row(form.codeZone, {label: 'Zone géographique', row_attr: {class: 'mb-3'}}) }}
                 {{ form_row(form.pays, {label: 'Pays', row_attr: {class: 'mb-0'}}) }}
             </section>

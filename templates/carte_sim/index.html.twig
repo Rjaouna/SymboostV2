@@ -1,76 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}CarteSim index{% endblock %}
+{% block title %}Inventaire des cartes SIM | SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Administrateur
-        </h1>
-    </div>
-
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Stock cartes Sim
-            </li>
-        </ol>
-    </nav>
-
-    {% if hasMissingSerialNumbers %}
-        <div class="alert alert-warning">
-            Une mise à jour de la base Pro est en attente ! 
-            <a href="{{ path('migrate_sim_cards') }}">Synchroniser les stocks</a>
-        </div>
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-sim', section_title: 'Inventaire des cartes SIM', section_description: 'Consultez les numéros de série, leur disponibilité et leur canal de vente.', button_text: 'Alimenter le stock', button_link: path('scan_chapelet'), button_style: 'primary', button_icon_class: 'bi bi-upc-scan'} %}
+    {% if hasMissingSerialNumbers %}<div class="alert alert-warning d-flex align-items-start gap-3" role="alert"><i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i><div><strong>Synchronisation requise</strong><p class="mb-0">Une mise à jour de la base de production est en attente. {% include 'partials/_stock_sync_form.html.twig' with {form_class: 'd-inline', button_class: 'btn btn-link alert-link p-0 border-0 align-baseline', button_label: 'Synchroniser les stocks'} %}</p></div></div>{% endif %}
+    {% if carte_sims is not empty %}
+        <div class="table-responsive"><table id="myDataTable" class="table table-hover align-middle"><thead><tr><th scope="col"><span class="visually-hidden">Sélection</span></th><th scope="col">Numéro de série</th><th scope="col">Chapelet</th><th scope="col">Type</th><th scope="col" class="text-end">Prix</th><th scope="col">Disponibilité</th><th scope="col">Canal</th><th scope="col" class="text-end">Actions</th></tr></thead><tbody>{% for carte_sim in carte_sims %}<tr><td><input type="checkbox" class="row-checkbox" aria-label="Sélectionner la carte {{ carte_sim.serialNumber }}"></td><td><span class="sb-code-value">{{ carte_sim.serialNumber }}</span></td><td>{{ carte_sim.chapelet ? carte_sim.chapelet.codeChapelet : '—' }}</td><td>{{ carte_sim.type }}</td><td class="text-end">{{ carte_sim.type.prix|number_format(2, ',', ' ') }} €</td><td><span class="sb-status {{ carte_sim.reserved ? 'sb-status-warning' : 'sb-status-success' }}">{{ carte_sim.reserved ? 'Réservée' : 'Disponible' }}</span></td><td>{{ carte_sim.canalVente|default('Non renseigné') }}</td><td class="text-end"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_carte_sim_show', {id: carte_sim.id}) }}" aria-label="Voir la carte {{ carte_sim.serialNumber }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-sim', title: 'Aucune carte SIM en stock', description: 'Scannez un chapelet ou importez un fichier pour alimenter l’inventaire.', action_label: 'Alimenter le stock', action_url: path('scan_chapelet'), action_icon: 'bi bi-upc-scan'}) }}
     {% endif %}
-
-    <!-- Tableau des cartes SIM -->
-    <table id="myDataTable" class="table table-striped">
-        <thead>
-            <tr>
-                <th><input type="checkbox" id="select-all"></th>
-                <th>Numéro de série</th>
-                <th>Chapelet</th>
-                <th>Type</th>
-                <th>Prix</th>
-                <th>Réservée</th>
-                <th>Canal vente</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for carte_sim in carte_sims %}
-                <tr>
-                    <td><input type="checkbox" class="row-checkbox"></td>
-                    <td class="{% if carte_sim.reserved %}text-primary{% endif %}">{{ carte_sim.serialNumber }}</td>
-                    <td>{{ carte_sim.chapelet.codeChapelet }}</td>
-                    <td>{{ carte_sim.type }}</td>
-                    <td>{{ carte_sim.type.prix }}</td>
-                    <td>{{ carte_sim.reserved ? 'Oui' : 'Non' }}</td>
-                    <td>{{ carte_sim.canalVente }}</td>
-                    <td>
-                        <a class="btn btn-secondary btn-sm" href="{{ path('app_carte_sim_show', {'id': carte_sim.id}) }}">Détails</a>
-                    </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="9">Aucun enregistrement trouvé</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
 {% endblock %}

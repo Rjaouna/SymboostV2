@@ -26,4 +26,16 @@ class CommandInformationController extends AbstractController
 
 		return new JsonResponse($data, JsonResponse::HTTP_OK, [], true);
 	}
+
+	#[Route('/api/dashboard/commandes', name: 'api_dashboard_order_status', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
+	public function getOrderStatusCounts(CommandeRepository $commandeRepository): JsonResponse
+	{
+		$counts = [];
+		foreach ($commandeRepository->countByStatus() as $row) {
+			$counts[$row['status']] = (int) $row['count'];
+		}
+
+		return new JsonResponse(['counts' => $counts]);
+	}
 }

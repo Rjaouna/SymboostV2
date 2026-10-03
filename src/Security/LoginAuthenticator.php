@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Entity\User;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +16,6 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordC
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
-use Symfony\Component\Routing\RouterInterface;
 
 class LoginAuthenticator extends AbstractLoginFormAuthenticator
 {
@@ -43,20 +43,37 @@ class LoginAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        
-        // Récupérer l'utilisateur authentifié
-        $user = $token->getUser();
-
-        // // Vérifier le rôle de l'utilisateur et rediriger en conséquence
-        // if (in_array('ROLE_COMMERCIAL', $user->getRoles(), true)) {
-        //     return new RedirectResponse($this->urlGenerator->generate('select_advinced_client_for_commercial'));
-        // }
-        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
-            return new RedirectResponse($targetPath);
+        if ($token->getUser() instanceof User && $token->getUser()->mustChangePassword()) {
+            return new RedirectResponse($this->urlGenerator->generate('app_profile'));
         }
-        // Redirection par défaut pour les autres utilisateurs
+
+        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
+            if ($this->isInteractiveTargetPath($targetPath)) {
+                return new RedirectResponse($targetPath);
+            }
+
+            $this->removeTargetPath($request->getSession(), $firewallName);
+        }
+
+        // The default landing page is used whenever the saved destination is technical.
         return new RedirectResponse($this->urlGenerator->generate('app_syma_business'));
-        throw new \Exception('TODO: provide a valid redirect inside ' . __FILE__);
+    }
+
+    private function isInteractiveTargetPath(string $targetPath): bool
+    {
+        $parts = parse_url($targetPath);
+
+        if (!is_array($parts) || isset($parts['scheme']) || isset($parts['host'])) {
+            return false;
+        }
+
+        $path = $parts['path'] ?? null;
+
+        if (!is_string($path) || !str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            return false;
+        }
+
+        return !str_starts_with($path, '/api/') && $path !== '/api';
     }
 
     protected function getLoginUrl(Request $request): string

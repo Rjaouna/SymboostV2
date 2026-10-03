@@ -1,134 +1,102 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}PendingSimCards index{% endblock %}
+{% block title %}Stock de préproduction{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Administrateur
-        </h1>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Stock</span>
+            <h1 class="sb-page-title"><i class="bi bi-database-check me-2" aria-hidden="true"></i>Stock de préproduction</h1>
+            <p class="sb-page-description">Contrôlez les cartes importées avant leur synchronisation définitive avec le stock de production.</p>
+        </div>
+        <div class="sb-page-actions">
+            {% include 'partials/_stock_sync_form.html.twig' with {icon_class: 'bi bi-arrow-repeat'} %}
+        </div>
+    </header>
+
+    <div class="sb-guidance mb-4" role="note">
+        <span class="sb-guidance-icon" aria-hidden="true"><i class="bi bi-info-lg"></i></span>
+        <div>
+            <strong>Contrôle avant publication</strong>
+            <p>Vérifiez les numéros de série, les chapelets et les types de carte. Une carte synchronisée est considérée comme publiée en production.</p>
+        </div>
     </div>
 
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb  mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Stock Carte Sim Préprod 
-            </li>
-        </ol>
-    </nav>
-<div class="alert alert-info mt-4" role="alert">
-    <h4 class="alert-heading">Instructions pour la gestion des cartes SIM en préproduction</h4>
-    <p>
-        Vous êtes actuellement dans l'environnement de préproduction. Ici, vous pouvez importer, vérifier et préparer les cartes SIM avant leur transfert vers la production.
-    </p>
-    <ul>
-        <li>Importez les cartes SIM via l'interface prévue à cet effet.</li>
-        <li>Vérifiez que toutes les informations sont correctes.</li>
-        <li>Une fois vérifiées, vous pouvez cliquer sur le bouton <strong>"Synchroniser les stocks"</strong> pour transférer les cartes SIM vers la base de données de production.</li>
+    <ul class="nav nav-tabs sb-tabs" id="pending-stock-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab" aria-controls="pending" aria-selected="true">
+                À publier <span class="badge text-bg-light ms-1">{{ pending_sim_cards_not_migrated|length }}</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="published-tab" data-bs-toggle="tab" data-bs-target="#published" type="button" role="tab" aria-controls="published" aria-selected="false">
+                Publiées <span class="badge text-bg-light ms-1">{{ pending_sim_cards_migrated|length }}</span>
+            </button>
+        </li>
     </ul>
-    <p>
-        <strong>Important :</strong> Une fois synchronisées, les cartes SIM seront définitivement en production et ne pourront plus être modifiées dans cet environnement.
-    </p>
-</div>
 
-
-        <div class="d-flex justify-content-end mb-3" style="background-color: #f8f9fa; padding: 10px; border-radius: 5px;">
-            <a class="btn btn-primary btn-sm" href="{{ path('migrate_sim_cards') }}">Synchroniser les stocks</a>
+    <div class="tab-content pt-3" id="pending-stock-content">
+        <div class="tab-pane fade show active" id="pending" role="tabpanel" aria-labelledby="pending-tab" tabindex="0">
+            {% if pending_sim_cards_not_migrated is empty %}
+                {% include 'partials/empty_state.html.twig' with {
+                    icon: 'bi bi-check2-circle',
+                    title: 'Aucune carte en attente',
+                    description: 'Toutes les cartes de préproduction ont été publiées.'
+                } %}
+            {% else %}
+                <div class="sb-table-shell">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead><tr><th>ID</th><th>Numéro de série</th><th>Chapelet</th><th>Type</th><th>Importée le</th><th>Mise à jour</th><th>Statut</th><th class="text-end"><span class="visually-hidden">Action</span></th></tr></thead>
+                            <tbody>
+                            {% for card in pending_sim_cards_not_migrated %}
+                                <tr>
+                                    <td>{{ card.id }}</td>
+                                    <td><strong class="sb-code-value">{{ card.serialNumber }}</strong></td>
+                                    <td>{{ card.chapelet ? card.chapelet.codeChapelet : 'Non renseigné' }}</td>
+                                    <td>{{ card.type.nom }}</td>
+                                    <td>{{ card.createdAt ? card.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                                    <td>{{ card.updatedAt ? card.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                                    <td><span class="sb-status sb-status-warning">À publier</span></td>
+                                    <td class="text-end"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_pending_sim_cards_show', {id: card.id}) }}" aria-label="Voir la carte {{ card.serialNumber }}" title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
         </div>
-<ul class="nav nav-tabs" role="tablist">
-  <li class="nav-item" role="presentation">
-    <a class="nav-link active  py-1" data-bs-toggle="tab" href="#published" aria-selected="true" role="tab">Cartes Sim publiées</a>
-  </li>
-  <li class="nav-item" role="presentation">
-    <a class="nav-link  py-1" data-bs-toggle="tab" href="#pending" aria-selected="false" role="tab" tabindex="-1">Cartes Sim en attente de publication</a>
-  </li>
-</ul>
 
-<div id="myTabContent" class="tab-content">
-  <div class="tab-pane fade active show" id="published" role="tabpanel">
-    <table class="table table-striped">
-            <thead class="thead-dark">
-                <tr>
-                    <th scope="col">Id</th>
-                    <th scope="col">Serial Number</th>
-                    <th scope="col">Chapelet</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Created At</th>
-                    <th scope="col">Updated At</th>
-                    <th scope="col">Migrated</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for pending_sim_card in pending_sim_cards_migrated %}
-                <tr>
-                    <td>{{ pending_sim_card.id }}</td>
-                    <td>{{ pending_sim_card.serialNumber }}</td>
-                    <td>{{ pending_sim_card.chapelet }}</td>
-                    <td>{{ pending_sim_card.type.nom }}</td>  {# Adjusted to access the type's name #}
-                    <td>{{ pending_sim_card.createdAt ? pending_sim_card.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-                    <td>{{ pending_sim_card.updatedAt ? pending_sim_card.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-                    <td>{{ pending_sim_card.migrated ? 'Yes' : 'No' }}</td>
-                   
-                </tr>
+        <div class="tab-pane fade" id="published" role="tabpanel" aria-labelledby="published-tab" tabindex="0">
+            {% if pending_sim_cards_migrated is empty %}
+                {% include 'partials/empty_state.html.twig' with {
+                    icon: 'bi bi-database',
+                    title: 'Aucune carte publiée',
+                    description: 'Les cartes synchronisées apparaîtront ici.'
+                } %}
             {% else %}
-                <tr>
-                    <td colspan="7" class="text-center">No records found</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-  </div>
-  <div class="tab-pane fade" id="pending" role="tabpanel">
-   <table class="table table-striped">
-            <thead class="thead-dark">
-                <tr>
-                    <th scope="col">Id</th>
-                    <th scope="col">Serial Number</th>
-                    <th scope="col">Chapelet</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Created At</th>
-                    <th scope="col">Updated At</th>
-                    <th scope="col">Migrated</th>
-                    <th scope="col">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for pending_sim_card in pending_sim_cards_not_migrated %}
-                <tr>
-                    <td>{{ pending_sim_card.id }}</td>
-                    <td>{{ pending_sim_card.serialNumber }}</td>
-                    <td>{{ pending_sim_card.chapelet.codeChapelet }}</td>
-                    <td>{{ pending_sim_card.type.nom }}</td>  {# Adjusted to access the type's name #}
-                    <td>{{ pending_sim_card.createdAt ? pending_sim_card.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-                    <td>{{ pending_sim_card.updatedAt ? pending_sim_card.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-                    <td>{{ pending_sim_card.migrated ? 'Yes' : 'No' }}</td>
-                    <td>
-                        {# <a  href="{{ path('app_pending_sim_cards_edit', {'id': pending_sim_card.id}) }}">Modifier</a> #}
-                    </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="7" class="text-center">Toute la base a été publiée</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-  </div>
-</div>
-
-        
+                <div class="sb-table-shell">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead><tr><th>ID</th><th>Numéro de série</th><th>Chapelet</th><th>Type</th><th>Importée le</th><th>Publication</th><th>Statut</th></tr></thead>
+                            <tbody>
+                            {% for card in pending_sim_cards_migrated %}
+                                <tr>
+                                    <td>{{ card.id }}</td>
+                                    <td><strong class="sb-code-value">{{ card.serialNumber }}</strong></td>
+                                    <td>{{ card.chapelet ? card.chapelet.codeChapelet : 'Non renseigné' }}</td>
+                                    <td>{{ card.type.nom }}</td>
+                                    <td>{{ card.createdAt ? card.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                                    <td>{{ card.updatedAt ? card.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                                    <td><span class="sb-status sb-status-success">Publiée</span></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
     </div>
 {% endblock %}

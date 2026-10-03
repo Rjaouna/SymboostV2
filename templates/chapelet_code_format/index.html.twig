@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Formats de chapelets | SYM Boost{% endblock %}
+
+{% block body %}
+    <div data-controller="chapelet-code-format-list">
+        <header class="sb-page-header">
+            <div class="sb-page-heading">
+                {% if app.user.nomSociete|default(null) %}<span class="sb-page-eyebrow">{{ app.user.nomSociete }}</span>{% endif %}
+                <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Formats de chapelets</h1>
+                <p class="sb-page-description">Définissez les préfixes autorisés et la longueur de leurs codes pour les nouveaux scans.</p>
+            </div>
+            <div class="sb-page-actions">
+                <a class="btn btn-primary" href="{{ path('app_chapelet_code_format_new') }}" data-action="click->chapelet-code-format-list#open" data-modal-title="Ajouter un format de chapelet"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Ajouter un format</a>
+            </div>
+        </header>
+
+        <section class="sb-panel p-0 overflow-hidden" aria-label="Formats de codes configurés">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Format</th>
+                            <th scope="col">Préfixe</th>
+                            <th scope="col" class="text-end">Chiffres</th>
+                            <th scope="col">Exemple</th>
+                            <th scope="col">État</th>
+                            <th scope="col">Dernière mise à jour</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody data-chapelet-code-format-list-target="tableBody">
+                        {% for format in formats %}
+                            {{ include('chapelet_code_format/_row.html.twig', {format: format}) }}
+                        {% else %}
+                            <tr data-chapelet-code-format-list-target="emptyRow"><td colspan="7" class="py-5 text-center text-body-secondary">Aucun format configuré. Ajoutez le premier format autorisé.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="mb-0 px-4 py-3 small text-body-secondary" data-chapelet-code-format-list-target="feedback" aria-live="polite"></p>
+        </section>
+
+        <div class="modal fade" id="chapeletCodeFormatModal" tabindex="-1" aria-labelledby="chapeletCodeFormatModalTitle" aria-hidden="true" data-chapelet-code-format-list-target="modal">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="chapeletCodeFormatModalTitle" data-chapelet-code-format-list-target="modalTitle">Format de chapelet</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body" data-chapelet-code-format-list-target="modalBody"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

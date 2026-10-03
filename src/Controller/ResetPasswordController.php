@@ -115,11 +115,15 @@ class ResetPasswordController extends AbstractController
             $plainPassword = $form->get('plainPassword')->getData();
 
             // Encode(hash) the plain password, and set it.
-            $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+            $user
+                ->setPassword($passwordHasher->hashPassword($user, $plainPassword))
+                ->setMustChangePassword(false);
             $this->entityManager->flush();
 
             // The session is cleaned up after the password has been changed.
             $this->cleanSessionAfterReset();
+
+            $this->addFlash('success', 'Votre mot de passe a été défini. Vous pouvez maintenant vous connecter.');
 
             return $this->redirectToRoute('app_login');
         }

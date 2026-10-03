@@ -2,24 +2,18 @@
 // src/Controller/Management/ResetUserPropertiesController.php
 namespace App\Controller\Management;
 
-use App\Command\ResetUserPropertiesCommand;
+use App\Service\MonthlyUsageResetService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Console\Input\ArrayInput;
-use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_ADMIN')]
-class ResetUserPropertiesController extends AbstractController
+final class ResetUserPropertiesController extends AbstractController
 {
-	private ResetUserPropertiesCommand $resetUserPropertiesCommand;
-
-	// Injection de la commande dans le constructeur
-	public function __construct(ResetUserPropertiesCommand $resetUserPropertiesCommand)
+	public function __construct(private readonly MonthlyUsageResetService $monthlyUsageResetService)
 	{
-		$this->resetUserPropertiesCommand = $resetUserPropertiesCommand;
 	}
 
 	#[Route('/management/reset-user-properties', name: 'reset_user_properties', methods: ['POST'])]
@@ -33,23 +27,15 @@ class ResetUserPropertiesController extends AbstractController
 
 		// Compare le mot saisi avec le mot prédéfini
 		if ($passwordEntered === $secretWord) {
-			// Crée une instance de BufferedOutput pour capturer la sortie
-			$output = new BufferedOutput();
+			$result = $this->monthlyUsageResetService->reset();
 
-			// Crée un tableau d'arguments pour la commande
-			$input = new ArrayInput([]);
+			$this->addFlash('success', 'La réinitialisation des usages mensuels a été effectuée avec succès.');
 
-			// Exécute la commande
-			$statusCode = $this->resetUserPropertiesCommand->run($input, $output);
-
-			// Récupère le contenu de la sortie
-			$outputContent = $output->fetch();
-
-			// Vérifie si la commande s'est bien exécutée
-			if ($statusCode === 0) {
-				$this->addFlash('success', 'La réinitialisation des usages mensuels a été effectuée avec succès.');
-			} else {
-				$this->addFlash('error', 'Une erreur est survenue lors de la réinitialisation des usages mensuels.');
+			if ($result->notificationsFailed > 0) {
+				$this->addFlash('warning', sprintf(
+					'%d notification(s) n\'ont pas pu être envoyée(s). Les usages ont bien été réinitialisés.',
+					$result->notificationsFailed,
+				));
 			}
 
 			// Redirige vers la page appropriée après l'exécution de la commande

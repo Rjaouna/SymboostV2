@@ -1,37 +1,24 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit SimType{% endblock %}
+{% block title %}Modifier {{ sim_type.nom }} | SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark  fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Administrateur
-        </h1>
-    </div>
-
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb  mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
-                </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Gestion de types cartes SIM
-        </ol>
-    </nav>
-
-    {{ include('sim_type/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
-
-
-    {{ include('sim_type/_delete_form.html.twig') }}
-    </div>
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-pencil-square',
+        section_title: 'Modifier un type de carte SIM',
+        section_description: sim_type.nom ~ ' · ' ~ sim_type.code,
+        button_text: 'Retour aux types',
+        button_link: path('app_sim_type_index'),
+        button_style: 'secondary',
+        button_icon_class: 'bi bi-arrow-left'
+    } %}
+    <section class="sb-panel" aria-label="Modification du type {{ sim_type.nom }}">
+        {{ include('sim_type/_form.html.twig', {button_label: 'Mettre à jour'}) }}
+    </section>
+    {% if is_granted('ROLE_SUPER_ADMIN') %}
+        <div class="sb-danger-zone mt-3">
+            <div><strong>Supprimer ce type</strong><span>Cette action est réservée aux éléments qui ne sont plus utilisés.</span></div>
+            {{ include('sim_type/_delete_form.html.twig') }}
+        </div>
+    {% endif %}
 {% endblock %}

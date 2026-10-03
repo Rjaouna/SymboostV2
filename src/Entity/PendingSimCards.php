@@ -17,7 +17,7 @@ class PendingSimCards
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 19)]
+    #[ORM\Column(length: 19, unique: true)]
     #[Assert\Regex(
         pattern: '/^\d+$/', // Vérifie que le champ contient uniquement des chiffres
         message: 'Le serial number ne doit contenir que des chiffres.'

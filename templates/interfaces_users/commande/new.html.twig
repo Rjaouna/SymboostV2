@@ -31,10 +31,19 @@
               data-order-form-cards-per-bundle-value="5">
             <input type="hidden" name="_token" value="{{ csrf_token('create_sim_order') }}">
 
-            <div class="row g-4">
-                <div class="col-lg-7">
-                    <label class="form-label" for="simType">Type de carte SIM</label>
-                    <select class="form-select"
+            <div class="sb-order-form-intro">
+                <span class="sb-order-form-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
+                <div>
+                    <h2 class="sb-section-title">Configurer la commande</h2>
+                    <p class="sb-section-description">Choisissez un type de carte, puis indiquez le nombre de chapelets souhaité.</p>
+                </div>
+            </div>
+
+            <div class="sb-order-form-content">
+                <div class="sb-order-form-fields">
+                    <div>
+                    <div class="form-floating sb-field-floating">
+                        <select class="form-select"
                             id="simType"
                             name="simType"
                             required
@@ -50,12 +59,14 @@
                                 {{ option.remaining }} chapelet{{ option.remaining > 1 ? 's' : '' }} disponible{{ option.remaining > 1 ? 's' : '' }}
                             </option>
                         {% endfor %}
-                    </select>
+                        </select>
+                        <label for="simType">Type de carte SIM</label>
+                    </div>
                 </div>
 
-                <div class="col-lg-5">
-                    <label class="form-label" for="quantity">Nombre de chapelets</label>
-                    <input class="form-control"
+                    <div>
+                    <div class="form-floating sb-field-floating">
+                        <input class="form-control"
                            id="quantity"
                            name="quantity"
                            type="number"
@@ -65,34 +76,38 @@
                            required
                            inputmode="numeric"
                            data-order-form-target="quantity"
-                           data-action="input->order-form#updateSummary">
+                           data-action="input->order-form#updateSummary"
+                           placeholder="1">
+                        <label for="quantity">Nombre de chapelets</label>
+                    </div>
                 </div>
-            </div>
+                </div>
 
-            <div class="sb-order-summary mt-4" aria-live="polite">
-                <div>
-                    <span>Disponibilité</span>
-                    <strong data-order-form-target="availability">Sélectionnez un type</strong>
+                <div class="sb-order-summary" aria-live="polite">
+                    <div>
+                        <span><i class="bi bi-box-seam" aria-hidden="true"></i>Disponibilité</span>
+                        <strong data-order-form-target="availability">Sélectionnez un type</strong>
+                    </div>
+                    <div>
+                        <span><i class="bi bi-sim" aria-hidden="true"></i>Cartes SIM</span>
+                        <strong data-order-form-target="cards">0</strong>
+                    </div>
+                    <div>
+                        <span><i class="bi bi-receipt" aria-hidden="true"></i>Total TTC estimé</span>
+                        <strong data-order-form-target="total">0,00 €</strong>
+                    </div>
                 </div>
-                <div>
-                    <span>Cartes SIM</span>
-                    <strong data-order-form-target="cards">0</strong>
-                </div>
-                <div>
-                    <span>Total TTC estimé</span>
-                    <strong data-order-form-target="total">0,00 €</strong>
-                </div>
-            </div>
 
-            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
-                <a class="btn btn-secondary" href="{{ path('app_syma_business') }}">Annuler</a>
-                <button class="btn btn-primary"
-                        type="submit"
-                        disabled
-                        data-order-form-target="submit"
-                        data-loading-label="Enregistrement...">
-                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la commande
-                </button>
+                <div class="sb-order-form-actions">
+                    <a class="btn btn-secondary" href="{{ path('app_syma_business') }}">Annuler</a>
+                    <button class="btn btn-primary"
+                            type="submit"
+                            disabled
+                            data-order-form-target="submit"
+                            data-loading-label="Enregistrement...">
+                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la commande
+                    </button>
+                </div>
             </div>
         </form>
     {% endif %}

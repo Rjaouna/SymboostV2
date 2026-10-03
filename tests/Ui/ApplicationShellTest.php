@@ -21,7 +21,10 @@ final class ApplicationShellTest extends WebTestCase
         self::assertSelectorExists('.sb-sidebar-brand img.sb-brand-logo[alt="SYM Boost"]');
         self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Opérations');
         self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Stock SIM');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Utilisateurs');
+        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Réseau');
+        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Revendeurs');
+        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Commerciaux');
+        self::assertSelectorNotExists('nav.sb-sidebar-nav details');
 
         $client->request('GET', '/access-denied');
 
@@ -39,6 +42,35 @@ final class ApplicationShellTest extends WebTestCase
         self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Nouvelle commande');
         self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Mes cartes SIM');
         self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Mes factures');
+    }
+
+    public function testLoginUsesThePublicAuthenticationShell(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/login');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.sb-public-auth');
+        self::assertSelectorExists('.sb-public-auth-photo');
+        self::assertSelectorExists('form.sb-login-form');
+        self::assertSelectorExists('#inputEmail');
+        self::assertSelectorExists('#inputPassword');
+        self::assertSelectorNotExists('aside.sb-sidebar');
+    }
+
+    public function testRegistrationFlowStaysPublicForAnAuthenticatedVisitor(): void
+    {
+        $client = $this->createAuthenticatedClient('ROLE_ADMIN', 'Administration');
+
+        $client->request('GET', '/register/check-email');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.sb-public-auth');
+        self::assertSelectorExists('.sb-public-auth-visual');
+        self::assertSelectorNotExists('aside.sb-sidebar');
+        self::assertSelectorNotExists('.sb-topbar');
+        self::assertSelectorNotExists('.sb-account-notice');
     }
 
     private function createAuthenticatedClient(string $role, string $type): KernelBrowser

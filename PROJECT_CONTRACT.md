@@ -110,6 +110,38 @@ Les composants recurrents doivent etre harmonises : navigation, boutons, tableau
 
 Le design ne doit pas modifier les regles metier. Il doit rendre les workflows existants plus lisibles et plus fiables.
 
+### Contrat des champs de formulaire
+
+Tous les champs compatibles doivent utiliser le composant global a libelle flottant : champs texte, email, mot de passe, telephone, nombre, date, listes et zones de texte. Cette regle s'applique aux nouveaux ecrans comme aux formulaires existants modifies.
+
+Le rendu doit obligatoirement passer par le theme Symfony `form/symboost_layout.html.twig` ou, pour un champ HTML manuel, par les classes `form-floating sb-field-floating`. Il est interdit de recreer localement un autre style de champ sans justification documentee.
+
+Les cases a cocher, boutons radio, fichiers, plages, couleurs, champs caches et controles compacts integres dans un tableau conservent leur composant adapte. Ils restent soumis aux memes regles de focus, contraste, erreur et accessibilite.
+
+Un champ metier sensible est verrouille en lecture par defaut. Sa modification exige une action explicite via un bouton icone nomme et accessible. Les informations d'entreprise obtenues depuis une API officielle sont egalement verrouillees en groupe et necessitent une icone de modification avec confirmation explicite. Le format, l'unicite, le CSRF et l'autorisation sont toujours verifies cote serveur ; le verrouillage visuel ne remplace jamais la securite metier.
+
+### Contrat des actions asynchrones et des tableaux
+
+Toute action locale qui ne change pas de contexte fonctionnel doit etre executee en AJAX : activation ou desactivation d'un compte, changement de statut, suppression d'une ligne, validation unitaire, livraison, publication, mise a jour d'un indicateur ou operation equivalente. L'interface met a jour uniquement la zone concernee, affiche un retour de succes ou d'erreur accessible et desactive le controle pendant le traitement. Une confirmation explicite reste obligatoire pour les actions sensibles ou destructrices.
+
+Les creations, editions complexes, parcours multi-etapes, telechargements, changements de role, connexions et navigations vers un nouvel ecran restent des requetes classiques, sauf besoin produit clairement etabli. Chaque endpoint AJAX conserve un repli HTML fonctionnel lorsque JavaScript est indisponible et verifie toujours CSRF, droits et regles metier cote serveur.
+
+Chaque tableau de donnees metier utilise le composant DataTable commun `sb-data-table`. Il fournit recherche, pagination, tri, libelles francais et etat vide. Le rendu reste responsive : sur petit ecran, les colonnes secondaires se replient dans le detail de ligne ou le tableau permet un defilement horizontal controle. Les tableaux de mise en page, e-mails, PDF et apercus techniques sont explicitement exclus.
+
+Toute colonne d'actions de tableau utilise le groupe commun `sb-row-actions`, aligne a droite. Chaque action iconique utilise `sb-row-action` avec une zone cliquable carree stable de `40 x 40px`, une icone centree, un libelle accessible et une infobulle. Les boutons d'une meme ligne restent sur un axe unique, avec le meme espacement et sans decalage entre les lignes.
+
+### Contrat de performance et de chargement
+
+La navigation applicative utilise Turbo lorsque le parcours reste dans l'application. Toute navigation Turbo affiche le chargeur global uniquement au-dela d'un court delai, afin de signaler les ecrans reels sans provoquer de clignotement sur les reponses rapides. Les contenus riches peuvent employer un squelette local, mais jamais une page blanche ni un tableau vide sans etat de chargement explicite.
+
+Chaque endpoint de tableau de bord, badge, compteur ou graphique retourne la plus petite donnee utile : `COUNT`, `GROUP BY`, projection ciblee ou pagination. Il est interdit d'hydrater une liste complete d'entites Doctrine pour calculer un compteur, une repartition ou une statistique. Les relations affichees en liste sont chargees de maniere explicite afin d'eviter les requetes N+1.
+
+Les rafraichissements automatiques sont limites aux informations qui doivent etre actualisees. Ils sont suspendus lorsque l'onglet est masque, nettoyes a la sortie de la page et ne doivent jamais dupliquer un chargement deja rendu par le serveur. Toute requete AJAX gere un etat en cours, un succes, une erreur comprehensible et l'annulation de ses ecouteurs et temporisations.
+
+Les bibliotheques JavaScript et CSS sont chargees seulement sur les ecrans qui les utilisent. Les dependances critiques doivent etre locales ou gerees par le pipeline de l'application ; une dependance distante ne peut etre conservee que si elle est justifiee, preconnectee et dispose d'un repli. Les images sont dimensionnees, compressees et chargees en lazy loading lorsqu'elles ne sont pas visibles au premier ecran.
+
+Avant une evolution qui touche une liste volumineuse, une carte ou une vue de reporting, il faut verifier le nombre de requetes Doctrine, l'absence de N+1, le poids des assets et le comportement responsive. Les optimisations sont validees par les tests existants et documentees dans un audit lorsque le changement est transversal.
+
 ## Methode de refactoring
 
 Chaque phase suit l'ordre suivant :
@@ -134,4 +166,3 @@ Une modification est terminee lorsque :
 - les migrations eventuelles sont relisibles et reversibles autant que possible ;
 - les erreurs utilisateur sont comprehensibles ;
 - la documentation ou le rapport de refactoring a ete mis a jour si la regle metier change.
-

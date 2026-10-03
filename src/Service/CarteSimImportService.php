@@ -2,98 +2,259 @@
 
 namespace App\Service;
 
-use App\Entity\PendingSimCards;
+use App\Entity\CarteSim;
 use App\Entity\Chapelet;
+use App\Entity\PendingSimCards;
+use App\Entity\SimType;
 use Doctrine\ORM\EntityManagerInterface;
 
-class CarteSimImportService
+final class CarteSimImportService
 {
-	private EntityManagerInterface $entityManager;
+    private const MAX_REPORTED_ERRORS = 20;
 
-	public function __construct(EntityManagerInterface $entityManager)
-	{
-		$this->entityManager = $entityManager;
-	}
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ChapeletCodeFormatValidator $codeFormatValidator,
+    ) {
+    }
 
-	/**
-	 * Importation des cartes SIM depuis un fichier CSV et attribution d'un type de carte SIM.
-	 *
-	 * @param string $filePath Le chemin du fichier CSV
-	 * @param mixed $simType Le type de carte SIM (peut être un objet ou une valeur)
-	 * @return array Liste des erreurs, s'il y en a
-	 */
-	public function importFromCsvWithSimType(string $filePath, $simType): array
-	{
-		$errors = [];
+    public function importFromCsvWithSimType(string $filePath, SimType $simType): CarteSimImportResult
+    {
+        $rows = $this->readRows($filePath);
 
-		// Ouvrir le fichier CSV en mode lecture
-		$handle = fopen($filePath, 'r');
+        if (is_string($rows)) {
+            return new CarteSimImportResult(0, 0, [$rows]);
+        }
 
-		if ($handle === false) {
-			return ['Impossible d’ouvrir le fichier CSV.'];
-		}
+        [$records, $errors] = $this->validateRows($rows);
 
-		// Lire toutes les lignes du fichier CSV dans un tableau
-		$rows = [];
-		while (($data = fgetcsv($handle, 1000, ',')) !== false) {
-			$rows[] = $data;
-		}
+        if ($records === []) {
+            return new CarteSimImportResult(0, 0, $errors ?: ['Le fichier ne contient aucune carte a importer.']);
+        }
 
+        if ($errors !== []) {
+            return new CarteSimImportResult(0, 0, $errors);
+        }
 
+        $existingChapelets = $this->indexByChapeletCode(array_map(
+            static fn (array $record): string => $record['chapeletCode'],
+            $records,
+        ));
+        $existingPendingCards = $this->indexBySerial($this->entityManager->getRepository(PendingSimCards::class)->findBy([
+            'serialNumber' => array_map(static fn (array $record): string => $record['serialNumber'], $records),
+        ]));
+        $existingProductionCards = $this->indexBySerial($this->entityManager->getRepository(CarteSim::class)->findBy([
+            'serialNumber' => array_map(static fn (array $record): string => $record['serialNumber'], $records),
+        ]));
 
-		// Validation de chaque ligne et vérification des erreurs
-		foreach ($rows as $lineNumber => $data) {
-			[$serialNumber, $codeChapelet] = $data;
+        foreach ($records as $record) {
+            $line = $record['line'];
+            $serialNumber = $record['serialNumber'];
+            $chapeletCode = $record['chapeletCode'];
 
-			// Validation de la longueur du serialNumber et du codeChapelet
-			if (strlen($serialNumber) !== 19) {
-				$errors[] = "Erreur à la ligne " . ($lineNumber + 1) . ": Le numéro de série $serialNumber doit avoir 19 caractères.";
-				break; // Sortir de la boucle dès qu'une erreur est trouvée
-			}
+            if (isset($existingPendingCards[$serialNumber])) {
+                $this->addError($errors, sprintf('Ligne %d : le numero de serie %s existe deja en preproduction.', $line, $serialNumber));
+            }
 
-			if (strlen($codeChapelet) !== 14) {
-				$errors[] = "Erreur à la ligne " . ($lineNumber + 1) . ": Le code du chapelet $codeChapelet doit avoir 14 caractères.";
-				break; // Sortir de la boucle dès qu'une erreur est trouvée
-			}
+            if (isset($existingProductionCards[$serialNumber])) {
+                $this->addError($errors, sprintf('Ligne %d : le numero de serie %s existe deja dans le stock de production.', $line, $serialNumber));
+            }
 
-			// Vérifier si un chapelet avec ce code existe déjà
-			$chapelet = $this->entityManager->getRepository(Chapelet::class)
-				->findOneBy(['codeChapelet' => $codeChapelet]);
+            $existingChapelet = $existingChapelets[$chapeletCode] ?? null;
+            if ($existingChapelet !== null && $existingChapelet->getTypeCartes()?->getId() !== $simType->getId()) {
+                $this->addError($errors, sprintf('Ligne %d : le chapelet %s est deja associe a un autre type de carte.', $line, $chapeletCode));
+            }
+        }
 
-			if (!$chapelet) {
-				// Si le chapelet n'existe pas, créer un nouveau chapelet
-				$chapelet = new Chapelet();
-				$chapelet->setCodeChapelet($codeChapelet);
-				$chapelet->setReserved(false);
-				$chapelet->setTypeCartes($simType);
-				$this->entityManager->persist($chapelet);
-				$this->entityManager->flush(); // Persister le chapelet immédiatement pour garantir qu'il existe dans la base
-			}
+        if ($errors !== []) {
+            return new CarteSimImportResult(0, 0, $errors);
+        }
 
-			// Vérifier si la carte SIM existe déjà
-			$existingSim = $this->entityManager->getRepository(PendingSimCards::class)
-				->findOneBy(['serialNumber' => $serialNumber]);
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
 
-			if (!$existingSim) {
-				// Si la carte SIM n'existe pas, créer une nouvelle carte SIM
-				$pendingSimCards = new PendingSimCards();
-				$pendingSimCards->setSerialNumber($serialNumber);
-				$pendingSimCards->setType($simType);
-				$pendingSimCards->setChapelet($chapelet);
-				$pendingSimCards->setImportedCsv(true);
-				$this->entityManager->persist($pendingSimCards);
-			} else {
-				// Ajouter un message d'erreur si la carte SIM existe déjà
-				$errors[] = "Le numéro $serialNumber existe déjà. Veuillez vérifier et essayer avec un autre numéro.<br>";
-			}
-		}
+        try {
+            $createdChapelets = 0;
 
-		fclose($handle);
+            foreach ($records as $record) {
+                $chapeletCode = $record['chapeletCode'];
+                $chapelet = $existingChapelets[$chapeletCode] ?? null;
 
-		// Persister toutes les entités (chapelets et cartes SIM) dans la base de données
-		$this->entityManager->flush();
+                if ($chapelet === null) {
+                    $chapelet = (new Chapelet())
+                        ->setCodeChapelet($chapeletCode)
+                        ->setReserved(false)
+                        ->setTypeCartes($simType);
+                    $this->entityManager->persist($chapelet);
+                    $existingChapelets[$chapeletCode] = $chapelet;
+                    ++$createdChapelets;
+                }
 
-		// Retourner la liste des erreurs
-		return $errors;
-	}
+                $pendingCard = (new PendingSimCards())
+                    ->setSerialNumber($record['serialNumber'])
+                    ->setType($simType)
+                    ->setChapelet($chapelet)
+                    ->setImportedCsv(true);
+                $this->entityManager->persist($pendingCard);
+            }
+
+            $this->entityManager->flush();
+            $connection->commit();
+
+            return new CarteSimImportResult(count($records), $createdChapelets);
+        } catch (\Throwable $exception) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @return list<array{line: int, serialNumber: string, chapeletCode: string}>|string
+     */
+    private function readRows(string $filePath): array|string
+    {
+        $handle = fopen($filePath, 'rb');
+
+        if ($handle === false) {
+            return 'Impossible d\'ouvrir le fichier CSV.';
+        }
+
+        $firstLine = fgets($handle);
+        if ($firstLine === false) {
+            fclose($handle);
+
+            return [];
+        }
+
+        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+        rewind($handle);
+
+        $rows = [];
+        $lineNumber = 0;
+
+        while (($columns = fgetcsv($handle, 0, $delimiter)) !== false) {
+            ++$lineNumber;
+            $columns = array_map(static fn (?string $value): string => trim((string) $value), $columns);
+
+            if ($lineNumber === 1) {
+                $columns[0] = preg_replace('/^\xEF\xBB\xBF/', '', $columns[0]) ?? $columns[0];
+            }
+
+            if ($columns === [] || $columns === ['']) {
+                continue;
+            }
+
+            $rows[] = ['line' => $lineNumber, 'columns' => $columns];
+        }
+
+        fclose($handle);
+
+        if ($rows !== [] && $this->isHeaderRow($rows[0]['columns'])) {
+            array_shift($rows);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param list<array{line: int, columns: list<string>}> $rows
+     * @return array{0: list<array{line: int, serialNumber: string, chapeletCode: string}>, 1: list<string>}
+     */
+    private function validateRows(array $rows): array
+    {
+        $records = [];
+        $errors = [];
+        $serialNumbers = [];
+
+        foreach ($rows as $row) {
+            $line = $row['line'];
+            $columns = $row['columns'];
+
+            if (count($columns) < 2 || array_filter(array_slice($columns, 2), static fn (string $value): bool => $value !== '') !== []) {
+                $this->addError($errors, sprintf('Ligne %d : deux colonnes sont requises (numero de serie, code chapelet).', $line));
+                continue;
+            }
+
+            $serialNumber = $columns[0];
+            $chapeletCode = $this->codeFormatValidator->normalize($columns[1]);
+
+            if (preg_match('/^\d{19}$/', $serialNumber) !== 1) {
+                $this->addError($errors, sprintf('Ligne %d : le numero de serie doit contenir exactement 19 chiffres.', $line));
+                continue;
+            }
+
+            try {
+                $this->codeFormatValidator->validate($chapeletCode);
+            } catch (\InvalidArgumentException $exception) {
+                $this->addError($errors, sprintf('Ligne %d : %s', $line, $exception->getMessage()));
+                continue;
+            }
+
+            if (isset($serialNumbers[$serialNumber])) {
+                $this->addError($errors, sprintf('Ligne %d : le numero de serie %s est duplique dans le fichier (deja vu ligne %d).', $line, $serialNumber, $serialNumbers[$serialNumber]));
+                continue;
+            }
+
+            $serialNumbers[$serialNumber] = $line;
+            $records[] = [
+                'line' => $line,
+                'serialNumber' => $serialNumber,
+                'chapeletCode' => $chapeletCode,
+            ];
+        }
+
+        return [$records, $errors];
+    }
+
+    /** @param list<string> $errors */
+    private function addError(array &$errors, string $error): void
+    {
+        if (count($errors) < self::MAX_REPORTED_ERRORS) {
+            $errors[] = $error;
+        }
+    }
+
+    /** @param list<string> $columns */
+    private function isHeaderRow(array $columns): bool
+    {
+        $first = strtolower(str_replace([' ', '_', '-'], '', $columns[0] ?? ''));
+        $second = strtolower(str_replace([' ', '_', '-'], '', $columns[1] ?? ''));
+
+        return in_array($first, ['serial', 'serialnumber', 'numerodeserie'], true)
+            && in_array($second, ['chapelet', 'codechapelet'], true);
+    }
+
+    /** @param list<string> $codes @return array<string, Chapelet> */
+    private function indexByChapeletCode(array $codes): array
+    {
+        $chapelets = $this->entityManager->getRepository(Chapelet::class)->findBy(['codeChapelet' => array_values(array_unique($codes))]);
+        $indexed = [];
+
+        foreach ($chapelets as $chapelet) {
+            $code = $chapelet->getCodeChapelet();
+            if ($code !== null) {
+                $indexed[$code] = $chapelet;
+            }
+        }
+
+        return $indexed;
+    }
+
+    /** @param list<PendingSimCards|CarteSim> $cards @return array<string, PendingSimCards|CarteSim> */
+    private function indexBySerial(array $cards): array
+    {
+        $indexed = [];
+
+        foreach ($cards as $card) {
+            $serialNumber = $card->getSerialNumber();
+            if ($serialNumber !== null) {
+                $indexed[$serialNumber] = $card;
+            }
+        }
+
+        return $indexed;
+    }
 }

@@ -40,7 +40,7 @@ class Facture
     #[ORM\Column(length: 50)]
     private ?string $modePaiement = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $paiementAt = null;
 
     /**
@@ -166,7 +166,7 @@ class Facture
         return $this->paiementAt;
     }
 
-    public function setPaiementAt(\DateTimeImmutable $paiementAt): static
+    public function setPaiementAt(?\DateTimeImmutable $paiementAt): static
     {
         $this->paiementAt = $paiementAt;
 

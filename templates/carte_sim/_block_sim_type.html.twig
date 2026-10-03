@@ -1,71 +1,43 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}CarteSim - Administration{% endblock %}
+{% block title %}Stock par type | SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Base de données (cartes Sim)',
-        button_text: 'Alimenter le stock (Scan)',
-        button_link: path('scan_chapelet'),
-        button_style :'success'
-
-    } %}
-
-    <!-- Section cartes SIM -->
-    <div class="row">
-        {% for type in carte_sims_by_type %}
-    <div class="col-md-4 col-lg-4 mb-4">
-        <div class="card h-100 border-0 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-danger fw-bold mb-3">
-                    {{ type.typeName }}
-                </h5>
-                <p class="card-text">
-                    <strong>Stock actuel : </strong>
-                    <span class="{% if type.count < 30 %}text-danger{% else %}text-success{% endif %}">
-                        {{ type.count }} unités
-                    </span>
-
-                    
-                </p>
-
-                <p class="mb-1">
-                    <strong>Chapelets : </strong>
-                    <small class="text-muted">{{ (type.count / 5) | round(0, 'floor') }}</small>
-                </p>
-
-                {% if type.count < 30 %}
-                    <div class="alert alert-warning py-1 px-2 mt-3 text-center" style="font-size: 0.9rem;">
-                        <i class="bi bi-exclamation-circle-fill me-1"></i> Stock faible !
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-database', section_title: 'Base de production', section_description: 'Consultez les cartes disponibles et les cartes réservées, classées selon leur format de chapelet.', button_text: 'Alimenter le stock', button_link: path('scan_chapelet'), button_style: 'primary', button_icon_class: 'bi bi-upc-scan'} %}
+    {% if stock_by_format is not empty %}
+        <div class="sb-stock-format-list">
+            {% for format in stock_by_format %}
+                <section class="sb-stock-format" aria-labelledby="stock-format-{{ format.prefix|lower }}">
+                    <header class="sb-stock-format-header">
+                        <div class="sb-stock-format-identification">
+                            <span class="sb-stock-format-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+                            <div>
+                                <span class="sb-page-eyebrow">Format de chapelet</span>
+                                <h2 id="stock-format-{{ format.prefix|lower }}"><span class="sb-code-value">{{ format.prefix }}</span> <small>{{ format.label }}</small></h2>
+                            </div>
+                        </div>
+                        <dl class="sb-stock-format-summary">
+                            <div><dt>Disponibles</dt><dd>{{ format.availableCount }}</dd></div>
+                            <div><dt>Réservées / vendues</dt><dd>{{ format.reservedCount }}</dd></div>
+                            <div><dt>Chapelets</dt><dd>{{ format.chapelets }}</dd></div>
+                        </dl>
+                    </header>
+                    <div class="sb-stock-type-list">
+                        {% for type in format.types %}
+                            {% set low_stock = type.availableCount < 30 %}
+                            <article class="sb-stock-type-item">
+                                <span class="sb-stock-type-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
+                                <div class="sb-stock-type-identity"><h3>{{ type.name }}</h3><span>{{ type.code }}</span></div>
+                                <dl class="sb-stock-type-metrics"><div><dt>Disponibles</dt><dd>{{ type.availableCount }}</dd></div><div><dt>Réservées / vendues</dt><dd>{{ type.reservedCount }}</dd></div><div><dt>Chapelets</dt><dd>{{ type.chapelets }}</dd></div></dl>
+                                <span class="sb-status {{ low_stock ? 'sb-status-warning' : 'sb-status-success' }}">{{ low_stock ? 'Stock faible' : 'Disponible' }}</span>
+                                <a href="{{ path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix}) }}" class="btn btn-secondary btn-sm sb-row-action" aria-label="Voir les cartes {{ type.name }} du format {{ format.prefix }}" data-bs-toggle="tooltip" data-bs-title="Voir les cartes {{ format.prefix }}"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                            </article>
+                        {% endfor %}
                     </div>
-                {% endif %}
-                {% if quantitesRestantes[type.typeName] is defined %}
-                        {% if type.count < quantitesRestantes[type.typeName] %}
-                            <div><span class="text-warning">Pas assez de stock pour valider toutes les commandes en cours</span></div>
-                        {% endif %}
-                    {% endif %}
-            </div>
-
-
-            <div class="card-footer bg-light text-center">
-                <a href="{{ path('app_carte_sim_by_type', {code: type.typeCode}) }}" class="btn btn-outline-dark w-100">
-                    Voir les cartes
-                </a>
-            </div>
+                </section>
+            {% endfor %}
         </div>
-    </div>
-{% else %}
-    <div class="col-12">
-        <div class="alert alert-info text-center">
-            <i class="bi bi-info-circle me-1"></i> Aucun type de carte SIM disponible pour le moment.
-        </div>
-    </div>
-{% endfor %}
-
-
-    </div>
-</div>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-sim', title: 'Aucune carte en stock', description: 'Les types de cartes sont configurés. Scannez un premier chapelet pour alimenter la base de production.', action_label: 'Alimenter le stock', action_url: path('scan_chapelet'), action_icon: 'bi bi-upc-scan'}) }}
+    {% endif %}
 {% endblock %}

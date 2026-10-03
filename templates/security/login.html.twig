@@ -1,79 +1,81 @@
-{% extends 'base.html.twig' %}
+{% extends 'auth/layout.html.twig' %}
 
-{% block title %}Connexion | SYM Boost{% endblock %}
+{% block public_auth_title %}Connexion{% endblock %}
 
-{% block body %}
-    <div class="sb-login">
-        <section class="sb-login-brand" aria-labelledby="login-brand-title">
-            <div class="sb-login-brand-content">
-                <img class="sb-login-logo" src="{{ asset(brand_logo_path) }}" alt="SYM Boost">
-                <h1 id="login-brand-title">Pilotez votre activité télécom avec précision.</h1>
-                <p>Commandes, stocks, quotas, factures et opérations terrain réunis dans un espace professionnel sécurisé.</p>
+{% block public_auth_content %}
+    <div class="sb-login-form-wrap">
+        <form method="post" class="sb-login-form" data-turbo="false">
+            <span class="sb-public-auth-accent" aria-hidden="true"></span>
+            <h1 id="login-form-title">Connexion</h1>
+
+            {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            {% if app.user %}
+                <div class="alert alert-info" role="status">
+                    Vous êtes connecté avec {{ app.user.userIdentifier }}.
+                    <a href="{{ path('app_logout') }}">Changer de compte</a>
+                </div>
+            {% endif %}
+
+            <div class="sb-login-input sb-login-input-floating form-floating sb-field-floating">
+                <i class="bi bi-person" aria-hidden="true"></i>
+                <input type="email"
+                       value="{{ last_username }}"
+                       name="email"
+                       id="inputEmail"
+                       class="form-control"
+                       placeholder=" "
+                       autocomplete="email"
+                       data-autofocus-desktop
+                       required>
+                <label for="inputEmail">Adresse e-mail</label>
             </div>
-        </section>
 
-        <section class="sb-login-form-wrap" aria-labelledby="login-form-title">
-            <form method="post" class="sb-login-form">
-                <span class="sb-page-eyebrow">Accès sécurisé</span>
-                <h2 id="login-form-title">Connexion</h2>
-                <p class="sb-login-intro">Saisissez vos identifiants pour accéder à votre espace.</p>
-
-                {% if error %}
-                    <div class="alert alert-danger" role="alert">
-                        <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
-                        {{ error.messageKey|trans(error.messageData, 'security') }}
-                    </div>
-                {% endif %}
-
-                {% if app.user %}
-                    <div class="alert alert-info" role="status">
-                        Vous êtes connecté avec {{ app.user.userIdentifier }}.
-                        <a href="{{ path('app_logout') }}">Changer de compte</a>
-                    </div>
-                {% endif %}
-
-                <div class="mb-3">
-                    <label class="form-label" for="inputEmail">Adresse e-mail</label>
-                    <input type="email"
-                           value="{{ last_username }}"
-                           name="email"
-                           id="inputEmail"
-                           class="form-control"
-                           autocomplete="email"
-                           data-autofocus-desktop
-                           required>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center gap-3">
-                        <label class="form-label" for="inputPassword">Mot de passe</label>
-                        <a class="small" href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a>
-                    </div>
-                    <input type="password"
-                           value="{{ login_password }}"
-                           name="password"
-                           id="inputPassword"
-                           class="form-control"
-                           autocomplete="current-password"
-                           required>
-                </div>
-
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-                <div class="form-check mb-4">
-                    <input type="checkbox" class="form-check-input" id="rememberMe" name="remember_me">
-                    <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
-                </div>
-
-                <button class="btn btn-primary w-100" type="submit" data-loading-label="Connexion...">
-                    Se connecter
+            <div class="sb-login-input sb-login-input-floating form-floating sb-field-floating">
+                <i class="bi bi-lock" aria-hidden="true"></i>
+                <input type="password"
+                       value="{{ login_password }}"
+                       name="password"
+                       id="inputPassword"
+                       class="form-control"
+                       placeholder=" "
+                       autocomplete="current-password"
+                       data-auth-transition-target="password"
+                       required>
+                <label for="inputPassword">Mot de passe</label>
+                <button type="button"
+                        class="sb-login-password-toggle"
+                        aria-label="Afficher le mot de passe"
+                        aria-pressed="false"
+                        data-auth-transition-target="toggle"
+                        data-action="auth-transition#togglePassword">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
                 </button>
+            </div>
 
-                <p class="text-center text-muted mt-4 mb-0">
-                    Nouveau sur SYM Boost ?
-                    <a href="{{ path('app_register') }}">Créer un compte</a>
-                </p>
-            </form>
-        </section>
+            <div class="sb-login-options">
+                <label class="sb-login-remember" for="rememberMe">
+                    <input type="checkbox" id="rememberMe" name="remember_me">
+                    <span>Se souvenir de moi</span>
+                </label>
+                <a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button class="sb-login-submit" type="submit" data-loading-label="Connexion...">
+                <span>Se connecter</span><i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="sb-login-divider"><span>ou</span></div>
+            <p class="sb-login-register-link">
+                Nouveau sur SYM Boost ? <a href="{{ path('app_register') }}" data-turbo-action="advance">Créer un compte</a>
+            </p>
+        </form>
     </div>
 {% endblock %}

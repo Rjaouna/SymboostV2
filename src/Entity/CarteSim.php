@@ -18,7 +18,7 @@ class CarteSim
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 19)]
+    #[ORM\Column(length: 19, unique: true)]
     #[Groups('user_info')]
     #[Assert\Regex(
         pattern: '/^\d+$/', // Vérifie que le champ contient uniquement des chiffres

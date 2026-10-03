@@ -1,48 +1,36 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nouvelle Zone{% endblock %}
+{% block title %}Ajouter une zone{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-geo-alt',
         section_title: 'Ajouter une zone',
-        button_text: 'Retour à la liste des zones',
-        button_link: path('zone_index'),
-        button_style :'success'
-
+        section_description: 'Définissez un secteur géographique destiné aux tournées commerciales.'
     } %}
-{{ form_start(form) }}
-    <div class="row">
-        <div class="col-md-6">
-            <!-- Champ Nom de la Zone avec Floating Label -->
-            <div class="form-floating mb-3">
-                {{ form_widget(form.nom, {
-                    'attr': {
-                        'placeholder': 'Nom de la Zone'
-                    }
-                }) }}
-                <label for="{{ form.nom.vars.id }}">Nom de la Zone</label>
+
+    <section class="sb-panel">
+        {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="form-floating sb-field-floating">
+                        {{ form_widget(form.nom, {'attr': {'placeholder': 'Nom de la zone'}}) }}
+                        <label for="{{ form.nom.vars.id }}">Nom de la zone</label>
+                        {{ form_errors(form.nom) }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-floating sb-field-floating">
+                        {{ form_widget(form.description, {'attr': {'placeholder': 'Description de la zone'}}) }}
+                        <label for="{{ form.description.vars.id }}">Description de la zone</label>
+                        {{ form_errors(form.description) }}
+                    </div>
+                </div>
             </div>
-        </div>
-
-         <div class="col-md-6">
-            <!-- Champ Nom de la Zone avec Floating Label -->
-            <div class="form-floating mb-3">
-                {{ form_widget(form.description, {
-                    'attr': {
-                        'placeholder': 'Description de la Zone'
-                    }
-                }) }}
-                <label for="{{ form.description.vars.id }}">Description de la Zone</label>
+            <div class="sb-form-actions">
+                <a class="btn btn-secondary" href="{{ path('zone_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <button class="btn btn-primary"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Enregistrer</button>
             </div>
-        </div>
-    </div>
-
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-secondary me-2" href="{{ path('zone_index') }}">Annuler</a>
-        <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
-    </div>
-{{ form_end(form) }}
-
+        {{ form_end(form) }}
+    </section>
 {% endblock %}

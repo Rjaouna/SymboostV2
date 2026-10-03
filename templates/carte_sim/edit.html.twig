@@ -1,12 +1,6 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Edit CarteSim{% endblock %}
-
+{% block title %}Modifier {{ carte_sim.serialNumber }} | SYM Boost{% endblock %}
 {% block body %}
-<h4 class="mb-3 border-bottom border-secondary pb-2">
-    <i class="text-secondary bi bi-sim fs-2 text-secondary"></i>Modifier la Carte Sim</h4>
-
-    {{ include('carte_sim/_form.html.twig', {'button_label': 'Enregistrer'}) }}
-
-
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-pencil-square', section_title: 'Modifier la carte SIM', section_description: carte_sim.serialNumber, button_text: 'Retour au stock', button_link: path('app_carte_sim_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-panel" aria-label="Modification de la carte SIM">{{ include('carte_sim/_form.html.twig', {button_label: 'Mettre à jour'}) }}</section>
 {% endblock %}

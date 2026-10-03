@@ -1,10 +1,15 @@
-{# templates/security/access_denied.html.twig #}
-
 {% extends 'base.html.twig' %}
 
-{% block title %}Accès refusé{% endblock %}
+{% block title %}Accès refusé | SYM Boost{% endblock %}
 
 {% block body %}
-    <h1>Accès refusé</h1>
-    <p>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+    <div class="sb-state-page">
+        <section class="sb-state-panel" aria-labelledby="access-denied-title">
+            <span class="sb-state-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+            <span class="sb-page-eyebrow">Erreur 403</span>
+            <h1 id="access-denied-title">Accès refusé</h1>
+            <p>Votre compte ne dispose pas des autorisations nécessaires pour consulter cette page.</p>
+            <a class="btn btn-primary" href="{{ path('app_syma_business') }}"><i class="bi bi-house me-2" aria-hidden="true"></i>Retour à l’accueil</a>
+        </section>
+    </div>
 {% endblock %}

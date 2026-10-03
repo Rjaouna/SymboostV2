@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('migrate_sim_cards') }}" class="{{ form_class|default('d-inline') }}" data-controller="sim-card-publication" data-action="submit->sim-card-publication#submit">
+    <input type="hidden" name="_token" value="{{ csrf_token('publish_sim_cards') }}">
+    <button type="submit" class="{{ button_class|default('btn btn-primary') }}">
+        {% if icon_class|default(null) %}<i class="{{ icon_class }} me-2" aria-hidden="true"></i>{% endif %}{{ button_label|default('Synchroniser le stock') }}
+    </button>
+</form>

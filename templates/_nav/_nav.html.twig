@@ -3,6 +3,27 @@
     {% set company_name = app.user.nomSociete|default('SYM Boost') %}
     {% set initials = display_name|slice(0, 2)|upper %}
     {% set role_label = is_granted('ROLE_ADMIN') ? 'Administration' : (is_granted('ROLE_COMMERCIAL') ? 'Espace commercial' : 'Espace revendeur') %}
+    {% set current_route = app.request.attributes.get('_route')|default('') %}
+    {% set section_label = 'Tableau de bord' %}
+    {% if is_granted('ROLE_ADMIN') %}
+        {% if current_route starts with 'app_carte_sim' or current_route starts with 'app_pending_sim_cards' or current_route starts with 'app_sim_type' or current_route in ['scan_chapelet', 'management_import_carte_sim'] %}
+            {% set section_label = 'Stock SIM' %}
+        {% elseif current_route starts with 'app_user' or current_route == 'users_count_no_code_client' %}
+            {% set section_label = 'Réseau' %}
+        {% elseif current_route starts with 'zone_' or current_route starts with 'tournee_' or current_route == 'geocoding_update_coordinates' %}
+            {% set section_label = 'Territoires' %}
+        {% elseif current_route starts with 'app_quota' or current_route starts with 'app_bonus' or current_route starts with 'app_limitation' or current_route starts with 'app_banner' or current_route starts with 'app_syma_business_config' %}
+            {% set section_label = 'Configuration' %}
+        {% elseif current_route != 'app_syma_business' %}
+            {% set section_label = 'Opérations' %}
+        {% endif %}
+    {% elseif is_granted('ROLE_COMMERCIAL') %}
+        {% set section_label = 'Activité terrain' %}
+    {% elseif current_route in ['app_profile', 'app_profile_edit'] %}
+        {% set section_label = 'Mon compte' %}
+    {% else %}
+        {% set section_label = 'Commandes et activité' %}
+    {% endif %}
 
     <aside class="sb-sidebar" aria-label="Navigation principale">
         <a class="sb-sidebar-brand" href="{{ path('app_syma_business') }}" aria-label="Accueil SYM Boost">
@@ -13,15 +34,6 @@
             {{ include('_nav/_navigation_items.html.twig') }}
         </nav>
 
-        <div class="sb-sidebar-footer">
-            <div class="sb-sidebar-user">
-                <span class="sb-avatar" aria-hidden="true">{{ initials }}</span>
-                <span class="sb-user-copy">
-                    <span class="sb-user-name">{{ display_name }}</span>
-                    <span class="sb-user-meta">{{ role_label }}</span>
-                </span>
-            </div>
-        </div>
     </aside>
 
     <div class="offcanvas offcanvas-start sb-mobile-nav" tabindex="-1" id="mobileNavigation" aria-labelledby="mobileNavigationLabel">
@@ -40,12 +52,12 @@
 
     <header class="sb-topbar">
         <div class="d-flex align-items-center gap-3 min-w-0">
-            <button class="sb-icon-button d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavigation" aria-controls="mobileNavigation" aria-label="Ouvrir la navigation">
+            <button class="sb-icon-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavigation" aria-controls="mobileNavigation" aria-label="Ouvrir la navigation">
                 <i class="bi bi-list fs-5" aria-hidden="true"></i>
             </button>
             <div class="sb-topbar-title">
-                <span class="sb-topbar-kicker">{{ role_label }}</span>
-                <span class="sb-topbar-context">{{ company_name }}</span>
+                <span class="sb-topbar-kicker">Espace {{ role_label|lower }}</span>
+                <span class="sb-topbar-context">{{ section_label }}</span>
             </div>
         </div>
 
@@ -60,36 +72,83 @@
                 </a>
             {% endif %}
 
-            <div class="dropdown">
-                <button class="sb-account-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="sb-avatar" aria-hidden="true">{{ initials }}</span>
+            <button class="sb-account-button" type="button" data-bs-toggle="modal" data-bs-target="#accountWorkspaceModal" aria-haspopup="dialog">
+                <span class="sb-account-copy d-none d-sm-block">
                     <span class="sb-account-name">{{ display_name }}</span>
-                </button>
-                <div class="dropdown-menu dropdown-menu-end">
-                    {% if is_granted('ROLE_ADMIN') %}
-                        <a class="dropdown-item" href="{{ path('app_syma_business_config_index') }}">
-                            <i class="bi bi-sliders me-2" aria-hidden="true"></i>Configurer l'agent
-                        </a>
-                    {% elseif is_granted('ROLE_USER') and not is_granted('ROLE_COMMERCIAL') %}
-                        <a class="dropdown-item" href="{{ path('app_profile') }}">
-                            <i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil
-                        </a>
-                    {% endif %}
+                    <span class="sb-account-company">{{ company_name }}</span>
+                </span>
+                <span class="sb-avatar" aria-hidden="true">{{ initials }}</span>
+                <i class="bi bi-chevron-down sb-account-chevron" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
 
-                    {% if app.environment in ['dev', 'test'] and is_granted('ROLE_ADMIN') %}
-                        <button class="dropdown-item text-danger" type="button" data-reset-database-url="{{ path('reset_database', {key: 'SECRET123'}) }}">
-                            <i class="bi bi-database-x me-2" aria-hidden="true"></i>Réinitialiser la base locale
-                        </button>
-                    {% endif %}
-
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{{ path('app_logout') }}">
-                        <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion
+    <div class="modal fade sb-account-workspace" id="accountWorkspaceModal" tabindex="-1" aria-labelledby="accountWorkspaceTitle" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content">
+                <header class="sb-account-workspace-header">
+                    <a class="sb-account-workspace-brand" href="{{ path('app_syma_business') }}" data-bs-dismiss="modal" aria-label="Accueil SYM Boost">
+                        <img src="{{ asset(brand_logo_path) }}" alt="SYM Boost">
                     </a>
+                    <button type="button" class="sb-account-workspace-close" data-bs-dismiss="modal" aria-label="Fermer le menu">
+                        <i class="bi bi-x" aria-hidden="true"></i>
+                    </button>
+                </header>
+
+                <div class="modal-body sb-account-workspace-body">
+                    <section class="sb-account-workspace-intro" aria-labelledby="accountWorkspaceTitle">
+                        <span class="sb-avatar sb-account-workspace-avatar" aria-hidden="true">{{ initials }}</span>
+                        <div>
+                            <span class="sb-page-eyebrow">{{ role_label }}</span>
+                            <h2 id="accountWorkspaceTitle">{{ display_name }}</h2>
+                            <p>{{ company_name }}</p>
+                        </div>
+                    </section>
+
+                    <section class="sb-account-workspace-section" aria-labelledby="accountLinksTitle">
+                        <div class="sb-account-workspace-section-heading">
+                            <span class="sb-page-eyebrow">Compte</span>
+                            <h2 id="accountLinksTitle">Mon espace</h2>
+                        </div>
+                        <div class="sb-account-workspace-grid">
+                            <a class="sb-account-workspace-link" href="{{ path('app_profile') }}">
+                                <span class="sb-account-workspace-link-icon"><i class="bi bi-person-circle" aria-hidden="true"></i></span>
+                                <span><strong>Mon profil</strong><small>Coordonnées et sécurité du compte</small></span>
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </section>
+
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <section class="sb-account-workspace-section" aria-labelledby="adminLinksTitle">
+                            <div class="sb-account-workspace-section-heading">
+                                <span class="sb-page-eyebrow">Administration</span>
+                                <h2 id="adminLinksTitle">Gestion de l'application</h2>
+                            </div>
+                            <div class="sb-account-workspace-grid">
+                                <a class="sb-account-workspace-link sb-account-workspace-link-featured" href="{{ path('app_syma_business_config_index') }}">
+                                    <span class="sb-account-workspace-link-icon"><i class="bi bi-building-gear" aria-hidden="true"></i></span>
+                                    <span><strong>Paramètres de l'application</strong><small>Identité, entreprise et catalogue SIM</small></span>
+                                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                                <a class="sb-account-workspace-link" href="{{ path('app_chapelet_code_format_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span><span><strong>Formats de chapelets</strong><small>Préfixes et longueurs autorisés au scan</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                <a class="sb-account-workspace-link" href="{{ path('app_quota_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span><span><strong>Quotas</strong><small>Offres et capacités attribuées</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                <a class="sb-account-workspace-link" href="{{ path('app_bonus_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-gift" aria-hidden="true"></i></span><span><strong>Bonus</strong><small>Avantages du réseau revendeur</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                <a class="sb-account-workspace-link" href="{{ path('app_limitation_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span><span><strong>Limitations</strong><small>Règles d'accès et plafonds</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                <a class="sb-account-workspace-link" href="{{ path('app_banner_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-images" aria-hidden="true"></i></span><span><strong>Bannières</strong><small>Informations affichées aux utilisateurs</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                <a class="sb-account-workspace-link" href="{{ path('reset_consommation') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span><span><strong>Usage mensuel</strong><small>Suivi et remise à zéro des consommations</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                            </div>
+                            <button class="sb-account-workspace-reset" type="button" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>Réinitialiser les usages mensuels
+                            </button>
+                        </section>
+                    {% endif %}
+
+                    <a class="sb-account-workspace-logout" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Déconnexion</a>
                 </div>
             </div>
         </div>
-    </header>
+    </div>
 
     {% if is_granted('ROLE_ADMIN') %}
         <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
@@ -102,8 +161,10 @@
                     <form action="{{ path('reset_user_properties') }}" method="POST">
                         <div class="modal-body">
                             <p>Cette action réinitialise les usages mensuels de tous les utilisateurs et ne peut pas être annulée.</p>
-                            <label for="passwordDom" class="form-label">Mot de passe de confirmation</label>
-                            <input type="password" class="form-control" id="passwordDom" name="password" autocomplete="current-password" required>
+                            <div class="form-floating sb-field-floating">
+                                <input type="password" class="form-control" id="passwordDom" name="password" autocomplete="current-password" placeholder="Mot de passe" required>
+                                <label for="passwordDom">Mot de passe de confirmation</label>
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>

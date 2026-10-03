@@ -2,12 +2,12 @@
       {% if app.user.activeRole == 'ROLE_ADMIN' %}
       <div
             data-controller="dashboard-charts"
-            data-dashboard-charts-orders-url-value="{{ path('api_commandes_information') }}"
-            data-dashboard-charts-users-url-value="{{ path('api_users_list') }}"
-            data-dashboard-charts-sales-url-value="{{ path('api_commandes_statistics') }}"
+            data-dashboard-charts-orders-url-value="{{ path('api_dashboard_order_status') }}"
+            data-dashboard-charts-users-url-value="{{ path('api_dashboard_quota_distribution') }}"
+            data-dashboard-charts-stock-url-value="{{ path('api_cartes_sim_stock_by_type') }}"
       >
             {{ include('_Sidebars/right/admin/stat_quotas_by_client.html.twig') }}
-            {{ include('_Sidebars/right/admin/stat_ventes_cartes_sim_by_type.html.twig') }}
+            {{ include('_Sidebars/right/admin/stat_stock_cartes_sim_by_type.html.twig') }}
       </div>
       {{ include('_Sidebars/right/video.html.twig') }}
 

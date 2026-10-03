@@ -8,9 +8,12 @@ use App\Entity\SimType;
 use App\Repository\ChapeletRepository;
 use App\Repository\CarteSimRepository;
 use App\Repository\SimTypeRepository;
+use App\Service\ChapeletCodeFormatValidator;
+use App\Service\ChapeletScanDetailsPresenter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -18,14 +21,26 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class ChapeletController extends AbstractController
 {
+	private const RECENT_SCAN_LIMIT = 20;
+
 	// Méthode pour afficher le formulaire de scan du chapelet
 	#[Route('/scan-chapelet', name: 'scan_chapelet')]
-	public function scanChapeletView(SimTypeRepository $simTypeRepository)
+	public function scanChapeletView(
+		SimTypeRepository $simTypeRepository,
+		ChapeletRepository $chapeletRepository,
+	): Response
 	{
 		$simTypes = $simTypeRepository->findAll();
+		$recentChapelets = $chapeletRepository->findBy(
+			[],
+			['createdAt' => 'DESC', 'id' => 'DESC'],
+			self::RECENT_SCAN_LIMIT,
+		);
 
 		return $this->render('chapelet/scan.html.twig', [
 			'simTypes' => $simTypes,
+			'recentChapelets' => $recentChapelets,
+			'recentScanLimit' => self::RECENT_SCAN_LIMIT,
 		]);
 	}
 
@@ -36,18 +51,22 @@ class ChapeletController extends AbstractController
 		ChapeletRepository $chapeletRepository,
 		CarteSimRepository $carteSimRepository,
 		SimTypeRepository $simTypeRepository,
-		EntityManagerInterface $entityManager
+		EntityManagerInterface $entityManager,
+		ChapeletCodeFormatValidator $codeFormatValidator,
+		ChapeletScanDetailsPresenter $scanDetailsPresenter,
 	): JsonResponse {
 		$data = json_decode($request->getContent(), true);
-		$codeChapelet = $data['codeChapelet'] ?? null;
+		$rawCodeChapelet = is_array($data) ? ($data['codeChapelet'] ?? null) : null;
+		$codeChapelet = is_scalar($rawCodeChapelet) ? $codeFormatValidator->normalize((string) $rawCodeChapelet) : '';
 
 		if (!$codeChapelet) {
 			return new JsonResponse(['error' => 'Le code du chapelet est requis.'], JsonResponse::HTTP_BAD_REQUEST);
 		}
-		// Vérifier que le codeChapelet commence par 'SBL' suivi de 11 chiffres
-		if (!preg_match('/^SBL\d{11}$/', $codeChapelet)) {
+		try {
+			$codeFormatValidator->validate($codeChapelet);
+		} catch (\InvalidArgumentException $exception) {
 			return new JsonResponse(
-				['error' => 'Le code du chapelet doit commencer par "SBL" suivi de 11 chiffres.'],
+				['error' => $exception->getMessage()],
 				JsonResponse::HTTP_BAD_REQUEST
 			);
 		}
@@ -61,7 +80,7 @@ class ChapeletController extends AbstractController
 		}
 
 		// Récupération du type de carte
-		$typeCarteId = $data['typeCarteId'] ?? null;
+		$typeCarteId = is_array($data) ? ($data['typeCarteId'] ?? null) : null;
 		if ($typeCarteId) {
 			$simType = $simTypeRepository->find($typeCarteId);
 			if ($simType) {
@@ -106,9 +125,16 @@ class ChapeletController extends AbstractController
 		// Retourner une réponse JSON
 		return new JsonResponse([
 			'message' => 'Chapelet et cartes créés avec succès.',
+			'lastScan' => $scanDetailsPresenter->present($chapelet, $cartesSim),
 			'chapelet' => [
 				'id' => $chapelet->getId(),
 				'codeChapelet' => $chapelet->getCodeChapelet(),
+				'type' => [
+					'nom' => $simType->getNom(),
+					'code' => $simType->getCode(),
+				],
+				'cardCount' => count($cartesSim),
+				'createdAt' => ($chapelet->getCreatedAt() ?? new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
 			],
 			'cartes' => array_map(function (CarteSim $carteSim) {
 				return [

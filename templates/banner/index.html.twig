@@ -1,47 +1,46 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des banners{% endblock %}
+{% block title %}Gestion des bannières{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Gestion des bannieres',
-        button_text: 'Ajouter une nouvelle pub !',
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-megaphone',
+        section_title: 'Gestion des bannières',
+        section_description: 'Pilotez les visuels d’information diffusés dans les espaces utilisateurs.',
+        button_text: 'Ajouter une bannière',
         button_link: path('app_banner_new'),
-        button_style :'success'
-
+        button_icon_class: 'bi bi-plus-lg',
+        button_style: 'primary'
     } %}
-    
-<div class="container-fluid">
-   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-5 g-4">
-        {% for banner in banners %}
-            <div class="col">
-                <div class="card h-100 shadow-sm">
-                    <!-- Image de la Bannière -->
-                    <img src="{{ asset('uploads/banners/' ~ banner.image) }}" class="card-img-top img-fluid" alt="{{ banner.nom }}" style="height: 200px; object-fit: cover;">
-                    
-                    <div class="card-body d-flex flex-column">
-                        <!-- Nom de la Bannière -->
-                        <h5 class="card-title">{{ banner.nom }}</h5>
-                        
-                        <!-- Boutons d'Action -->
-                        <div class="d-flex mt-auto">
-                            <a href="{{ path('app_banner_edit', {'id': banner.id}) }}" class="btn btn-primary  me-2">
-                                Modifier
-                            </a>
+
+    {% if banners is empty %}
+        {% include 'partials/empty_state.html.twig' with {
+            icon: 'bi bi-image',
+            title: 'Aucune bannière créée',
+            description: 'Ajoutez un premier visuel pour communiquer dans l’application.',
+            action_label: 'Ajouter une bannière',
+            action_url: path('app_banner_new'),
+            action_icon: 'bi bi-plus-lg'
+        } %}
+    {% else %}
+        <div class="sb-media-grid">
+            {% for banner in banners %}
+                <article class="sb-media-card">
+                    <div class="sb-media-preview">
+                        <img src="{{ asset('uploads/banners/' ~ banner.image) }}" alt="{{ banner.nom }}" loading="lazy">
+                    </div>
+                    <div class="sb-media-body">
+                        <div>
+                            <span class="sb-page-eyebrow">Bannière</span>
+                            <h2 class="sb-media-title">{{ banner.nom }}</h2>
+                        </div>
+                        <div class="sb-row-actions">
+                            <a href="{{ path('app_banner_edit', {id: banner.id}) }}" class="btn btn-secondary btn-sm"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>
                             {{ include('banner/_delete_form.html.twig') }}
                         </div>
                     </div>
-                </div>
-            </div>
-        {% else %}
-            <div class="col-12">
-                <div class="alert alert-info text-center" role="alert">
-                    Aucune bannière créée !
-                </div>
-            </div>
-        {% endfor %}
-    </div>
-    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}

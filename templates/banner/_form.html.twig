@@ -1,42 +1,22 @@
-{# templates/banner/_form.html.twig #}
-
 {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
-    <div class="row">
+    <div class="row g-3">
         <div class="col-md-6">
-            <!-- Champ Nom -->
-            <div class="form-floating mb-3">
-                {{ form_widget(form.nom, {
-                    'attr': {
-                        'class': 'form-control' ~ (form.nom.vars.errors|length > 0 ? ' is-invalid' : ''),
-                        'placeholder': 'Entrez le nom'
-                    }
-                }) }}
+            <div class="form-floating sb-field-floating">
+                {{ form_widget(form.nom, {'attr': {'class': 'form-control' ~ (form.nom.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Entrez le nom'}}) }}
                 <label for="{{ form.nom.vars.id }}">Nom</label>
                 {{ form_errors(form.nom) }}
             </div>
         </div>
         <div class="col-md-6">
-            <!-- Champ Image -->
-            <div class="form-floating mb-3">
-                {{ form_widget(form.image, {
-                    'attr': {
-                        'class': 'form-control' ~ (form.image.vars.errors|length > 0 ? ' is-invalid' : ''),
-                        'placeholder': 'Entrez l\'URL de l\'image'
-                    }
-                }) }}
-                <label for="{{ form.image.vars.id }}">Image (URL)</label>
+            <div class="form-floating sb-field-floating">
+                {{ form_widget(form.image, {'attr': {'class': 'form-control' ~ (form.image.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Entrez l’URL de l’image'}}) }}
+                <label for="{{ form.image.vars.id }}">Image</label>
                 {{ form_errors(form.image) }}
             </div>
         </div>
     </div>
-
-    <!-- Boutons de Soumission -->
-    <div class="d-flex justify-content-end mt-4">
-        <a href="{{ path('app_banner_index') }}" class="btn btn-secondary me-2">
-            Annuler
-        </a>
-        <button type="submit" class="btn btn-primary">
-            {{ button_label|default('Enregistrer') }}
-        </button>
+    <div class="sb-form-actions">
+        <a href="{{ path('app_banner_index') }}" class="btn btn-secondary"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer') }}</button>
     </div>
 {{ form_end(form) }}

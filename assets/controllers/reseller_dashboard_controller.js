@@ -9,13 +9,26 @@ export default class extends Controller {
     };
 
     connect() {
-        this.refresh();
-        this.intervalId = window.setInterval(() => this.refresh(), this.refreshIntervalValue);
+        this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+        document.addEventListener('visibilitychange', this.handleVisibilityChange);
+        this.intervalId = window.setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                this.refresh();
+            }
+        }, this.refreshIntervalValue);
     }
 
     disconnect() {
         if (this.intervalId) {
             window.clearInterval(this.intervalId);
+        }
+
+        document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    }
+
+    handleVisibilityChange() {
+        if (document.visibilityState === 'visible') {
+            this.refresh();
         }
     }
 

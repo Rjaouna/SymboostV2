@@ -1,0 +1,28 @@
+{% set public_auth_shell = true %}
+{% extends 'base.html.twig' %}
+
+{% block title %}{% block public_auth_title %}Connexion{% endblock %} | SYM Boost{% endblock %}
+
+{% block body %}
+    <div class="sb-public-auth" data-controller="auth-transition">
+        <section class="sb-public-auth-visual sb-public-auth-visual--embedded-brand" aria-label="SYM Boost">
+            <a class="sb-public-auth-brand" href="{{ path('app_login') }}" aria-label="Retour à la connexion SYM Boost">
+                <img class="sb-login-logo" src="{{ asset(brand_logo_path) }}" alt="SYM Boost" width="210" height="70">
+            </a>
+            <img class="sb-public-auth-photo"
+                 src="{{ asset('img/symboost-auth-visual.png') }}"
+                 alt="Professionnelle utilisant les outils SYM Boost"
+                 width="843"
+                 height="833"
+                 fetchpriority="high">
+        </section>
+
+        <section class="sb-public-auth-stage" aria-label="Espace d’authentification">
+            <span class="sb-public-auth-decor" aria-hidden="true"></span>
+            <div class="sb-public-auth-content">
+                {% block public_auth_stepper %}{% endblock %}
+                {% block public_auth_content %}{% endblock %}
+            </div>
+        </section>
+    </div>
+{% endblock %}

@@ -1,65 +1,27 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Commande index{% endblock %}
+{% block title %}Commandes | SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Commandes',
-        button_text: 'Faire une livraison (commercial/afficheur)',
-        button_link: path('select_advinced_client'),
-        button_style :'success'
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-bag-check', section_title: 'Commandes', section_description: 'Consultez les volumes, l’avancement et les montants des commandes.', button_text: 'Faire une livraison', button_link: path('select_advinced_client'), button_style: 'primary', button_icon_class: 'bi bi-truck'} %}
 
-    } %}
-    <table id="myDataTable" class="table table-striped">
-        <thead>
-            <tr>
-                <th>Numéro</th>
-                <th>Client</th>
-                <th>Type de carte</th>
-                <th>Status</th>
-                <th>Qte</th>
-                <th>Qte Validée</th>
-                <th>Total</th>
-                <th>Créée le</th>
-                <th></th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for commande in commandes %}
-            <tr>
-                <td><strong>{{ commande.numero }}</strong></td>
-                <td>{{ commande.user.nomResponsable }}</td>
-                <td>{{ commande.SimType }}</td>
-                <td>{{ commande.status }}</td>
-                <td>{{ commande.qte }}</td>
-                <td>{{ commande.qtevalidee }}</td>
-                <td>{{ commande.total|number_format(2, ',', ' ') }} €</td>
-                <td>{{ commande.createdAt ? commande.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>
-                    <a class="btn btn-secondary" href="{{ path('lignes_commande_show', {'numeroCommande': commande.numero}) }}"><i class="bi bi-three-dots"></i></a>
-
-                </td>
-                <td>
-                        {% if is_granted('ROLE_SUPER_ADMIN') and commande.status == 'en_attente' %}
-
-                                                {{ include('commande/_delete_form.html.twig') }}
-                                                 {% endif %}
-
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="10">0 commande !</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
-
-
- 
+    {% if commandes is not empty %}
+        <div class="table-responsive">
+            <table id="myDataTable" class="table table-hover align-middle">
+                <thead><tr><th scope="col">Numéro</th><th scope="col">Client</th><th scope="col">Type SIM</th><th scope="col">Statut</th><th scope="col" class="text-end">Commandé</th><th scope="col" class="text-end">Validé</th><th scope="col" class="text-end">Total</th><th scope="col">Création</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    {% for commande in commandes %}
+                        {% set status_labels = {'en_attente': 'En attente', 'en_cours': 'En cours', 'validee': 'Validée'} %}
+                        {% set status_classes = {'en_attente': 'sb-status-warning', 'en_cours': 'sb-status-info', 'validee': 'sb-status-success'} %}
+                        <tr>
+                            <td class="fw-semibold">{{ commande.numero }}</td><td>{{ commande.user.nomResponsable }}</td><td>{{ commande.SimType }}</td><td><span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">{{ status_labels[commande.status]|default(commande.status) }}</span></td><td class="text-end">{{ commande.qte }}</td><td class="text-end">{{ commande.qtevalidee }}</td><td class="text-end fw-semibold">{{ commande.total|number_format(2, ',', ' ') }} €</td><td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : '—' }}</td>
+                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour la commande {{ commande.numero }}"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_commande_show', {id: commande.id}) }}" aria-label="Voir la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a class="btn btn-primary btn-sm sb-row-action" href="{{ path('lignes_commande_show', {numeroCommande: commande.numero}) }}" aria-label="Voir les lignes de la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les lignes"><i class="bi bi-list-check" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') and commande.status == 'en_attente' %}{{ include('commande/_delete_form.html.twig') }}{% endif %}</div></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-bag-check', title: 'Aucune commande', description: 'Les nouvelles commandes apparaîtront ici dès leur enregistrement.'}) }}
+    {% endif %}
 {% endblock %}

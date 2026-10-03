@@ -104,7 +104,6 @@ class FactureController extends AbstractController
 			$facture->setType('FAC');
 			$facture->setStatutPaiement('Non payé');
 			$facture->setModePaiement('Non défini');
-			$facture->setPaiementAt(new DateTimeImmutable());
 
 			// Créer des lignes de facture pour chaque type de carte SIM
 			foreach ($simTypes as $simTypeData) {

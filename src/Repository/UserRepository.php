@@ -79,6 +79,30 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->orderBy('u.nomSociete', 'ASC')
             ->addOrderBy('u.nomResponsable', 'ASC');
     }
+
+    public function countPendingResellers(): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.type = :type')
+            ->andWhere('u.codeClient IS NULL')
+            ->setParameter('type', 'Revendeur')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /** @return list<array{quota: string|null, count: string}> */
+    public function countResellersByQuota(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->select('q.nom AS quota, COUNT(u.id) AS count')
+            ->leftJoin('u.quotas', 'q')
+            ->andWhere('u.type = :type')
+            ->setParameter('type', 'Revendeur')
+            ->groupBy('q.id, q.nom')
+            ->getQuery()
+            ->getArrayResult();
+    }
     //    /**
     //     * @return User[] Returns an array of User objects
     //     */

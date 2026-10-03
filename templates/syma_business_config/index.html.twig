@@ -20,6 +20,16 @@
             <p>Ajoutez les informations de la société et son logo.</p>
         </section>
     {% else %}
+        <section class="sb-panel mb-4" aria-labelledby="code-format-config-title">
+            <div class="sb-section-header">
+                <div>
+                    <span class="sb-page-eyebrow">Règles de scan</span>
+                    <h2 class="sb-section-title" id="code-format-config-title">Formats de chapelets</h2>
+                    <p class="sb-section-description">Gérez les préfixes et les longueurs autorisés pour l’alimentation du stock et les imports.</p>
+                </div>
+                <a class="btn btn-secondary" href="{{ path('app_chapelet_code_format_index') }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Gérer les formats</a>
+            </div>
+        </section>
         <div class="table-responsive sb-table-shell">
             <table class="table align-middle mb-0">
                 <thead>

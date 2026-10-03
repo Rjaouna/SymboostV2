@@ -11,6 +11,8 @@ use App\Repository\UserRepository;
 use App\Repository\CarteSimRepository;
 use App\Repository\ChapeletRepository;
 use App\Repository\CommandeRepository;
+use App\Service\ChapeletCodeFormatValidator;
+use App\Service\ChapeletScanDetailsPresenter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -63,10 +65,14 @@ class VentesComptoirApiController extends AbstractController
 		CarteSimRepository $carteSimRepo,
 		ChapeletRepository $chapeletRepo,
 		EntityManagerInterface $entityManager,
-		UserRepository $userRepo // Ajouter le repository User
+		UserRepository $userRepo, // Ajouter le repository User
+		ChapeletCodeFormatValidator $codeFormatValidator,
+		ChapeletScanDetailsPresenter $scanDetailsPresenter,
 	): JsonResponse {
 		$data = json_decode($request->getContent(), true);
-		$chapeletCode = $data['chapeletCode'] ?? null;
+		$chapeletCode = isset($data['chapeletCode']) && is_scalar($data['chapeletCode'])
+			? $codeFormatValidator->normalize((string) $data['chapeletCode'])
+			: null;
 
 		if (!$chapeletCode) {
 			return $this->json(['error' => 'Le code chapelet est requis.'], 400);
@@ -132,12 +138,16 @@ class VentesComptoirApiController extends AbstractController
 
 		// Marquer le chapelet comme réservé
 		$chapelet->setReserved(true);
+		$chapelet->setSoldBy($this->getUser()?->getNomResponsable());
 		$entityManager->persist($chapelet);
 
 		// Enregistrer les modifications dans la base de données
 		$entityManager->flush();
 
-		return $this->json(['success' => 'Commande créée et chapelet réservé avec succès.']);
+		return $this->json([
+			'success' => 'Commande créée et chapelet réservé avec succès.',
+			'lastScan' => $scanDetailsPresenter->present($chapelet, $cartesSim),
+		]);
 	}
 
 	private function createLigneCommande(EntityManagerInterface $entityManager, CarteSim $carteSim, Commande $commande, User $client): void
@@ -156,6 +166,7 @@ class VentesComptoirApiController extends AbstractController
 		$carteSim->setPurchasedBy($client); // Associer la carte SIM au client
 		$carteSim->setUser($client); // Associer le client à la carte SIM
 		$carteSim->setCanalVente('Vente Comptoir');
+		$carteSim->setSoldBy($this->getUser()?->getNomResponsable());
 		$entityManager->persist($ligneCommande);
 		$entityManager->persist($carteSim);
 	}

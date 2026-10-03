@@ -9,6 +9,8 @@ use App\Entity\Quota;
 use App\Entity\Usage;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -19,6 +21,18 @@ class UserType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $officialCompanyDataAttributes = static function (array $attributes = []) use ($options): array {
+            return array_merge(
+                ['class' => 'form-control-lg'],
+                $attributes,
+                $options['protect_official_company_data'] ? [
+                    'readonly' => true,
+                    'aria-readonly' => 'true',
+                    'data-sensitive-section-target' => 'input',
+                ] : [],
+            );
+        };
+
         $builder
             ->add('codeClient', TextType::class, [
                 'label' => 'Code Client',
@@ -26,6 +40,8 @@ class UserType extends AbstractType
                 'class' => 'form-control-lg',
                 'placeholder' => 'Ex : C41027544',
                 'readonly' => true,
+                'autocomplete' => 'off',
+                'spellcheck' => 'false',
 
             ],
             'required' => false,
@@ -56,27 +72,68 @@ class UserType extends AbstractType
                     'class' => 'form-control-lg',
                 ],
             ])
+            ->add('telephoneFixe', TextType::class, [
+                'label' => 'Téléphone fixe',
+                'attr' => [
+                    'class' => 'form-control-lg',
+                ],
+                'required' => false,
+            ])
             ->add('nomSociete', TextType::class, [
                 'label' => 'Raison sociale',
-                'attr' => [
-                    'class' => 'form-control-lg', // Remplacez par la classe CSS souhaitée
-                ],
+                'attr' => $officialCompanyDataAttributes(),
             'required' => false,
             ])
 
             ->add('numeroSiret', TextType::class, [
                 'label' => 'Numero siret',
-                'attr' => [
-                    'class' => 'form-control-lg',
-                ],
+                'attr' => $officialCompanyDataAttributes(),
             'required' => false,
+            ])
+            ->add('siren', TextType::class, [
+                'label' => 'Numéro SIREN',
+                'attr' => $officialCompanyDataAttributes([
+                    'maxlength' => 9,
+                ]),
+                'required' => false,
+            ])
+            ->add('formeJuridique', TextType::class, [
+                'label' => 'Forme juridique',
+                'attr' => $officialCompanyDataAttributes([
+                    'maxlength' => 120,
+                ]),
+                'required' => false,
+            ])
+            ->add('codeApeNaf', TextType::class, [
+                'label' => 'Code APE / NAF',
+                'attr' => $officialCompanyDataAttributes([
+                    'maxlength' => 10,
+                ]),
+                'required' => false,
+            ])
+            ->add('numeroTvaIntracommunautaire', TextType::class, [
+                'label' => 'TVA intracommunautaire',
+                'attr' => $officialCompanyDataAttributes([
+                    'maxlength' => 30,
+                ]),
+                'required' => false,
             ])
             ->add('adresse', TextType::class, [
                 'label' => 'Adresse postale',
-                'attr' => [
-                    'class' => 'form-control-lg',
-                ],
+                'attr' => $officialCompanyDataAttributes(),
             'required' => false,
+            ])
+            ->add('codePostal', TextType::class, [
+                'label' => 'Code postal',
+                'attr' => $officialCompanyDataAttributes([
+                    'maxlength' => 10,
+                ]),
+                'required' => false,
+            ])
+            ->add('ville', TextType::class, [
+                'label' => 'Ville',
+                'attr' => $officialCompanyDataAttributes(),
+                'required' => false,
             ])
             ->add('codeZone', EntityType::class, [
                 'class' => Zone::class,
@@ -88,11 +145,7 @@ class UserType extends AbstractType
                 ],
             ])
             ->add('pays', TextType::class, [
-                'attr' => [
-                    'class' => 'form-control-lg',
-                    'readonly' => true,
-                    'value' => 'France',
-                ],
+                'attr' => $officialCompanyDataAttributes(),
             ])
 
             
@@ -126,6 +179,13 @@ class UserType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => User::class,
+            'protect_official_company_data' => false,
         ]);
+        $resolver->setAllowedTypes('protect_official_company_data', 'bool');
+    }
+
+    public function buildView(FormView $view, FormInterface $form, array $options): void
+    {
+        $view->vars['protect_official_company_data'] = $options['protect_official_company_data'];
     }
 }

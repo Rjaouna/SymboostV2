@@ -1,83 +1,56 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Limitation index{% endblock %}
+{% block title %}Limitations tarifaires | SYM Boost{% endblock %}
 
 {% block body %}
     {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Liste des limitations',
+        icon_class: 'bi bi-funnel',
+        section_title: 'Limitations tarifaires',
+        section_description: 'Définissez les paliers de prix appliqués à chaque type de carte SIM.',
         button_text: 'Ajouter une limitation',
         button_link: path('app_limitation_new'),
-        button_style: 'success'
+        button_style: 'primary',
+        button_icon_class: 'bi bi-plus-lg'
     } %}
 
-    <div class="container-fluid mt-4">
-        <!-- Nav Tabs -->
-        <ul class="nav nav-tabs" id="cardTab" role="tablist">
+    {% if groupedLimitations is not empty %}
+        <ul class="nav nav-tabs sb-tabs" id="cardTab" role="tablist">
             {% for typeCarte, limitations in groupedLimitations %}
+                {% set tab_id = typeCarte|lower|replace({' ': '-'}) %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link {% if loop.first %}active{% endif %}" id="{{ typeCarte|lower|replace({' ': '-'}) }}-tab" data-bs-toggle="tab" data-bs-target="#{{ typeCarte|lower|replace({' ': '-'}) }}" type="button" role="tab" aria-controls="{{ typeCarte|lower|replace({' ': '-'}) }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">
-                        {{ typeCarte }}
-                    </button>
+                    <button class="nav-link {{ loop.first ? 'active' : '' }}" id="{{ tab_id }}-tab" data-bs-toggle="tab" data-bs-target="#{{ tab_id }}" type="button" role="tab" aria-controls="{{ tab_id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">{{ typeCarte }}</button>
                 </li>
             {% endfor %}
         </ul>
 
-        <!-- Tab Panes -->
-        <div class="tab-content" id="cardTabContent">
+        <div class="tab-content pt-3" id="cardTabContent">
             {% for typeCarte, limitations in groupedLimitations %}
-                <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="{{ typeCarte|lower|replace({' ': '-'}) }}" role="tabpanel" aria-labelledby="{{ typeCarte|lower|replace({' ': '-'}) }}-tab">
-                    <table class="table table-striped table-hover mt-3">
-                        <thead>
-                            <tr>
-                                <th>Type carte Sim</th>
-                                <th>Limite de cartes Sim</th>
-                                <th>Prix (€)</th>
-                                <th>Déscription</th>
-                                <th colspan="2" class="text-center">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for limitation in limitations %}
-                                <tr>
-                                    <td><strong>{{ limitation.typeCarte }}</strong></td>
-                                    <td>
-                                        <span class="badge bg-secondary">
-                                         {{ limitation.limite }} 
-                                         
-                                        </span>
-                                    </td>
-                                     <td>
-                                        <span class="text-success fw-bold">
-                                            {{ limitation.prix|number_format(2, ',', ' ') }} €
-                                        </span>
-                                    </td>
-                                    <td>
-
-<span class="badge bg-secondary">
-                                            Les  {{ limitation.limite }} premières cartes sim après avoir atteint la précédente limitation, seront vendues au prix de  {{ limitation.prix|number_format(2, ',', ' ') }} € chacune
-                                        </span>
-                                    </td>
-
-
-                                   
-                                    <td class="text-end">
-                                        <a class="btn btn-primary" href="{{ path('app_limitation_edit', {'id': limitation.id}) }}">
-                                            Modifier
-                                        </a>
-                                    </td>
-                                    <td class="text-end">
-                                        {% if is_granted('ROLE_SUPER_ADMIN') %}
-                                            {{ include('limitation/_delete_form.html.twig') }}
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                {% set tab_id = typeCarte|lower|replace({' ': '-'}) %}
+                <div class="tab-pane fade {{ loop.first ? 'show active' : '' }}" id="{{ tab_id }}" role="tabpanel" aria-labelledby="{{ tab_id }}-tab" tabindex="0">
+                    {% if limitations is not empty %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead><tr><th scope="col">Type de carte</th><th scope="col" class="text-end">Palier</th><th scope="col" class="text-end">Prix unitaire</th><th scope="col">Règle appliquée</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                                <tbody>
+                                    {% for limitation in limitations %}
+                                        <tr>
+                                            <td class="fw-semibold">{{ limitation.typeCarte }}</td>
+                                            <td class="text-end">{{ limitation.limite }} cartes</td>
+                                            <td class="text-end fw-semibold">{{ limitation.prix|number_format(2, ',', ' ') }} €</td>
+                                            <td class="text-muted">Les {{ limitation.limite }} cartes suivant le palier précédent sont facturées à ce prix.</td>
+                                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour la limitation {{ limitation.id }}"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_limitation_show', {id: limitation.id}) }}" aria-label="Voir la limitation" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_limitation_edit', {id: limitation.id}) }}" aria-label="Modifier la limitation" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('limitation/_delete_form.html.twig') }}{% endif %}</div></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-funnel', title: 'Aucune limitation pour ce type', description: 'Ajoutez un palier pour compléter la grille tarifaire.'}) }}
+                    {% endif %}
                 </div>
             {% endfor %}
         </div>
-    </div>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-funnel', title: 'Aucune limitation tarifaire', description: 'Ajoutez un premier palier pour structurer la tarification.', action_label: 'Ajouter une limitation', action_url: path('app_limitation_new'), action_icon: 'bi bi-plus-lg'}) }}
+    {% endif %}
 {% endblock %}

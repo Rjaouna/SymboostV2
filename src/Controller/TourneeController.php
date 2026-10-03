@@ -110,9 +110,10 @@ class TourneeController extends AbstractController
 			return $this->redirectToRoute('tournee_show', ['id' => $tournee->getId()]);
 		}
 
-		// Logique pour marquer la livraison
-		$client->setDelivered(true); // Assurez-vous que l'entité User a cette propriété et méthode
-		$client->setTournee(Null);
+		// A completed delivery is also the client's latest commercial visit.
+		$client->setDelivered(true);
+		$client->setLastVisite(new \DateTimeImmutable());
+		$client->setTournee(null);
 		$entityManager->persist($client);
 
 		// Vérifiez si tous les clients sont livrés
@@ -142,11 +143,12 @@ class TourneeController extends AbstractController
 
 		$userLatitude = $this->getUser()->getLatitude();
 		$userLongitude = $this->getUser()->getLongitude();
+		$canCalculateDistance = $userLatitude !== null && $userLongitude !== null;
 
 		$clients = $tournee->getClients()->toArray();
 
 		foreach ($clients as $client) {
-			if ($client->getLatitude() && $client->getLongitude()) {
+			if ($canCalculateDistance && $client->getLatitude() !== null && $client->getLongitude() !== null) {
 				$distance = $distanceCalculator->calculateDistance(
 					$userLatitude,
 					$userLongitude,
@@ -167,6 +169,7 @@ class TourneeController extends AbstractController
 		return $this->render('tournee/show.html.twig', [
 			'tournee' => $tournee,
 			'clients' => $clients,
+			'hasCurrentPosition' => $canCalculateDistance,
 		]);
 	}
 

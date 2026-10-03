@@ -6,6 +6,8 @@ use App\Entity\User;
 use App\Service\ProfileCompletionService;
 use App\Service\ResellerDashboardMetrics;
 use App\Repository\BannerRepository;
+use App\Repository\CarteSimRepository;
+use App\Repository\CommandeRepository;
 use App\Repository\FactureRepository;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +33,8 @@ class SymaBusinessController extends AbstractController
         BannerRepository $bannerRepository,
         FactureRepository $factureRepository,
         UserRepository $clientRepository,
+        CommandeRepository $commandeRepository,
+        CarteSimRepository $carteSimRepository,
         ResellerDashboardMetrics $dashboardMetrics
     ): Response
     {
@@ -58,6 +62,34 @@ class SymaBusinessController extends AbstractController
         }
 
 
+        $dashboardSummary = [
+            'orders' => 0,
+            'pending_orders' => 0,
+            'assigned_quotas' => 0,
+            'quota_types' => 0,
+            'available_stock' => 0,
+            'stock_types' => 0,
+            'today_sales' => 0,
+            'pending_accounts' => 0,
+        ];
+
+        if ($this->isGranted('ROLE_ADMIN')) {
+            $orderCounts = array_column($commandeRepository->countByStatus(), 'count', 'status');
+            $quotaCounts = $clientRepository->countResellersByQuota();
+            $stockCounts = $carteSimRepository->countByType();
+
+            $dashboardSummary = [
+                'orders' => array_sum(array_map('intval', $orderCounts)),
+                'pending_orders' => (int) ($orderCounts['en_attente'] ?? 0),
+                'assigned_quotas' => array_sum(array_map(static fn (array $row): int => (int) $row['count'], $quotaCounts)),
+                'quota_types' => count(array_filter($quotaCounts, static fn (array $row): bool => $row['quota'] !== null)),
+                'available_stock' => array_sum(array_map(static fn (array $row): int => (int) $row['count'], $stockCounts)),
+                'stock_types' => count($stockCounts),
+                'today_sales' => $commandeRepository->countCreatedSince(new \DateTimeImmutable('today')),
+                'pending_accounts' => $clientRepository->countPendingResellers(),
+            ];
+        }
+
         return $this->render('syma_business/index.html.twig', [
             'controller_name' => 'SymaBusinessController',
             'user' => $user,
@@ -65,6 +97,7 @@ class SymaBusinessController extends AbstractController
             'factures' => $factures,
             'clients' => $clientsWithCoordinates,
             'reseller_dashboard' => $dashboardMetrics->forUser($user),
+            'dashboard_summary' => $dashboardSummary,
 
 
         ]);

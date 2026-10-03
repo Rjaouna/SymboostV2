@@ -1,180 +1,201 @@
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script src='https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js'></script>
-        <style>
-            .card {
-                margin-bottom: 1rem;
-            }
-            .badge {
-                font-size: 1rem;
-            }
-        </style>
-        <!-- Icône de la page -->
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        
-        <!-- Lien vers la bibliothèque Bootstrap Icons -->
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css">
+{% extends 'base.html.twig' %}
 
-        {% block stylesheets %}
-        <!-- Lien vers la feuille de style Bootstrap -->
-        <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
-        <!-- Table jQuery -->
-        <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-        {% endblock %}
-        
-        {% block javascripts %}
-        <!-- Scripts nécessaires pour le fonctionnement de Bootstrap -->
-        <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}" data-manual=""></script>
-        <!-- Script personnalisé -->
-        <script src="{{ asset('assets/js/custom.js') }}" data-manual=""></script>
-        <!-- Prism.js (peut-être pour la coloration syntaxique) -->
-        <script src="{{ asset('assets/js/prism.js') }}" data-manual=""></script>
-        <!-- API User information pour le left widget -->
-        <script type="module" src="{{ asset('assets/js/api/commandeInformations.js') }}"></script>
-        <!-- Initialisation de dataTable -->
-        <script type="module" src="{{ asset('assets/js/dataTableInit.js') }}" defer></script>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-        <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-        {% endblock %}
-    </head>
-    
-    <body>
-        <div class="container-fluid my-3 rounded bg-white">
-            <div class="container-fluid">
-                <!-- Titre principal avec icône -->
-                <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-                    <h3 class="text-dark fw-bold text-uppercase mb-0">
-                        <i class="bi bi-upc-scan me-2"></i> Scannez un chapelet !
-                    </h3>
-                </div>
-		<!-- Section des boutons -->
-<div class="d-flex  align-items-center action-buttons mb-3 p-2 bg-light rounded border">
- <a href="{{ path('users_with_orders') }}" class="btn btn-secondary me-2">
-       <i class="bi bi-arrow-left-short"></i> Retour à la liste des commandes
-    </a>
-</div>
-<p class="py-3 fw-bold rounded shadow-lg px-4" id="responseMessage" style="background-color: #f8f9fa; color: #333; font-size: 1rem; border-left: 5px solid #ed1c24;">
-    <!-- Message contenu ici -->
-</p>
-                <form id="biperForm">
-                    <div class="form-floating mb-3 position-relative">
-                        <input 
-                            class="form-control" 
-                            type="text" 
-                            id="chapeletCode" 
-                            name="chapeletCode" 
-                            required 
-                            maxlength="14" 
-                            placeholder="SBL00000000000"
-                            ">
-                        <label for="chapeletCode">Code Chapelet</label>
-                    </div>
-                    <input type="hidden" readonly id="clientId" value="{{ clientId }}">
-                </form>
+{% block title %}Pointage d’une commande{% endblock %}
 
-               
-                <span class="fw-bold">Client : </span><span class="badge bg-primary" id="clientEnCours">Client non défini</span>
+{% block body %}
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Pointage</span>
+            <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Scanner un chapelet</h1>
+            <p class="sb-page-description">Le scan valide automatiquement les cartes sur les commandes ouvertes du client.</p>
+        </div>
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('users_with_orders') }}">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour
+            </a>
+        </div>
+    </header>
 
-                <h6 class="my-3 border-bottom border-secondary fw-bold text-uppercase">Liste des Commandes</h6>
-                
-                <!-- Section pour afficher les commandes sous forme de cartes -->
-                <div id="commandes-list" class="row row-cols-1 row-cols-md-2 row-cols-lg-3">
-                    <!-- Les cartes des commandes seront ajoutées ici dynamiquement -->
-                </div>
-
-                
-
-                <script>
-                    document.getElementById('chapeletCode').focus(); // Met le focus sur le champ chapeletCode
-                    document.getElementById('chapeletCode').addEventListener('input', function() {
-                        const chapeletCode = this.value;
-                        const clientId = document.getElementById('clientId').value;
-
-                        // Loggez le numéro de série et le client ID
-                        console.log("Numéro de série:", chapeletCode);
-                        console.log("Client ID:", clientId);
-
-                        // Vérifiez si le nombre de caractères est 14
-                        if (chapeletCode.length === 14) {
-                            // Envoyer la requête dès que le nombre de caractères atteint 14
-                            axios.post(`/api/biper/${clientId}`, { chapeletCode })
-                                .then(response => {
-                                    document.getElementById('responseMessage').innerText = response.data.success || response.data.error;
-                                })
-                                .catch(error => {
-                                    console.error("Erreur lors de l'envoi:", error.response.data); // Loggez l'erreur pour obtenir plus de détails
-                                    const errorMsg = error.response ? error.response.data.error : 'Une erreur est survenue.';
-                                    document.getElementById('responseMessage').innerText = errorMsg;
-                                });
-                        }
-                    });
-
-                    const clientId = document.getElementById('clientId').value; // Récupération de l'ID du client
-                    const url = `/api/commandes/${clientId}`;
-
-                    // Fonction pour récupérer et afficher les commandes
-                    function fetchAndRenderCommandes() {
-                        axios.get(url)
-                            .then(response => {
-                                const commandes = response.data;
-                                renderCommandes(commandes);
-                            })
-                            .catch(error => {
-                                console.error('Erreur lors de la récupération des commandes:', error);
-                            });
-                    }
-
-                    // Fonction pour afficher les commandes sous forme de cartes
-                    function renderCommandes(commandes) {
-                        const commandesList = document.getElementById('commandes-list');
-                        commandesList.innerHTML = ''; // Efface le contenu précédent
-
-                        if (commandes.length === 0) {
-                            commandesList.innerHTML = '<div class=" container-fluid col-12 text-center">Aucune commande trouvée pour ce client.</div>';
-                        } else {
-                            commandes.forEach(commande => {
-                                // Affiche le client en cours
-                                document.getElementById('clientEnCours').innerHTML = `${commande.user}`;
-
-                                // Créer une carte pour chaque commande
-                                const card = document.createElement('div');
-                                card.classList.add('col', 'mb-3');
-
-                                const statusClass = commande.status === 'en_cours' ? 'bg-warning text-dark' : 'bg-success';
-                                const statusText = commande.status === 'en_cours' ? 'En Cours' : 'En Attente';
-
-                                card.innerHTML = `
-                                    <div class="card">
-                                        <div class="card-body">
-                                            <h6 class="card-title mb-2">
-                                                <span class="badge ${statusClass}">
-                                                    ${statusText}
-                                                </span>
-                                            </h6>
-                                            <p class="card-text">
-                                                <strong>Commande ID:</strong> ${commande.numero} <br>
-                                                <strong>Type:</strong> ${commande.typeCarte} <br>
-                                                <strong>Qtée:</strong> ${commande.qte - commande.qtevalidee}
-                                            </p>
-                                        </div>
-                                    </div>
-                                `;
-
-                                commandesList.appendChild(card);
-                            });
-                        }
-                    }
-
-                    // Appel initial pour charger les commandes
-                    fetchAndRenderCommandes();
-
-                    // Mettre à jour les commandes toutes les secondes
-                    setInterval(fetchAndRenderCommandes, 1000);
-                </script>
+    <section class="sb-scan-workspace" data-scan-station aria-labelledby="scan-chapelet-title">
+        <div class="sb-scan-workspace-heading">
+            <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+            <div>
+                <h2 class="sb-section-title" id="scan-chapelet-title">Poste de scan</h2>
+                <p class="sb-section-description">Client : <strong id="clientEnCours">chargement en cours</strong></p>
             </div>
         </div>
-    </body>
-</html>
+
+        <div class="sb-scan-feedback" id="responseMessage" role="status" aria-live="polite">
+            Prêt à scanner un chapelet.
+        </div>
+
+        <form id="biperForm">
+            <div class="form-floating sb-field-floating mb-3 position-relative">
+                <input class="form-control"
+                       type="text"
+                       id="chapeletCode"
+                       name="chapeletCode"
+                       required
+                       placeholder="Code chapelet"
+                       autocomplete="off"
+                       data-autofocus-desktop>
+                <label for="chapeletCode">Code chapelet</label>
+            </div>
+            <input type="hidden" readonly id="clientId" value="{{ clientId }}">
+        </form>
+    </section>
+
+    {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details'} %}
+
+    <section class="mt-4" aria-labelledby="open-orders-title">
+        <div class="sb-section-header">
+            <div>
+                <h2 class="sb-section-title" id="open-orders-title">Commandes ouvertes</h2>
+                <p class="sb-section-description">La liste se met à jour automatiquement après chaque scan.</p>
+            </div>
+        </div>
+        <div id="commandes-list" class="sb-live-order-grid" aria-live="polite"></div>
+    </section>
+
+    <script>
+        (() => {
+            const initializeScanStation = () => {
+                const station = document.querySelector('[data-scan-station]');
+                if (!station || station.dataset.initialized === 'true') return;
+
+                station.dataset.initialized = 'true';
+            const input = document.getElementById('chapeletCode');
+            const clientId = document.getElementById('clientId').value;
+            const feedback = document.getElementById('responseMessage');
+            const ordersList = document.getElementById('commandes-list');
+            const clientLabel = document.getElementById('clientEnCours');
+            const lastScanPanel = document.getElementById('last-scan-details');
+            const ordersUrl = `/api/commandes/${encodeURIComponent(clientId)}`;
+            const activeCodeFormats = {{ chapelet_code_formats()|json_encode|raw }};
+            const initialCommandes = {{ initial_commandes|json_encode|raw }};
+            let isRefreshingOrders = false;
+
+            const matchesActiveFormat = code => activeCodeFormats.some(format => {
+                const prefix = String(format.prefix || '').toUpperCase();
+                const digits = Number(format.digits);
+                return prefix && Number.isInteger(digits)
+                    && code.length === prefix.length + digits
+                    && code.startsWith(prefix)
+                    && /^\d+$/.test(code.slice(prefix.length));
+            });
+
+            const showFeedback = (message, state) => {
+                feedback.textContent = message;
+                feedback.className = `sb-scan-feedback ${state ? `is-${state}` : ''}`;
+            };
+
+            const renderLastScan = lastScan => {
+                if (!lastScan || !lastScanPanel) return;
+
+                const cards = Array.isArray(lastScan.cards) ? lastScan.cards : [];
+                lastScanPanel.hidden = false;
+                lastScanPanel.querySelector('[data-last-scan-type]').textContent = lastScan.type || 'Type non renseigné';
+                lastScanPanel.querySelector('[data-last-scan-code]').textContent = lastScan.code || '—';
+                lastScanPanel.querySelector('[data-last-scan-count]').textContent = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
+
+                const cardsContainer = lastScanPanel.querySelector('[data-last-scan-cards]');
+                cardsContainer.replaceChildren(...cards.map(card => {
+                    const item = document.createElement('span');
+                    item.className = 'sb-code-value';
+                    item.textContent = card;
+                    return item;
+                }));
+            };
+
+            const renderCommandes = commandes => {
+                ordersList.innerHTML = '';
+
+                if (!commandes.length) {
+                    ordersList.innerHTML = '<div class="sb-empty-inline"><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Aucune commande ouverte pour ce client.</span></div>';
+                    clientLabel.textContent = 'Client sans commande ouverte';
+                    return;
+                }
+
+                clientLabel.textContent = commandes[0].user;
+                commandes.forEach(commande => {
+                    const remaining = Math.max(0, Number(commande.qte) - Number(commande.qtevalidee));
+                    const item = document.createElement('article');
+                    item.className = 'sb-live-order sb-live-order--sim';
+                    item.innerHTML = `
+                        <div class="sb-live-order-heading">
+                            <div class="sb-live-order-identity">
+                                <span class="sb-live-order-sim-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
+                                <div>
+                                    <span class="sb-live-order-label">Commande</span>
+                                    <strong>${commande.numero}</strong>
+                                </div>
+                            </div>
+                            <span class="sb-status ${commande.status === 'en_cours' ? 'sb-status-info' : 'sb-status-warning'}">
+                                ${commande.status === 'en_cours' ? 'En cours' : 'En attente'}
+                            </span>
+                        </div>
+                        <div class="sb-live-order-details">
+                            <div>
+                                <span>Type de carte SIM</span>
+                                <strong>${commande.typeCarte}</strong>
+                            </div>
+                            <div class="sb-live-order-remaining">
+                                <span>Reste à valider</span>
+                                <strong><i class="bi bi-layers" aria-hidden="true"></i>${remaining}</strong>
+                            </div>
+                        </div>`;
+                    ordersList.appendChild(item);
+                });
+            };
+
+            const fetchCommandes = async () => {
+				if (isRefreshingOrders) return;
+				isRefreshingOrders = true;
+                try {
+                    const response = await axios.get(ordersUrl);
+                    renderCommandes(response.data);
+                } catch (error) {
+                    if (!ordersList.children.length) {
+                        ordersList.innerHTML = '<div class="sb-empty-inline is-error"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Impossible de mettre à jour les commandes.</span></div>';
+                    }
+                } finally {
+                    isRefreshingOrders = false;
+                }
+            };
+
+            input.addEventListener('input', async () => {
+                const chapeletCode = input.value.replace(/\s+/g, '').toUpperCase();
+                input.value = chapeletCode;
+                if (!matchesActiveFormat(chapeletCode)) return;
+                input.disabled = true;
+                showFeedback('Validation du chapelet en cours…', 'pending');
+
+                try {
+                    const response = await axios.post(`/api/biper/${encodeURIComponent(clientId)}`, {chapeletCode});
+                    showFeedback(response.data.success || response.data.error, response.data.success ? 'success' : 'error');
+                    renderLastScan(response.data.lastScan);
+                    await fetchCommandes();
+                } catch (error) {
+                    showFeedback(error.response?.data?.error || 'Une erreur est survenue pendant le scan.', 'error');
+                } finally {
+                    input.value = '';
+                    input.disabled = false;
+                    input.focus();
+                }
+            });
+
+			renderCommandes(initialCommandes);
+			const refreshInterval = window.setInterval(fetchCommandes, 15000);
+			document.addEventListener('turbo:before-cache', () => window.clearInterval(refreshInterval), { once: true });
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeScanStation, { once: true });
+            } else {
+                initializeScanStation();
+            }
+
+            document.addEventListener('turbo:load', initializeScanStation);
+        })();
+    </script>
+{% endblock %}

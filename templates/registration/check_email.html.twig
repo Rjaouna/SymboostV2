@@ -1,0 +1,29 @@
+{% extends 'registration/layout.html.twig' %}
+{% set current_step = 1 %}
+
+{% block registration_title %}Consultez votre messagerie{% endblock %}
+
+{% block registration_content %}
+    <div class="sb-registration-heading">
+        <span class="sb-registration-icon is-success" aria-hidden="true"><i class="bi bi-envelope-open"></i></span>
+        <span class="sb-page-eyebrow">E-mail envoyé</span>
+        <h2>Consultez votre messagerie</h2>
+        <p>
+            Si l’adresse peut être utilisée pour une inscription, un lien de continuation a été envoyé
+            {% if registration_email %}à <strong>{{ registration_email }}</strong>{% endif %}.
+        </p>
+    </div>
+
+    <ol class="sb-registration-instructions">
+        <li><span>1</span><p>Ouvrez l’e-mail envoyé par SYM Boost Services.</p></li>
+        <li><span>2</span><p>Cliquez sur « Continuer mon inscription ».</p></li>
+        <li><span>3</span><p>Renseignez ensuite le SIRET de votre établissement.</p></li>
+    </ol>
+
+    <div class="sb-registration-actions-stack">
+        <a class="btn btn-secondary w-100" href="{{ path('app_register') }}">
+            <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Utiliser une autre adresse
+        </a>
+        <a href="{{ path('app_login') }}">Retour à la connexion</a>
+    </div>
+{% endblock %}

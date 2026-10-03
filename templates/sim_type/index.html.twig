@@ -1,56 +1,77 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}SimType index{% endblock %}
+{% block title %}Types de cartes SIM | SYM Boost{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Gestion de types cartes SIM',
-        button_text: 'Ajouter un nouveau type',
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-sim',
+        section_title: 'Types de cartes SIM',
+        section_description: 'Gérez le catalogue, les codes techniques et les tarifs par carte ou par chapelet.',
+        button_text: 'Ajouter un type',
         button_link: path('app_sim_type_new'),
-        button_style :'success'
-
+        button_style: 'primary',
+        button_icon_class: 'bi bi-plus-lg'
     } %}
-{# Alerte d'avertissement #}
-        <div class="alert alert-warning alert-dismissible fade show" role="alert">
-            <strong>Attention :</strong> Il est important d'éviter de changer les types de cartes une fois la configuration effectuée et que des ventes ont été réalisées.
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-        </div>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Code</th>
-                <th>Prix</th>
-                <th>Date de création</th>
-                <th>Dernière MAJ</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for sim_type in sim_types %}
-            <tr>
-                <td>{{ sim_type.nom }}</td>
-                <td>{{ sim_type.code }}</td>
-                <td>{{ sim_type.prix|number_format(2, ',', ' ') }} €</td>
-                <td>{{ sim_type.createdAt ? sim_type.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ sim_type.updatedAt ? sim_type.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>
-                    <a class="btn btn-primary" href="{{ path('app_sim_type_edit', {'id': sim_type.id}) }}">Modifier</a>
-                </td>
-                <td>
-                {% if is_granted('ROLE_SUPER_ADMIN') %}
-                                    {{ include('sim_type/_delete_form.html.twig') }}
-                                {% endif %}
-                                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="7">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
 
+    <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i>
+        <div>
+            <strong>Catalogue en production</strong>
+            <p class="mb-0">Évitez de modifier un type déjà utilisé dans des ventes afin de préserver l’historique commercial.</p>
+        </div>
+    </div>
+
+    {% if sim_types is not empty %}
+        <div class="sb-table-shell">
+            <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Code</th>
+                        <th scope="col" class="text-end">Prix par carte</th>
+                        <th scope="col" class="text-end">Prix du chapelet</th>
+                        <th scope="col">Création</th>
+                        <th scope="col">Dernière mise à jour</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sim_type in sim_types %}
+                        <tr>
+                            <td class="fw-semibold">{{ sim_type.nom }}</td>
+                            <td><span class="sb-code-value">{{ sim_type.code }}</span></td>
+                            <td class="text-end">
+                                <strong class="sb-price-value">{{ sim_type.prix|number_format(2, ',', ' ') }} €</strong>
+                                <small class="sb-table-subtext">Prix unitaire</small>
+                            </td>
+                            <td class="text-end">
+                                <strong class="sb-price-value">{{ (sim_type.prix * 5)|number_format(2, ',', ' ') }} €</strong>
+                                <small class="sb-table-subtext">5 cartes</small>
+                            </td>
+                            <td>{{ sim_type.createdAt ? sim_type.createdAt|date('d/m/Y H:i') : '—' }}</td>
+                            <td>{{ sim_type.updatedAt ? sim_type.updatedAt|date('d/m/Y H:i') : '—' }}</td>
+                            <td class="text-end">
+                                <div class="sb-row-actions" aria-label="Actions pour {{ sim_type.nom }}">
+                                    <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_sim_type_show', {id: sim_type.id}) }}" aria-label="Voir {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                    <a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}" aria-label="Modifier {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    {% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('sim_type/_delete_form.html.twig') }}{% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {
+            icon: 'bi bi-sim',
+            title: 'Aucun type de carte SIM',
+            description: 'Créez le premier type pour alimenter le catalogue.',
+            action_label: 'Ajouter un type',
+            action_url: path('app_sim_type_new'),
+            action_icon: 'bi bi-plus-lg'
+        }) }}
+    {% endif %}
 {% endblock %}

@@ -1,114 +1,114 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Détail de la Commande {{ numeroCommande }}{% endblock %}
+{% block title %}Commande {{ numeroCommande }}{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
+    {% set status_labels = {'en_attente': 'En attente', 'validee': 'Validée', 'en_cours': 'En cours', 'livree': 'Livrée', 'annulee': 'Annulée'} %}
+    {% set status_classes = {'en_attente': 'sb-status-warning', 'validee': 'sb-status-success', 'en_cours': 'sb-status-info', 'livree': 'sb-status-success', 'annulee': 'sb-status-danger'} %}
 
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        page_title: 'Espace Administrateur {{app.user}}',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Commandes',
-        button_text: 'Faire une livraison',
-        button_link: path('select_advinced_client'),
-        button_icon_class: 'bi bi-truck',
-        button_style :'success'
-    } %}
-  
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-primary text-white">
-        <h5 class="fw-bold mb-0">Détails de la commande {{ numeroCommande }} </h5>
-    </div>
-    <div class="card-body bg-light p-4">
-        <div class="row mb-3">
-            <div class="col-6 text-muted">Code client</div>
-            <div class="col-6 text-end fw-bold">{{ app.user.codeClient }}</div>
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Commande {{ numeroCommande }}</span>
+            <h1 class="sb-page-title"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Détail de la commande</h1>
+            <p class="sb-page-description">Informations générales et cartes SIM rattachées à cette commande.</p>
         </div>
-        
-        <div class="row mb-3">
-            <div class="col-6 text-muted">Date d'envoi de la commande</div>
-            <div class="col-6 text-end">
-                {{ commande.createdAt ? commande.createdAt|date('Y-m-d') : 'N/A' }} 
-                <small class="text-muted">à</small> 
-                {{ commande.createdAt ? commande.createdAt|date('H:i:s') : 'N/A' }}
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('user_app_commande_index') }}">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour
+            </a>
+        </div>
+    </header>
+
+    <section class="sb-identity-panel" aria-label="Résumé de la commande">
+        <div class="sb-identity-main">
+            <span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-bag-check"></i></span>
+            <div>
+                <h2 class="sb-identity-title">Commande {{ numeroCommande }}</h2>
+                <p class="sb-identity-meta">Envoyée le {{ commande.createdAt ? commande.createdAt|date('d/m/Y à H:i') : 'date non renseignée' }}</p>
             </div>
         </div>
-        
-      
-        
-        <div class="row mb-3">
-            <div class="col-6 text-muted">Statut de la commande</div>
-            <div class="col-6 text-end fw-bold">
-                <span class="{{ commande.status ? 'text-success' : 'text-warning' }}">
-                   {% set status_labels = {
-    'en_attente': 'En attente',
-    'validee': 'Validée',
-    'en_cours': 'En cours'
-} %}
+        <span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">
+            {{ status_labels[commande.status]|default(commande.status|default('Non renseigné')) }}
+        </span>
+    </section>
 
-{{ status_labels[commande.status] ?? 'Statut inconnu' }}
-                </span>
+    <div class="sb-detail-grid mb-4">
+        <section class="sb-panel">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title">Informations de commande</h2>
+                    <p class="sb-section-description">Référence, type et quantités validées.</p>
+                </div>
+            </div>
+            <dl class="sb-description-list">
+                <dt>Code client</dt>
+                <dd>{{ app.user.codeClient|default('Non renseigné') }}</dd>
+                <dt>Type de SIM</dt>
+                <dd>{{ commande.simType }}</dd>
+                <dt>Lignes validées</dt>
+                <dd>{{ commande.lignesCommandes|length }}</dd>
+            </dl>
+        </section>
+
+        <section class="sb-panel">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title">Synthèse financière</h2>
+                    <p class="sb-section-description">Montant actuellement associé à la commande.</p>
+                </div>
+            </div>
+            <dl class="sb-description-list">
+                <dt>Quantité demandée</dt>
+                <dd>{{ commande.qte|default(0) }}</dd>
+                <dt>Quantité validée</dt>
+                <dd>{{ commande.qtevalidee|default(0) }}</dd>
+                <dt>Prix total</dt>
+                <dd>{{ commande.total|number_format(2, ',', ' ') }} €</dd>
+            </dl>
+        </section>
+    </div>
+
+    <section aria-labelledby="order-lines-title">
+        <div class="sb-section-header">
+            <div>
+                <h2 class="sb-section-title" id="order-lines-title">Cartes SIM de la commande</h2>
+                <p class="sb-section-description">Détail des lignes effectivement rattachées.</p>
             </div>
         </div>
-        
-        <div class="row mb-3">
-            <div class="col-6 text-muted">Type de SIM</div>
-            <div class="col-6 text-end">{{ commande.simType }}</div>
-        </div>
-        
-        <div class="row mb-3">
-            <div class="col-6 text-muted">Nombre de ligne validées</div>
-            <div class="col-6 text-end fw-bold">{{ commande.lignesCommandes|length }}</div>
-        </div>
-        
-        <div class="row">
-            <div class="col-6 text-muted">Prix total</div>
-            <div class="col-6 text-end fw-bold text-success">
-                {{ commande.total|number_format(2, ',', ' ') }} €
+
+        {% if lignesCommande is empty %}
+            {% include 'partials/empty_state.html.twig' with {
+                icon: 'bi bi-sim',
+                title: 'Aucune ligne de commande',
+                description: 'Les cartes validées apparaîtront ici dès leur attribution.'
+            } %}
+        {% else %}
+            <div class="sb-table-shell">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Commande</th>
+                                <th>Numéro de série</th>
+                                <th>Type de SIM</th>
+                                <th>Prix unitaire</th>
+                                <th>Ajoutée le</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for ligne in lignesCommande %}
+                            <tr>
+                                <td><strong class="sb-code-value">{{ commande.numero }}</strong></td>
+                                <td>{{ ligne.cartesSims.serialNumber }}</td>
+                                <td>{{ ligne.typeSim.nom }}</td>
+                                <td>{{ ligne.prixUnitaire|number_format(2, ',', ' ') }} €</td>
+                                <td>{{ ligne.createdAt ? ligne.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    </div>
-    
-    
-</div>
-
-
-
-
-    {% if lignesCommande is empty %}
-        <div class="alert alert-warning" role="alert">
-            Aucune ligne de commande trouvée pour ce numéro de commande.
-        </div>
-    {% else %}
-        <div class="table-responsive">
-            <table class="table table-striped table-hover">
-                <thead class="table-secondary">
-                    <tr>
-                        <th scope="col">Numéro de la commande</th>
-                        <th scope="col">Carte SIM</th>
-                        <th scope="col">Type SIM</th>
-                        <th scope="col">Prix Unitaire</th>
-                        <th scope="col">Date d'ajout</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for ligne in lignesCommande %}
-                        <tr>
-                            <td>{{ commande.numero }}</td>
-                            <td>{{ ligne.cartesSims.serialNumber }}</td>
-                            <td>{{ ligne.typeSim.nom }}</td>
-                            <td>{{ ligne.prixUnitaire|number_format(2, ',', ' ') }} €</td> <!-- Formater le prix -->
-                            <td>{{ ligne.createdAt ? ligne.createdAt|date('Y-m-d H:i:s') : 'N/A' }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% endif %}
-
-    <div class="mt-4">
-        <a class="btn btn-secondary shadow-sm" href="{{path('user_app_commande_index')}}" class="btn btn-secondary">Retour à la liste des commandes</a> <!-- Remplacez par la bonne route -->
-    </div>
-</div>
+        {% endif %}
+    </section>
 {% endblock %}

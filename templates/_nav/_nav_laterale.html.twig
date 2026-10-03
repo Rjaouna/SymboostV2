@@ -174,8 +174,10 @@
                 <p>Êtes-vous sûr de vouloir réinitialiser les usages mensuels de tous les utilisateurs ? Cette action est irréversible.</p>
                 <form action="{{ path('reset_user_properties') }}" method="POST">
                     <div class="mb-3">
-                        <label for="password" class="form-label">Entrez le mot de passe pour réinitialiser les usages :</label>
-                        <input type="password" class="form-control" id="passwordDom" name="password" placeholder="Mot de passe secret" required>
+                        <div class="form-floating sb-field-floating">
+                            <input type="password" class="form-control" id="passwordDom" name="password" placeholder="Mot de passe secret" required>
+                            <label for="passwordDom">Mot de passe de confirmation</label>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 my-1">Confirmer la réinitialisation pour tous les utilisateurs</button>
                     <button type="button" class="btn btn-secondary w-100 my-1" data-bs-dismiss="modal">Annuler</button>

@@ -1,94 +1,120 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Détails de l'utilisateur{% endblock %}
+{% block title %}Mon profil{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <!-- Titre principal avec icône -->
-    <div class="d-flex align-items-center justify-content-between bg-light py-3 mb-4 border-bottom">
-        <h1 class="text-dark  fw-bold text-uppercase mb-0" style="font-size: 1.8rem;">
-            <i class="bi bi-shield-lock me-2"></i> Espace Client
-        </h1>
-    </div>
-
-    <!-- Fil d'Ariane stylisé -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb  mb-4 bg-white rounded shadow-sm">
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    <i class="bi bi-house-door-fill me-1"></i> Accueil
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Mon compte</span>
+            <h1 class="sb-page-title"><i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil</h1>
+            <p class="sb-page-description">Vérifiez vos coordonnées, votre société et votre adresse de référence.</p>
+        </div>
+        {% if not user.mustChangePassword %}
+            <div class="sb-page-actions">
+                <a class="btn btn-primary" href="{{ path('app_profile_edit') }}">
+                    <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le profil
                 </a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{ path('app_syma_business') }}" class="text-decoration-none text-primary">
-                    Dashboard
-                </a>
-            </li>
-            <li class="breadcrumb-item active text-muted" aria-current="page">
-                Profil {{ user.nomResponsable }}
-            </li>
-        </ol>
-    </nav>
-    </div>
-
-<div class="row">
-    <div class="col-md-4">
-        <!-- Section pour les informations personnelles -->
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h6 class="mb-0">Informations Personnelles</h6>
             </div>
-            <div class="card-body">
-          {% if is_granted('ROLE_ADMIN') %}
-            <p>{% for role in user.roles %}
-    <span class="badge bg-primary">{{ role }}</span>
-{% endfor %}</p>
-{% endif %}
-                <p><strong>Email :</strong> {{ user.email }}</p>
-                <p><strong>Nom de résponsable :</strong> {{ user.nomResponsable }}</p>
-                <p><strong>Téléphone Mobile :</strong> {{ user.telephoneMobile }}</p>
+        {% endif %}
+    </header>
+
+    {% if user.mustChangePassword %}
+        <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">
+            <i class="bi bi-shield-exclamation fs-5" aria-hidden="true"></i>
+            <div>
+                <strong>Mot de passe temporaire</strong><br>
+                Choisissez un nouveau mot de passe pour accéder à votre espace client.
             </div>
         </div>
-    </div>
+    {% endif %}
 
-    <div class="col-md-4">
-        <!-- Section pour les informations de la société -->
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-secondary">
-                <h6 class="mb-0">Informations Société</h6>
-            </div>
-            <div class="card-body">
-                <p><strong>Code Client :</strong> {{ user.codeClient }}</p>
-                <p><strong>Nom Société :</strong> {{ user.nomSociete }}</p>
-                <p><strong>Numéro Siret :</strong> {{ user.numeroSiret }}</p>
+    <section class="sb-form-section mb-4" aria-labelledby="profile-password-title">
+        <div class="sb-section-header">
+            <div>
+                <h2 class="sb-section-title" id="profile-password-title"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Sécurité du compte</h2>
+                <p class="sb-section-description">{% if user.mustChangePassword %}Cette étape est obligatoire avant de poursuivre.{% else %}Modifiez votre mot de passe régulièrement si nécessaire.{% endif %}</p>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <!-- Section pour l'adresse -->
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-secondary">
-                <h6 class="mb-0">Adresse</h6>
+        {{ form_start(password_form, {attr: {class: 'needs-validation', novalidate: 'novalidate'}}) }}
+            <div class="row g-3">
+                <div class="col-12 col-lg-4">
+                    {{ form_row(password_form.currentPassword, {row_attr: {class: 'mb-0'}}) }}
+                </div>
+                <div class="col-12 col-lg-4">
+                    {{ form_row(password_form.plainPassword.first, {row_attr: {class: 'mb-0'}}) }}
+                </div>
+                <div class="col-12 col-lg-4">
+                    {{ form_row(password_form.plainPassword.second, {row_attr: {class: 'mb-0'}}) }}
+                </div>
             </div>
-            <div class="card-body">
-                <p><strong>Adresse :</strong> {{ user.adresse }}</p>
-                <p><strong>Pays :</strong> {{ user.pays }}</p>
-                <p><strong>Ville :</strong> {{ user.ville }}</p>
+            <div class="sb-form-actions">
+                <button type="submit" class="btn btn-primary" data-loading-label="Mise à jour...">
+                    <i class="bi bi-key me-2" aria-hidden="true"></i>Mettre à jour mon mot de passe
+                </button>
+            </div>
+        {{ form_end(password_form) }}
+    </section>
+
+    <section class="sb-identity-panel" aria-labelledby="profile-identity-title">
+        <div class="sb-identity-main">
+            <span class="sb-identity-avatar" aria-hidden="true">
+                {{ user.nomResponsable|default(user.email)|slice(0, 2)|upper }}
+            </span>
+            <div>
+                <h2 class="sb-identity-title" id="profile-identity-title">{{ user.nomResponsable|default('Responsable non renseigné') }}</h2>
+                <p class="sb-identity-meta">{{ user.nomSociete|default('Société non renseignée') }} · {{ user.codeClient|default('Code client non attribué') }}</p>
             </div>
         </div>
+        {% if is_granted('ROLE_ADMIN') %}
+            <span class="sb-status sb-status-neutral">Administrateur</span>
+        {% else %}
+            <span class="sb-status sb-status-success">Compte actif</span>
+        {% endif %}
+    </section>
+
+    <div class="sb-detail-grid sb-detail-grid-three">
+        <section class="sb-panel">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title">Contact</h2>
+                    <p class="sb-section-description">Coordonnées du responsable.</p>
+                </div>
+            </div>
+            <dl class="sb-description-list sb-description-list-stacked">
+                <dt>Adresse e-mail</dt><dd>{{ user.email|default('Non renseignée') }}</dd>
+                <dt>Nom du responsable</dt><dd>{{ user.nomResponsable|default('Non renseigné') }}</dd>
+                <dt>Téléphone mobile</dt><dd>{{ user.telephoneMobile|default('Non renseigné') }}</dd>
+            </dl>
+        </section>
+
+        <section class="sb-panel">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title">Société</h2>
+                    <p class="sb-section-description">Identifiants commerciaux.</p>
+                </div>
+            </div>
+            <dl class="sb-description-list sb-description-list-stacked">
+                <dt>Code client</dt><dd>{{ user.codeClient|default('Non attribué') }}</dd>
+                <dt>Raison sociale</dt><dd>{{ user.nomSociete|default('Non renseignée') }}</dd>
+                <dt>Numéro SIRET</dt><dd>{{ user.numeroSiret|default('Non renseigné') }}</dd>
+            </dl>
+        </section>
+
+        <section class="sb-panel">
+            <div class="sb-section-header">
+                <div>
+                    <h2 class="sb-section-title">Adresse</h2>
+                    <p class="sb-section-description">Adresse utilisée pour le compte.</p>
+                </div>
+            </div>
+            <dl class="sb-description-list sb-description-list-stacked">
+                <dt>Adresse</dt><dd>{{ user.adresse|default('Non renseignée') }}</dd>
+                <dt>Ville</dt><dd>{{ user.ville|default('Non renseignée') }}</dd>
+                <dt>Pays</dt><dd>{{ user.pays|default('Non renseigné') }}</dd>
+            </dl>
+        </section>
     </div>
-</div>
-
-
-
-<div class="d-flex justify-content-between my-4">
-    <a href="{{ path('app_syma_business') }}" class="btn btn-secondary">
-        Retour à la page d'accueil
-    </a>
-    <a href="{{ path('app_profile_edit') }}" class="btn btn-primary">
-        Modifier
-    </a>
-</div>
 
 {% endblock %}

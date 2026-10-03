@@ -2,64 +2,67 @@
 
 namespace App\Controller\Management;
 
-use App\Entity\PendingSimCards;
-use App\Entity\CarteSim;
-use App\Repository\PendingSimCardsRepository;
-use App\Repository\SimTypeRepository;
-use App\Repository\CarteSimRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\SimCardPublicationService;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_ADMIN')]
-class SimCardMigrationController extends AbstractController
+final class SimCardMigrationController extends AbstractController
 {
-	#[Route('/management/migrate-sim-cards', name: 'migrate_sim_cards', methods: ['GET'])]
-	public function migrate(
-		EntityManagerInterface $entityManager,
-		PendingSimCardsRepository $pendingCardRepository,
-		SimTypeRepository $simTypeRepository,
-		CarteSimRepository $carteSimRepository
-	): Response {
-		// Step 1: Retrieve all PendingSimCards with migrated = false
-		$pendingCards = $pendingCardRepository->findBy(['migrated' => false]);
-		$processedCount = 0;
+    #[Route('/management/migrate-sim-cards', name: 'migrate_sim_cards', methods: ['POST'])]
+    public function migrate(Request $request, SimCardPublicationService $publicationService): Response
+    {
+        if (!$this->isCsrfTokenValid('publish_sim_cards', $request->request->getString('_token'))) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'La demande de synchronisation a expiré. Réessayez.',
+                ], Response::HTTP_FORBIDDEN);
+            }
 
-		// Step 2: Iterate through each pending card and create a new CarteSim
-		foreach ($pendingCards as $pendingCard) {
-			// Check if a CarteSim with the same serial number already exists
-			$serialVerification = $carteSimRepository->findOneBy(['serialNumber' => $pendingCard->getSerialNumber()]);
-			if (!$serialVerification) {
-				// Retrieve the SIM type based on the code
-				$simType = $simTypeRepository->findOneBy(['code' => $pendingCard->getType()]);
+            $this->addFlash('error', 'La demande de synchronisation a expiré. Réessayez.');
 
-				// Create a new CarteSim entity
-				$carteSim = new CarteSim();
-				$carteSim->setSerialNumber($pendingCard->getSerialNumber());
-				$carteSim->setChapelet($pendingCard->getChapelet());
-				$carteSim->setType($pendingCard->getType());
-				$carteSim->setReserved(False);
+            return $this->redirectToRoute('app_pending_sim_cards_index');
+        }
 
-				
+        try {
+            $result = $publicationService->publish();
+        } catch (\Throwable $exception) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json([
+                    'success' => false,
+                    'message' => sprintf('La synchronisation a échoué : %s', $exception->getMessage()),
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
 
-				// Persist the new CarteSim entity
-				$entityManager->persist($carteSim);
-				$processedCount++;
+            $this->addFlash('error', sprintf('La synchronisation a échoué : %s', $exception->getMessage()));
 
-				// Mark the pending card as migrated
-				$pendingCard->setMigrated(true);
-			} else {
-				// If the serial number already exists, mark the pending card as migrated
-				$pendingCard->setMigrated(true);
-			}
-		}
+            return $this->redirectToRoute('app_pending_sim_cards_index');
+        }
 
-		// Step 3: Flush the changes to the database
-		$entityManager->flush();
-		$this->addFlash('success', sprintf('La synchronisation a été effectuée avec succès. %d carte(s) traitée(s).', $processedCount));
-		// Redirect to the previous page (or a specific route)
-		return $this->redirectToRoute('app_carte_sim_index'); // Replace 'your_route_name_here' with the actual route name
-	}
+        $message = !$result->hasProcessedCards()
+            ? 'Aucune carte n’est en attente de publication.'
+            : sprintf(
+                'Synchronisation terminée : %d carte(s) publiée(s), %d carte(s) déjà présente(s) rapprochée(s).',
+                $result->publishedCards,
+                $result->reconciledCards,
+            );
+
+        if ($request->isXmlHttpRequest()) {
+            return $this->json([
+                'success' => true,
+                'message' => $message,
+                'publishedCards' => $result->publishedCards,
+                'reconciledCards' => $result->reconciledCards,
+                'processedCards' => $result->publishedCards + $result->reconciledCards,
+            ]);
+        }
+
+        $this->addFlash($result->hasProcessedCards() ? 'success' : 'info', $message);
+
+        return $this->redirectToRoute('app_pending_sim_cards_index');
+    }
 }

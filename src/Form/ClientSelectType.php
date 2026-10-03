@@ -30,6 +30,17 @@ class ClientSelectType extends AbstractType
 				'placeholder' => 'Sélectionnez un client',
 				'label' => false,
 				'required' => true,
+				'choice_attr' => static function (User $client): array {
+					return [
+						'data-client-search-value' => implode(' ', array_filter([
+							$client->getNomSociete(),
+							$client->getNomResponsable(),
+							$client->getCodeClient(),
+							$client->getEmail(),
+							$client->getTelephoneMobile(),
+						])),
+					];
+				},
 				'query_builder' => static fn (UserRepository $userRepository) => $userRepository->createSelectableClientQueryBuilder(),
 			]);
 	}

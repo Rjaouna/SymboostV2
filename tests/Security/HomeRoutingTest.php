@@ -5,6 +5,8 @@ namespace App\Tests\Security;
 use App\Entity\User;
 use App\Entity\SimType;
 use App\Repository\BannerRepository;
+use App\Repository\CarteSimRepository;
+use App\Repository\CommandeRepository;
 use App\Repository\FactureRepository;
 use App\Repository\UserRepository;
 use App\Repository\SimTypeRepository;
@@ -30,6 +32,16 @@ final class HomeRoutingTest extends WebTestCase
     public function testAdminDashboardWiresTheChartsControllerOnce(): void
     {
         $client = $this->createAuthenticatedClient('ROLE_ADMIN', 'Administration', true);
+        $client->disableReboot();
+
+        $commandeRepository = $this->createMock(CommandeRepository::class);
+        $commandeRepository->method('countByStatus')->willReturn([]);
+        $commandeRepository->method('countCreatedSince')->willReturn(0);
+        static::getContainer()->set(CommandeRepository::class, $commandeRepository);
+
+        $carteSimRepository = $this->createMock(CarteSimRepository::class);
+        $carteSimRepository->method('countByType')->willReturn([]);
+        static::getContainer()->set(CarteSimRepository::class, $carteSimRepository);
 
         $client->request('GET', '/');
 
@@ -37,9 +49,10 @@ final class HomeRoutingTest extends WebTestCase
         self::assertSelectorCount(1, '[data-controller~="dashboard-charts"]');
         self::assertSelectorExists('[data-dashboard-charts-target="ordersCanvas"]');
         self::assertSelectorExists('[data-dashboard-charts-target="quotaCanvas"]');
-        self::assertSelectorExists('[data-dashboard-charts-target="salesCanvas"]');
+        self::assertSelectorExists('[data-dashboard-charts-target="stockCanvas"]');
         self::assertSelectorCount(3, '.sb-chart-heading');
-        self::assertSelectorTextContains('#quotas-chart-title', 'Stat quotas attribués');
+        self::assertSelectorTextContains('#quotas-chart-title', 'Quotas attribués');
+        self::assertSelectorTextContains('#stock-chart-title', 'Stock des cartes SIM par type');
     }
 
     public function testInvoiceGenerationIsDisabledAndDirectAccessIsBlockedWhenSimTypesAreMissing(): void
@@ -64,6 +77,38 @@ final class HomeRoutingTest extends WebTestCase
         $client->request('GET', '/generate-invoices-fac');
 
         self::assertResponseRedirects('/app/factures');
+    }
+
+    public function testStockChartApiIncludesConfiguredTypesWithoutAvailableCards(): void
+    {
+        $client = $this->createAuthenticatedClient('ROLE_ADMIN', 'Administration', true);
+        $client->disableReboot();
+
+        $sim5 = $this->createMock(SimType::class);
+        $sim5->method('getNom')->willReturn('Carte Sim 5');
+        $sim5->method('getCode')->willReturn('cartesim05');
+
+        $sim10 = $this->createMock(SimType::class);
+        $sim10->method('getNom')->willReturn('Carte Sim 10');
+        $sim10->method('getCode')->willReturn('cartesim10');
+
+        $simTypeRepository = $this->createMock(SimTypeRepository::class);
+        $simTypeRepository->method('findAll')->willReturn([$sim10, $sim5]);
+        static::getContainer()->set(SimTypeRepository::class, $simTypeRepository);
+
+        $carteSimRepository = $this->createMock(CarteSimRepository::class);
+        $carteSimRepository->method('countByType')->willReturn([
+            ['typeName' => 'Carte Sim 10', 'typeCode' => 'cartesim10', 'count' => '25'],
+        ]);
+        static::getContainer()->set(CarteSimRepository::class, $carteSimRepository);
+
+        $client->request('GET', '/api/cartes-sim/stock-par-type');
+
+        self::assertResponseIsSuccessful();
+        self::assertJsonStringEqualsJsonString(
+            '{"labels":["Carte Sim 5","Carte Sim 10"],"data":[0,25]}',
+            (string) $client->getResponse()->getContent(),
+        );
     }
 
     public function testOpeningNewOrderDisplaysDatabaseSimTypesWithoutSubmittingTheForm(): void
@@ -104,6 +149,21 @@ final class HomeRoutingTest extends WebTestCase
         self::assertSelectorTextSame('#totalQuantiteValidee', '0');
     }
 
+    public function testResellerMustChangeTemporaryPasswordBeforeAccessingTheDashboard(): void
+    {
+        $client = $this->createAuthenticatedClient('ROLE_USER', 'Revendeur', true, true);
+        $client->disableReboot();
+
+        $client->request('GET', '/');
+
+        self::assertResponseRedirects('/client/profile');
+
+        $client->request('GET', '/client/profile');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[role="alert"]', 'Mot de passe temporaire');
+    }
+
     /**
      * @dataProvider operationalRoleProvider
      */
@@ -126,7 +186,12 @@ final class HomeRoutingTest extends WebTestCase
         yield 'reseller' => ['ROLE_USER', 'Revendeur', 'Nouvelle commande'];
     }
 
-    private function createAuthenticatedClient(string $role, string $type, bool $configurationComplete = false): KernelBrowser
+    private function createAuthenticatedClient(
+        string $role,
+        string $type,
+        bool $configurationComplete = false,
+        bool $mustChangePassword = false,
+    ): KernelBrowser
     {
         $client = static::createClient();
         $container = static::getContainer();
@@ -149,7 +214,10 @@ final class HomeRoutingTest extends WebTestCase
 
         $userRepository = $this->createMock(UserRepository::class);
         $userRepository->method('findAllWithCoordinates')->willReturn([]);
+        $userRepository->method('countResellersByQuota')->willReturn([]);
+        $userRepository->method('countPendingResellers')->willReturn(0);
         $container->set(UserRepository::class, $userRepository);
+
 
         $bannerRepository = $this->createMock(BannerRepository::class);
         $container->set(BannerRepository::class, $bannerRepository);
@@ -160,7 +228,8 @@ final class HomeRoutingTest extends WebTestCase
             ->setNomSociete('Entreprise de démonstration')
             ->setCodeClient('C12345678')
             ->setType($type)
-            ->setRoles([$role]);
+            ->setRoles([$role])
+            ->setMustChangePassword($mustChangePassword);
 
         $userProvider = $this->createMock(UserProviderInterface::class);
         $userProvider->method('refreshUser')->willReturn($user);

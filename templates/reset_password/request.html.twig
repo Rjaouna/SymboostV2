@@ -1,38 +1,31 @@
-{% extends 'base.html.twig' %}
+{% extends 'auth/layout.html.twig' %}
 
-{% block title %}Réinitialiser votre mot de passe{% endblock %}
+{% block public_auth_title %}Mot de passe oublié{% endblock %}
 
-{% block body %}
-<div class="container-fluid d-flex justify-content-center align-items-center" style="min-height: 82vh;">
-    <div class="col-12 col-md-5 mt-4 mb-2 px-4 py-3 rounded shadow-sm bg-white">
-   
-        {% for flash_error in app.flashes('reset_password_error') %}
-            <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
-        {% endfor %}
+{% block public_auth_content %}
+    <div class="sb-login-form-wrap">
+        {{ form_start(requestForm, {'attr': {'class': 'sb-login-form'}}) }}
+            <span class="sb-public-auth-accent" aria-hidden="true"></span>
+            <span class="sb-page-eyebrow">Accès sécurisé</span>
+            <h1 id="forgot-password-title">Mot de passe oublié</h1>
+            <p class="sb-auth-intro">Saisissez votre adresse e-mail. Un lien de réinitialisation vous sera envoyé si le compte existe.</p>
 
-        <h1 class="h3 mb-3 fw-bold text-uppercase">Mot de passe oublié</h1>
+            {% for flash_error in app.flashes('reset_password_error') %}
+                <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>{{ flash_error }}</div>
+            {% endfor %}
 
-        <div class="mb-4">
-            Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.
-        </div>
+            <div class="sb-login-input sb-login-input-floating form-floating sb-field-floating">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                {{ form_widget(requestForm.email, {'attr': {'class': 'form-control', 'placeholder': ' ', 'autocomplete': 'email'}}) }}
+                {{ form_label(requestForm.email) }}
+            </div>
+            {{ form_errors(requestForm.email) }}
 
-        {{ form_start(requestForm, {'attr': {'class': 'w-100'}}) }}
-
-        <div class="mb-3 position-relative">
-            <i class="bi bi-envelope fs-4 position-absolute" style="top: 50%; left: 10px; transform: translateY(-50%);"></i>
-            {{ form_widget(requestForm.email, {
-                'attr': {'class': 'form-control-lg ps-5 w-100', 'placeholder': 'Adresse email'}
-            }) }}
-        </div>
-
-        <button class="btn btn-primary w-100 fs-5" type="submit">Envoyer le lien de réinitialisation</button>
-
+            <button class="sb-login-submit" type="submit" data-loading-label="Envoi en cours...">
+                <span>Envoyer le lien</span><i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
         {{ form_end(requestForm) }}
 
-        <div class="mt-3 d-flex justify-content-between">
-    <p class="mb-0">Vous n'avez pas encore de compte ? <a href="{{ path('app_login') }}">S'identifier</a></p>
-    <p class="mb-0"><a href="{{ path('app_register') }}">S'inscrire</a></p>
-</div>
+        <p class="sb-login-register-link"><a href="{{ path('app_login') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Retour à la connexion</a></p>
     </div>
-</div>
 {% endblock %}

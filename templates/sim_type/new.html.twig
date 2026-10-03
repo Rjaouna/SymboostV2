@@ -1,22 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New SimType{% endblock %}
+{% block title %}Nouveau type de carte SIM | SYM Boost{% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Ajouter un type de cartes SIM',
-        button_text: 'Retour à la liste des types cartes sim',
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-sim',
+        section_title: 'Ajouter un type de carte SIM',
+        section_description: 'Définissez son libellé, son code technique et son tarif.',
+        button_text: 'Retour aux types',
         button_link: path('app_sim_type_index'),
-        button_style :'success'
-
+        button_style: 'secondary',
+        button_icon_class: 'bi bi-arrow-left'
     } %}
-
-
-    {{ include('sim_type/_form.html.twig') }}
-
-</div>
-
+    <section class="sb-panel" aria-label="Nouveau type de carte SIM">
+        {{ include('sim_type/_form.html.twig') }}
+    </section>
 {% endblock %}

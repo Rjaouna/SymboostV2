@@ -60,7 +60,7 @@
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </a>
                                     {% if is_granted('ROLE_SUPER_ADMIN') %}
-                                        <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" class="d-inline delete-form" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                        <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" class="d-inline delete-form" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement cet utilisateur ?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
                                             <button class="btn btn-danger btn-sm sb-row-action"
                                                     type="submit"

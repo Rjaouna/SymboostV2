@@ -1,19 +1,12 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Banner{% endblock %}
+{% block title %}Ajouter une bannière{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: 'bi bi-list-check',
-        section_title: 'Créer une pub',
-        button_text: 'Retour à la liste des pubs',
-        button_link: path('app_banner_index'),
-        button_style :'success'
-
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-image',
+        section_title: 'Ajouter une bannière',
+        section_description: 'Créez un visuel d’information destiné aux espaces utilisateurs.'
     } %}
-<div class="container-fluid">
-
-    {{ include('banner/_form.html.twig') }}
-</div>
+    <section class="sb-panel">{{ include('banner/_form.html.twig') }}</section>
 {% endblock %}

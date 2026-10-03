@@ -1,47 +1,20 @@
 {% extends 'base.html.twig' %}
-   {% block title %}Sélectionnez un client{% endblock %}
+
+{% block title %}Livraison · Sélection du client{% endblock %}
 
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        page_title: 'Bien venue sur votre espace',
-        section_icon_class: '',
-        section_title: 'Faire une livraison (commercial/afficheur)',
-        button_text: 'Pointer une commande existante',
-        button_link: path('users_with_orders'),
-        button_style :'success'
-    } %}
-
-    <!-- Formulaire de Sélection de Client -->
-    <div class="card shadow-sm">
-        <div class="card-body">
-            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
-                <div class="row">
-                    <div class="col-md-12">
-                        <!-- Champ Client avec Floating Label -->
-                        <div class="form-floating mb-4">
-                            {{ form_widget(form.client, {
-                                'attr': {
-                                    'class': 'form-select',
-                                    'id': form.client.vars.id,
-                                    'placeholder': 'Sélectionnez un client'
-                                }
-                            }) }}
-                            <label for="{{ form.client.vars.id }}">Client</label>
-                            {{ form_errors(form.client) }}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Boutons -->
-                <div class="d-flex justify-content-end">
-                    
-                    <button type="submit" class="btn btn-primary">
-                        Choisir ce client
-                    </button>
-                </div>
-            {{ form_end(form) }}
+    <header class="sb-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Livraison terrain</span>
+            <h1 class="sb-page-title"><i class="bi bi-truck me-2" aria-hidden="true"></i>Sélectionner un client à livrer</h1>
+            <p class="sb-page-description">Ouvrez le poste de scan associé au client ou à l’afficheur concerné.</p>
         </div>
-    </div>
+        <div class="sb-page-actions">
+            <a class="btn btn-secondary" href="{{ path('users_with_orders') }}">
+                <i class="bi bi-list-check me-2" aria-hidden="true"></i>Commandes à traiter
+            </a>
+        </div>
+    </header>
 
+    {% include 'interfaces_admin/_select_client_form.html.twig' with {submit_label: 'Ouvrir la livraison'} %}
 {% endblock %}

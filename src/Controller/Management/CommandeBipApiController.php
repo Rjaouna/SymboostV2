@@ -8,6 +8,8 @@ use App\Entity\LignesCommande;
 use App\Repository\CarteSimRepository;
 use App\Repository\ChapeletRepository;
 use App\Repository\CommandeRepository;
+use App\Service\ChapeletCodeFormatValidator;
+use App\Service\ChapeletScanDetailsPresenter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,10 +22,11 @@ class CommandeBipApiController extends AbstractController
 {
 	#[IsGranted('ROLE_ADMIN')]
 	#[Route('/management/list/commande/{clientId}', name: 'biper_commande')]
-	public function showBiperCommande(string $clientId): Response
+	public function showBiperCommande(string $clientId, CommandeRepository $commandeRepo): Response
 	{
 		return $this->render('interfaces_admin/commandes_validation_api.html.twig', [
 			'clientId' => $clientId,
+			'initial_commandes' => $commandeRepo->findOpenScanSummariesByClientCode($clientId),
 		]);
 	}
 
@@ -31,31 +34,7 @@ class CommandeBipApiController extends AbstractController
 	#[Route('/api/commandes/{clientId}', name: 'api_commandes_client', methods: ['GET'])]
 	public function getCommandesClient(string $clientId, CommandeRepository $commandeRepo): JsonResponse
 	{
-		// Récupération des commandes avec le statut en_cours ou en_attente
-		$commandesClient = $commandeRepo->findBy([
-			'code_client' => $clientId,
-			'status' => ['en_cours', 'en_attente']
-		]);
-
-		// Transformation des données en format de réponse JSON
-		$commandesData = [];
-		foreach ($commandesClient as $commande) {
-			$commandesData[] = [
-				'id' => $commande->getId(),
-				'user' => $commande->getUser()->getNomResponsable(),
-				'code_client' => $commande->getCodeClient(),
-				'typeCarte' => $commande->getSimType(),
-				'nomClient' => $commande->getUser(),
-				'numero' => $commande->getNumero(),
-				'qte' => $commande->getQte(),
-				'qtevalidee' => $commande->getQtevalidee(),
-				'status' => $commande->getStatus(),
-				'date' => $commande->getCreatedAt()->format('Y-m-d H:i:s'),
-			];
-		}
-
-		// Retourner la réponse JSON
-		return new JsonResponse($commandesData);
+		return new JsonResponse($commandeRepo->findOpenScanSummariesByClientCode($clientId));
 	}
 
 	#[IsGranted('ROLE_COMMERCIAL')]
@@ -135,10 +114,14 @@ class CommandeBipApiController extends AbstractController
 		CarteSimRepository $carteSimRepo,
 		ChapeletRepository $chapeletRepo,
 		CommandeRepository $commandeRepo,
-		EntityManagerInterface $entityManager
+		EntityManagerInterface $entityManager,
+		ChapeletCodeFormatValidator $codeFormatValidator,
+		ChapeletScanDetailsPresenter $scanDetailsPresenter,
 	): JsonResponse {
 		$data = json_decode($request->getContent(), true);
-		$chapeletCode = $data['chapeletCode'] ?? null;
+		$chapeletCode = isset($data['chapeletCode']) && is_scalar($data['chapeletCode'])
+			? $codeFormatValidator->normalize((string) $data['chapeletCode'])
+			: null;
 
 		if (!$chapeletCode) {
 			return $this->json(['error' => 'Le code chapelet est requis.'], 400);
@@ -192,12 +175,16 @@ class CommandeBipApiController extends AbstractController
 
 		// Marquer le chapelet comme réservé
 		$chapelet->setReserved(true);
+		$chapelet->setSoldBy($this->getUser()?->getNomResponsable());
 		$entityManager->persist($chapelet);
 
 		// Enregistrer les modifications dans la base de données
 		$entityManager->flush();
 
-		return $this->json(['success' => 'Chapelet réservé, les cartes SIM associées ont été bien réservées.']);
+		return $this->json([
+			'success' => 'Chapelet réservé, les cartes SIM associées ont été bien réservées.',
+			'lastScan' => $scanDetailsPresenter->present($chapelet, $cartesSim),
+		]);
 	}
 
 	private function createLigneCommande(EntityManagerInterface $entityManager, CarteSim $carteSim, Commande $commande): void
@@ -215,6 +202,7 @@ class CommandeBipApiController extends AbstractController
 		$carteSim->setPurchasedBy($commande->getUser());
 		$carteSim->setUser($commande->getUser());
 		$carteSim->setCanalVente('Vente via Application');
+		$carteSim->setSoldBy($this->getUser()?->getNomResponsable());
 
 
 		$entityManager->persist($ligneCommande);

@@ -1,0 +1,21 @@
+{% set steps = [
+    {number: 1, label: 'E-mail'},
+    {number: 2, label: 'SIRET'},
+    {number: 3, label: 'Informations'}
+] %}
+
+<nav class="sb-registration-stepper" aria-label="Progression de l’inscription">
+    <ol>
+        {% for step in steps %}
+            {% set is_complete = current_step > step.number %}
+            {% set is_current = current_step == step.number %}
+            <li class="{{ is_complete ? 'is-complete' : '' }} {{ is_current ? 'is-current' : '' }}"
+                {% if is_current %}aria-current="step"{% endif %}>
+                <span class="sb-registration-step-index">
+                    {% if is_complete %}<i class="bi bi-check" aria-hidden="true"></i>{% else %}{{ step.number }}{% endif %}
+                </span>
+                <span class="sb-registration-step-label">{{ step.label }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

@@ -4,7 +4,7 @@
     <div class="row">
         <div class="col-md-6">
             <!-- Champ Valeur -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.valeur, {
                     'attr': {
                         'class': 'form-control' ~ (form.valeur.vars.errors|length > 0 ? ' is-invalid' : ''),
@@ -17,7 +17,7 @@
         </div>
         <div class="col-md-6">
             <!-- Champ Motif -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.motif, {
                     'attr': {
                         'class': 'form-control' ~ (form.motif.vars.errors|length > 0 ? ' is-invalid' : ''),
@@ -33,13 +33,13 @@
     <div class="row">
         <div class="col-md-6">
             <!-- Champ Revendeur -->
-            <div class="mb-3">
-                <label for="{{ form.user.vars.id }}" class="form-label">Revendeur</label>
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.user, {
                     'attr': {
                         'class': 'form-select' ~ (form.user.vars.errors|length > 0 ? ' is-invalid' : '')
                     }
                 }) }}
+                <label for="{{ form.user.vars.id }}">Revendeur</label>
                 {{ form_errors(form.user) }}
             </div>
         </div>

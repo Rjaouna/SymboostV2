@@ -73,9 +73,19 @@ final class SimTypeController extends AbstractController
     #[Route('/{id}', name: 'app_sim_type_delete', methods: ['POST'])]
     public function delete(Request $request, SimType $simType, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$simType->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($simType);
-            $entityManager->flush();
+        if (!$this->isCsrfTokenValid('delete'.$simType->getId(), $request->getPayload()->getString('_token'))) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json(['success' => false, 'message' => 'Le jeton de sécurité a expiré.'], Response::HTTP_FORBIDDEN);
+            }
+
+            return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $entityManager->remove($simType);
+        $entityManager->flush();
+
+        if ($request->isXmlHttpRequest()) {
+            return $this->json(['success' => true, 'message' => 'Le type de carte SIM a été supprimé.']);
         }
 
         return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);

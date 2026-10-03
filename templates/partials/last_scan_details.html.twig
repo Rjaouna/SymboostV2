@@ -1,0 +1,27 @@
+{% set last_scan_id = last_scan_id|default('last-scan-details') %}
+{% set last_scan_target = last_scan_target|default('') %}
+
+<section class="sb-last-scan" id="{{ last_scan_id }}" {{ last_scan_target|raw }} hidden aria-live="polite" aria-labelledby="{{ last_scan_id }}-title">
+    <div class="sb-last-scan-heading">
+        <span class="sb-last-scan-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
+        <div>
+            <span class="sb-page-eyebrow">Dernier scan validé</span>
+            <h2 class="sb-section-title" id="{{ last_scan_id }}-title">Chapelet et cartes SIM associées</h2>
+        </div>
+        <span class="sb-status sb-status-success" data-last-scan-count></span>
+    </div>
+    <dl class="sb-last-scan-summary">
+        <div>
+            <dt>Type de SIM</dt>
+            <dd data-last-scan-type></dd>
+        </div>
+        <div>
+            <dt>Code chapelet</dt>
+            <dd><span class="sb-code-value" data-last-scan-code></span></dd>
+        </div>
+    </dl>
+    <div class="sb-last-scan-cards">
+        <span>Numéros des cartes associées</span>
+        <div data-last-scan-cards></div>
+    </div>
+</section>

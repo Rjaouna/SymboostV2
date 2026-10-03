@@ -1,6 +1,6 @@
 {% macro floating_field(field, label, row_class) %}
     <div class="{{ row_class|default('mb-3') }}">
-        <div class="form-floating">
+        <div class="form-floating sb-field-floating">
             {{ form_widget(field) }}
             {{ form_label(field, label) }}
         </div>

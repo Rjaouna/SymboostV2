@@ -1,118 +1,59 @@
-{# templates/user/new.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Créer un Nouvel Utilisateur{% endblock %}
+{% block title %}Nouvel utilisateur | SYM Boost{% endblock %}
 
 {% block body %}
-{% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-shield-lock',
-        section_icon_class: '',
-        section_title: 'Nouvel utilisateur',
-        button_text: 'Liste des utilisateur',
-        button_link: path('app_user_index'),
-        button_style :'success'
-
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-person-plus',
+        section_title: 'Créer un utilisateur',
+        section_description: 'Créez un compte commercial ou revendeur et envoyez automatiquement ses accès.'
     } %}
 
-    <!-- Formulaire de Création d'Utilisateur -->
-    {# templates/user/_form.html.twig #}
-<div class="card shadow-sm">
-    <div class="card-body">
+    <section class="sb-panel">
         {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
-            <div class="row">
+            <div class="row g-3">
                 <div class="col-md-6">
-                    <!-- Champ Nom du Responsable -->
-                    <div class="form-floating mb-3">
-                        {{ form_widget(form.nomResponsable, {
-                            'attr': {
-                                'class': 'form-control',
-                                'placeholder': 'Nom du Responsable'
-                            }
-                        }) }}
-                        <label for="{{ form.nomResponsable.vars.id }}">Nom du Responsable</label>
+                    <div class="form-floating sb-field-floating">
+                        {{ form_widget(form.nomResponsable, {'attr': {'class': 'form-control', 'placeholder': 'Nom du responsable'}}) }}
+                        <label for="{{ form.nomResponsable.vars.id }}">Nom du responsable</label>
                         {{ form_errors(form.nomResponsable) }}
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <!-- Champ Adresse E-mail -->
-                    <div class="form-floating mb-3">
-                        {{ form_widget(form.email, {
-                            'attr': {
-                                'class': 'form-control',
-                                'placeholder': 'Adresse e-mail'
-                            }
-                        }) }}
-                        <label for="{{ form.email.vars.id }}">Adresse E-mail</label>
+                    <div class="form-floating sb-field-floating">
+                        {{ form_widget(form.email, {'attr': {'class': 'form-control', 'placeholder': 'Adresse e-mail'}}) }}
+                        <label for="{{ form.email.vars.id }}">Adresse e-mail</label>
                         {{ form_errors(form.email) }}
                     </div>
                 </div>
-            </div>
-            <div class="row">
                 <div class="col-md-6">
-                    <!-- Champ Numéro de Téléphone -->
-                    <div class="form-floating mb-3">
-                        {{ form_widget(form.telephoneMobile, {
-                            'attr': {
-                                'class': 'form-control',
-                                'placeholder': 'Numéro de Téléphone Mobile'
-                            }
-                        }) }}
-                        <label for="{{ form.telephoneMobile.vars.id }}">Numéro de Téléphone Mobile</label>
+                    <div class="form-floating sb-field-floating">
+                        {{ form_widget(form.telephoneMobile, {'attr': {'class': 'form-control', 'placeholder': 'Numéro de téléphone mobile'}}) }}
+                        <label for="{{ form.telephoneMobile.vars.id }}">Téléphone mobile</label>
                         {{ form_errors(form.telephoneMobile) }}
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <!-- Champ Is Commercial (Case à Cocher) -->
-                    <div class="form-check mb-3 mt-4">
-                        {{ form_widget(form.isCommercial, {
-                            'attr': {
-                                'class': 'form-check-input',
-                            }
-                        }) }}
-                        <label class="form-check-label" for="{{ form.isCommercial.vars.id }}">
-                          
+                    <div class="sb-choice-row h-100">
+                        {{ form_widget(form.isCommercial, {'attr': {'class': 'form-check-input'}}) }}
+                        <label for="{{ form.isCommercial.vars.id }}">
+                            <strong>Compte commercial</strong>
+                            <small>Décochez pour créer un revendeur.</small>
                         </label>
                         {{ form_errors(form.isCommercial) }}
                     </div>
                 </div>
             </div>
 
-            <!-- Boutons de Soumission -->
-            <div class="d-flex justify-content-end">
-                <a href="{{ path('app_user_index') }}" class="btn btn-secondary me-2">
-                     Annuler
-                </a>
-                <button type="submit" class="btn btn-primary">
-                     {{ button_label|default('Ajouter') }}
-                </button>
+            <div class="sb-guidance mt-4" role="note">
+                <span class="sb-guidance-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                <div><strong>Envoi des accès</strong><p>Un mot de passe sécurisé est généré puis envoyé à l’adresse e-mail renseignée.</p></div>
+            </div>
+
+            <div class="sb-form-actions">
+                <a href="{{ path('app_user_index') }}" class="btn btn-secondary"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <button type="submit" class="btn btn-primary" data-loading-label="Création en cours..."><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Créer le compte</button>
             </div>
         {{ form_end(form) }}
-    </div>
-</div>
-
-<!-- Script JavaScript pour Validation Bootstrap -->
-<script>
-    // Activer la validation Bootstrap
-    (function () {
-        'use strict'
-
-        var forms = document.querySelectorAll('.needs-validation')
-
-        Array.prototype.slice.call(forms)
-            .forEach(function (form) {
-                form.addEventListener('submit', function (event) {
-                    if (!form.checkValidity()) {
-                        event.preventDefault()
-                        event.stopPropagation()
-                    }
-
-                    form.classList.add('was-validated')
-                }, false)
-            })
-    })()
-</script>
-
-</div>
-
-
+    </section>
 {% endblock %}

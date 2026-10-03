@@ -4,7 +4,7 @@
     <div class="row">
         <div class="col-md-6">
             <!-- Champ Nom -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.nom, {
                     'attr': {
                         'class': 'form-control' ~ (form.nom.vars.errors|length > 0 ? ' is-invalid' : ''),
@@ -17,7 +17,7 @@
         </div>
         <div class="col-md-6">
             <!-- Champ Code -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.code, {
                     'attr': {
                         'class': 'form-control' ~ (form.code.vars.errors|length > 0 ? ' is-invalid' : ''),
@@ -33,7 +33,7 @@
     <div class="row">
         <div class="col-md-6">
             <!-- Champ Sim 05 Quota -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.sim5Quota, {
                     'attr': {
                         'class': 'form-control' ~ (form.sim5Quota.vars.errors|length > 0 ? ' is-invalid' : ''),
@@ -46,7 +46,7 @@
         </div>
         <div class="col-md-6">
             <!-- Champ Sim 10 Quota -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.sim10Quota, {
                     'attr': {
                         'class': 'form-control' ~ (form.sim10Quota.vars.errors|length > 0 ? ' is-invalid' : ''),
@@ -62,7 +62,7 @@
     <div class="row">
         <div class="col-md-6">
             <!-- Champ Sim 15 Quota -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.sim15Quota, {
                     'attr': {
                         'class': 'form-control' ~ (form.sim15Quota.vars.errors|length > 0 ? ' is-invalid' : ''),
@@ -75,7 +75,7 @@
         </div>
         <div class="col-md-6">
             <!-- Champ Sim 20 Quota -->
-            <div class="form-floating mb-3">
+            <div class="form-floating sb-field-floating mb-3">
                 {{ form_widget(form.sim20Quota, {
                     'attr': {
                         'class': 'form-control' ~ (form.sim20Quota.vars.errors|length > 0 ? ' is-invalid' : ''),

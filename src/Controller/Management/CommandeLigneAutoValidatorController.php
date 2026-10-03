@@ -57,6 +57,9 @@ class CommandeLigneAutoValidatorController extends AbstractController
 			// Marquer la carte SIM comme réservée
 			$carteSim->setReserved(true);
 			$carteSim->setUser($commande->getUser());
+			$carteSim->setPurchasedBy($commande->getUser());
+			$carteSim->setCanalVente('Vente via Application');
+			$carteSim->setSoldBy($this->getUser()?->getNomResponsable());
 
 			// Persister les entités
 			$entityManager->persist($ligneCommande);

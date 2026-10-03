@@ -1,0 +1,113 @@
+{% if factures is empty %}
+    {% include 'partials/empty_state.html.twig' with {
+        icon: 'bi bi-receipt',
+        title: 'Aucune facture disponible',
+        description: is_admin_view ? 'Les factures générées apparaîtront ici.' : 'Vos prochaines factures apparaîtront ici dès leur émission.'
+    } %}
+{% else %}
+    <div class="sb-table-shell">
+        <div class="table-responsive">
+            <table id="myDataTable" class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Facture</th>
+                        <th>Client</th>
+                        <th>Dates</th>
+                        <th class="text-end">Montant HT</th>
+                        <th class="text-end">TVA</th>
+                        <th class="text-end">Montant TTC</th>
+                        <th>Paiement</th>
+                        <th class="text-end"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for facture in factures %}
+                    {% set is_paid = facture.statutPaiement == 'Payé' %}
+                    <tr id="facture-row-{{ facture.id }}">
+                        <td><strong class="sb-code-value">{{ facture.numeroFacture }}</strong></td>
+                        <td>{{ facture.client.nomResponsable }}</td>
+                        <td data-order="{{ facture.createdAt ? facture.createdAt|date('U') : 0 }}">
+                            <div class="sb-table-metric {{ is_paid ? 'is-positive' : 'is-muted' }}">
+                                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                                <span>
+                                    <strong>{{ facture.createdAt ? 'Émise le ' ~ facture.createdAt|date('d/m/Y') : 'Date d’émission inconnue' }}</strong>
+                                    <small data-invoice-payment-date>{% if is_paid and facture.paiementAt %}Réglée le {{ facture.paiementAt|date('d/m/Y') }}{% elseif is_paid %}Règlement enregistré{% else %}En attente de règlement{% endif %}</small>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-end">{{ facture.montantHT|number_format(2, ',', ' ') }} €</td>
+                        <td class="text-end">{{ facture.montantTVA|number_format(2, ',', ' ') }} €</td>
+                        <td class="text-end"><strong>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</strong></td>
+                        <td>
+                            <span class="sb-status {{ is_paid ? 'sb-status-success' : 'sb-status-warning' }}" data-invoice-payment-status>
+                                {{ facture.statutPaiement }}{% if is_paid and facture.modePaiement %} · {{ facture.modePaiement }}{% endif %}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <span class="sb-row-actions">
+                                <a href="{{ path(is_admin_view ? 'facture_detail' : 'facture_client_detail', {'id': facture.id}) }}"
+                                   class="btn btn-secondary btn-sm sb-row-action"
+                                   title="Voir la facture {{ facture.numeroFacture }}"
+                                   aria-label="Voir la facture {{ facture.numeroFacture }}">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </a>
+                                {% if is_admin_view and not is_paid %}
+                                    <button type="button"
+                                            class="btn btn-primary btn-sm sb-row-action"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalPaiement{{ facture.id }}"
+                                            data-invoice-payment-trigger
+                                            title="Valider le paiement"
+                                            aria-label="Valider le paiement de la facture {{ facture.numeroFacture }}">
+                                        <i class="bi bi-credit-card" aria-hidden="true"></i>
+                                    </button>
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_admin_view %}
+        {% for facture in factures %}
+            {% if facture.statutPaiement != 'Payé' %}
+                <div class="modal fade" id="modalPaiement{{ facture.id }}" tabindex="-1" aria-labelledby="modalPaiementLabel{{ facture.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form action="{{ path('facture_update_paiement', {'id': facture.id}) }}" method="post" data-controller="invoice-payment" data-invoice-payment-invoice-id-value="{{ facture.id }}" data-action="submit->invoice-payment#submit">
+                                <input type="hidden" name="_token" value="{{ csrf_token('update-paiement-' ~ facture.id) }}">
+                                <div class="modal-header">
+                                    <div>
+                                        <h2 class="modal-title fs-5" id="modalPaiementLabel{{ facture.id }}">Valider le paiement</h2>
+                                        <p class="mb-0 text-muted small">Facture {{ facture.numeroFacture }}</p>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="form-floating sb-field-floating">
+                                        <select name="modePaiement" id="modePaiement{{ facture.id }}" class="form-select">
+                                            <option value="Carte">Carte</option>
+                                            <option value="Virement">Virement</option>
+                                            <option value="Chèque">Chèque</option>
+                                            <option value="Espèces">Espèces</option>
+                                        </select>
+                                        <label for="modePaiement{{ facture.id }}">Mode de paiement</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Confirmer le paiement
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+{% endif %}
