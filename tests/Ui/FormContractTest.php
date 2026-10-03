@@ -20,6 +20,9 @@ final class FormContractTest extends WebTestCase
         self::assertSelectorExists(
             'form .form-floating.sb-field-floating input[type="email"] + label',
         );
+        self::assertSelectorExists(
+            'form input[name="registration_email_form[_token]"][value]:not([value=""])',
+        );
     }
 
     public function testClientCodeIsLockedByDefault(): void
