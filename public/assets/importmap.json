@@ -106,9 +106,5 @@
     "@hotwired\/turbo": {
         "path": "\/assets\/vendor\/@hotwired\/turbo\/turbo.index-810f44ef1a202a441e4866b7a4c72d11.js",
         "type": "js"
-    },
-    "sweetalert2": {
-        "path": "\/assets\/vendor\/sweetalert2\/sweetalert2.index-a2cbf14ddfadb62185d1fab0bd229976.js",
-        "type": "js"
     }
 }
