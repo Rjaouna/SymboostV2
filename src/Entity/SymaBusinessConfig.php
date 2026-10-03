@@ -26,13 +26,13 @@ class SymaBusinessConfig
     #[ORM\Column(length: 50)]
     private ?string $numeroDeFixe = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 170)]
     private ?string $raisonSociale = null;
 
     #[ORM\Column(length: 50)]
     private ?string $numeroDeRegistre = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 120)]
     private ?string $formeJuridique = null;
 
     #[ORM\Column(length: 50)]
@@ -44,7 +44,7 @@ class SymaBusinessConfig
     #[ORM\Column(length: 50)]
     private ?string $numeroDeTvaIntracommunautaire = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 14)]
     private ?string $numeroSiret = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

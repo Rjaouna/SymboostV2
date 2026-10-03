@@ -52,6 +52,11 @@ class SymaBusinessConfigType extends AbstractType
                 'label' => false,
                 'attr' => ['placeholder' => 'Raison sociale'],
             ])
+            ->add('adresse', TextType::class, [
+                'label' => false,
+                'required' => false,
+                'attr' => ['placeholder' => 'Adresse du siège'],
+            ])
             ->add('numeroDeRegistre', TextType::class, [
                 'label' => false,
                 'attr' => ['placeholder' => 'Numéro de registre'],

@@ -20,6 +20,7 @@
     "\/assets\/controllers\/sim_card_import_controller.js",
     "\/assets\/controllers\/client_search_controller.js",
     "\/assets\/controllers\/sim_card_publication_controller.js",
+    "\/assets\/controllers\/company_lookup_controller.js",
     "@hotwired\/stimulus",
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js",
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js",

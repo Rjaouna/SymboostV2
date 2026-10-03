@@ -1651,6 +1651,55 @@ form ul li {
     border-bottom: 1px solid var(--sb-color-border);
 }
 
+.sb-company-lookup {
+    margin-bottom: 18px;
+    padding: 14px;
+    background: var(--sb-color-surface-muted);
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-sm);
+}
+
+.sb-company-lookup-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--sb-color-text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.sb-company-lookup-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+}
+
+.sb-company-lookup-controls .form-control {
+    min-height: 42px;
+}
+
+.sb-company-lookup-controls .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 126px;
+}
+
+.sb-company-lookup-status {
+    min-height: 1.25rem;
+    margin: 8px 0 0;
+    color: var(--sb-color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.sb-company-lookup-status.is-success { color: var(--sb-color-success); }
+.sb-company-lookup-status.is-error { color: var(--sb-color-danger); }
+
+@media (max-width: 575px) {
+    .sb-company-lookup-controls { grid-template-columns: 1fr; }
+    .sb-company-lookup-controls .btn { width: 100%; }
+}
+
 .sb-order-form {
     max-width: 980px;
     padding: 0;
@@ -3552,15 +3601,25 @@ form ul li {
 }
 
 @media (max-width: 767.98px) {
+    .sb-guest:has(.sb-public-auth),
+    .sb-guest:has(.sb-public-auth) .sb-guest-main {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
     .sb-public-auth {
         display: block;
-        height: 100dvh;
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
         padding: 0;
         background: #fff;
     }
 
     .sb-public-auth-visual {
-        min-height: 210px;
+        height: 210px;
+        min-height: 0;
         border-radius: 0;
     }
 
@@ -3576,11 +3635,12 @@ form ul li {
     .sb-public-auth-brand { top: 22px; left: 22px; width: 138px; }
 
     .sb-public-auth-stage {
-        height: calc(100dvh - 210px);
-        min-height: 0;
+        height: auto;
+        min-height: calc(100dvh - 210px);
         padding: 38px 22px 42px;
         border-radius: 0;
         place-items: start center;
+        overflow: visible;
     }
 
     .sb-public-auth-decor { top: -120px; right: -130px; width: 250px; }
@@ -3591,8 +3651,8 @@ form ul li {
 }
 
 @media (max-width: 420px) {
-    .sb-public-auth-visual { min-height: 170px; }
-    .sb-public-auth-stage { height: calc(100dvh - 170px); min-height: 0; padding-inline: 18px; }
+    .sb-public-auth-visual { height: 170px; min-height: 0; }
+    .sb-public-auth-stage { min-height: calc(100dvh - 170px); padding-inline: 18px; }
     .sb-login-input { min-height: 60px; margin-bottom: 14px; }
     .sb-guest-main .sb-login-input input { min-height: 58px; }
     .sb-login-options { margin-bottom: 22px; }

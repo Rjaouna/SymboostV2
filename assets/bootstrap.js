@@ -17,6 +17,7 @@ import BonusRedemptionController from './controllers/bonus_redemption_controller
 import SimCardImportController from './controllers/sim_card_import_controller.js';
 import ClientSearchController from './controllers/client_search_controller.js';
 import SimCardPublicationController from './controllers/sim_card_publication_controller.js';
+import CompanyLookupController from './controllers/company_lookup_controller.js';
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
@@ -38,5 +39,6 @@ if (!window.__symBoostStimulusApp) {
     app.register('sim-card-import', SimCardImportController);
     app.register('client-search', ClientSearchController);
     app.register('sim-card-publication', SimCardPublicationController);
+    app.register('company-lookup', CompanyLookupController);
     window.__symBoostStimulusApp = app;
 }

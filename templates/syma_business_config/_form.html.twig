@@ -42,13 +42,33 @@
             <section class="sb-form-section h-100" aria-labelledby="business-legal-title">
                 <h2 class="sb-form-section-title" id="business-legal-title">Informations de la société</h2>
 
+                <div class="sb-company-lookup"
+                     data-controller="company-lookup"
+                     data-company-lookup-url-value="{{ path('app_syma_business_config_lookup_company') }}">
+                    <label class="sb-company-lookup-label" for="{{ form.numeroSiret.vars.id }}">Recherche par SIRET</label>
+                    <div class="sb-company-lookup-controls">
+                        {{ form_widget(form.numeroSiret, {attr: {
+                            'data-company-lookup-target': 'siret',
+                            'data-action': 'input->company-lookup#reset keydown.enter->company-lookup#lookup',
+                            'inputmode': 'numeric',
+                            'autocomplete': 'off',
+                            'aria-describedby': 'company-lookup-status'
+                        }}) }}
+                        <button class="btn btn-outline-primary" type="button" data-company-lookup-target="button" data-action="company-lookup#lookup">
+                            <i class="bi bi-search" aria-hidden="true"></i><span>Rechercher</span>
+                        </button>
+                    </div>
+                    <p class="sb-company-lookup-status" id="company-lookup-status" data-company-lookup-target="status" aria-live="polite"></p>
+                    {{ form_errors(form.numeroSiret) }}
+                </div>
+
                 {{ fields.floating_field(form.raisonSociale, 'Raison sociale') }}
+                {{ fields.floating_field(form.adresse, 'Adresse du siège') }}
                 {{ fields.floating_field(form.numeroDeRegistre, 'Numéro de registre') }}
                 {{ fields.floating_field(form.formeJuridique, 'Forme juridique') }}
                 {{ fields.floating_field(form.codeApeNaf, 'Code APE / NAF') }}
                 {{ fields.floating_field(form.capitalSocial, 'Capital social') }}
                 {{ fields.floating_field(form.numeroDeTvaIntracommunautaire, 'Numéro de TVA intracommunautaire') }}
-                {{ fields.floating_field(form.numeroSiret, 'Numéro SIRET', 'mb-0') }}
             </section>
         </div>
     </div>

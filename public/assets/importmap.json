@@ -4,11 +4,11 @@
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap-7cf6d96b9d6171d35811e1b0873435b5.js",
+        "path": "\/assets\/bootstrap-d5b836c7c883e47e077e9ea37558e418.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-a6875fe9aa44f03bff042fab5e372441.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-202b732862882c92b75256d1d87fa703.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -41,6 +41,10 @@
     },
     "\/assets\/controllers\/client_search_controller.js": {
         "path": "\/assets\/controllers\/client_search_controller-213a32d01c54477864072b3385c584d7.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/company_lookup_controller.js": {
+        "path": "\/assets\/controllers\/company_lookup_controller-992668ce5407d7b9952c3abacfc4b789.js",
         "type": "js"
     },
     "\/assets\/controllers\/dashboard_charts_controller.js": {
@@ -92,7 +96,7 @@
         "type": "js"
     },
     "\/assets\/styles\/app.css": {
-        "path": "\/assets\/styles\/app-425a1209e5ab30ad81c6ae0936a5102d.css",
+        "path": "\/assets\/styles\/app-57a88a8bdc71faa053d8745e6cc01df3.css",
         "type": "css"
     },
     "@hotwired\/stimulus": {

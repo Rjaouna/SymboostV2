@@ -3,9 +3,12 @@
 namespace App\Controller\Configuration;
 
 use App\Entity\SymaBusinessConfig;
+use App\Exception\CompanyLookupException;
+use App\Exception\CompanyLookupUnavailableException;
 use App\Form\SymaBusinessConfigType;
 use App\Repository\SymaBusinessConfigRepository;
 use App\Service\BrandLogoUploader;
+use App\Service\CompanyLookupService;
 use App\Service\SimTypeCatalogImporter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormError;
@@ -13,6 +16,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -55,6 +59,34 @@ final class SymaBusinessConfigController extends AbstractController
         return $this->render('syma_business_config/new.html.twig', [
             'syma_business_config' => $symaBusinessConfig,
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/lookup-company', name: 'app_syma_business_config_lookup_company', methods: ['GET'])]
+    public function lookupCompany(Request $request, CompanyLookupService $companyLookup): JsonResponse
+    {
+        try {
+            $company = $companyLookup->lookupBySiret($request->query->getString('siret'));
+        } catch (CompanyLookupUnavailableException $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_SERVICE_UNAVAILABLE);
+        } catch (CompanyLookupException $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $locality = trim(sprintf('%s %s', $company->postalCode, $company->city));
+        $address = implode(', ', array_filter([$company->address, $locality, $company->country]));
+
+        return $this->json([
+            'company' => $company->legalName,
+            'fields' => [
+                'raisonSociale' => $company->legalName,
+                'numeroDeRegistre' => $company->siren,
+                'formeJuridique' => $company->legalForm,
+                'codeApeNaf' => $company->activityCode,
+                'numeroDeTvaIntracommunautaire' => $company->vatNumber,
+                'numeroSiret' => $company->siret,
+                'adresse' => $address,
+            ],
         ]);
     }
 
