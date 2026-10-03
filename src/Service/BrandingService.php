@@ -7,7 +7,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final class BrandingService
 {
-    public const DEFAULT_LOGO_PATH = 'assets/img/logo-syma@4x.jpg';
+    public const DEFAULT_LOGO_PATH = 'img/logo-syma@4x.jpg';
 
     private bool $resolved = false;
     private string $logoPath = self::DEFAULT_LOGO_PATH;

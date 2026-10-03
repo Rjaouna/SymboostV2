@@ -1,9 +1,7 @@
-const CACHE_NAME = "symboost-cache-v2";
+const CACHE_NAME = "symboost-cache-v3";
 const urlsToCache = [
   "/manifest.json",
   "/icons/icon-192x192.png",
-  "/assets/css/bootstrap.css",
-  "/assets/js/bootstrap.bundle.min.js",
 ];
 
 self.addEventListener("install", (event) => {

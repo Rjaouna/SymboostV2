@@ -1454,8 +1454,15 @@ input[type="radio"] {
     border-color: var(--sb-color-border-strong);
 }
 
+.form-floating {
+    position: relative;
+}
+
+/* Keep floating fields usable when the external Bootstrap stylesheet is unavailable. */
 .form-floating > .form-control,
 .form-floating > .form-select {
+    box-sizing: border-box;
+    height: 56px;
     min-height: 56px;
     line-height: 1.25;
 }
@@ -1470,6 +1477,11 @@ input[type="radio"] {
 }
 
 .form-floating > label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    height: 100%;
     max-width: calc(100% - 1.6rem);
     margin: 0;
     padding-right: 0.8rem;
@@ -1477,13 +1489,18 @@ input[type="radio"] {
     overflow: hidden;
     color: var(--sb-color-text-muted);
     font-weight: 500;
+    pointer-events: none;
     text-overflow: ellipsis;
+    transform-origin: 0 0;
+    transition: color 140ms ease, transform 140ms ease;
     white-space: nowrap;
 }
 
 .form-floating > .form-control:focus ~ label,
-.form-floating > .form-select:focus ~ label {
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select ~ label {
     color: var(--sb-color-primary);
+    transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
 }
 
 .form-floating > textarea.form-control {
@@ -3332,6 +3349,7 @@ form ul li {
 }
 
 .sb-login-input-floating > .form-control {
+    height: 62px;
     min-height: 62px;
     padding-top: 1.35rem !important;
     padding-left: 52px !important;
