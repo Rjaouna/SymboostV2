@@ -49,6 +49,16 @@ class Facture
     #[ORM\OneToMany(targetEntity: LigneFacture::class, mappedBy: 'facture', cascade: ['persist'])]
     private Collection $ligneFactures;
 
+    #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'avoirs')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?self $factureOrigine = null;
+
+    /**
+     * @var Collection<int, Facture>
+     */
+    #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'factureOrigine')]
+    private Collection $avoirs;
+
     #[ORM\Column(length: 10)]
     private ?string $type = null;
 
@@ -58,6 +68,7 @@ class Facture
     public function __construct()
     {
         $this->ligneFactures = new ArrayCollection();
+        $this->avoirs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -202,6 +213,58 @@ class Facture
 
         return $this;
     }
+
+    public function getFactureOrigine(): ?self
+    {
+        return $this->factureOrigine;
+    }
+
+    public function setFactureOrigine(?self $factureOrigine): static
+    {
+        $this->factureOrigine = $factureOrigine;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Facture>
+     */
+    public function getAvoirs(): Collection
+    {
+        return $this->avoirs;
+    }
+
+    public function addAvoir(self $avoir): static
+    {
+        if (!$this->avoirs->contains($avoir)) {
+            $this->avoirs->add($avoir);
+            $avoir->setFactureOrigine($this);
+        }
+
+        return $this;
+    }
+
+    public function getMontantAvoirsTtc(): float
+    {
+        return array_reduce(
+            $this->avoirs->toArray(),
+            static fn (float $total, self $avoir): float => $total + (float) $avoir->getMontantTTC(),
+            0.0,
+        );
+    }
+
+    public function getMontantRestantTtc(): float
+    {
+        return max(0.0, round((float) $this->montantTTC + $this->getMontantAvoirsTtc(), 2));
+    }
+
+    public function isSoldeeParAvoir(): bool
+    {
+        return $this->type !== 'AVV'
+            && $this->getMontantAvoirsTtc() < 0
+            && $this->getMontantRestantTtc() === 0.0;
+    }
+
     #[ORM\PrePersist]
     public function onPrePersist()
     {

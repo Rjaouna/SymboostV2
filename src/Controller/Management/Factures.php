@@ -4,6 +4,7 @@ namespace App\Controller\Management;
 
 use Doctrine\ORM\EntityManager;
 use App\Repository\FactureRepository;
+use App\Repository\SymaBusinessConfigRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Service\InvoiceGenerationReadiness;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,30 +18,44 @@ class Factures extends AbstractController
 	private $entityManager;
 	private $factureRepository;
 	private InvoiceGenerationReadiness $invoiceGenerationReadiness;
+	private SymaBusinessConfigRepository $symaBusinessConfigRepository;
 
 	public function __construct(
 		FactureRepository $factureRepository,
 		EntityManagerInterface $entityManager,
-		InvoiceGenerationReadiness $invoiceGenerationReadiness
+		InvoiceGenerationReadiness $invoiceGenerationReadiness,
+		SymaBusinessConfigRepository $symaBusinessConfigRepository,
 	)
 	{
 		$this->factureRepository = $factureRepository;
 		$this->entityManager = $entityManager;
 		$this->invoiceGenerationReadiness = $invoiceGenerationReadiness;
+		$this->symaBusinessConfigRepository = $symaBusinessConfigRepository;
 	}
 
 	#[Route('/app/factures', name: 'app_facture_list')]
 	#[IsGranted('ROLE_ADMIN')]
-	public function factureList(): Response
+	public function factureList(Request $request): Response
 	{
-		// Récupérer toutes les factures
-		$factures = $this->factureRepository->findAll();
-
-		// Passer les factures à la vue
 		return $this->render('interfaces_admin/factures/index.html.twig', array_merge(
-			['factures' => $factures],
+			$this->getWorkspaceContext($request),
 			$this->getInvoiceGenerationContext()
 		));
+	}
+
+	#[Route('/app/factures/liste', name: 'app_facture_workspace_list', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
+	public function workspaceList(Request $request): Response
+	{
+		$context = $this->getWorkspaceContext($request);
+
+		return $this->json([
+			'html' => $this->renderView('interfaces_admin/factures/_table.html.twig', [
+				'factures' => $context['factures'],
+				'is_admin_view' => true,
+			]),
+			'summary' => $context['invoice_summary'],
+		]);
 	}
 
 	#[Route('/facture/{id}/update-paiement', name: 'facture_update_paiement', methods: ['POST'])]
@@ -57,6 +72,26 @@ class Factures extends AbstractController
 
 			// Si la facture n'existe pas, rediriger ou afficher une erreur
 			throw $this->createNotFoundException('Facture non trouvée.');
+		}
+
+		if ($facture->getType() === 'AVV') {
+			if ($request->isXmlHttpRequest()) {
+				return $this->json(['success' => false, 'message' => 'Un avoir ne peut pas être marqué comme réglé.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+			}
+
+			$this->addFlash('info', 'Un avoir ne peut pas être marqué comme réglé.');
+
+			return $this->redirectToRoute('app_facture_list');
+		}
+
+		if ($facture->isSoldeeParAvoir()) {
+			if ($request->isXmlHttpRequest()) {
+				return $this->json(['success' => false, 'message' => 'Cette facture est déjà intégralement soldée par un avoir.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+			}
+
+			$this->addFlash('info', 'Cette facture est déjà intégralement soldée par un avoir.');
+
+			return $this->redirectToRoute('app_facture_list');
 		}
 
 		if (!$this->isCsrfTokenValid('update-paiement-'.$facture->getId(), $request->request->get('_token'))) {
@@ -144,7 +179,8 @@ class Factures extends AbstractController
 
 		// Passer la facture et ses lignes à la vue
 		return $this->render('interfaces_users/factures/show.html.twig', [
-			'facture' => $facture
+			'facture' => $facture,
+			'issuer' => $this->getInvoiceIssuer(),
 		]);
 	}
 
@@ -163,8 +199,47 @@ class Factures extends AbstractController
 
 		// Passer la facture et ses lignes à la vue
 		return $this->render('interfaces_admin/factures/show.html.twig', [
-			'facture' => $facture
+			'facture' => $facture,
+			'issuer' => $this->getInvoiceIssuer(),
 		]);
+	}
+
+	#[Route('/app/factures/{id}/modal', name: 'app_facture_modal', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
+	public function factureModal(int $id): Response
+	{
+		$facture = $this->factureRepository->find($id);
+		if (!$facture) {
+			throw $this->createNotFoundException('Facture introuvable.');
+		}
+
+		return $this->render('interfaces_admin/factures/_detail.html.twig', [
+			'facture' => $facture,
+			'modal_view' => true,
+			'issuer' => $this->getInvoiceIssuer(),
+		]);
+	}
+
+	/** @return array{company: string, address: string, phone: string, siren: string, siret: string, vat: string} */
+	private function getInvoiceIssuer(): array
+	{
+		$config = $this->symaBusinessConfigRepository->findOneBy([]);
+
+		return [
+			'company' => $this->configuredValue($config?->getRaisonSociale(), 'PRO-MOBILE'),
+			'address' => $this->configuredValue($config?->getAdresse(), '30 PLACE DE LA NOUVELLE AVENTURE, 59000 LILLE'),
+			'phone' => $this->configuredValue($config?->getNumeroDeTelephone(), '03 20 86 16 64'),
+			'siren' => $this->configuredValue($config?->getNumeroDeRegistre(), '531565596'),
+			'siret' => $this->configuredValue($config?->getNumeroSiret(), '53156559600016'),
+			'vat' => $this->configuredValue($config?->getNumeroDeTvaIntracommunautaire(), 'FR19531565596'),
+		];
+	}
+
+	private function configuredValue(?string $value, string $fallback): string
+	{
+		$value = trim((string) $value);
+
+		return '' === $value || '0000000000' === preg_replace('/\D+/', '', $value) ? $fallback : $value;
 	}
 
 	/** @return array<string, mixed> */
@@ -177,6 +252,31 @@ class Factures extends AbstractController
 			'invoice_generation_missing_types' => $missingSimTypes,
 			'invoice_generation_unavailable_reason' => $this->invoiceGenerationReadiness->getUnavailableReason($missingSimTypes),
 		];
+	}
+
+	/** @return array{factures: array, invoice_summary: array{total: int, pending: int, paid: int, outstanding: float, billed: float}} */
+	private function getWorkspaceContext(Request $request): array
+	{
+		$factures = $this->factureRepository->findForWorkspace(
+			trim($request->query->getString('search')),
+			$request->query->getString('document'),
+			$request->query->getString('payment'),
+			true,
+		);
+		$summary = ['total' => count($factures), 'pending' => 0, 'paid' => 0, 'outstanding' => 0.0, 'billed' => 0.0];
+		foreach ($factures as $facture) {
+			if ($facture->getType() === 'AVV') {
+				continue;
+			}
+			$summary['billed'] += (float) $facture->getMontantTTC();
+			$summary['outstanding'] += $facture->getMontantRestantTtc();
+			if ($facture->getStatutPaiement() === 'Payé' || $facture->isSoldeeParAvoir()) {
+				$summary['paid']++;
+			} else {
+				$summary['pending']++;
+			}
+		}
+		return ['factures' => $factures, 'invoice_summary' => $summary];
 	}
 
 	

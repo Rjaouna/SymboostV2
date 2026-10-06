@@ -101,7 +101,7 @@ export default class extends Controller {
             const palette = ['#ca68e5', '#d98a78', '#84a8ec', '#72c7e7', '#9ecb75', '#e5a861'];
             this.updateBarChart(this.stockCanvasTarget, this.stockFeedbackTarget, {
                 labels, data, colors: labels.map((_, index) => palette[index % palette.length]),
-                xAxisTitle: 'Types de cartes SIM', yAxisTitle: 'Nombre de cartes en stock',
+                xAxisTitle: 'Types de cartes SIM', yAxisTitle: 'Nombre de cartes en stock', wrapLabels: true,
             });
         } catch (error) {
             this.showUnavailable(this.stockCanvasTarget, this.stockFeedbackTarget, 'Les données de stock sont temporairement indisponibles.', error);
@@ -142,6 +142,7 @@ export default class extends Controller {
                 colors: ['#ca68e5', '#d98a78', '#84a8ec'],
                 xAxisTitle: 'Types de cartes SIM',
                 yAxisTitle: 'Nombre de cartes en stock',
+                wrapLabels: true,
             });
         }
     }
@@ -214,7 +215,7 @@ export default class extends Controller {
         if (this.connected) this.drawings.forEach((draw) => draw());
     }
 
-    drawBarChart(canvas, { labels, data, colors, xAxisTitle, yAxisTitle, scaleMax = null }) {
+    drawBarChart(canvas, { labels, data, colors, xAxisTitle, yAxisTitle, scaleMax = null, wrapLabels = false }) {
         const bounds = canvas.getBoundingClientRect();
         const width = Math.max(Math.floor(bounds.width), 240);
         const height = Math.max(Math.floor(bounds.height), 220);
@@ -226,7 +227,7 @@ export default class extends Controller {
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
         context.clearRect(0, 0, width, height);
 
-        const margin = { top: 12, right: 12, bottom: 46, left: 42 };
+        const margin = { top: 12, right: 12, bottom: wrapLabels ? 66 : 46, left: 42 };
         const chartWidth = width - margin.left - margin.right;
         const chartHeight = height - margin.top - margin.bottom;
         const maximum = Math.max(scaleMax ?? 0, ...data, 0);
@@ -271,7 +272,10 @@ export default class extends Controller {
             context.fillText(String(Math.round(value)), x + barWidth / 2, Math.max(margin.top + 11, y - 6));
             context.fillStyle = '#6d6d73';
             context.font = '11px Arial, sans-serif';
-            context.fillText(this.truncateLabel(label, 14), x + barWidth / 2, margin.top + chartHeight + 18);
+            const labelLines = wrapLabels ? this.wrapLabel(label) : [this.truncateLabel(label, 14)];
+            labelLines.forEach((line, lineIndex) => {
+                context.fillText(line, x + barWidth / 2, margin.top + chartHeight + 18 + (lineIndex * 13));
+            });
         });
 
         context.fillStyle = '#6d6d73';
@@ -281,6 +285,27 @@ export default class extends Controller {
 
     truncateLabel(label, length) {
         return label.length > length ? `${label.slice(0, length - 1)}…` : label;
+    }
+
+    wrapLabel(label, lineLength = 11) {
+        const words = String(label).trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) return [''];
+
+        const lines = [''];
+        words.forEach((word) => {
+            const currentLine = lines[lines.length - 1];
+            const nextLine = currentLine ? `${currentLine} ${word}` : word;
+
+            if (nextLine.length <= lineLength || currentLine === '') {
+                lines[lines.length - 1] = nextLine;
+            } else if (lines.length < 2) {
+                lines.push(word);
+            } else {
+                lines[1] = `${lines[1]} ${word}`;
+            }
+        });
+
+        return lines.map((line) => this.truncateLabel(line, lineLength));
     }
 
     showUnavailable(canvas, feedback, message, error = null) {

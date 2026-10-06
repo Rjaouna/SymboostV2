@@ -11,5 +11,5 @@
         </div>
     </header>
 
-    {% include 'interfaces_admin/factures/_detail.html.twig' with {back_route: 'app_facture_client'} %}
+    {% include 'interfaces_admin/factures/_detail.html.twig' with {back_route: 'app_facture_client', issuer: issuer} %}
 {% endblock %}

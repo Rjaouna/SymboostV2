@@ -1,0 +1,20 @@
+{{ form_start(form, {attr: {'data-action': 'submit->tournee-creation#submit'}}) }}
+    {% if not can_create_tournee %}
+        <div class="sb-tournee-unavailable" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <div><strong>Création indisponible</strong><span>{{ creation_unavailable_reason }}</span></div>
+        </div>
+    {% endif %}
+
+    <div class="sb-tournee-form-fields">
+        {{ form_row(form.commercial) }}
+        {{ form_row(form.zone) }}
+    </div>
+
+    <div class="sb-form-actions">
+        <a class="btn btn-secondary" href="{{ path('tournee_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+        <button class="btn btn-primary"{% if not can_create_tournee %} disabled aria-disabled="true"{% endif %}>
+            <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Créer la tournée
+        </button>
+    </div>
+{{ form_end(form) }}

@@ -80,6 +80,27 @@ class UserInformations extends AbstractController
 
 		return new JsonResponse(['counts' => $counts]);
 	}
+
+	#[Route('/api/dashboard/clients-connectes', name: 'api_dashboard_online_clients', methods: ['GET'])]
+	#[IsGranted('ROLE_ADMIN')]
+	public function getOnlineClients(UserRepository $userRepository): JsonResponse
+	{
+		$clients = $userRepository->findRecentlyActiveResellers(new \DateTimeImmutable('-10 minutes'));
+
+		return new JsonResponse([
+			'count' => count($clients),
+			'clients' => array_map(static function (User $client): array {
+				$name = $client->getNomSociete() ?: $client->getNomResponsable();
+
+				return [
+					'name' => $name,
+					'responsible' => $client->getNomResponsable(),
+					'clientCode' => $client->getCodeClient(),
+				];
+			}, $clients),
+		]);
+	}
+
 	#[Route('/api/commandes/statistiques', name: 'api_commandes_statistics', methods: ['GET'], priority: 10)]
 	#[IsGranted('ROLE_ADMIN')]
 	public function getCommandesStatistics(CommandeRepository $commandeRepo): JsonResponse

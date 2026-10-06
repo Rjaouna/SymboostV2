@@ -1,16 +1,33 @@
-<section class="sb-admin-dashboard" aria-labelledby="dashboard-title">
+<section class="sb-admin-dashboard" aria-labelledby="dashboard-title" data-controller="online-clients" data-online-clients-url-value="{{ path('api_dashboard_online_clients') }}">
     <header class="sb-dashboard-header">
         <div>
             <span class="sb-page-eyebrow">SYM Boost</span>
             <h1 class="sb-dashboard-title" id="dashboard-title">Vue d’ensemble</h1>
             <p class="sb-dashboard-description">Suivez les opérations prioritaires et accédez rapidement aux outils de pilotage.</p>
         </div>
-        <div class="sb-dashboard-date" aria-label="Période affichée">
-            <i class="bi bi-calendar3" aria-hidden="true"></i>
-            <span><small>Aujourd’hui</small><strong>{{ 'now'|date('d/m/Y') }}</strong></span>
-            <i class="bi bi-chevron-down" aria-hidden="true"></i>
-        </div>
     </header>
+
+    <section class="sb-dashboard-online" aria-labelledby="online-clients-title">
+        <div class="sb-dashboard-online-heading">
+            <span class="sb-dashboard-online-icon"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+            <span><strong id="online-clients-title">Clients connectés</strong><small data-online-clients-target="count">{{ online_clients_count }} actif{{ online_clients_count > 1 ? 's' : '' }} actuellement</small></span>
+        </div>
+
+            <div class="sb-dashboard-online-avatars" aria-label="Clients actifs" data-online-clients-target="avatars">
+                {% if online_clients is not empty %}
+                {% for client in online_clients|slice(0, 3) %}
+                    {% set client_name = client.nomSociete ?: client.nomResponsable %}
+                    <span class="sb-dashboard-online-avatar" data-client-name="{{ client_name }}" tabindex="0" role="img" aria-label="{{ client_name }} est en ligne">
+                        {{ client_name|slice(0, 1)|upper }}<i class="bi bi-circle-fill" aria-hidden="true"></i>
+                    </span>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+        <button type="button" class="sb-dashboard-online-all" data-online-clients-target="allButton" data-bs-toggle="modal" data-bs-target="#onlineClientsModal"{% if online_clients_count <= 3 %} hidden{% endif %}>
+            Afficher tout <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+    </section>
 
     <div class="sb-dashboard-kpis" aria-label="Indicateurs clés">
         <article class="sb-dashboard-kpi">
@@ -29,9 +46,24 @@
             <span class="sb-dashboard-kpi-icon"><i class="bi bi-shop" aria-hidden="true"></i></span>
             <div><span>Ventes terrain</span><strong>{{ dashboard_summary.today_sales }}</strong><small>enregistrées aujourd’hui</small></div>
         </article>
-        <article class="sb-dashboard-kpi">
+        <article class="sb-dashboard-kpi sb-dashboard-kpi-alert">
             <span class="sb-dashboard-kpi-icon"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span>
-            <div><span>Alertes</span><strong>{{ dashboard_summary.pending_accounts }}</strong><small>compte{{ dashboard_summary.pending_accounts > 1 ? 's' : '' }} à valider</small></div>
+            <div>
+                <span>Alertes</span>
+                <strong>{{ dashboard_summary.alerts }}</strong>
+                <small>
+                    {% if dashboard_summary.alerts == 0 %}
+                        Aucune alerte
+                    {% else %}
+                        {{ dashboard_summary.pending_accounts }} compte{{ dashboard_summary.pending_accounts > 1 ? 's' : '' }} à valider · {{ dashboard_summary.incomplete_registrations }} inscription{{ dashboard_summary.incomplete_registrations > 1 ? 's' : '' }} à suivre
+                    {% endif %}
+                </small>
+            </div>
+            {% if incomplete_registrations is not empty %}
+                <button type="button" class="sb-dashboard-alert-action" data-bs-toggle="modal" data-bs-target="#incompleteRegistrationsModal" aria-label="Voir les inscriptions inachevées" title="Voir les inscriptions inachevées">
+                    <i class="bi bi-list-check" aria-hidden="true"></i>
+                </button>
+            {% endif %}
         </article>
     </div>
 
@@ -66,4 +98,65 @@
             {{ include('_Sidebars/right/admin/stat_stock_cartes_sim_by_type.html.twig') }}
         </div>
     </section>
+    <div class="modal fade" id="onlineClientsModal" tabindex="-1" aria-labelledby="onlineClientsModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-sm modal-dialog-centered">
+            <div class="modal-content sb-online-clients-modal">
+                <div class="modal-header">
+                    <div>
+                        <span class="sb-page-eyebrow">Présence en direct</span>
+                        <h2 class="modal-title" id="onlineClientsModalTitle">Clients connectés</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="sb-online-clients-modal-list" data-online-clients-target="modalList">
+                        {% for client in online_clients %}
+                            {% set client_name = client.nomSociete ?: client.nomResponsable %}
+                            <li>
+                                <span class="sb-online-clients-modal-avatar">{{ client_name|slice(0, 1)|upper }}</span>
+                                <span><strong>{{ client_name }}</strong><small>{{ client.nomResponsable }}{% if client.codeClient %} · {{ client.codeClient }}{% endif %}</small></span>
+                                <i class="bi bi-circle-fill" aria-label="En ligne"></i>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="incompleteRegistrationsModal" tabindex="-1" aria-labelledby="incompleteRegistrationsModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-md modal-dialog-centered">
+            <div class="modal-content sb-online-clients-modal">
+                <div class="modal-header">
+                    <div>
+                        <span class="sb-page-eyebrow">Suivi des inscriptions</span>
+                        <h2 class="modal-title" id="incompleteRegistrationsModalTitle">Inscriptions non terminées</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="sb-registration-alert-intro">Annuler une demande désactive son lien. Le client pourra alors recommencer avec la même adresse e-mail.</p>
+                    <ul class="sb-registration-alert-list">
+                        {% for registration in incomplete_registrations %}
+                            {% set registration_status = {
+                                'email_pending': 'E-mail non vérifié',
+                                'email_verified': 'E-mail vérifié',
+                                'company_verified': 'Entreprise renseignée'
+                            }[registration.status]|default('En cours') %}
+                            <li>
+                                <div class="sb-registration-alert-details">
+                                    <strong>{{ registration.email }}</strong>
+                                    <span class="sb-status sb-status-warning">{{ registration_status }}</span>
+                                    <small>Débutée le <time datetime="{{ registration.createdAt|date('c') }}">{{ registration.createdAt|date('d/m/Y à H:i') }}</time>{% if registration.expiresAt < date() %} · Lien expiré{% else %} · Lien valable jusqu’au <time datetime="{{ registration.expiresAt|date('c') }}">{{ registration.expiresAt|date('d/m/Y à H:i') }}</time>{% endif %}</small>
+                                </div>
+                                <form method="post" action="{{ path('app_registration_request_cancel', {id: registration.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('cancel-registration-request-' ~ registration.id) }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Annuler la demande</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>

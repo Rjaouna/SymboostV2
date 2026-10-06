@@ -15,58 +15,61 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class FactureToPdfController extends AbstractController
 {
-	#[Route('/invoice/pdf/{id}/processor', name: 'app_invoice_pdf_processor')]
-	public function downloadFacturePdf(int $id, FactureRepository $factureRepository, SymaBusinessConfigRepository $symaBusinessConfigRepository): Response
-	{
-		$agent = $symaBusinessConfigRepository->find(1);
-		// Configurer les options de Dompdf
-		$pdfOptions = new Options();
-		$pdfOptions->set('defaultFont', 'Arial');
-		$pdfOptions->set('isRemoteEnabled', true); // Permet de charger des images externes si nécessaire
+    #[Route('/invoice/pdf/{id}/processor', name: 'app_invoice_pdf_processor')]
+    public function downloadFacturePdf(
+        int $id,
+        FactureRepository $factureRepository,
+        SymaBusinessConfigRepository $symaBusinessConfigRepository,
+    ): Response {
+        $facture = $factureRepository->find($id);
+        if (!$facture) {
+            throw $this->createNotFoundException('Facture introuvable.');
+        }
 
-		$dompdf = new Dompdf($pdfOptions);
+        $currentUser = $this->getUser();
+        if (
+            !$currentUser instanceof User
+            || (!$this->isGranted('ROLE_ADMIN') && $facture->getClient()?->getId() !== $currentUser->getId())
+        ) {
+            throw $this->createAccessDeniedException('Vous ne pouvez pas consulter cette facture.');
+        }
 
-		// Récupérer la facture depuis la base de données
-		$facture = $factureRepository->find($id);
+        $agent = $symaBusinessConfigRepository->findOneBy([]);
+        $html = $this->renderView('interfaces_users/factures/etats/factures_etat.html.twig', [
+            'facture' => $facture,
+            'issuer' => [
+                'company' => $this->configuredValue($agent?->getRaisonSociale(), 'PRO-MOBILE'),
+                'address' => $this->configuredValue($agent?->getAdresse(), '30 PLACE DE LA NOUVELLE AVENTURE, 59000 LILLE'),
+                'phone' => $this->configuredValue($agent?->getNumeroDeTelephone(), '03 20 86 16 64'),
+                'siren' => $this->configuredValue($agent?->getNumeroDeRegistre(), '531565596'),
+                'siret' => $this->configuredValue($agent?->getNumeroSiret(), '53156559600016'),
+                'vat' => $this->configuredValue($agent?->getNumeroDeTvaIntracommunautaire(), 'FR19531565596'),
+            ],
+        ]);
 
-		if (!$facture) {
-			throw $this->createNotFoundException('Facture introuvable.');
-		}
+        $pdfOptions = new Options();
+        $pdfOptions->set('defaultFont', 'Arial');
+        $pdfOptions->set('isRemoteEnabled', false);
 
-		$currentUser = $this->getUser();
-		if (
-			!$currentUser instanceof User
-			|| (!$this->isGranted('ROLE_ADMIN') && $facture->getClient()?->getId() !== $currentUser->getId())
-		) {
-			throw $this->createAccessDeniedException('Vous ne pouvez pas consulter cette facture.');
-		}
+        $dompdf = new Dompdf($pdfOptions);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
 
-		// Générer le contenu HTML à partir du template Twig
-		$html = $this->renderView('interfaces_users/factures/etats/factures_etat.html.twig', [
-			'facture' => $facture,
-			'agent' => $agent,
-			'bootstrapCss' => file_get_contents('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css'), // Chemin local de Bootstrap
-		]);
+        return new Response(
+            $dompdf->output(),
+            Response::HTTP_OK,
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => sprintf('attachment; filename="facture_%s.pdf"', $facture->getNumeroFacture()),
+            ],
+        );
+    }
 
+    private function configuredValue(?string $value, string $fallback): string
+    {
+        $value = trim((string) $value);
 
-		// Charger le HTML dans Dompdf
-		$dompdf->loadHtml($html);
-
-		// Définir le format et l'orientation de la page
-		$dompdf->setPaper('A4', 'portrait');
-
-		// Générer le PDF
-		$dompdf->render();
-
-		// Télécharger le PDF
-		$fileName = sprintf('facture_%s.pdf', $facture->getNumeroFacture());
-
-		return new Response(
-			$dompdf->output(),
-			Response::HTTP_OK,
-			[
-			'Content-Type' => 'application/pdf',
-				'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-		]);
-	}
+        return '' === $value || '0000000000' === preg_replace('/\D+/', '', $value) ? $fallback : $value;
+    }
 }

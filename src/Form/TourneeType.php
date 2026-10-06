@@ -20,14 +20,22 @@ class TourneeType extends AbstractType
 				'class' => Commercial::class,
 				'choice_label' => 'nom',
 				'label' => 'Commercial',
+				'placeholder' => 'Sélectionner un commercial disponible',
+				'query_builder' => function (EntityRepository $er) {
+					return $er->createQueryBuilder('c')
+						->where('c.isCommercial = true')
+						->orderBy('c.nom', 'ASC');
+				},
 			])
 			->add('zone', EntityType::class, [
 				'class' => Zone::class,
 				'choice_label' => 'nom',
 				'label' => 'Zone Géographique',
+				'placeholder' => 'Sélectionner une zone disponible',
 				'query_builder' => function (EntityRepository $er) {
 					return $er->createQueryBuilder('z')
-						->where('z.statut IS NULL');
+						->where('z.statut IS NULL')
+						->orderBy('z.nom', 'ASC');
 				},
 
 			]);

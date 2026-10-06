@@ -1,95 +1,130 @@
-{% set is_paid = facture.statutPaiement == 'Payé' %}
+{% set is_credit_note = facture.type == 'AVV' %}
+{% set is_settled_by_credit = not is_credit_note and facture.soldeeParAvoir %}
+{% set is_paid = not is_credit_note and (facture.statutPaiement == 'Payé' or is_settled_by_credit) %}
+{% set client = facture.client %}
+{% set client_name = client.nomSociete|default(null) ?: client.nomResponsable %}
+{% set client_address = [client.adresse, client.codePostal, client.ville, client.pays]|filter(value => value)|join(', ') %}
 
-<section class="sb-identity-panel" aria-labelledby="invoice-identity-title">
-    <div class="sb-identity-main">
-        <span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-receipt"></i></span>
+<article class="sb-invoice-paper" aria-labelledby="invoice-identity-title">
+    <header class="sb-invoice-paper-header">
+        <div class="sb-invoice-paper-company">
+            <h2 id="invoice-identity-title">{{ issuer.company }}</h2>
+            <p>{{ issuer.address }}</p>
+            <p>Tél. {{ issuer.phone }}</p>
+            <p><strong>SIREN</strong> {{ issuer.siren }}</p>
+            <p><strong>SIRET</strong> {{ issuer.siret }}</p>
+            <p><strong>N° TVA</strong> {{ issuer.vat }}</p>
+        </div>
+        <section class="sb-invoice-paper-document" aria-label="Références du document">
+            <div class="sb-invoice-paper-document-title">
+                <span>{{ is_credit_note ? 'Avoir' : 'Facture' }}</span>
+                <small>Document de facturation</small>
+            </div>
+            <dl>
+                <div><dt>Numéro</dt><dd>{{ facture.numeroFacture }}</dd></div>
+                <div><dt>Date</dt><dd>{{ facture.createdAt|date('d/m/Y') }}</dd></div>
+                <div><dt>Statut</dt><dd><span class="sb-status {{ is_credit_note or is_settled_by_credit ? 'sb-status-info' : (is_paid ? 'sb-status-success' : 'sb-status-warning') }}">{% if is_credit_note %}Avoir émis{% elseif is_settled_by_credit %}Soldée par avoir{% else %}{{ facture.statutPaiement }}{% endif %}</span></dd></div>
+            </dl>
+        </section>
+    </header>
+
+    <div class="sb-invoice-paper-parties">
+        <section class="sb-invoice-paper-party" aria-labelledby="invoice-issuer-title">
+            <h3 id="invoice-issuer-title">Émetteur</h3>
+            <strong>{{ issuer.company }}</strong>
+            <p>{{ issuer.address }}</p>
+            <dl>
+                <div><dt>SIREN</dt><dd>{{ issuer.siren }}</dd></div>
+                <div><dt>SIRET</dt><dd>{{ issuer.siret }}</dd></div>
+                <div><dt>N° TVA</dt><dd>{{ issuer.vat }}</dd></div>
+            </dl>
+        </section>
+        <section class="sb-invoice-paper-party" aria-labelledby="invoice-client-title">
+            <h3 id="invoice-client-title">Client</h3>
+            <strong>{{ client_name }}</strong>
+            {% if client.nomSociete and client.nomResponsable != client.nomSociete %}<p>{{ client.nomResponsable }}</p>{% endif %}
+            <p>{{ client_address ?: 'Adresse non renseignée' }}</p>
+            <dl>
+                <div><dt>SIREN</dt><dd>{{ client.siren ?: 'Non renseigné' }}</dd></div>
+                <div><dt>SIRET</dt><dd>{{ client.numeroSiret ?: 'Non renseigné' }}</dd></div>
+                <div><dt>N° TVA</dt><dd>{{ client.numeroTvaIntracommunautaire ?: 'Non renseigné' }}</dd></div>
+            </dl>
+        </section>
+    </div>
+
+    <div class="sb-invoice-paper-references">
+        <div><span>Code client</span><strong>{{ client.codeClient ?: 'Non renseigné' }}</strong></div>
+        <div><span>Référence</span><strong>{{ facture.numeroFacture }}</strong></div>
         <div>
-            <h2 class="sb-identity-title" id="invoice-identity-title">Facture {{ facture.numeroFacture }}</h2>
-            <p class="sb-identity-meta">Émise le {{ facture.createdAt|date('d/m/Y') }} pour {{ facture.client.nomResponsable }}</p>
+            {% if is_credit_note %}
+                <span>Facture associée</span>
+                {% if facture.factureOrigine %}<a href="{{ path(back_route|default('app_facture_list') == 'app_facture_list' ? 'facture_detail' : 'facture_client_detail', {id: facture.factureOrigine.id}) }}" class="sb-invoice-origin-link"><i class="bi bi-link-45deg" aria-hidden="true"></i>{{ facture.factureOrigine.numeroFacture }}</a>{% else %}<strong class="sb-invoice-origin-missing">Historique non rattaché</strong>{% endif %}
+            {% else %}
+                <span>Échéance</span>
+                <strong>{% if is_settled_by_credit %}Compensée par avoir{% elseif is_paid and facture.paiementAt %}Réglée le {{ facture.paiementAt|date('d/m/Y') }}{% elseif is_paid %}Réglée{% else %}30 jours date de facture{% endif %}</strong>
+            {% endif %}
         </div>
     </div>
-    <span class="sb-status {{ is_paid ? 'sb-status-success' : 'sb-status-warning' }}">{{ facture.statutPaiement }}</span>
-</section>
 
-<div class="sb-detail-grid mb-4">
-    <section class="sb-panel">
-        <div class="sb-section-header">
-            <div>
-                <h2 class="sb-section-title">Facturation</h2>
-                <p class="sb-section-description">Références du document et du client.</p>
-            </div>
+    <section class="sb-invoice-paper-lines" aria-labelledby="invoice-lines-title">
+        <h2 id="invoice-lines-title" class="visually-hidden">Lignes de facture</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="sb-invoice-paper-quantity">Quantité</th>
+                        <th>Désignation - Description</th>
+                        <th class="text-end">Prix unitaire TTC</th>
+                        <th class="text-end">Prix unitaire HT</th>
+                        <th class="text-end">Montant HT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ligne in facture.ligneFactures %}
+                    <tr>
+                        <td class="sb-invoice-paper-quantity">{{ ligne.quantite }}</td>
+                        <td>{{ ligne.typeCarteSim }}</td>
+                        <td class="text-end">{{ (ligne.prixUnitaireHT * 1.2)|number_format(2, ',', ' ') }} €</td>
+                        <td class="text-end">{{ ligne.prixUnitaireHT|number_format(2, ',', ' ') }} €</td>
+                        <td class="text-end"><strong>{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</strong></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center">Aucune ligne de facturation.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
-        <dl class="sb-description-list">
-            <dt>Numéro</dt><dd><span class="sb-code-value">{{ facture.numeroFacture }}</span></dd>
-            <dt>Client</dt><dd>{{ facture.client.nomResponsable }}</dd>
-            <dt>Date d’émission</dt><dd>{{ facture.createdAt|date('d/m/Y') }}</dd>
-            <dt>Date de règlement</dt><dd>{% if is_paid and facture.paiementAt %}{{ facture.paiementAt|date('d/m/Y à H:i') }}{% elseif is_paid %}Non renseignée{% else %}En attente de règlement{% endif %}</dd>
-            <dt>Mode de paiement</dt><dd>{{ facture.modePaiement|default('Non renseigné') }}</dd>
-        </dl>
     </section>
 
-    <section class="sb-panel">
-        <div class="sb-section-header">
-            <div>
-                <h2 class="sb-section-title">Totaux</h2>
-                <p class="sb-section-description">Synthèse des montants de la facture.</p>
-            </div>
-        </div>
-        <dl class="sb-description-list">
-            <dt>Montant HT</dt><dd>{{ facture.montantHT|number_format(2, ',', ' ') }} €</dd>
-            <dt>TVA</dt><dd>{{ facture.montantTVA|number_format(2, ',', ' ') }} €</dd>
-            <dt>Montant TTC</dt><dd><strong>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</strong></dd>
-            <dt>Statut</dt><dd><span class="sb-status {{ is_paid ? 'sb-status-success' : 'sb-status-warning' }}">{{ facture.statutPaiement }}</span></dd>
-        </dl>
-    </section>
-</div>
+    <p class="sb-invoice-paper-payment-note">{% if is_credit_note %}Avoir émis au titre des bonus consommés.{% else %}Valeur en votre aimable règlement.{% endif %}</p>
 
-<section aria-labelledby="invoice-lines-title">
-    <div class="sb-section-header">
-        <div>
-            <h2 class="sb-section-title" id="invoice-lines-title">Lignes de facture</h2>
-            <p class="sb-section-description">Produits et montants inclus dans ce document.</p>
+    <footer class="sb-invoice-paper-footer">
+        <div class="sb-invoice-paper-legal">
+            <h2>TVA sur les encaissements</h2>
+            <p><strong>Extrait des conditions générales de vente.</strong> Toute commande entraîne l’acceptation des conditions de vente. Le règlement des factures est dû selon l’échéance indiquée. En cas de retard de paiement, les pénalités applicables et l’indemnité forfaitaire pour frais de recouvrement seront exigibles conformément à la réglementation en vigueur.</p>
         </div>
-    </div>
-    {% if facture.ligneFactures is empty %}
-        {% include 'partials/empty_state.html.twig' with {
-            icon: 'bi bi-list-check',
-            title: 'Aucune ligne de facture',
-            description: 'Cette facture ne contient actuellement aucune ligne.'
-        } %}
-    {% else %}
-        <div class="sb-table-shell">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Type de carte SIM</th>
-                            <th class="text-end">Quantité</th>
-                            <th class="text-end">Prix unitaire HT</th>
-                            <th class="text-end">Total HT</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for ligne in facture.ligneFactures %}
-                        <tr>
-                            <td>{{ ligne.typeCarteSim }}</td>
-                            <td class="text-end">{{ ligne.quantite }}</td>
-                            <td class="text-end">{{ ligne.prixUnitaireHT|number_format(2, ',', ' ') }} €</td>
-                            <td class="text-end"><strong>{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</strong></td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    {% endif %}
-</section>
+        <dl class="sb-invoice-paper-totals">
+            <div><dt>Total HT</dt><dd>{{ facture.montantHT|number_format(2, ',', ' ') }} €</dd></div>
+            <div><dt>Remise commerciale</dt><dd>0,00 €</dd></div>
+            <div><dt>Total HT net</dt><dd>{{ facture.montantHT|number_format(2, ',', ' ') }} €</dd></div>
+            <div><dt>TVA</dt><dd>{{ facture.montantTVA|number_format(2, ',', ' ') }} €</dd></div>
+            <div><dt>Total TTC</dt><dd>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</dd></div>
+            <div class="sb-invoice-paper-total-net"><dt>Net à payer</dt><dd>{{ (is_credit_note ? 0 : facture.montantRestantTtc)|number_format(2, ',', ' ') }} €</dd></div>
+        </dl>
+    </footer>
+</article>
 
 <div class="sb-form-actions">
-    <a href="{{ path(back_route) }}" class="btn btn-secondary">
-        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux factures
-    </a>
-    <a href="{{ path('app_invoice_pdf_processor', {id: facture.id}) }}" class="btn btn-primary">
+    {% if modal_view|default(false) %}
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Fermer
+        </button>
+    {% else %}
+        <a href="{{ path(back_route) }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux factures
+        </a>
+    {% endif %}
+    <a href="{{ path('app_invoice_pdf_processor', {id: facture.id}) }}" class="btn btn-primary"{% if modal_view|default(false) %} data-action="click->invoice-workspace#downloadPdf"{% endif %}>
         <i class="bi bi-download me-2" aria-hidden="true"></i>Télécharger le PDF
     </a>
 </div>

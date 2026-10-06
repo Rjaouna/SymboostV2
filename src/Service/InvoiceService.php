@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Entity\Facture;
 use App\Entity\SimType;
 use App\Entity\LigneFacture;
+use App\Repository\FactureRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class InvoiceService
@@ -15,7 +16,8 @@ class InvoiceService
 
 	public function __construct(
 		EntityManagerInterface $entityManager,
-		InvoiceGenerationReadiness $generationReadiness
+		InvoiceGenerationReadiness $generationReadiness,
+		private readonly FactureRepository $factureRepository,
 	)
 	{
 		$this->entityManager = $entityManager;
@@ -59,6 +61,10 @@ class InvoiceService
 		$facture = new Facture();
 		$facture->setNumeroFacture('AVV_' . uniqid());
 		$facture->setClient($client);
+		$facture->setFactureOrigine($this->factureRepository->findLatestInvoiceForClientSince(
+			$client,
+			new \DateTimeImmutable('first day of this month 00:00:00'),
+		));
 
 		// Créer des lignes de facture pour chaque type de carte SIM
 		foreach ($types as $type => $data) {
@@ -89,7 +95,7 @@ class InvoiceService
 
 		// Calcul du montant de la TVA et du montant TTC
 		$facture->setMontantHT(($totalMontant * 5) * -1);
-		$facture->setMontantTVA($totalMontant * 0.2 * 5); // Par exemple, TVA à 20%
+		$facture->setMontantTVA(($totalMontant * 0.2 * 5) * -1); // Par exemple, TVA à 20%
 		$facture->setMontantTTC(($totalMontant * 1.2 * 5) * -1); // Montant TTC
 		$facture->setType('AVV');
 		$facture->setStatutPaiement('Non payé');

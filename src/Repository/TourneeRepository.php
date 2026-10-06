@@ -46,7 +46,7 @@ class TourneeRepository extends ServiceEntityRepository
 	{
 		return $this->createQueryBuilder('t')
 			->andWhere('t.completed = false')
-			->orderBy('t.id', 'ASC')
+			->orderBy('t.id', 'DESC')
 			->getQuery()
 			->getResult();
 	}

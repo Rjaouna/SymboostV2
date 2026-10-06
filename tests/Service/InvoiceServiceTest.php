@@ -3,6 +3,7 @@
 namespace App\Tests\Service;
 
 use App\Entity\User;
+use App\Repository\FactureRepository;
 use App\Service\InvoiceGenerationReadiness;
 use App\Service\InvoiceService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +21,8 @@ class InvoiceServiceTest extends TestCase
         $readiness = $this->createMock(InvoiceGenerationReadiness::class);
         $readiness->expects(self::exactly(2))->method('isReady')->willReturn(false);
 
-        $invoiceService = new InvoiceService($entityManager, $readiness);
+        $factureRepository = $this->createMock(FactureRepository::class);
+        $invoiceService = new InvoiceService($entityManager, $readiness, $factureRepository);
 
         self::assertFalse($invoiceService->generateInvoiceForUser(new User()));
         self::assertFalse($invoiceService->generateInvoicesForAllUsers());

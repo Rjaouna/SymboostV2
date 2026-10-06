@@ -50,7 +50,14 @@ class TourneeController extends AbstractController
 	}
 
 	#[Route('/new', name: 'tournee_new', methods: ['GET', 'POST'])]
-	public function new(Request $request, EntityManagerInterface $entityManager, ZoneRepository $zoneRepository): Response
+	#[IsGranted('ROLE_ADMIN')]
+	public function new(
+		Request $request,
+		EntityManagerInterface $entityManager,
+		ZoneRepository $zoneRepository,
+		CommercialRepository $commercialRepository,
+		TourneeRepository $tourneeRepository,
+	): Response
 	{
 		$tournee = new Tournee();
 		$form = $this->createForm(TourneeType::class, $tournee);
@@ -59,17 +66,18 @@ class TourneeController extends AbstractController
 		if ($form->isSubmitted() && $form->isValid()) {
 			// Assigner automatiquement les clients à la tournée
 			$zone = $tournee->getZone();
-			$zoneReserved = $zoneRepository->find($zone);
+			$commercial = $tournee->getCommercial();
 
-			if ($zoneReserved->getStatut() === 'encours') {
-				$this->addFlash('warning', 'Cette zone est deja en cours');
-				return $this->redirectToRoute('tournee_index', [], Response::HTTP_SEE_OTHER);
+			if (!$zone || $zone->getStatut() !== null) {
+				return $this->creationFailureResponse($request, 'Cette zone est déjà en cours de tournée.', Response::HTTP_CONFLICT, $zoneRepository, $commercialRepository, $tourneeRepository);
+			}
+
+			if (!$commercial || !$commercial->isCommercial()) {
+				return $this->creationFailureResponse($request, 'Le commercial sélectionné n’est plus disponible.', Response::HTTP_UNPROCESSABLE_ENTITY, $zoneRepository, $commercialRepository, $tourneeRepository);
 			}
 			$clients = $entityManager->getRepository(User::class)->findBy(['codeZone' => $zone]);
 			if (empty($clients)) {
-				// Aucun client trouvé pour cette zone
-				$this->addFlash('warning', 'Aucun client trouvé pour la zone sélectionnée.');
-				return $this->redirectToRoute('tournee_index', [], Response::HTTP_SEE_OTHER);
+				return $this->creationFailureResponse($request, 'Aucun client n’est rattaché à la zone sélectionnée.', Response::HTTP_UNPROCESSABLE_ENTITY, $zoneRepository, $commercialRepository, $tourneeRepository);
 			}
 
 			foreach ($clients as $client) {
@@ -83,13 +91,94 @@ class TourneeController extends AbstractController
 			$entityManager->persist($tournee);
 			$entityManager->flush();
 
+			if ($this->isAjaxRequest($request)) {
+				return $this->json(array_merge([
+					'success' => true,
+					'message' => sprintf('La tournée de la zone %s a été créée.', $zone->getNom()),
+				], $this->newTourneeAjaxContext($zoneRepository, $commercialRepository, $tourneeRepository)));
+			}
+
+			$this->addFlash('success', sprintf('La tournée de la zone %s a été créée.', $zone->getNom()));
+
 			return $this->redirectToRoute('tournee_index', [], Response::HTTP_SEE_OTHER);
 		}
 
-		return $this->render('tournee/new.html.twig', [
+		if ($form->isSubmitted() && $this->isAjaxRequest($request)) {
+			$context = $this->newTourneeContext($zoneRepository, $commercialRepository, $tourneeRepository);
+
+			return $this->json([
+				'success' => false,
+				'message' => 'Vérifiez les informations de la tournée.',
+				'form_html' => $this->renderView('tournee/_form.html.twig', array_merge($context, [
+					'form' => $form->createView(),
+				])),
+				'active_tournees_html' => $this->renderView('tournee/_active_tournees.html.twig', $context),
+				'can_create_tournee' => $context['can_create_tournee'],
+				'creation_unavailable_reason' => $context['creation_unavailable_reason'],
+			], Response::HTTP_UNPROCESSABLE_ENTITY);
+		}
+
+		$context = $this->newTourneeContext($zoneRepository, $commercialRepository, $tourneeRepository);
+
+		return $this->render('tournee/new.html.twig', array_merge($context, [
 			'tournee' => $tournee,
 			'form' => $form->createView(),
-		]);
+		]));
+	}
+
+	/** @return array{active_tournees: array, can_create_tournee: bool, creation_unavailable_reason: string|null} */
+	private function newTourneeContext(ZoneRepository $zoneRepository, CommercialRepository $commercialRepository, TourneeRepository $tourneeRepository): array
+	{
+		$availableZones = $zoneRepository->findBy(['statut' => null]);
+		$availableCommercials = $commercialRepository->findBy(['isCommercial' => true]);
+		$reason = null;
+
+		if ($availableCommercials === []) {
+			$reason = 'Aucun commercial n’est disponible. Ajoutez un commercial avant de créer une tournée.';
+		} elseif ($availableZones === []) {
+			$reason = 'Toutes les zones sont déjà en cours de tournée. Clôturez une tournée pour libérer sa zone.';
+		}
+
+		return [
+			'active_tournees' => $tourneeRepository->findIncompleteTournees(),
+			'can_create_tournee' => $reason === null,
+			'creation_unavailable_reason' => $reason,
+		];
+	}
+
+	/** @return array{form_html: string, active_tournees_html: string, can_create_tournee: bool, creation_unavailable_reason: string|null} */
+	private function newTourneeAjaxContext(ZoneRepository $zoneRepository, CommercialRepository $commercialRepository, TourneeRepository $tourneeRepository): array
+	{
+		$context = $this->newTourneeContext($zoneRepository, $commercialRepository, $tourneeRepository);
+		$form = $this->createForm(TourneeType::class, new Tournee());
+
+		return [
+			'form_html' => $this->renderView('tournee/_form.html.twig', array_merge($context, [
+				'form' => $form->createView(),
+			])),
+			'active_tournees_html' => $this->renderView('tournee/_active_tournees.html.twig', $context),
+			'can_create_tournee' => $context['can_create_tournee'],
+			'creation_unavailable_reason' => $context['creation_unavailable_reason'],
+		];
+	}
+
+	private function creationFailureResponse(Request $request, string $message, int $status, ZoneRepository $zoneRepository, CommercialRepository $commercialRepository, TourneeRepository $tourneeRepository): Response
+	{
+		if ($this->isAjaxRequest($request)) {
+			return $this->json(array_merge([
+				'success' => false,
+				'message' => $message,
+			], $this->newTourneeAjaxContext($zoneRepository, $commercialRepository, $tourneeRepository)), $status);
+		}
+
+		$this->addFlash('warning', $message);
+
+		return $this->redirectToRoute('tournee_new', [], Response::HTTP_SEE_OTHER);
+	}
+
+	private function isAjaxRequest(Request $request): bool
+	{
+		return $request->isXmlHttpRequest() || str_contains((string) $request->headers->get('Accept'), 'application/json');
 	}
 
 	#[Route('/{id}/livrer', name: 'tournee_livrer', methods: ['POST'])]

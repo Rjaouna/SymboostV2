@@ -22,20 +22,31 @@
             <div class="sb-page-actions">
                 {% if is_granted('ROLE_ADMIN') %}
                     {% if button_disabled|default(false) %}
-                        <button type="button"
-                                class="btn btn-{{ button_style|default('primary') }}"
-                                disabled
-                                aria-disabled="true"
-                                data-invoice-generation-disabled
-                                {% if button_disabled_reason|default(null) %}title="{{ button_disabled_reason }}"{% endif %}>
-                            {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
-                            {{ button_text }}
-                        </button>
+                        <span class="sb-disabled-action"
+                              {% if button_disabled_reason|default(null) %}data-bs-toggle="tooltip" data-bs-title="{{ button_disabled_reason }}" tabindex="0"{% endif %}>
+                            <button type="button"
+                                    class="btn btn-{{ button_style|default('primary') }}"
+                                    disabled
+                                    aria-disabled="true"
+                                    data-invoice-generation-disabled>
+                                {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
+                                {{ button_text }}
+                            </button>
+                        </span>
                     {% else %}
-                        <a href="{{ button_link }}" class="btn btn-{{ button_style|default('primary') }}">
-                            {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
-                            {{ button_text }}
-                        </a>
+                        {% if button_action|default(null) %}
+                            <button type="button"
+                                    class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }}"
+                                    data-action="{{ button_action }}">
+                                {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
+                                {{ button_text }}
+                            </button>
+                        {% else %}
+                            <a href="{{ button_link }}" class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }}">
+                                {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
+                                {{ button_text }}
+                            </a>
+                        {% endif %}
                     {% endif %}
                 {% else %}
                     <a href="{{ path('app_logout') }}" class="btn btn-secondary">

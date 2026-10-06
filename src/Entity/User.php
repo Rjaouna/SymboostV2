@@ -46,6 +46,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $mustChangePassword = false;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lastActiveAt = null;
+
     #[ORM\Column(length: 170)]
     #[Groups('user_info')]
     private ?string $nomResponsable = null;
@@ -302,6 +305,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setMustChangePassword(bool $mustChangePassword): static
     {
         $this->mustChangePassword = $mustChangePassword;
+
+        return $this;
+    }
+
+    public function getLastActiveAt(): ?\DateTimeImmutable
+    {
+        return $this->lastActiveAt;
+    }
+
+    public function setLastActiveAt(?\DateTimeImmutable $lastActiveAt): static
+    {
+        $this->lastActiveAt = $lastActiveAt;
 
         return $this;
     }

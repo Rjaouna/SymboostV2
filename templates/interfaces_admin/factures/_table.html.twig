@@ -10,37 +10,88 @@
             <table id="myDataTable" class="table table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>Facture</th>
+                        <th>Document</th>
+                        <th>Référence</th>
                         <th>Client</th>
+                        <th>Lié à</th>
                         <th>Dates</th>
                         <th class="text-end">Montant HT</th>
                         <th class="text-end">TVA</th>
                         <th class="text-end">Montant TTC</th>
+                        <th class="text-end">Montant à payer</th>
                         <th>Paiement</th>
                         <th class="text-end"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for facture in factures %}
-                    {% set is_paid = facture.statutPaiement == 'Payé' %}
-                    <tr id="facture-row-{{ facture.id }}">
+                    {% set is_credit_note = facture.type == 'AVV' %}
+                    {% set is_settled_by_credit = not is_credit_note and facture.soldeeParAvoir %}
+                    {% set is_paid = not is_credit_note and (facture.statutPaiement == 'Payé' or is_settled_by_credit) %}
+                    <tr id="facture-row-{{ facture.id }}" class="{{ is_credit_note ? 'sb-invoice-row--credit' : '' }}" data-invoice-document="{{ is_credit_note ? 'credit' : 'invoice' }}" data-invoice-payment="{{ is_credit_note or is_settled_by_credit or facture.statutPaiement == 'Payé' ? 'paid' : 'pending' }}">
+                        <td>
+                            <span class="sb-invoice-document {{ is_credit_note ? 'is-credit' : 'is-invoice' }}">
+                                <i class="bi {{ is_credit_note ? 'bi-arrow-return-left' : 'bi-receipt' }}" aria-hidden="true"></i>
+                                {{ is_credit_note ? 'Avoir' : 'Facture' }}
+                            </span>
+                        </td>
                         <td><strong class="sb-code-value">{{ facture.numeroFacture }}</strong></td>
                         <td>{{ facture.client.nomResponsable }}</td>
+                        <td>
+                            {% if is_credit_note %}
+                                {% if facture.factureOrigine %}
+                                    <a class="sb-invoice-origin-link" href="{{ path(is_admin_view ? 'facture_detail' : 'facture_client_detail', {id: facture.factureOrigine.id}) }}">
+                                        <i class="bi bi-link-45deg" aria-hidden="true"></i>{{ facture.factureOrigine.numeroFacture }}
+                                    </a>
+                                {% else %}
+                                    <span class="sb-invoice-origin-missing"><i class="bi bi-clock-history" aria-hidden="true"></i>Historique non rattaché</span>
+                                {% endif %}
+                            {% else %}
+                                {% if facture.avoirs is not empty %}
+                                    {% for avoir in facture.avoirs|slice(0, 1) %}
+                                        <a class="sb-invoice-origin-link" href="{{ path(is_admin_view ? 'facture_detail' : 'facture_client_detail', {id: avoir.id}) }}">
+                                            <i class="bi bi-arrow-return-left" aria-hidden="true"></i>{{ avoir.numeroFacture }}
+                                        </a>
+                                    {% endfor %}
+                                    {% if facture.avoirs|length > 1 %}<span class="sb-invoice-origin-extra">+{{ facture.avoirs|length - 1 }}</span>{% endif %}
+                                {% else %}
+                                    <span class="sb-invoice-origin-empty">—</span>
+                                {% endif %}
+                            {% endif %}
+                        </td>
                         <td data-order="{{ facture.createdAt ? facture.createdAt|date('U') : 0 }}">
                             <div class="sb-table-metric {{ is_paid ? 'is-positive' : 'is-muted' }}">
                                 <i class="bi bi-calendar3" aria-hidden="true"></i>
                                 <span>
                                     <strong>{{ facture.createdAt ? 'Émise le ' ~ facture.createdAt|date('d/m/Y') : 'Date d’émission inconnue' }}</strong>
-                                    <small data-invoice-payment-date>{% if is_paid and facture.paiementAt %}Réglée le {{ facture.paiementAt|date('d/m/Y') }}{% elseif is_paid %}Règlement enregistré{% else %}En attente de règlement{% endif %}</small>
+                                    <small data-invoice-payment-date>{% if is_credit_note %}Bonus consommé{% elseif is_settled_by_credit %}Compensée par avoir{% elseif is_paid and facture.paiementAt %}Réglée le {{ facture.paiementAt|date('d/m/Y') }}{% elseif is_paid %}Règlement enregistré{% else %}En attente de règlement{% endif %}</small>
                                 </span>
                             </div>
                         </td>
                         <td class="text-end">{{ facture.montantHT|number_format(2, ',', ' ') }} €</td>
                         <td class="text-end">{{ facture.montantTVA|number_format(2, ',', ' ') }} €</td>
-                        <td class="text-end"><strong>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</strong></td>
+                        <td class="text-end">
+                            <strong>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</strong>
+                            {% if not is_credit_note and facture.avoirs is not empty %}
+                                {% for avoir in facture.avoirs|slice(0, 1) %}
+                                    <small class="sb-invoice-credit-reference">
+                                        <a href="{{ path(is_admin_view ? 'facture_detail' : 'facture_client_detail', {id: avoir.id}) }}">{{ avoir.numeroFacture }}</a>
+                                        <span>Valeur : {{ avoir.montantTTC|number_format(2, ',', ' ') }} €</span>
+                                    </small>
+                                {% endfor %}
+                                {% if facture.avoirs|length > 1 %}<small class="sb-invoice-credit-reference">+{{ facture.avoirs|length - 1 }} autre{{ facture.avoirs|length > 2 ? 's' : '' }} avoir{{ facture.avoirs|length > 2 ? 's' : '' }}</small>{% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="text-end" data-order="{{ is_credit_note ? 0 : facture.montantRestantTtc }}">
+                            {% if is_credit_note %}
+                                <span class="sb-invoice-origin-empty">—</span>
+                            {% else %}
+                                <strong class="sb-invoice-payable {{ is_settled_by_credit ? 'is-settled' : '' }}">{{ facture.montantRestantTtc|number_format(2, ',', ' ') }} €</strong>
+                            {% endif %}
+                        </td>
                         <td>
-                            <span class="sb-status {{ is_paid ? 'sb-status-success' : 'sb-status-warning' }}" data-invoice-payment-status>
-                                {{ facture.statutPaiement }}{% if is_paid and facture.modePaiement %} · {{ facture.modePaiement }}{% endif %}
+                            <span class="sb-status {{ is_credit_note or is_settled_by_credit ? 'sb-status-info' : (is_paid ? 'sb-status-success' : 'sb-status-warning') }}" data-invoice-payment-status>
+                                {% if is_credit_note %}Avoir émis{% elseif is_settled_by_credit %}Soldée par avoir{% else %}{{ facture.statutPaiement }}{% if is_paid and facture.modePaiement %} · {{ facture.modePaiement }}{% endif %}{% endif %}
                             </span>
                         </td>
                         <td class="text-end">
@@ -48,10 +99,10 @@
                                 <a href="{{ path(is_admin_view ? 'facture_detail' : 'facture_client_detail', {'id': facture.id}) }}"
                                    class="btn btn-secondary btn-sm sb-row-action"
                                    title="Voir la facture {{ facture.numeroFacture }}"
-                                   aria-label="Voir la facture {{ facture.numeroFacture }}">
+                                   aria-label="Voir la facture {{ facture.numeroFacture }}"{% if is_admin_view %} data-action="click->invoice-workspace#open" data-invoice-id="{{ facture.id }}"{% endif %}>
                                     <i class="bi bi-eye" aria-hidden="true"></i>
                                 </a>
-                                {% if is_admin_view and not is_paid %}
+                                {% if is_admin_view and not is_paid and not is_credit_note and not is_settled_by_credit %}
                                     <button type="button"
                                             class="btn btn-primary btn-sm sb-row-action"
                                             data-bs-toggle="modal"
@@ -73,7 +124,7 @@
 
     {% if is_admin_view %}
         {% for facture in factures %}
-            {% if facture.statutPaiement != 'Payé' %}
+            {% if facture.statutPaiement != 'Payé' and facture.type != 'AVV' and not facture.soldeeParAvoir %}
                 <div class="modal fade" id="modalPaiement{{ facture.id }}" tabindex="-1" aria-labelledby="modalPaiementLabel{{ facture.id }}" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">

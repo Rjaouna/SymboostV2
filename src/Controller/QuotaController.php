@@ -21,8 +21,11 @@ final class QuotaController extends AbstractController
     #[Route(name: 'app_quota_index', methods: ['GET'])]
     public function index(QuotaRepository $quotaRepository): Response
     {
+        $quotas = $quotaRepository->findAll();
+
         return $this->render('quota/index.html.twig', [
-            'quotas' => $quotaRepository->findAll(),
+            'quotas' => $quotas,
+            'quota_limit_reached' => count($quotas) >= 4,
         ]);
     }
 

@@ -1,14 +1,14 @@
 {
     "app": {
-        "path": "\/assets\/app-d71b02d9070cf3759909a48d2a51a3b2.js",
+        "path": "\/assets\/app-bc44151194d9861a060b2082f6e7ef68.js",
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap-d5b836c7c883e47e077e9ea37558e418.js",
+        "path": "\/assets\/bootstrap-0eaae00f5db43f4a07bae1a287e426e9.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-202b732862882c92b75256d1d87fa703.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-832668fde6659b627ccaaa58c802a611.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -48,7 +48,7 @@
         "type": "js"
     },
     "\/assets\/controllers\/dashboard_charts_controller.js": {
-        "path": "\/assets\/controllers\/dashboard_charts_controller-d2ee182ece1d45f06cd0dc939e1ca6b7.js",
+        "path": "\/assets\/controllers\/dashboard_charts_controller-058f6b005ad14edff209cccc04e76fa4.js",
         "type": "js"
     },
     "\/assets\/controllers\/delivery_scanner_controller.js": {
@@ -63,8 +63,16 @@
         "path": "\/assets\/controllers\/invoice_payment_controller-b581d6204835835a91a2a6effa0eacbf.js",
         "type": "js"
     },
+    "\/assets\/controllers\/invoice_workspace_controller.js": {
+        "path": "\/assets\/controllers\/invoice_workspace_controller-aeb4f1def6777de684436bc1921af640.js",
+        "type": "js"
+    },
     "\/assets\/controllers\/loading_controller.js": {
         "path": "\/assets\/controllers\/loading_controller-ff6244d5db4dbf6633252357eebe11d1.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/online_clients_controller.js": {
+        "path": "\/assets\/controllers\/online_clients_controller-2f8a903f0e52bfd9bcd90f0178402e27.js",
         "type": "js"
     },
     "\/assets\/controllers\/order_form_controller.js": {
@@ -95,8 +103,12 @@
         "path": "\/assets\/controllers\/stock_scanner_controller-95f5b6abd4fb77bcf664bf12cbc2437e.js",
         "type": "js"
     },
+    "\/assets\/controllers\/tournee_creation_controller.js": {
+        "path": "\/assets\/controllers\/tournee_creation_controller-eaf2349c37ed476b3c97b2e5e3a0e601.js",
+        "type": "js"
+    },
     "\/assets\/styles\/app.css": {
-        "path": "\/assets\/styles\/app-093d664e7d6b2e4d8b29376664108a49.css",
+        "path": "\/assets\/styles\/app-e35dcb67b3708a6007bc927bc56ffe33.css",
         "type": "css"
     },
     "@hotwired\/stimulus": {

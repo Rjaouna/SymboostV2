@@ -36,4 +36,19 @@ final class RegistrationRequestRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    /** @return RegistrationRequest[] */
+    public function findOpenRegistrations(): array
+    {
+        return $this->createQueryBuilder('registration')
+            ->andWhere('registration.status NOT IN (:closedStatuses)')
+            ->setParameter('closedStatuses', [
+                RegistrationRequest::STATUS_COMPLETED,
+                RegistrationRequest::STATUS_SUPERSEDED,
+            ])
+            ->orderBy('registration.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
 }

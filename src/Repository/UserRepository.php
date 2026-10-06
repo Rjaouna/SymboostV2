@@ -91,6 +91,33 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getSingleScalarResult();
     }
 
+    /** @return User[] */
+    public function findRecentlyActiveResellers(\DateTimeImmutable $activeSince, ?int $limit = null): array
+    {
+        $queryBuilder = $this->createResellerQueryBuilder()
+            ->andWhere('u.lastActiveAt >= :activeSince')
+            ->setParameter('activeSince', $activeSince)
+            ->orderBy('u.lastActiveAt', 'DESC');
+
+        if ($limit !== null) {
+            $queryBuilder->setMaxResults($limit);
+        }
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    public function countRecentlyActiveResellers(\DateTimeImmutable $activeSince): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.type = :type')
+            ->andWhere('u.lastActiveAt >= :activeSince')
+            ->setParameter('type', 'Revendeur')
+            ->setParameter('activeSince', $activeSince)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     /** @return list<array{quota: string|null, count: string}> */
     public function countResellersByQuota(): array
     {

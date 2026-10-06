@@ -10,14 +10,15 @@
     } %}
 
     {% if is_granted('ROLE_ADMIN') %}
-        <section class="sb-panel">
-            {{ form_start(form) }}
-                {{ form_widget(form) }}
-                <div class="sb-form-actions">
-                    <a class="btn btn-secondary" href="{{ path('tournee_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
-                    <button class="btn btn-primary"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Créer la tournée</button>
+        <div class="sb-tournee-creation" data-controller="tournee-creation">
+            <section class="sb-panel">
+                <div data-tournee-creation-target="formContainer">
+                    {{ include('tournee/_form.html.twig') }}
                 </div>
-            {{ form_end(form) }}
-        </section>
+            </section>
+            <section class="sb-tournee-active-panel" aria-labelledby="active-tours-title" data-tournee-creation-target="activeList">
+                {{ include('tournee/_active_tournees.html.twig') }}
+            </section>
+        </div>
     {% endif %}
 {% endblock %}

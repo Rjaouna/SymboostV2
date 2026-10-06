@@ -8,8 +8,10 @@ use App\Entity\LigneFacture;
 use App\Repository\CommandeRepository;
 use App\Repository\UserRepository;
 use App\Service\InvoiceGenerationReadiness;
+use App\Service\InvoiceService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use DateTimeImmutable;
@@ -36,29 +38,28 @@ class FactureController extends AbstractController
 		$this->invoiceGenerationReadiness = $invoiceGenerationReadiness;
 	}
 
-	#[Route('/generate-invoices-fac', name: 'generate_all_invoices_fac')]
-	public function generateInvoices(): Response
+	#[Route('/generate-invoices-fac', name: 'generate_all_invoices_fac', methods: ['GET', 'POST'])]
+	public function generateInvoices(Request $request, InvoiceService $invoiceService): Response
 	{
+		if (!$request->isMethod('POST')) {
+			return $this->redirectToRoute('app_facture_list');
+		}
+
+		if (!$this->isCsrfTokenValid('invoice_generation', (string) $request->headers->get('X-CSRF-TOKEN'))) {
+			return $this->json(['success' => false, 'message' => 'Votre session a expiré. Rechargez la page puis réessayez.'], Response::HTTP_FORBIDDEN);
+		}
+
 		$missingSimTypes = $this->invoiceGenerationReadiness->getMissingSimTypes();
 
 		if ([] !== $missingSimTypes) {
-			$this->addFlash(
-				'warning',
-				$this->invoiceGenerationReadiness->getUnavailableReason($missingSimTypes)
-			);
-
-			return $this->redirectToRoute('app_facture_list');
+			return $this->json(['success' => false, 'message' => $this->invoiceGenerationReadiness->getUnavailableReason($missingSimTypes)], Response::HTTP_UNPROCESSABLE_ENTITY);
 		}
 
 		// Vérifier si des commandes sont encore en état "en_cours"
 		$commandesEnCours = $this->commandeRepository->findBy(['status' => 'en_cours']);
 
 		if (count($commandesEnCours) > 0) {
-			// Ajouter un message flash pour informer l'utilisateur
-			$this->addFlash('warning', 'Il existe des commandes en cours. Veuillez les finaliser avant de générer les factures.');
-
-			// Rediriger vers une autre page ou rester sur la page actuelle
-			return $this->redirectToRoute('app_facture_list'); // Remplacez par une route appropriée
+			return $this->json(['success' => false, 'message' => 'Il existe des commandes en cours. Veuillez les finaliser avant de générer les factures.'], Response::HTTP_UNPROCESSABLE_ENTITY);
 		}
 		
 		// Récupérer la date du début et de la fin du mois
@@ -68,6 +69,7 @@ class FactureController extends AbstractController
 		// Récupérer tous les utilisateurs (clients)
 		$clients = $this->userRepository->findAll();
 
+		$generatedInvoices = 0;
 		foreach ($clients as $client) {
 			// Récupérer toutes les commandes de ce client pour le mois donné
 			$commandes = $this->commandeRepository->findCommandesByClientAndMonth($client->getId(), $startDate, $endDate);
@@ -133,6 +135,7 @@ class FactureController extends AbstractController
 
 			// Sauvegarder la facture dans la base de données
 			$this->entityManager->persist($facture);
+			$generatedInvoices++;
 			// Marquer toutes les commandes de ce client comme facturées
 			foreach ($commandes as $commande) {
 				$commande->setFactured(true);
@@ -142,7 +145,18 @@ class FactureController extends AbstractController
 			// Sauvegarder toutes les modifications
 			$this->entityManager->flush();
 		
-		// Rediriger vers la page de génération de avoirs
-		return $this->redirectToRoute('generate_all_invoices_avv');
+		if (!$invoiceService->generateInvoicesForAllUsers()) {
+			return $this->json(['success' => false, 'message' => 'La génération des avoirs n’a pas pu être terminée.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+		}
+
+		return $this->json([
+			'success' => true,
+			'message' => sprintf(
+				'Génération terminée : %d facture%s créée%s. Les avoirs de bonus éventuels ont été pris en compte.',
+				$generatedInvoices,
+				$generatedInvoices > 1 ? 's' : '',
+				$generatedInvoices > 1 ? 's' : ''
+			),
+		]);
 	}
 }

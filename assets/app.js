@@ -211,6 +211,7 @@ function initializeApplicationUi() {
 }
 
 document.addEventListener('turbo:load', initializeApplicationUi);
+document.addEventListener('sb:initialize-data-tables', initializeDataTables);
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeApplicationUi, { once: true });

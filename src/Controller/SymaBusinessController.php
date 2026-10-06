@@ -9,6 +9,7 @@ use App\Repository\BannerRepository;
 use App\Repository\CarteSimRepository;
 use App\Repository\CommandeRepository;
 use App\Repository\FactureRepository;
+use App\Repository\RegistrationRequestRepository;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -33,6 +34,7 @@ class SymaBusinessController extends AbstractController
         BannerRepository $bannerRepository,
         FactureRepository $factureRepository,
         UserRepository $clientRepository,
+        RegistrationRequestRepository $registrationRequestRepository,
         CommandeRepository $commandeRepository,
         CarteSimRepository $carteSimRepository,
         ResellerDashboardMetrics $dashboardMetrics
@@ -71,12 +73,23 @@ class SymaBusinessController extends AbstractController
             'stock_types' => 0,
             'today_sales' => 0,
             'pending_accounts' => 0,
+            'incomplete_registrations' => 0,
+            'alerts' => 0,
         ];
+        $onlineClients = [];
+        $onlineClientsCount = 0;
+        $incompleteRegistrations = [];
 
         if ($this->isGranted('ROLE_ADMIN')) {
             $orderCounts = array_column($commandeRepository->countByStatus(), 'count', 'status');
             $quotaCounts = $clientRepository->countResellersByQuota();
             $stockCounts = $carteSimRepository->countByType();
+            $activeSince = new \DateTimeImmutable('-10 minutes');
+            $onlineClients = $clientRepository->findRecentlyActiveResellers($activeSince);
+            $onlineClientsCount = $clientRepository->countRecentlyActiveResellers($activeSince);
+            $incompleteRegistrations = $registrationRequestRepository->findOpenRegistrations();
+            $pendingAccounts = $clientRepository->countPendingResellers();
+            $incompleteRegistrationsCount = count($incompleteRegistrations);
 
             $dashboardSummary = [
                 'orders' => array_sum(array_map('intval', $orderCounts)),
@@ -86,7 +99,9 @@ class SymaBusinessController extends AbstractController
                 'available_stock' => array_sum(array_map(static fn (array $row): int => (int) $row['count'], $stockCounts)),
                 'stock_types' => count($stockCounts),
                 'today_sales' => $commandeRepository->countCreatedSince(new \DateTimeImmutable('today')),
-                'pending_accounts' => $clientRepository->countPendingResellers(),
+                'pending_accounts' => $pendingAccounts,
+                'incomplete_registrations' => $incompleteRegistrationsCount,
+                'alerts' => $pendingAccounts + $incompleteRegistrationsCount,
             ];
         }
 
@@ -98,6 +113,9 @@ class SymaBusinessController extends AbstractController
             'clients' => $clientsWithCoordinates,
             'reseller_dashboard' => $dashboardMetrics->forUser($user),
             'dashboard_summary' => $dashboardSummary,
+            'online_clients' => $onlineClients,
+            'online_clients_count' => $onlineClientsCount,
+            'incomplete_registrations' => $incompleteRegistrations,
 
 
         ]);

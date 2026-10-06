@@ -18,6 +18,9 @@ import SimCardImportController from './controllers/sim_card_import_controller.js
 import ClientSearchController from './controllers/client_search_controller.js';
 import SimCardPublicationController from './controllers/sim_card_publication_controller.js';
 import CompanyLookupController from './controllers/company_lookup_controller.js';
+import OnlineClientsController from './controllers/online_clients_controller.js';
+import InvoiceWorkspaceController from './controllers/invoice_workspace_controller.js';
+import TourneeCreationController from './controllers/tournee_creation_controller.js';
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
@@ -40,5 +43,8 @@ if (!window.__symBoostStimulusApp) {
     app.register('client-search', ClientSearchController);
     app.register('sim-card-publication', SimCardPublicationController);
     app.register('company-lookup', CompanyLookupController);
+    app.register('online-clients', OnlineClientsController);
+    app.register('invoice-workspace', InvoiceWorkspaceController);
+    app.register('tournee-creation', TourneeCreationController);
     window.__symBoostStimulusApp = app;
 }
