@@ -276,6 +276,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
 		$commande->setTotal($totalPrice); // Utiliser le prix total calculé
 		$commande->setMontantHt($totalPrice); // Vous pouvez ajuster en fonction de la TVA
 		$commande->setStatus('validee');
+		$commande->setCanalVente(Commande::CANAL_TERRAIN);
 		$soldByUser = $this->getUser();
 		$commande->setSoldBy($soldByUser->getNomResponsable());
 		$commande->setCreatedAt(new \DateTimeImmutable());
@@ -373,7 +374,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
 		$carteSim->setReserved(true);
 		$carteSim->setPurchasedBy($client); // Associer la carte SIM au client
 		$carteSim->setUser($client); // Associer le client à la carte SIM
-		$carteSim->setCanalVente('Vente Comptoir');
+		$carteSim->setCanalVente('Vente Terrain');
 		$soldByUser = $this->getUser();
 		$carteSim->setSoldBy($soldByUser->getNomResponsable());
 

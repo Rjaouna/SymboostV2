@@ -23,6 +23,12 @@ final class FormContractTest extends WebTestCase
         self::assertSelectorExists(
             'form input[name="registration_email_form[_token]"][value]:not([value=""])',
         );
+        self::assertSelectorExists(
+            'form .sb-honeypot[hidden] input[name="registration_email_form[companyWebsite]"]',
+        );
+        self::assertSelectorExists('form input[name="registration_email_form[humanCheck]"]');
+        self::assertResponseHeaderSame('Cache-Control', 'no-store, private');
+        self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
     }
 
     public function testClientCodeIsLockedByDefault(): void

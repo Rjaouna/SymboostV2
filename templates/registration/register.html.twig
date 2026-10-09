@@ -12,8 +12,13 @@
     </div>
 
     {{ form_start(emailForm, {attr: {class: 'sb-registration-form', novalidate: 'novalidate', 'data-turbo': 'false'}}) }}
+        {{ form_row(emailForm.companyWebsite) }}
         {{ form_row(emailForm.email, {row_attr: {class: 'mb-0'}}) }}
         {{ form_widget(emailForm._token, {value: csrf_token('registration_email')}) }}
+        <div class="sb-human-check">
+            <span class="sb-human-check-question">{{ human_challenge.question }}</span>
+            {{ form_row(emailForm.humanCheck, {row_attr: {class: 'mb-0'}}) }}
+        </div>
 
         <button type="submit" class="btn btn-primary w-100" data-loading-label="Envoi du lien...">
             <i class="bi bi-arrow-right-circle me-2" aria-hidden="true"></i>Vérifier mon e-mail

@@ -21,6 +21,9 @@ import CompanyLookupController from './controllers/company_lookup_controller.js'
 import OnlineClientsController from './controllers/online_clients_controller.js';
 import InvoiceWorkspaceController from './controllers/invoice_workspace_controller.js';
 import TourneeCreationController from './controllers/tournee_creation_controller.js';
+import OrdersFilterController from './controllers/orders_filter_controller.js';
+import StockQuantityController from './controllers/stock_quantity_controller.js';
+import DatabaseResetController from './controllers/database_reset_controller.js';
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
@@ -46,5 +49,8 @@ if (!window.__symBoostStimulusApp) {
     app.register('online-clients', OnlineClientsController);
     app.register('invoice-workspace', InvoiceWorkspaceController);
     app.register('tournee-creation', TourneeCreationController);
+    app.register('orders-filter', OrdersFilterController);
+    app.register('stock-quantity', StockQuantityController);
+    app.register('database-reset', DatabaseResetController);
     window.__symBoostStimulusApp = app;
 }

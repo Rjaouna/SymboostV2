@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Chapelet;
+use App\Entity\SimType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,28 @@ class ChapeletRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Chapelet::class);
+    }
+
+    /**
+     * @return list<Chapelet>
+     */
+    public function findStockByPrefix(string $prefix, ?SimType $simType = null): array
+    {
+        $queryBuilder = $this->createQueryBuilder('chapelet')
+            ->leftJoin('chapelet.typeCartes', 'type')
+            ->addSelect('type')
+            ->andWhere('chapelet.codeChapelet LIKE :prefix')
+            ->setParameter('prefix', $prefix . '%');
+
+        if (null !== $simType) {
+            $queryBuilder->andWhere('chapelet.typeCartes = :type')->setParameter('type', $simType);
+        }
+
+        return $queryBuilder
+            ->orderBy('chapelet.updatedAt', 'DESC')
+            ->addOrderBy('chapelet.id', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 
     //    /**

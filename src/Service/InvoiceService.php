@@ -18,6 +18,7 @@ class InvoiceService
 		EntityManagerInterface $entityManager,
 		InvoiceGenerationReadiness $generationReadiness,
 		private readonly FactureRepository $factureRepository,
+		private readonly InvoiceNumberingService $invoiceNumbering,
 	)
 	{
 		$this->entityManager = $entityManager;
@@ -59,7 +60,6 @@ class InvoiceService
 
 		// Créer la facture
 		$facture = new Facture();
-		$facture->setNumeroFacture('AVV_' . uniqid());
 		$facture->setClient($client);
 		$facture->setFactureOrigine($this->factureRepository->findLatestInvoiceForClientSince(
 			$client,
@@ -100,6 +100,7 @@ class InvoiceService
 		$facture->setType('AVV');
 		$facture->setStatutPaiement('Non payé');
 		$facture->setModePaiement('Non défini');
+		$this->invoiceNumbering->assignNumber($facture);
 
 		// Sauvegarder la facture dans la base de données
 		$this->entityManager->persist($facture);

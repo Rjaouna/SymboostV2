@@ -9,6 +9,7 @@ use App\Form\SymaBusinessConfigType;
 use App\Repository\SymaBusinessConfigRepository;
 use App\Service\BrandLogoUploader;
 use App\Service\CompanyLookupService;
+use App\Service\InvoiceNumberingService;
 use App\Service\SimTypeCatalogImporter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormError;
@@ -19,6 +20,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -32,22 +34,35 @@ final class SymaBusinessConfigController extends AbstractController
     }
 
     #[Route('/', name: 'app_syma_business_config_index', methods: ['GET'])]
-    public function index(SymaBusinessConfigRepository $symaBusinessConfigRepository): Response
+    public function index(
+        SymaBusinessConfigRepository $symaBusinessConfigRepository,
+        KernelInterface $kernel,
+    ): Response
     {
         return $this->render('syma_business_config/index.html.twig', [
             'syma_business_configs' => $symaBusinessConfigRepository->findAll(),
+            'database_reset_available' => in_array($kernel->getEnvironment(), ['dev', 'test'], true),
         ]);
     }
 
     #[Route('/new', name: 'app_syma_business_config_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        InvoiceNumberingService $invoiceNumbering,
     ): Response
     {
         $symaBusinessConfig = new SymaBusinessConfig();
         $form = $this->createForm(SymaBusinessConfigType::class, $symaBusinessConfig);
         $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $invoiceNumbering->validateConfiguration($symaBusinessConfig);
+            } catch (\InvalidArgumentException $exception) {
+                $form->addError(new FormError($exception->getMessage()));
+            }
+        }
 
         if ($form->isSubmitted() && $form->isValid() && $this->storeLogo($form, $symaBusinessConfig)) {
             $entityManager->persist($symaBusinessConfig);
@@ -103,11 +118,20 @@ final class SymaBusinessConfigController extends AbstractController
         Request $request,
         SymaBusinessConfig $symaBusinessConfig,
         EntityManagerInterface $entityManager,
-        SimTypeCatalogImporter $simTypeCatalogImporter
+        SimTypeCatalogImporter $simTypeCatalogImporter,
+        InvoiceNumberingService $invoiceNumbering,
     ): Response
     {
         $form = $this->createForm(SymaBusinessConfigType::class, $symaBusinessConfig);
         $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $invoiceNumbering->validateConfiguration($symaBusinessConfig);
+            } catch (\InvalidArgumentException $exception) {
+                $form->addError(new FormError($exception->getMessage()));
+            }
+        }
 
         if ($form->isSubmitted() && $form->isValid() && $this->storeLogo($form, $symaBusinessConfig)) {
             $entityManager->flush();

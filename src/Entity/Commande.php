@@ -14,6 +14,10 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[ORM\Entity(repositoryClass: CommandeRepository::class)]
 class Commande
 {
+    public const CANAL_COMPTOIR = 'comptoir';
+    public const CANAL_TERRAIN = 'terrain';
+    public const CANAL_CLIENT = 'client';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -82,6 +86,9 @@ class Commande
     #[Groups('user_info')]
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $soldBy = null;
+
+    #[ORM\Column(length: 20, options: ['default' => self::CANAL_COMPTOIR])]
+    private string $canalVente = self::CANAL_COMPTOIR;
 
     public function __construct()
     {
@@ -327,5 +334,31 @@ class Commande
         $this->soldBy = $soldBy;
 
         return $this;
+    }
+
+    public function getCanalVente(): string
+    {
+        return $this->canalVente;
+    }
+
+    public function setCanalVente(string $canalVente): static
+    {
+        if (!in_array($canalVente, [self::CANAL_COMPTOIR, self::CANAL_TERRAIN, self::CANAL_CLIENT], true)) {
+            throw new \InvalidArgumentException('Canal de vente de commande invalide.');
+        }
+
+        $this->canalVente = $canalVente;
+
+        return $this;
+    }
+
+    public function isVenteTerrain(): bool
+    {
+        return self::CANAL_TERRAIN === $this->canalVente;
+    }
+
+    public function isFacturable(): bool
+    {
+        return in_array($this->canalVente, [self::CANAL_TERRAIN, self::CANAL_CLIENT], true);
     }
 }

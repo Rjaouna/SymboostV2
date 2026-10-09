@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chapelets {{ code_prefix }} | SYM Boost{% endblock %}
+
+{% block body %}
+    {% set selection = sim_type ? sim_type.nom ~ ' · ' ~ code_prefix : 'format ' ~ code_prefix %}
+    {% include 'partials/header_card.html.twig' with {
+        icon_class: 'bi bi-upc-scan',
+        section_title: 'Chapelets',
+        section_description: 'Numéros de chapelet pour ' ~ selection ~ '.',
+        button_text: 'Retour aux stocks',
+        button_link: path('app_carte_sim_types_block_index'),
+        button_style: 'secondary',
+        button_icon_class: 'bi bi-arrow-left'
+    } %}
+
+    {% if chapelets is not empty %}
+        <section class="sb-panel p-0 overflow-hidden" aria-label="Liste des chapelets">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" data-sb-table="static">
+                    <thead>
+                        <tr><th scope="col">Numéro de chapelet</th><th scope="col">Type SIM</th><th scope="col">État</th><th scope="col">Dernier mouvement</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for chapelet in chapelets %}
+                            <tr>
+                                <td><strong class="sb-code-value">{{ chapelet.codeChapelet }}</strong></td>
+                                <td>{{ chapelet.typeCartes ? chapelet.typeCartes.nom : 'Type non renseigné' }}</td>
+                                <td><span class="sb-status {{ chapelet.reserved ? 'sb-status-warning' : 'sb-status-success' }}">{{ chapelet.reserved ? 'Réservé / vendu' : 'Disponible' }}</span></td>
+                                <td>{% if chapelet.updatedAt %}<time datetime="{{ chapelet.updatedAt|date('c') }}">{{ chapelet.updatedAt|date('d/m/Y H:i') }}</time>{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% else %}
+        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-upc-scan', title: 'Aucun chapelet trouvé', description: 'Aucun chapelet ne correspond à cette sélection.'}) }}
+    {% endif %}
+{% endblock %}

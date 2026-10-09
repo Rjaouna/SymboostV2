@@ -11,7 +11,8 @@ class FactureGenerator
 {
 	public function __construct(
 		private EntityManagerInterface $entityManager,
-		private CommandeRepository $commandeRepository
+		private CommandeRepository $commandeRepository,
+		private InvoiceNumberingService $invoiceNumbering,
 	) {}
 
 	public function genererFactures(): array
@@ -28,11 +29,12 @@ class FactureGenerator
 			if (!isset($factures[$clientId])) {
 				// Création de la facture
 				$facture = new Facture();
-				$facture->setNumeroFacture('FAC_' . uniqid());
 				$facture->setClient($this->entityManager->getReference('App\Entity\User', $clientId));
 				$facture->setCreatedAt(new \DateTimeImmutable());
+				$facture->setType('FAC');
 				$facture->setStatutPaiement('en-attente');
 				$facture->setModePaiement('espece');
+				$this->invoiceNumbering->assignNumber($facture);
 
 				$factures[$clientId] = $facture;
 				$this->entityManager->persist($facture);

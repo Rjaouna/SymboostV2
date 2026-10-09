@@ -73,6 +73,30 @@
         </div>
     </div>
 
+    <section class="sb-form-section mt-3" aria-labelledby="invoice-numbering-title">
+        <h2 class="sb-form-section-title" id="invoice-numbering-title">Facturation et téléchargement PDF</h2>
+        <p class="text-body-secondary small mb-3">Le compteur repart chaque jour par type de document. Les numéros déjà émis restent définitifs, même après annulation.</p>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                {{ fields.floating_field(form.prefixeFacture, 'Préfixe des factures') }}
+            </div>
+            <div class="col-12 col-md-6">
+                {{ fields.floating_field(form.prefixeAvoir, 'Préfixe des avoirs') }}
+            </div>
+            <div class="col-12 col-md-6">
+                {{ fields.floating_field(form.formatDateFacture, 'Format de la date') }}
+            </div>
+            <div class="col-12 col-md-6">
+                {{ fields.floating_field(form.longueurCompteurFacture, 'Longueur du compteur') }}
+            </div>
+            <div class="col-12">
+                {{ fields.floating_field(form.formatNomFichierFacture, 'Nom des PDF téléchargés') }}
+                <p class="text-body-secondary small mt-n2 mb-0">Variables disponibles : <code>{type}</code>, <code>{reference}</code>, <code>{client}</code>, <code>{date}</code>. La référence est obligatoire.</p>
+            </div>
+        </div>
+    </section>
+
     <div class="sb-form-actions">
         <a class="btn btn-secondary" href="{{ cancel_path|default(path('app_syma_business_config_index')) }}">Annuler</a>
         <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement...">

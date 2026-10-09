@@ -72,7 +72,7 @@ export default class extends Controller {
     }
 
     async validateDelivery() {
-        if (this.busy || !window.confirm('Confirmer la fin de la livraison et la facturation des commandes ?')) {
+        if (this.busy || !window.confirm('Confirmer la fin de la livraison ? Les ventes terrain seront facturées lors de la génération des factures.')) {
             return;
         }
 
@@ -80,7 +80,7 @@ export default class extends Controller {
         this.invoiceButtonTarget.disabled = true;
 
         try {
-            const payload = await this.requestJson(this.invoiceUrl, { method: 'POST' });
+            const payload = await this.requestJson(this.deliveryValidationUrl, { method: 'POST' });
             this.showFeedback(payload.message || 'La livraison a été validée avec succès.', 'success');
             await this.refreshOrders();
         } catch (error) {
@@ -307,8 +307,8 @@ export default class extends Controller {
         return `/advinced/api/comptoir/${encodeURIComponent(this.clientIdValue)}`;
     }
 
-    get invoiceUrl() {
-        return `${this.ordersUrl}/facturer`;
+    get deliveryValidationUrl() {
+        return this.ordersUrl + '/valider-livraison';
     }
 
     money(value) {

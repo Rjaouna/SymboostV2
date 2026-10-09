@@ -47,14 +47,35 @@ class CarteSimRepository extends ServiceEntityRepository
     /** @return list<CarteSim> */
     public function findByTypeAndChapeletPrefix(object $simType, string $prefix): array
     {
-        return $this->createQueryBuilder('c')
+        return $this->findStockByChapeletPrefix($prefix, $simType);
+    }
+
+    /**
+     * @return list<CarteSim>
+     */
+    public function findStockByChapeletPrefix(string $prefix, ?object $simType = null, ?string $availability = null): array
+    {
+        $queryBuilder = $this->createQueryBuilder('c')
             ->leftJoin('c.chapelet', 'ch')
             ->addSelect('ch')
-            ->andWhere('c.type = :type')
             ->andWhere('ch.codeChapelet LIKE :prefix')
-            ->setParameter('type', $simType)
-            ->setParameter('prefix', $prefix . '%')
+            ->leftJoin('c.type', 'type')
+            ->addSelect('type')
+            ->setParameter('prefix', $prefix . '%');
+
+        if (null !== $simType) {
+            $queryBuilder->andWhere('c.type = :type')->setParameter('type', $simType);
+        }
+
+        if ('available' === $availability) {
+            $queryBuilder->andWhere('(c.reserved = :reserved OR c.reserved IS NULL)')->setParameter('reserved', false);
+        } elseif ('reserved' === $availability) {
+            $queryBuilder->andWhere('c.reserved = :reserved')->setParameter('reserved', true);
+        }
+
+        return $queryBuilder
             ->orderBy('c.updatedAt', 'DESC')
+            ->addOrderBy('c.id', 'DESC')
             ->getQuery()
             ->getResult();
     }

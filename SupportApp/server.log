@@ -1,0 +1,5 @@
+
+> symboost-support-app@1.0.0 start
+> node server/index.js
+
+SupportApp disponible sur http://localhost:3010

@@ -16,7 +16,7 @@ class Facture
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 14)]
+    #[ORM\Column(length: 64, unique: true)]
     private ?string $numeroFacture = null;
 
     #[ORM\Column]
@@ -83,6 +83,10 @@ class Facture
 
     public function setNumeroFacture(string $numeroFacture): static
     {
+        if (null !== $this->numeroFacture && $this->numeroFacture !== $numeroFacture) {
+            throw new \LogicException('Le numéro d’un document émis ne peut pas être modifié.');
+        }
+
         $this->numeroFacture = $numeroFacture;
 
         return $this;
@@ -268,7 +272,7 @@ class Facture
     #[ORM\PrePersist]
     public function onPrePersist()
     {
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt ??= new \DateTimeImmutable();
     }
 
     public function getType(): ?string

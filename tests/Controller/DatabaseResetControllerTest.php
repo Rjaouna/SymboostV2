@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Tests\Controller;
+
+use App\Controller\DatabaseResetController;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+
+final class DatabaseResetControllerTest extends TestCase
+{
+    public function testResetIsAlwaysUnavailableInProduction(): void
+    {
+        $kernel = $this->createMock(KernelInterface::class);
+        $kernel->method('getEnvironment')->willReturn('prod');
+
+        $controller = new DatabaseResetController();
+        $controller->setContainer(new Container());
+
+        $response = $controller->resetDatabase(
+            Request::create('/reset-database', Request::METHOD_POST),
+            $this->createMock(EntityManagerInterface::class),
+            $kernel,
+            $this->createMock(LoggerInterface::class),
+        );
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame([
+            'success' => false,
+            'message' => 'Cette opération est désactivée dans cet environnement.',
+        ], json_decode((string) $response->getContent(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testResetRequiresACsrfTokenBeforeOpeningATransaction(): void
+    {
+        $kernel = $this->createMock(KernelInterface::class);
+        $kernel->method('getEnvironment')->willReturn('dev');
+
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects(self::never())->method('getConnection');
+
+        $csrfManager = $this->createMock(CsrfTokenManagerInterface::class);
+        $csrfManager->expects(self::once())->method('isTokenValid')->willReturn(false);
+
+        $container = new Container();
+        $container->set('security.csrf.token_manager', $csrfManager);
+        $controller = new DatabaseResetController();
+        $controller->setContainer($container);
+
+        $response = $controller->resetDatabase(
+            Request::create('/reset-database', Request::METHOD_POST, ['_token' => 'invalid']),
+            $entityManager,
+            $kernel,
+            $this->createMock(LoggerInterface::class),
+        );
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame([
+            'success' => false,
+            'message' => 'La confirmation a expiré. Rechargez la page avant de réessayer.',
+        ], json_decode((string) $response->getContent(), true, 512, JSON_THROW_ON_ERROR));
+    }
+}

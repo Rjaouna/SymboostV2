@@ -151,6 +151,7 @@ final class UserCommandeController extends AbstractController
 
 		// Définir le statut de la commande
 		$commande->setStatus('en_attente');
+		$commande->setCanalVente(Commande::CANAL_CLIENT);
 
 		// Définir le type de SIM
 		$commande->setSimType($typeSim->getNom());

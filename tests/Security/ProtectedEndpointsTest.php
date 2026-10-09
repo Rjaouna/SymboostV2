@@ -85,7 +85,7 @@ class ProtectedEndpointsTest extends WebTestCase
         yield 'client orders api' => ['GET', '/api/commandes/CLIENT001'];
         yield 'biper api' => ['POST', '/api/biper/CLIENT001'];
         yield 'stock scanner api' => ['POST', '/api/scan-chapelet'];
-        yield 'database reset' => ['DELETE', '/reset-database/SECRET123'];
+        yield 'database reset' => ['POST', '/reset-database'];
         yield 'command statistics api' => ['GET', '/api/commandes/statistiques'];
         yield 'SIM stock statistics api' => ['GET', '/api/cartes-sim/stock-par-type'];
         yield 'admin password reset' => ['POST', '/app/utilisateurs/3/reset-password'];

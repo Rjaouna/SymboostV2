@@ -21,12 +21,135 @@ class CommandeRepository extends ServiceEntityRepository
             ->andWhere('c.user = :user')
             ->andWhere('c.createdAt BETWEEN :start AND :end')
             ->andWhere('c.factured = :factured')
+            ->andWhere('c.canalVente IN (:canauxFacturables)')
+            ->andWhere('c.status = :status')
             ->setParameter('user', $clientId)
             ->setParameter('start', $startDate)
             ->setParameter('end', $endDate)
             ->setParameter('factured', false) // Factured est un booléen, donc false pour 0
+            ->setParameter('canauxFacturables', [Commande::CANAL_TERRAIN, Commande::CANAL_CLIENT])
+            ->setParameter('status', 'validee')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * @param array{search?: string, status?: string, zone?: int, canal?: string, billed?: string, commercial?: string, dateFrom?: \DateTimeImmutable, dateTo?: \DateTimeImmutable} $filters
+     *
+     * @return list<Commande>
+     */
+    public function findForOperations(array $filters, int $limit, int $offset): array
+    {
+        $queryBuilder = $this->createOperationsQueryBuilder($filters)
+            ->orderBy('c.createdAt', 'DESC')
+            ->addOrderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    /**
+     * @param array{search?: string, status?: string, zone?: int, canal?: string, billed?: string, commercial?: string, dateFrom?: \DateTimeImmutable, dateTo?: \DateTimeImmutable} $filters
+     */
+    public function countForOperations(array $filters): int
+    {
+        return (int) $this->createOperationsQueryBuilder($filters)
+            ->select('COUNT(DISTINCT c.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @param array{search?: string, status?: string, zone?: int, canal?: string, billed?: string, commercial?: string, dateFrom?: \DateTimeImmutable, dateTo?: \DateTimeImmutable} $filters
+     *
+     * @return array{total: int, totalAmount: float, orderedQuantity: int, validatedQuantity: int, pending: int}
+     */
+    public function getOperationsSummary(array $filters): array
+    {
+        $queryBuilder = $this->createOperationsQueryBuilder($filters)
+            ->select('COUNT(DISTINCT c.id) AS total')
+            ->addSelect('COALESCE(SUM(c.total), 0) AS totalAmount')
+            ->addSelect('COALESCE(SUM(c.qte), 0) AS orderedQuantity')
+            ->addSelect('COALESCE(SUM(c.qtevalidee), 0) AS validatedQuantity')
+            ->addSelect("SUM(CASE WHEN c.status IN ('en_attente', 'en_cours') THEN 1 ELSE 0 END) AS pending");
+
+        $summary = $queryBuilder->getQuery()->getSingleResult();
+
+        return [
+            'total' => (int) $summary['total'],
+            'totalAmount' => (float) $summary['totalAmount'],
+            'orderedQuantity' => (int) $summary['orderedQuantity'],
+            'validatedQuantity' => (int) $summary['validatedQuantity'],
+            'pending' => (int) $summary['pending'],
+        ];
+    }
+
+    /** @return list<string> */
+    public function findDistinctSalesPeople(): array
+    {
+        $rows = $this->createQueryBuilder('c')
+            ->select('DISTINCT c.soldBy AS soldBy')
+            ->andWhere('c.soldBy IS NOT NULL')
+            ->andWhere('c.soldBy <> :empty')
+            ->setParameter('empty', '')
+            ->orderBy('c.soldBy', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_values(array_map(
+            static fn (array $row): string => (string) $row['soldBy'],
+            $rows,
+        ));
+    }
+
+    /**
+     * @param array{search?: string, status?: string, zone?: int, simType?: int, canal?: string, billed?: string, commercial?: string, dateFrom?: \DateTimeImmutable, dateTo?: \DateTimeImmutable} $filters
+     */
+    private function createOperationsQueryBuilder(array $filters): \Doctrine\ORM\QueryBuilder
+    {
+        $queryBuilder = $this->createQueryBuilder('c')
+            ->leftJoin('c.user', 'u')->addSelect('u')
+            ->leftJoin('u.codeZone', 'z')->addSelect('z')
+            ->leftJoin('c.TypeSim', 'simType')->addSelect('simType');
+
+        if ('' !== ($search = trim((string) ($filters['search'] ?? '')))) {
+            $queryBuilder
+                ->andWhere('LOWER(c.numero) LIKE :search OR LOWER(u.nomResponsable) LIKE :search OR LOWER(u.nomSociete) LIKE :search OR LOWER(u.codeClient) LIKE :search')
+                ->setParameter('search', '%' . mb_strtolower($search) . '%');
+        }
+
+        if (null !== ($status = $filters['status'] ?? null)) {
+            $queryBuilder->andWhere('c.status = :status')->setParameter('status', $status);
+        }
+
+        if (null !== ($zone = $filters['zone'] ?? null)) {
+            $queryBuilder->andWhere('z.id = :zone')->setParameter('zone', $zone);
+        }
+
+        if (null !== ($canal = $filters['canal'] ?? null)) {
+            $queryBuilder->andWhere('c.canalVente = :canal')->setParameter('canal', $canal);
+        }
+
+        if ('yes' === ($filters['billed'] ?? null)) {
+            $queryBuilder->andWhere('c.factured = :billed')->setParameter('billed', true);
+        } elseif ('no' === ($filters['billed'] ?? null)) {
+            $queryBuilder->andWhere('(c.factured = :unbilled OR c.factured IS NULL)')->setParameter('unbilled', false);
+        }
+
+        if (null !== ($commercial = $filters['commercial'] ?? null)) {
+            $queryBuilder->andWhere('c.soldBy = :commercial')->setParameter('commercial', $commercial);
+        }
+
+        if (null !== ($dateFrom = $filters['dateFrom'] ?? null)) {
+            $queryBuilder->andWhere('c.createdAt >= :dateFrom')->setParameter('dateFrom', $dateFrom);
+        }
+
+        if (null !== ($dateTo = $filters['dateTo'] ?? null)) {
+            $queryBuilder->andWhere('c.createdAt < :dateTo')->setParameter('dateTo', $dateTo->modify('+1 day'));
+        }
+
+        return $queryBuilder;
     }
 
     public function findTotalCommandeByClient($clientId, $startDate, $endDate)

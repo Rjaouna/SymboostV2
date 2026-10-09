@@ -6,6 +6,7 @@ use App\Service\SerialNumberComparator;
 use App\Entity\CarteSim;
 use App\Form\CarteSimType;
 use App\Repository\CarteSimRepository;
+use App\Repository\ChapeletRepository;
 use App\Repository\SimTypeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -138,15 +139,70 @@ final class CarteSimController extends AbstractController
         }
 
         $prefix = strtoupper(trim((string) $request->query->get('prefix', '')));
+        $availability = $this->readAvailability($request);
         $carteSims = $prefix !== ''
-            ? $carteSimRepository->findByTypeAndChapeletPrefix($simType, $prefix)
+            ? $carteSimRepository->findStockByChapeletPrefix($prefix, $simType, $availability)
             : $carteSimRepository->findBy(['type' => $simType], ['updatedAt' => 'DESC']);
 
         return $this->render('carte_sim/by_type.html.twig', [
             'sim_type' => $simType,
             'carte_sims' => $carteSims,
             'code_prefix' => $prefix,
+            'availability' => $availability,
             'hasMissingSerialNumbers' => $this->serialNumberComparator->compareSerialNumbers(),
+        ]);
+    }
+
+    #[Route(
+        '/stock/{prefix}',
+        name: 'app_carte_sim_by_format',
+        methods: ['GET'],
+        requirements: ['prefix' => '[A-Za-z0-9_-]+'],
+        priority: 20
+    )]
+    public function byFormat(
+        string $prefix,
+        Request $request,
+        CarteSimRepository $carteSimRepository,
+    ): Response {
+        $prefix = strtoupper(trim($prefix));
+        $availability = $this->readAvailability($request);
+
+        return $this->render('carte_sim/by_format.html.twig', [
+            'code_prefix' => $prefix,
+            'availability' => $availability,
+            'carte_sims' => $carteSimRepository->findStockByChapeletPrefix($prefix, null, $availability),
+            'hasMissingSerialNumbers' => $this->serialNumberComparator->compareSerialNumbers(),
+        ]);
+    }
+
+    #[Route(
+        '/chapelets/{prefix}',
+        name: 'app_chapelet_stock_list',
+        methods: ['GET'],
+        requirements: ['prefix' => '[A-Za-z0-9_-]+'],
+        priority: 20
+    )]
+    public function chapeletStockList(
+        string $prefix,
+        Request $request,
+        ChapeletRepository $chapeletRepository,
+        SimTypeRepository $simTypeRepository,
+    ): Response {
+        $prefix = strtoupper(trim($prefix));
+        $typeCode = trim($request->query->getString('type'));
+        $simType = '' === $typeCode ? null : $simTypeRepository->findOneBy(['code' => $typeCode]);
+
+        if ('' !== $typeCode && null === $simType) {
+            $this->addFlash('warning', 'Le type de carte SIM demandé n’existe plus.');
+
+            return $this->redirectToRoute('app_carte_sim_types_block_index');
+        }
+
+        return $this->render('chapelet/stock_list.html.twig', [
+            'code_prefix' => $prefix,
+            'sim_type' => $simType,
+            'chapelets' => $chapeletRepository->findStockByPrefix($prefix, $simType),
         ]);
     }
 
@@ -284,5 +340,12 @@ final class CarteSimController extends AbstractController
     private static function normalizeTypeIdentifier(?string $value): string
     {
         return preg_replace('/[^a-z0-9]+/', '', strtolower($value ?? '')) ?? '';
+    }
+
+    private function readAvailability(Request $request): ?string
+    {
+        $availability = $request->query->getString('availability');
+
+        return in_array($availability, ['available', 'reserved'], true) ? $availability : null;
     }
 }

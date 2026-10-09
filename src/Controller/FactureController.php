@@ -9,6 +9,7 @@ use App\Repository\CommandeRepository;
 use App\Repository\UserRepository;
 use App\Service\InvoiceGenerationReadiness;
 use App\Service\InvoiceService;
+use App\Service\InvoiceNumberingService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,7 +40,7 @@ class FactureController extends AbstractController
 	}
 
 	#[Route('/generate-invoices-fac', name: 'generate_all_invoices_fac', methods: ['GET', 'POST'])]
-	public function generateInvoices(Request $request, InvoiceService $invoiceService): Response
+	public function generateInvoices(Request $request, InvoiceService $invoiceService, InvoiceNumberingService $invoiceNumbering): Response
 	{
 		if (!$request->isMethod('POST')) {
 			return $this->redirectToRoute('app_facture_list');
@@ -55,13 +56,6 @@ class FactureController extends AbstractController
 			return $this->json(['success' => false, 'message' => $this->invoiceGenerationReadiness->getUnavailableReason($missingSimTypes)], Response::HTTP_UNPROCESSABLE_ENTITY);
 		}
 
-		// Vérifier si des commandes sont encore en état "en_cours"
-		$commandesEnCours = $this->commandeRepository->findBy(['status' => 'en_cours']);
-
-		if (count($commandesEnCours) > 0) {
-			return $this->json(['success' => false, 'message' => 'Il existe des commandes en cours. Veuillez les finaliser avant de générer les factures.'], Response::HTTP_UNPROCESSABLE_ENTITY);
-		}
-		
 		// Récupérer la date du début et de la fin du mois
 		$startDate = (new DateTimeImmutable('first day of this month'))->setTime(0, 0, 0);
 		$endDate = (new DateTimeImmutable('last day of this month'))->setTime(23, 59, 59);
@@ -98,7 +92,6 @@ class FactureController extends AbstractController
 
 			// Créer une facture pour ce client
 			$facture = new Facture();
-			$facture->setNumeroFacture('FAC_' . uniqid());
 			$facture->setClient($client);
 			$facture->setMontantHT($totalMontant);
 			$facture->setMontantTVA($totalMontant * 0.2); // Par exemple, TVA à 20%
@@ -106,6 +99,7 @@ class FactureController extends AbstractController
 			$facture->setType('FAC');
 			$facture->setStatutPaiement('Non payé');
 			$facture->setModePaiement('Non défini');
+			$invoiceNumbering->assignNumber($facture);
 
 			// Créer des lignes de facture pour chaque type de carte SIM
 			foreach ($simTypes as $simTypeData) {

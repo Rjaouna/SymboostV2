@@ -1,3 +1,9 @@
 {% extends 'base.html.twig' %}
 {% block title %}{{ sim_type.nom }}{% endblock %}
-{% block body %}{% include 'carte_sim/_inventory_list.html.twig' with {inventory_title: sim_type.nom, inventory_description: code_prefix ? 'Cartes SIM du format ' ~ code_prefix ~ '.' : 'Cartes SIM enregistrées pour le code ' ~ sim_type.code ~ '.'} %}{% endblock %}
+{% block body %}
+    {% set availability_label = availability == 'available' ? 'disponibles' : (availability == 'reserved' ? 'réservées / vendues' : 'enregistrées') %}
+    {% include 'carte_sim/_inventory_list.html.twig' with {
+        inventory_title: sim_type.nom,
+        inventory_description: code_prefix ? 'Cartes ' ~ availability_label ~ ' du format ' ~ code_prefix ~ '.' : 'Cartes SIM ' ~ availability_label ~ ' pour le code ' ~ sim_type.code ~ '.'
+    } %}
+{% endblock %}

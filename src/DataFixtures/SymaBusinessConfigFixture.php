@@ -34,7 +34,12 @@ final class SymaBusinessConfigFixture extends Fixture implements FixtureGroupInt
             ->setCodeApeNaf('47.42Z')
             ->setCapitalSocial('687687')
             ->setNumeroDeTvaIntracommunautaire('FR19531565596')
-            ->setNumeroSiret('53156559600016');
+            ->setNumeroSiret('53156559600016')
+            ->setPrefixeFacture('SB')
+            ->setPrefixeAvoir('AV')
+            ->setFormatDateFacture('DDMMYYYY')
+            ->setLongueurCompteurFacture(3)
+            ->setFormatNomFichierFacture('{type}_{reference}_{client}');
 
         $manager->persist($config);
         $manager->flush();

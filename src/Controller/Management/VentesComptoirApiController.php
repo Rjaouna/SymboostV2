@@ -126,6 +126,7 @@ class VentesComptoirApiController extends AbstractController
 		$commande->setTotal((count($cartesSim)) * ($chapelet->getTypeCartes()->getPrix()));
 		$commande->setMontantHt(20);
 		$commande->setStatus('validee');
+		$commande->setCanalVente(Commande::CANAL_COMPTOIR);
 		$commande->setCreatedAt(new \DateTimeImmutable());
 		$commande->setUser($client);
 

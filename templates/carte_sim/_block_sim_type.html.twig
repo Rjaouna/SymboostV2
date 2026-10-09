@@ -1,9 +1,39 @@
 {% extends 'base.html.twig' %}
 
+{% macro stock_metric(label, count, url, availability, selection) %}
+    {% set availability_label = availability == 'available' ? 'disponibles' : 'réservées ou vendues' %}
+    <div>
+        <dt>{{ label }}</dt>
+        <dd>
+            {% if count > 0 %}
+                <a class="sb-stock-metric-link" href="{{ url }}" aria-label="Afficher les {{ count }} cartes {{ availability_label }} pour {{ selection }}">{{ count }}</a>
+            {% else %}
+                <button class="sb-stock-metric-link is-empty" type="button" data-action="stock-quantity#showEmpty" data-stock-quantity-availability="{{ availability }}" data-stock-quantity-selection="{{ selection }}" aria-label="Aucune carte {{ availability_label }} pour {{ selection }}">0</button>
+            {% endif %}
+        </dd>
+    </div>
+{% endmacro %}
+
+{% macro chapelet_metric(count, url, selection) %}
+    <div>
+        <dt>Chapelets</dt>
+        <dd>
+            {% if count > 0 %}
+                <a class="sb-stock-metric-link" href="{{ url }}" aria-label="Afficher les {{ count }} chapelets pour {{ selection }}">{{ count }}</a>
+            {% else %}
+                <button class="sb-stock-metric-link is-empty" type="button" data-action="stock-quantity#showEmpty" data-stock-quantity-title="Aucun chapelet" data-stock-quantity-message="Il n’y a aucun chapelet pour {{ selection }}." aria-label="Aucun chapelet pour {{ selection }}">0</button>
+            {% endif %}
+        </dd>
+    </div>
+{% endmacro %}
+
+{% import _self as stock %}
+
 {% block title %}Stock par type | SYM Boost{% endblock %}
 
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-database', section_title: 'Base de production', section_description: 'Consultez les cartes disponibles et les cartes réservées, classées selon leur format de chapelet.', button_text: 'Alimenter le stock', button_link: path('scan_chapelet'), button_style: 'primary', button_icon_class: 'bi bi-upc-scan'} %}
+    <div data-controller="stock-quantity">
     {% if stock_by_format is not empty %}
         <div class="sb-stock-format-list">
             {% for format in stock_by_format %}
@@ -17,9 +47,9 @@
                             </div>
                         </div>
                         <dl class="sb-stock-format-summary">
-                            <div><dt>Disponibles</dt><dd>{{ format.availableCount }}</dd></div>
-                            <div><dt>Réservées / vendues</dt><dd>{{ format.reservedCount }}</dd></div>
-                            <div><dt>Chapelets</dt><dd>{{ format.chapelets }}</dd></div>
+                            {{ stock.stock_metric('Disponibles', format.availableCount, path('app_carte_sim_by_format', {prefix: format.prefix, availability: 'available'}), 'available', 'le format ' ~ format.prefix) }}
+                            {{ stock.stock_metric('Réservées / vendues', format.reservedCount, path('app_carte_sim_by_format', {prefix: format.prefix, availability: 'reserved'}), 'reserved', 'le format ' ~ format.prefix) }}
+                            {{ stock.chapelet_metric(format.chapelets, path('app_chapelet_stock_list', {prefix: format.prefix}), 'le format ' ~ format.prefix) }}
                         </dl>
                     </header>
                     <div class="sb-stock-type-list">
@@ -28,7 +58,11 @@
                             <article class="sb-stock-type-item">
                                 <span class="sb-stock-type-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
                                 <div class="sb-stock-type-identity"><h3>{{ type.name }}</h3><span>{{ type.code }}</span></div>
-                                <dl class="sb-stock-type-metrics"><div><dt>Disponibles</dt><dd>{{ type.availableCount }}</dd></div><div><dt>Réservées / vendues</dt><dd>{{ type.reservedCount }}</dd></div><div><dt>Chapelets</dt><dd>{{ type.chapelets }}</dd></div></dl>
+                                <dl class="sb-stock-type-metrics">
+                                    {{ stock.stock_metric('Disponibles', type.availableCount, path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix, availability: 'available'}), 'available', type.name ~ ' du format ' ~ format.prefix) }}
+                                    {{ stock.stock_metric('Réservées / vendues', type.reservedCount, path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix, availability: 'reserved'}), 'reserved', type.name ~ ' du format ' ~ format.prefix) }}
+                                    {{ stock.chapelet_metric(type.chapelets, path('app_chapelet_stock_list', {prefix: format.prefix, type: type.code}), type.name ~ ' du format ' ~ format.prefix) }}
+                                </dl>
                                 <span class="sb-status {{ low_stock ? 'sb-status-warning' : 'sb-status-success' }}">{{ low_stock ? 'Stock faible' : 'Disponible' }}</span>
                                 <a href="{{ path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix}) }}" class="btn btn-secondary btn-sm sb-row-action" aria-label="Voir les cartes {{ type.name }} du format {{ format.prefix }}" data-bs-toggle="tooltip" data-bs-title="Voir les cartes {{ format.prefix }}"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                             </article>
@@ -40,4 +74,17 @@
     {% else %}
         {{ include('partials/empty_state.html.twig', {icon: 'bi bi-sim', title: 'Aucune carte en stock', description: 'Les types de cartes sont configurés. Scannez un premier chapelet pour alimenter la base de production.', action_label: 'Alimenter le stock', action_url: path('scan_chapelet'), action_icon: 'bi bi-upc-scan'}) }}
     {% endif %}
+        <div class="modal fade" id="stockQuantityEmptyModal" tabindex="-1" aria-labelledby="stockQuantityEmptyModalTitle" aria-hidden="true" data-stock-quantity-target="modal">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="stockQuantityEmptyModalTitle" data-stock-quantity-target="modalTitle">Aucune carte disponible</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body"><p class="mb-0" data-stock-quantity-target="modalMessage"></p></div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

@@ -53,6 +53,21 @@ class SymaBusinessConfig
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $logoFilename = null;
 
+    #[ORM\Column(length: 16, options: ['default' => 'SB'])]
+    private string $prefixeFacture = 'SB';
+
+    #[ORM\Column(length: 16, options: ['default' => 'AV'])]
+    private string $prefixeAvoir = 'AV';
+
+    #[ORM\Column(length: 16, options: ['default' => 'DDMMYYYY'])]
+    private string $formatDateFacture = 'DDMMYYYY';
+
+    #[ORM\Column(options: ['default' => 3])]
+    private int $longueurCompteurFacture = 3;
+
+    #[ORM\Column(length: 120, options: ['default' => '{type}_{reference}_{client}'])]
+    private string $formatNomFichierFacture = '{type}_{reference}_{client}';
+
     public function getId(): ?int
     {
         return $this->id;
@@ -210,6 +225,66 @@ class SymaBusinessConfig
     public function setLogoFilename(?string $logoFilename): static
     {
         $this->logoFilename = $logoFilename;
+
+        return $this;
+    }
+
+    public function getPrefixeFacture(): string
+    {
+        return $this->prefixeFacture;
+    }
+
+    public function setPrefixeFacture(string $prefixeFacture): static
+    {
+        $this->prefixeFacture = $prefixeFacture;
+
+        return $this;
+    }
+
+    public function getPrefixeAvoir(): string
+    {
+        return $this->prefixeAvoir;
+    }
+
+    public function setPrefixeAvoir(string $prefixeAvoir): static
+    {
+        $this->prefixeAvoir = $prefixeAvoir;
+
+        return $this;
+    }
+
+    public function getFormatDateFacture(): string
+    {
+        return $this->formatDateFacture;
+    }
+
+    public function setFormatDateFacture(string $formatDateFacture): static
+    {
+        $this->formatDateFacture = $formatDateFacture;
+
+        return $this;
+    }
+
+    public function getLongueurCompteurFacture(): int
+    {
+        return $this->longueurCompteurFacture;
+    }
+
+    public function setLongueurCompteurFacture(int $longueurCompteurFacture): static
+    {
+        $this->longueurCompteurFacture = $longueurCompteurFacture;
+
+        return $this;
+    }
+
+    public function getFormatNomFichierFacture(): string
+    {
+        return $this->formatNomFichierFacture;
+    }
+
+    public function setFormatNomFichierFacture(string $formatNomFichierFacture): static
+    {
+        $this->formatNomFichierFacture = $formatNomFichierFacture;
 
         return $this;
     }

@@ -1,0 +1,23 @@
+.finance-kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.finance-kpis .paid-to-date {
+  background: #f4f8ff;
+}
+
+.finance-kpis .paid-to-date strong {
+  color: #245d88;
+}
+
+@media (max-width: 900px) {
+  .finance-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .finance-kpis {
+    grid-template-columns: 1fr;
+  }
+}

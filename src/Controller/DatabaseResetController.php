@@ -2,67 +2,114 @@
 
 namespace App\Controller;
 
+use App\Entity\CarteSim;
+use App\Entity\Chapelet;
+use App\Entity\Commande;
+use App\Entity\Facture;
+use App\Entity\LigneFacture;
+use App\Entity\LignesCommande;
+use App\Entity\PendingSimCards;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-class DatabaseResetController extends AbstractController
+#[IsGranted('ROLE_ADMIN')]
+final class DatabaseResetController extends AbstractController
 {
-    #[IsGranted('ROLE_ADMIN')]
-    #[Route('/reset-database/{key}', name: 'reset_database', methods: ['DELETE'])]
-    public function resetDatabase(EntityManagerInterface $em, KernelInterface $kernel, string $key): JsonResponse
+    /**
+     * This maintenance operation intentionally remains unavailable in production.
+     * Invoice numbering sequences are not part of the reset: assigned references stay unique.
+     *
+     * @return list<array{key: string, label: string, entity: class-string}>
+     */
+    private function resetSteps(): array
     {
+        return [
+            ['key' => 'invoice_lines', 'label' => 'Lignes de facture', 'entity' => LigneFacture::class],
+            ['key' => 'invoices', 'label' => 'Factures et avoirs', 'entity' => Facture::class],
+            ['key' => 'order_lines', 'label' => 'Lignes de commande', 'entity' => LignesCommande::class],
+            ['key' => 'orders', 'label' => 'Commandes', 'entity' => Commande::class],
+            ['key' => 'sim_cards', 'label' => 'Cartes SIM', 'entity' => CarteSim::class],
+            ['key' => 'pending_sim_cards', 'label' => 'Cartes SIM en attente', 'entity' => PendingSimCards::class],
+            ['key' => 'chapelets', 'label' => 'Chapelets', 'entity' => Chapelet::class],
+        ];
+    }
+
+    #[Route('/reset-database', name: 'app_database_reset', methods: ['POST'])]
+    public function resetDatabase(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        KernelInterface $kernel,
+        LoggerInterface $logger,
+    ): JsonResponse {
         if (!in_array($kernel->getEnvironment(), ['dev', 'test'], true)) {
-            return new JsonResponse([
+            return $this->json([
                 'success' => false,
-                'message' => 'Réinitialisation désactivée dans cet environnement.'
-            ], 403);
+                'message' => 'Cette opération est désactivée dans cet environnement.',
+            ], Response::HTTP_FORBIDDEN);
         }
 
-        if ($key !== "SECRET123") {
-            return new JsonResponse([
+        if (!$this->isCsrfTokenValid('database_reset', $request->getPayload()->getString('_token'))) {
+            return $this->json([
                 'success' => false,
-                'message' => 'Clé invalide'
-            ], 403);
+                'message' => 'La confirmation a expiré. Rechargez la page avant de réessayer.',
+            ], Response::HTTP_FORBIDDEN);
         }
+
+        $connection = $entityManager->getConnection();
+        $completedSteps = [];
 
         try {
-            $entities = [
-                \App\Entity\LigneFacture::class,
-                \App\Entity\Facture::class,
+            $connection->beginTransaction();
 
-                \App\Entity\LignesCommande::class,
-                \App\Entity\Commande::class,
-
-                \App\Entity\CarteSim::class,
-                \App\Entity\PendingSimCards::class,
-
-                \App\Entity\Chapelet::class,
-
-               
-               
-            ];
-
-            foreach ($entities as $entityClass) {
-                $em->createQueryBuilder()
-                    ->delete($entityClass, 'e')
+            foreach ($this->resetSteps() as $step) {
+                $deletedCount = $entityManager->createQueryBuilder()
+                    ->delete($step['entity'], 'record')
                     ->getQuery()
                     ->execute();
+
+                $completedSteps[] = [
+                    'key' => $step['key'],
+                    'label' => $step['label'],
+                    'deleted' => $deletedCount,
+                ];
             }
 
-            return new JsonResponse([
-                'success' => true,
-                'message' => 'Base nettoyée avec succès.'
+            $connection->commit();
+            $entityManager->clear();
+
+            $user = $this->getUser();
+            $logger->warning('Development database reset completed.', [
+                'environment' => $kernel->getEnvironment(),
+                'user' => is_object($user) && method_exists($user, 'getUserIdentifier') ? $user->getUserIdentifier() : null,
+                'steps' => $completedSteps,
             ]);
 
-        } catch (\Exception $e) {
-            return new JsonResponse([
+            return $this->json([
+                'success' => true,
+                'message' => 'Les données opérationnelles ont été supprimées.',
+                'steps' => $completedSteps,
+            ]);
+        } catch (\Throwable $exception) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            $logger->error('Development database reset failed.', [
+                'environment' => $kernel->getEnvironment(),
+                'exception' => $exception,
+            ]);
+
+            return $this->json([
                 'success' => false,
-                'error' => $e->getMessage()
-            ], 500);
+                'message' => 'La remise à zéro a échoué. Aucune donnée n’a été supprimée.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 }

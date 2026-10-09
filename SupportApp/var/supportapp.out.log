@@ -1,0 +1,8 @@
+
+> symboost-support-app@1.0.0 dev
+> node --watch server/index.js --hostname 127.0.0.1 --port 3010
+
+Restarting 'server/index.js --hostname 127.0.0.1 --port 3010'
+SupportApp disponible sur http://localhost:3010
+Restarting 'server/index.js --hostname 127.0.0.1 --port 3010'
+SupportApp disponible sur http://localhost:3010

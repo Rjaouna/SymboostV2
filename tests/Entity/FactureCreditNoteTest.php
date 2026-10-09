@@ -7,6 +7,14 @@ use PHPUnit\Framework\TestCase;
 
 final class FactureCreditNoteTest extends TestCase
 {
+    public function testIssuedNumberCannotBeChanged(): void
+    {
+        $facture = (new Facture())->setNumeroFacture('SB-07102026-001');
+
+        $this->expectException(\LogicException::class);
+        $facture->setNumeroFacture('SB-07102026-002');
+    }
+
     public function testCreditNoteCanFullySettleAnInvoice(): void
     {
         $invoice = (new Facture())

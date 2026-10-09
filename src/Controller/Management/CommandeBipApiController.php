@@ -73,36 +73,33 @@ class CommandeBipApiController extends AbstractController
 
 
 	#[IsGranted('ROLE_COMMERCIAL')]
-	#[Route('/advinced/api/commandes/{clientId}/facturer', name: 'advinced_api_commandes_facturer', methods: ['POST'])]
-	public function facturerCommandesClient(
+	#[Route('/advinced/api/commandes/{clientId}/valider-livraison', name: 'advinced_api_commandes_valider_livraison', methods: ['POST'])]
+	public function validateDeliveryCommands(
 		$clientId,
 		CommandeRepository $commandeRepo,
 		EntityManagerInterface $entityManager
 	): JsonResponse {
-		// Récupérer les commandes du client avec le statut approprié
+		// Seules les ventes terrain de ce commercial peuvent être validées ici.
 		$commandesClient = $commandeRepo->createQueryBuilder('c')
 		->where('c.user = :clientId')
-		->andWhere('c.factured != :statutFacture')
+		->andWhere('c.canalVente = :canalVente')
+		->andWhere('c.factured = :statutFacture')
 			->andWhere('c.soldBy = :commercial')
 		->setParameter('clientId', $clientId)
 			->setParameter('commercial', $this->getUser()->getNomResponsable())
-			->setParameter('statutFacture', 1)
+			->setParameter('canalVente', Commande::CANAL_TERRAIN)
+			->setParameter('statutFacture', false)
 			->getQuery()
 			->getResult();
 
 		if (empty($commandesClient)) {
-			return new JsonResponse(['message' => 'Aucune commande à facturer pour ce client.'], JsonResponse::HTTP_OK);
+			return new JsonResponse(['message' => 'Aucune vente terrain en attente de facturation pour ce client.'], JsonResponse::HTTP_OK);
 		}
 
-		// Mettre à jour le statut de chaque commande
-		foreach ($commandesClient as $commande) {
-			$commande->setFactured(1);
-		}
-
-		// Enregistrer les changements
-		$entityManager->flush();
-
-		return new JsonResponse(['message' => 'Commandes facturées avec succès.'], JsonResponse::HTTP_OK);
+		return new JsonResponse([
+			'message' => 'Livraison validée. Les ventes terrain seront reprises lors de la génération des factures.',
+			'pendingInvoices' => count($commandesClient),
+		], JsonResponse::HTTP_OK);
 	}
 
 

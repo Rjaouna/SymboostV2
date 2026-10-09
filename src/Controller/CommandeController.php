@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Commande;
 use App\Form\CommandeType;
 use App\Repository\CommandeRepository;
+use App\Repository\ZoneRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,12 +18,108 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/commande')]
 final class CommandeController extends AbstractController
 {
+    private const FIRST_PAGE_SIZE = 20;
+    private const NEXT_PAGE_SIZE = 5;
+
     #[Route(name: 'app_commande_index', methods: ['GET'])]
-    public function index(CommandeRepository $commandeRepository): Response
+    public function index(
+        Request $request,
+        CommandeRepository $commandeRepository,
+        ZoneRepository $zoneRepository,
+    ): Response
     {
+        $filters = $this->readFilters($request);
+        $total = $commandeRepository->countForOperations($filters);
+        $pagination = $this->buildPagination($total, max(1, $request->query->getInt('page', 1)));
+
         return $this->render('commande/index.html.twig', [
-            'commandes' => $commandeRepository->findAll(),
+            'commandes' => $commandeRepository->findForOperations($filters, $pagination['limit'], $pagination['offset']),
+            'summary' => $commandeRepository->getOperationsSummary($filters),
+            'filters' => $filters,
+            'filter_options' => [
+                'zones' => $zoneRepository->findBy([], ['nom' => 'ASC']),
+                'commercials' => $commandeRepository->findDistinctSalesPeople(),
+            ],
+            'pagination' => $pagination,
         ]);
+    }
+
+    /**
+     * @return array{page: int, limit: int, offset: int, total: int, loaded: int, has_more: bool, next_page: ?int}
+     */
+    private function buildPagination(int $total, int $requestedPage): array
+    {
+        if (0 === $total) {
+            return [
+                'page' => 1,
+                'limit' => self::FIRST_PAGE_SIZE,
+                'offset' => 0,
+                'total' => 0,
+                'loaded' => 0,
+                'has_more' => false,
+                'next_page' => null,
+            ];
+        }
+
+        $page = max(1, $requestedPage);
+        $limit = 1 === $page ? self::FIRST_PAGE_SIZE : self::NEXT_PAGE_SIZE;
+        $offset = 1 === $page ? 0 : self::FIRST_PAGE_SIZE + (($page - 2) * self::NEXT_PAGE_SIZE);
+
+        if ($offset >= $total) {
+            $page = max(1, (int) ceil(($total - self::FIRST_PAGE_SIZE) / self::NEXT_PAGE_SIZE) + 1);
+            $limit = 1 === $page ? self::FIRST_PAGE_SIZE : self::NEXT_PAGE_SIZE;
+            $offset = 1 === $page ? 0 : self::FIRST_PAGE_SIZE + (($page - 2) * self::NEXT_PAGE_SIZE);
+        }
+
+        $loaded = min($total, $offset + $limit);
+
+        return [
+            'page' => $page,
+            'limit' => $limit,
+            'offset' => $offset,
+            'total' => $total,
+            'loaded' => $loaded,
+            'has_more' => $loaded < $total,
+            'next_page' => $loaded < $total ? $page + 1 : null,
+        ];
+    }
+
+    /**
+     * @return array{search: string, status: ?string, zone: ?int, canal: ?string, billed: ?string, commercial: ?string, dateFrom: ?\DateTimeImmutable, dateTo: ?\DateTimeImmutable}
+     */
+    private function readFilters(Request $request): array
+    {
+        $status = $request->query->getString('status');
+        $canal = $request->query->getString('canal');
+        $billed = $request->query->getString('billed');
+        $commercial = trim($request->query->getString('commercial'));
+
+        return [
+            'search' => trim($request->query->getString('search')),
+            'status' => in_array($status, ['en_attente', 'en_cours', 'validee', 'livree', 'annulee'], true) ? $status : null,
+            'zone' => $request->query->getInt('zone') ?: null,
+            'canal' => in_array($canal, [Commande::CANAL_COMPTOIR, Commande::CANAL_TERRAIN, Commande::CANAL_CLIENT], true) ? $canal : null,
+            'billed' => in_array($billed, ['yes', 'no'], true) ? $billed : null,
+            'commercial' => '' !== $commercial ? $commercial : null,
+            'dateFrom' => $this->readDate($request->query->getString('date_from')),
+            'dateTo' => $this->readDate($request->query->getString('date_to')),
+        ];
+    }
+
+    private function readDate(string $value): ?\DateTimeImmutable
+    {
+        if ('' === $value) {
+            return null;
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $errors = \DateTimeImmutable::getLastErrors();
+
+        if (false === $date || (false !== $errors && (0 < $errors['warning_count'] || 0 < $errors['error_count']))) {
+            return null;
+        }
+
+        return $date;
     }
 
     #[Route('/new', name: 'app_commande_new', methods: ['GET', 'POST'])]

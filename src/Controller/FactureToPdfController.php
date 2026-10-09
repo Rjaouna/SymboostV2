@@ -5,10 +5,12 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Repository\FactureRepository;
 use App\Repository\SymaBusinessConfigRepository;
+use App\Service\InvoiceNumberingService;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -20,6 +22,7 @@ class FactureToPdfController extends AbstractController
         int $id,
         FactureRepository $factureRepository,
         SymaBusinessConfigRepository $symaBusinessConfigRepository,
+        InvoiceNumberingService $invoiceNumbering,
     ): Response {
         $facture = $factureRepository->find($id);
         if (!$facture) {
@@ -56,14 +59,19 @@ class FactureToPdfController extends AbstractController
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
-        return new Response(
+        $response = new Response(
             $dompdf->output(),
             Response::HTTP_OK,
             [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => sprintf('attachment; filename="facture_%s.pdf"', $facture->getNumeroFacture()),
             ],
         );
+        $response->headers->set(
+            'Content-Disposition',
+            $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $invoiceNumbering->buildDownloadFilename($facture)),
+        );
+
+        return $response;
     }
 
     private function configuredValue(?string $value, string $fallback): string

@@ -12,12 +12,15 @@ use App\Repository\QuotaRepository;
 use App\Repository\RegistrationRequestRepository;
 use App\Repository\UserRepository;
 use App\Service\CompanyLookupService;
+use App\Service\RegistrationAbuseGuard;
+use App\Service\RegistrationHumanChallenge;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,6 +38,7 @@ final class RegistrationController extends AbstractController
     private const SESSION_COMPLETED_EMAIL = 'registration_completed_email';
     private const SESSION_LAST_SENT_AT = 'registration_email_sent_at';
     private const SESSION_LAST_SENT_EMAIL = 'registration_email_sent_to';
+    private const SESSION_FORM_OPENED_AT = 'registration_form_opened_at';
     private const TOKEN_LIFETIME = 'PT24H';
     private const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -46,13 +50,34 @@ final class RegistrationController extends AbstractController
         EntityManagerInterface $entityManager,
         MailerInterface $mailer,
         LoggerInterface $logger,
+        RegistrationAbuseGuard $abuseGuard,
+        RegistrationHumanChallenge $humanChallenge,
     ): Response {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_syma_business');
         }
 
+        $session = $request->getSession();
+        if (!$session->has(self::SESSION_FORM_OPENED_AT)) {
+            $session->set(self::SESSION_FORM_OPENED_AT, time());
+        }
+
         $form = $this->createForm(RegistrationEmailFormType::class);
         $form->handleRequest($request);
+
+        if ($form->isSubmitted()) {
+            $startedAt = (int) $session->get(self::SESSION_FORM_OPENED_AT, 0);
+
+            if (!$abuseGuard->consume($request)) {
+                $form->addError(new FormError('Trop de demandes ont été effectuées. Réessayez dans une heure.'));
+            } elseif ($startedAt === 0 || time() - $startedAt < 3) {
+                $form->addError(new FormError('La vérification a échoué. Attendez quelques instants avant de réessayer.'));
+            } elseif (trim((string) $form->get('companyWebsite')->getData()) !== '') {
+                $form->addError(new FormError('La vérification a échoué. Réessayez plus tard.'));
+            } elseif ($form->isValid() && !$humanChallenge->validate($request, $form->get('humanCheck')->getData())) {
+                $form->addError(new FormError('La vérification humaine a échoué. Réessayez.'));
+            }
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $email = mb_strtolower(trim((string) $form->get('email')->getData()));
@@ -112,9 +137,7 @@ final class RegistrationController extends AbstractController
                     'L’e-mail n’a pas pu être envoyé. Vérifiez l’adresse ou réessayez dans quelques instants.',
                 ));
 
-                return $this->render('registration/register.html.twig', [
-                    'emailForm' => $form,
-                ]);
+                return $this->renderRegistrationForm($form, $humanChallenge, $request);
             }
 
             $request->getSession()->set(self::SESSION_LAST_SENT_AT, time());
@@ -123,9 +146,7 @@ final class RegistrationController extends AbstractController
             return $this->redirectToRoute('app_register_check_email');
         }
 
-        return $this->render('registration/register.html.twig', [
-            'emailForm' => $form,
-        ]);
+        return $this->renderRegistrationForm($form, $humanChallenge, $request);
     }
 
     #[Route('/register/check-email', name: 'app_register_check_email', methods: ['GET'])]
@@ -344,5 +365,17 @@ final class RegistrationController extends AbstractController
         $phone = trim((string) $phone);
 
         return $phone === '' ? null : $this->normalizePhone($phone);
+    }
+
+    private function renderRegistrationForm(
+        FormInterface $form,
+        RegistrationHumanChallenge $humanChallenge,
+        Request $request,
+    ): Response
+    {
+        return $this->render('registration/register.html.twig', [
+            'emailForm' => $form,
+            'human_challenge' => $humanChallenge->issue($request),
+        ]);
     }
 }

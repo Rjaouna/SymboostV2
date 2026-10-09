@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stock {{ code_prefix }} | SYM Boost{% endblock %}
+
+{% block body %}
+    {% set availability_label = availability == 'available' ? 'disponibles' : (availability == 'reserved' ? 'réservées / vendues' : 'enregistrées') %}
+    {% include 'carte_sim/_inventory_list.html.twig' with {
+        inventory_title: 'Stock ' ~ code_prefix,
+        inventory_description: 'Cartes ' ~ availability_label ~ ' pour le format de chapelet ' ~ code_prefix ~ '.'
+    } %}
+{% endblock %}

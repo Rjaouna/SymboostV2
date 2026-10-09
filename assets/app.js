@@ -83,40 +83,6 @@ function initializePwaInstall() {
     });
 }
 
-function initializeDatabaseReset() {
-    const resetButton = document.querySelector('[data-reset-database-url]');
-
-    if (!resetButton || resetButton.dataset.initialized === 'true') {
-        return;
-    }
-
-    resetButton.dataset.initialized = 'true';
-    resetButton.addEventListener('click', async () => {
-        const confirmed = window.confirm('Attention : cette action supprime les données de l’environnement local. Continuer ?');
-
-        if (!confirmed) {
-            return;
-        }
-
-        resetButton.disabled = true;
-
-        try {
-            const response = await fetch(resetButton.dataset.resetDatabaseUrl, { method: 'DELETE' });
-            const payload = await response.json();
-
-            if (!response.ok || !payload.success) {
-                throw new Error(payload.message || payload.error || 'La réinitialisation a échoué.');
-            }
-
-            window.alert('La base de données locale a été réinitialisée.');
-            window.location.reload();
-        } catch (error) {
-            window.alert(error.message || 'Une erreur système est survenue.');
-            resetButton.disabled = false;
-        }
-    });
-}
-
 function initializeDesktopAutofocus() {
     if (!window.matchMedia('(min-width: 768px)').matches) {
         return;
@@ -204,7 +170,6 @@ function initializeApplicationUi() {
     initializeFlashMessages();
     initializeLoadingButtons();
     initializePwaInstall();
-    initializeDatabaseReset();
     initializeDesktopAutofocus();
     initializeDataTables();
     initializeAjaxFeedback();
