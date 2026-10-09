@@ -9,6 +9,7 @@ use App\Form\SymaBusinessConfigType;
 use App\Repository\SymaBusinessConfigRepository;
 use App\Service\BrandLogoUploader;
 use App\Service\CompanyLookupService;
+use App\Service\DatabaseResetPolicy;
 use App\Service\InvoiceNumberingService;
 use App\Service\SimTypeCatalogImporter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +21,6 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -36,12 +36,12 @@ final class SymaBusinessConfigController extends AbstractController
     #[Route('/', name: 'app_syma_business_config_index', methods: ['GET'])]
     public function index(
         SymaBusinessConfigRepository $symaBusinessConfigRepository,
-        KernelInterface $kernel,
+        DatabaseResetPolicy $databaseResetPolicy,
     ): Response
     {
         return $this->render('syma_business_config/index.html.twig', [
             'syma_business_configs' => $symaBusinessConfigRepository->findAll(),
-            'database_reset_available' => in_array($kernel->getEnvironment(), ['dev', 'test'], true),
+            'database_reset_available' => $databaseResetPolicy->isEnabled(),
         ]);
     }
 

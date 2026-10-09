@@ -9,6 +9,7 @@ use App\Entity\Facture;
 use App\Entity\LigneFacture;
 use App\Entity\LignesCommande;
 use App\Entity\PendingSimCards;
+use App\Service\DatabaseResetPolicy;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -23,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class DatabaseResetController extends AbstractController
 {
     /**
-     * This maintenance operation intentionally remains unavailable in production.
+     * This maintenance operation requires an explicit production feature flag.
      * Invoice numbering sequences are not part of the reset: assigned references stay unique.
      *
      * @return list<array{key: string, label: string, entity: class-string}>
@@ -46,9 +47,10 @@ final class DatabaseResetController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         KernelInterface $kernel,
+        DatabaseResetPolicy $databaseResetPolicy,
         LoggerInterface $logger,
     ): JsonResponse {
-        if (!in_array($kernel->getEnvironment(), ['dev', 'test'], true)) {
+        if (!$databaseResetPolicy->isEnabled()) {
             return $this->json([
                 'success' => false,
                 'message' => 'Cette opération est désactivée dans cet environnement.',
@@ -85,7 +87,7 @@ final class DatabaseResetController extends AbstractController
             $entityManager->clear();
 
             $user = $this->getUser();
-            $logger->warning('Development database reset completed.', [
+            $logger->warning('Database reset completed.', [
                 'environment' => $kernel->getEnvironment(),
                 'user' => is_object($user) && method_exists($user, 'getUserIdentifier') ? $user->getUserIdentifier() : null,
                 'steps' => $completedSteps,
@@ -101,7 +103,7 @@ final class DatabaseResetController extends AbstractController
                 $connection->rollBack();
             }
 
-            $logger->error('Development database reset failed.', [
+            $logger->error('Database reset failed.', [
                 'environment' => $kernel->getEnvironment(),
                 'exception' => $exception,
             ]);

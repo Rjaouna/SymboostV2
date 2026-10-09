@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Controller\DatabaseResetController;
+use App\Service\DatabaseResetPolicy;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,6 +26,7 @@ final class DatabaseResetControllerTest extends TestCase
             Request::create('/reset-database', Request::METHOD_POST),
             $this->createMock(EntityManagerInterface::class),
             $kernel,
+            new DatabaseResetPolicy($kernel),
             $this->createMock(LoggerInterface::class),
         );
 
@@ -55,6 +57,7 @@ final class DatabaseResetControllerTest extends TestCase
             Request::create('/reset-database', Request::METHOD_POST, ['_token' => 'invalid']),
             $entityManager,
             $kernel,
+            new DatabaseResetPolicy($kernel),
             $this->createMock(LoggerInterface::class),
         );
 
