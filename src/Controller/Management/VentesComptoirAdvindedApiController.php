@@ -4,7 +4,6 @@ namespace App\Controller\Management;
 
 use App\Entity\User;
 use App\Entity\Usage;
-use App\Repository\TourneeRepository;
 
 use App\Entity\CarteSim;
 use App\Entity\Commande;
@@ -22,8 +21,10 @@ use App\Repository\CommandeRepository;
 use App\Repository\LimitationRepository;
 use App\Service\ChapeletCodeFormatValidator;
 use App\Service\ChapeletScanDetailsPresenter;
+use App\Service\OrderNumberingService;
+use App\Service\CommercialWorkspace;
+use App\Service\CommercialDeliverySummary;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use App\Repository\LignesCommandeRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
@@ -40,12 +41,12 @@ class VentesComptoirAdvindedApiController extends AbstractController
 
 
 	#[Route('/advinced/select-client', name: 'select_advinced_client')]
-	public function selectClient(Request $request, Security $security): Response
+    public function selectClient(Request $request, CommercialWorkspace $workspace): Response
 	{
 
 
 
-		$form = $this->createForm(ClientSelectAdvincedType::class);
+        $form = $this->createForm(ClientSelectAdvincedType::class, null, ['client_query_builder' => fn () => $workspace->clientQuery($this->isGranted('ROLE_ADMIN') ? null : $this->getUser()->getUserIdentifier())]);
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
@@ -59,9 +60,9 @@ class VentesComptoirAdvindedApiController extends AbstractController
 	}
 
 	#[Route('/commercial/advinced/select-client', name: 'select_advinced_client_for_commercial')]
-	public function selectClientForCommercial(Request $request, Security $security): Response
+    public function selectClientForCommercial(Request $request, CommercialWorkspace $workspace): Response
 	{
-		$form = $this->createForm(ClientSelectAdvincedType::class);
+        $form = $this->createForm(ClientSelectAdvincedType::class, null, ['client_query_builder' => fn () => $workspace->clientQuery($this->isGranted('ROLE_ADMIN') ? null : $this->getUser()->getUserIdentifier())]);
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
@@ -75,26 +76,22 @@ class VentesComptoirAdvindedApiController extends AbstractController
 	}
 
 	#[Route('/management/advinced/list/commande/comptoir/s45{clientId}214', name: 'advinced_biper_commande_comptoir')]
-	public function showBiperCommande(string $clientId, UserRepository $userRepo, CommandeRepository $commandeRepository, Request $request, SimTypeRepository $SimTypeRepository): Response
+    public function showBiperCommande(string $clientId, UserRepository $userRepo, CommercialWorkspace $workspace, CommercialDeliverySummary $summaries): Response
 	{
 
 
 		$client = $userRepo->find($clientId);
 
-		if (!$client) {
-			throw $this->createNotFoundException('Client introuvable.');
-		}
-		// Récupérer les commandes du client
-		$simOfferte = $SimTypeRepository->findBy(['code' => 'carteoffert']);
-		$qteALivrer = $simOfferte[0]->getQuotaSimOffertes();
-		// Récupérer les commandes du client
-		$commandes = $commandeRepository->findBy(['user' => $client], ['createdAt' => 'DESC']);
+        if (!$client) {
+            throw $this->createNotFoundException('Client introuvable.');
+        }
+        $workspace->assertClientAccess($client);
 
 		return $this->render('interfaces_admin/advinced/ventes_comptoir.html.twig', [
 			'clientId' => $clientId,
 			'client' => $client,
-			'commandes' => $commandes,
-			'qteALivrer' => $qteALivrer,
+            'initial_sales' => $workspace->sales($client, $this->getUser()),
+            'delivery_summary' => $summaries->forClient($client, $this->getUser()),
 		]);
 	}
 
@@ -111,11 +108,18 @@ class VentesComptoirAdvindedApiController extends AbstractController
 		LimitationRepository $limitationRepository,
 		MailerInterface $mailer,
 		LoggerInterface $logger,
-		TourneeRepository $tourneeRepository,
 		ChapeletCodeFormatValidator $codeFormatValidator,
 		ChapeletScanDetailsPresenter $scanDetailsPresenter,
-	): JsonResponse {
-		$data = json_decode($request->getContent(), true);
+        OrderNumberingService $orderNumbering,
+        CommercialWorkspace $workspace,
+    ): JsonResponse {
+        if (!$this->isCsrfTokenValid('commercial_delivery_'.$clientId, $request->headers->get('X-CSRF-TOKEN'))) {
+            return $this->json(['error' => 'Le formulaire a expiré. Rouvrez la livraison.'], 403);
+        }
+        $client = $userRepo->find($clientId);
+        if (!$client) return $this->json(['error' => 'Client introuvable.'], 404);
+        $assignedTour = $workspace->assertClientAccess($client);
+        $data = json_decode($request->getContent(), true);
 		$chapeletCode = isset($data['chapeletCode']) && is_scalar($data['chapeletCode'])
 			? $codeFormatValidator->normalize((string) $data['chapeletCode'])
 			: null;
@@ -137,14 +141,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
 			return $this->json(['error' => 'Le chapelet est déjà réservé.'], 400);
 		}
 
-		// Récupérer l'utilisateur correspondant à l'ID du client
-		$client = $userRepo->findOneBy(['id' => $clientId]);
-
-		if (!$client) {
-			return $this->json(['error' => 'Client introuvable.'], 404);
-		}
-
-		$tournee = $tourneeRepository->findOneBy([]);
+        $tournee = $assignedTour;
 		if (!$tournee) {
 			return $this->json(['error' => 'Aucune tournée associée au client.'], 404);
 		}
@@ -261,9 +258,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
 		);
 
 		// Générer un nouveau numéro de commande
-		$lastCommande = $commandeRepository->findOneBy([], ['id' => 'DESC']);
-		$lastNumero = $lastCommande ? $lastCommande->getNumero() : 'CDE_000000';
-		$newCode = 'CDE_' . str_pad((int)substr($lastNumero, 4) + 1, 6, '0', STR_PAD_LEFT);
+		$newCode = $orderNumbering->nextNumber();
 
 		// Créer une nouvelle commande
 		$commande = new Commande();

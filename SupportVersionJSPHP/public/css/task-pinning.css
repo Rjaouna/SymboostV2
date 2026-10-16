@@ -1,0 +1,42 @@
+.task-row.task-pinned {
+  border-left: 3px solid var(--red);
+}
+
+.task-pin-button,
+.task-pin-indicator {
+  align-items: center;
+  border: 1px solid #cfd5df;
+  border-radius: 6px;
+  color: #667085;
+  display: inline-flex;
+  font-size: 0.9rem;
+  height: 31px;
+  justify-content: center;
+  line-height: 1;
+  min-width: 31px;
+  padding: 0;
+}
+
+.task-pin-button {
+  background: #fff;
+  cursor: pointer;
+}
+
+.task-pin-button:hover,
+.task-pin-button:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+  outline: 0;
+}
+
+.task-pin-button.is-pinned {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.task-pin-indicator {
+  background: #fff5f5;
+  border-color: #fecaca;
+  color: var(--red);
+}

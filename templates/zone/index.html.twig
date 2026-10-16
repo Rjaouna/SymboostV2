@@ -9,9 +9,11 @@
         section_description: 'Organisez les secteurs géographiques utilisés pour préparer les tournées commerciales.',
         button_text: 'Ajouter une zone',
         button_link: path('zone_new'),
+        button_panel: true,
         button_icon_class: 'bi bi-plus-lg',
         button_style: 'primary'
     } %}
+    <div data-sb-refresh-region="zone-index">
 
     {% if zones is empty %}
         {% include 'partials/empty_state.html.twig' with {
@@ -20,6 +22,7 @@
             description: 'Créez une première zone pour organiser les clients et les tournées.',
             action_label: 'Ajouter une zone',
             action_url: path('zone_new'),
+            action_panel: true,
             action_icon: 'bi bi-plus-lg'
         } %}
     {% else %}
@@ -42,12 +45,13 @@
 
                     <footer class="sb-zone-card-actions">
                         {% if not zone.statut %}
-                            <a class="btn btn-secondary btn-sm" href="{{ path('tournee_new') }}"><i class="bi bi-truck me-2" aria-hidden="true"></i>Créer une tournée</a>
+                            <a data-sb-panel class="btn btn-secondary btn-sm" href="{{ path('tournee_new') }}"><i class="bi bi-truck me-2" aria-hidden="true"></i>Créer une tournée</a>
                         {% endif %}
-                        <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('zone_edit', {id: zone.id}) }}" title="Modifier la zone" aria-label="Modifier la zone {{ zone.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('zone_edit', {id: zone.id}) }}" title="Modifier la zone" aria-label="Modifier la zone {{ zone.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                     </footer>
                 </article>
             {% endfor %}
         </section>
     {% endif %}
+    </div>
 {% endblock %}

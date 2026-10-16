@@ -27,7 +27,9 @@ final class SecurityHeadersSubscriber implements EventSubscriberInterface
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'SAMEORIGIN');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $headers->set('Permissions-Policy', 'camera=(), geolocation=(), microphone=(), payment=(), usb=()');
+        // Tour positions can also be requested from a panel opened on another page.
+        // The browser still requires the user's location permission.
+        $headers->set('Permissions-Policy', 'camera=(), geolocation=(self), microphone=(), payment=(), usb=()');
         $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
 
         if (str_starts_with($request->getPathInfo(), '/register')) {

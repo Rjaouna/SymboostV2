@@ -1,0 +1,61 @@
+test('PHP : fichiers prives inaccessibles et en-tetes de securite', async () => {
+  for (const pathname of ['/private/database/supportapp.sqlite','/private/uploads/test.png','/private/logs/application.log','/config.php','/src/Core.php','/.gitignore','/.user.ini','/%2e%2e/config.php']) {
+    const response=await fetch(baseUrl+pathname);
+    assert.equal(response.status,404,pathname);
+    assert.equal((await response.text()).includes('<?php'),false);
+  }
+  const csrf=await request('/api/auth/csrf');
+  assert.equal(csrf.response.headers.get('x-content-type-options'),'nosniff');
+  assert.match(csrf.response.headers.get('cache-control'),/no-store/);
+  const cookie=csrf.response.headers.get('set-cookie');
+  assert.match(cookie,/HttpOnly/i); assert.match(cookie,/SameSite=Lax/i);
+});
+
+test('PHP : vrais logos en PATCH et faux fichiers refuses', async () => {
+  const admin=await login('jaouna.ridouane','ewEmRite_oj7');
+  const clients=await request('/api/clients',{},admin.cookie);
+  const target=clients.payload.data.find(c=>c.active);
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aG2kAAAAASUVORK5CYII=','base64');
+  const form=new FormData(); form.set('logo',new Blob([png],{type:'image/png'}),'logo.png');
+  const result=await request('/api/clients/'+target.id,{method:'PATCH',headers:{'X-CSRF-Token':admin.payload.data.csrfToken},body:form},admin.cookie);
+  assert.equal(result.response.status,200,JSON.stringify(result.payload));
+  assert.equal(result.payload.data.hasLogo,true);
+  const image=await fetch(baseUrl+result.payload.data.logoUrl,{headers:{Cookie:admin.cookie}});
+  assert.equal(image.status,200); assert.equal(image.headers.get('content-type'),'image/png');
+  assert.deepEqual(Buffer.from(await image.arrayBuffer()),png);
+  const before=db.prepare('SELECT logo_filename FROM clients WHERE id=?').get(target.id);
+  for(const contents of ['<?php echo "bad"; ?>','not a real PNG']){
+    const fake=new FormData();fake.set('logo',new Blob([contents],{type:'image/png'}),'image.png');
+    const refused=await request('/api/clients/'+target.id,{method:'PATCH',headers:{'X-CSRF-Token':admin.payload.data.csrfToken},body:fake},admin.cookie);
+    assert.equal(refused.response.status,422);
+    assert.deepEqual(db.prepare('SELECT logo_filename FROM clients WHERE id=?').get(target.id),before);
+  }
+});
+
+test('PHP : isolement client, CSRF et requetes malformees', async () => {
+  const admin=await login('jaouna.ridouane','ewEmRite_oj7');
+  const client=await login('promobile59810@gmail.com','promobile59810@gmail.com');
+  assert.equal(client.response.status,200);
+  const outsider=db.prepare('SELECT * FROM tasks WHERE client_id!=? LIMIT 1').get(client.payload.data.user.clientId);
+  const tasks=await request('/api/tasks?clientId='+outsider.client_id,{},client.cookie);
+  assert.ok(tasks.payload.data.every(t=>t.client.id===client.payload.data.user.clientId));
+  assert.equal((await request('/api/tasks/'+outsider.id,{},client.cookie)).response.status,404);
+  assert.equal((await request('/api/tasks/'+outsider.id+'/history',{},client.cookie)).response.status,404);
+  assert.equal((await request('/api/overview',{},client.cookie)).response.status,403);
+  const noCsrf=await request('/api/tasks/'+outsider.id+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},admin.cookie);
+  assert.equal(noCsrf.response.status,403);
+  const malformed=await request('/api/settings',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-Token':admin.payload.data.csrfToken},body:'{'},admin.cookie);
+  assert.equal(malformed.response.status,400);
+  const oversized=await request('/api/settings',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-Token':admin.payload.data.csrfToken},body:JSON.stringify({applicationName:'x'.repeat(103000)})},admin.cookie);
+  assert.equal(oversized.response.status,413);
+  assert.equal((await request("/api/tasks?search=%27%20OR%201%3D1--",{},admin.cookie)).payload.data.length,0);
+  assert.equal((await request('/api/overview?month=&timeZone=',{},admin.cookie)).response.status,200);
+});
+
+test('PHP : limitation de connexion persistante, meme avec un nouveau cookie', async () => {
+  const fingerprint=db.prepare('SELECT fingerprint FROM php_login_attempts LIMIT 1').get().fingerprint;
+  db.prepare('UPDATE php_login_attempts SET attempts=1000 WHERE fingerprint=?').run(fingerprint);
+  const limited=await login('jaouna.ridouane','invalid');
+  assert.equal(limited.response.status,429); assert.equal(limited.response.headers.get('retry-after'),'900');
+  db.prepare('DELETE FROM php_login_attempts').run();
+});

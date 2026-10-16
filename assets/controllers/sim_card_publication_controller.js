@@ -1,19 +1,38 @@
 import { Controller } from '@hotwired/stimulus';
+import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     async submit(event) {
         event.preventDefault();
+        if (this.busy) return;
+        this.busy = true;
 
         const submitter = event.submitter || this.element.querySelector('[type="submit"]');
         submitter?.setAttribute('disabled', 'disabled');
         this.element.setAttribute('aria-busy', 'true');
         const dashboard = this.createDashboard();
         document.body.append(dashboard.element);
-        dashboard.closeButton.addEventListener('click', () => window.location.reload());
+        dashboard.element.showModal();
+        let closed = false;
+        const close = async () => {
+            if (closed) return;
+            closed = true;
+            dashboard.element.close();
+            dashboard.element.remove();
+            submitter?.removeAttribute('disabled');
+            try { await window.__symBoostAsyncWorkspace?.refresh(); }
+            catch { document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message: 'La publication est terminée mais le stock n’a pas pu être actualisé.', isError: true } })); }
+            mutation({ stock: true });
+        };
+        dashboard.closeButton.addEventListener('click', () => void close(), { once: true });
+        dashboard.element.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            if (!this.busy) void close();
+        });
 
         try {
             this.setStage(dashboard, 1);
-            const responsePromise = fetch(this.element.action, {
+            const response = await fetch(this.element.action, {
                 method: this.element.method || 'POST',
                 body: new FormData(this.element),
                 headers: {
@@ -21,10 +40,7 @@ export default class extends Controller {
                     'X-Requested-With': 'XMLHttpRequest',
                 },
             });
-            const progressTimer = window.setTimeout(() => this.setStage(dashboard, 2), 350);
-            const response = await responsePromise;
-            window.clearTimeout(progressTimer);
-            const payload = await response.json();
+            const payload = await parseJson(response);
 
             if (!response.ok || !payload.success) {
                 throw new Error(payload.message || 'La synchronisation n’a pas pu être effectuée.');
@@ -45,12 +61,14 @@ export default class extends Controller {
             submitter?.removeAttribute('disabled');
             document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message: dashboard.message.textContent, isError: true } }));
         } finally {
+            this.busy = false;
             this.element.removeAttribute('aria-busy');
+            dashboard.closeButton.focus();
         }
     }
 
     createDashboard() {
-        const element = document.createElement('section');
+        const element = document.createElement('dialog');
         element.className = 'sb-publication-overlay';
         element.setAttribute('role', 'dialog');
         element.setAttribute('aria-modal', 'true');
@@ -74,7 +92,7 @@ export default class extends Controller {
                     <div><dt>Traitées</dt><dd data-metric="total">0</dd></div>
                 </dl>
                 <p class="sb-publication-message" role="status" aria-live="assertive">Préparation de la synchronisation…</p>
-                <button type="button" class="btn btn-primary sb-publication-close" hidden>Actualiser le stock</button>
+                <button type="button" class="btn btn-primary sb-publication-close" hidden>Fermer et actualiser le stock</button>
             </div>`;
 
         return {

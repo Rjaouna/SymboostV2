@@ -1,0 +1,12 @@
+{{ include('_nav/_account_hub.html.twig', {
+    account_kind: 'commercial',
+    account_role: 'Commercial',
+    account_heading: 'Votre journée sur le terrain.',
+    account_description: 'Retrouvez vos clients, préparez vos tournées et accédez à votre compte.',
+    account_art: ['bi-truck', 'bi-pin-map'],
+    account_actions: [
+        {title: 'Servir un client', description: 'Ouvrez sa livraison, consultez les quantités à remettre et scannez les chapelets.', label: 'Ouvrir une livraison', icon: 'bi-upc-scan', primary: true, url: path('commercial_clients')},
+        {title: 'Mes tournées', description: 'Consultez vos zones, les boutiques à visiter et le suivi de vos livraisons.', label: 'Voir mes tournées', icon: 'bi-map', primary: false, url: path('tournee_index')}
+    ],
+    account_services: []
+}) }}

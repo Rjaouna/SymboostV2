@@ -269,11 +269,11 @@ class Factures extends AbstractController
 				continue;
 			}
 			$summary['billed'] += (float) $facture->getMontantTTC();
-			$summary['outstanding'] += $facture->getMontantRestantTtc();
 			if ($facture->getStatutPaiement() === 'Payé' || $facture->isSoldeeParAvoir()) {
 				$summary['paid']++;
 			} else {
 				$summary['pending']++;
+				$summary['outstanding'] += $facture->getMontantRestantTtc();
 			}
 		}
 		return ['factures' => $factures, 'invoice_summary' => $summary];

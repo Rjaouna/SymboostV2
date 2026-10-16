@@ -3,6 +3,7 @@
 {% block title %}Commande {{ numeroCommande }}{% endblock %}
 
 {% block body %}
+    {% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}
     {% set status_labels = {'en_attente': 'En attente', 'validee': 'Validée', 'en_cours': 'En cours', 'livree': 'Livrée', 'annulee': 'Annulée'} %}
     {% set status_classes = {'en_attente': 'sb-status-warning', 'validee': 'sb-status-success', 'en_cours': 'sb-status-info', 'livree': 'sb-status-success', 'annulee': 'sb-status-danger'} %}
 
@@ -13,7 +14,7 @@
             <p class="sb-page-description">Informations générales et cartes SIM rattachées à cette commande.</p>
         </div>
         <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('user_app_commande_index') }}">
+            <a data-turbo-frame="reseller-orders" class="btn btn-secondary" href="{{ path('user_app_commande_index') }}" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour
             </a>
         </div>
@@ -54,7 +55,7 @@
             <div class="sb-section-header">
                 <div>
                     <h2 class="sb-section-title">Synthèse financière</h2>
-                    <p class="sb-section-description">Montant actuellement associé à la commande.</p>
+                    <p class="sb-section-description">{{ commande.gift ? 'Cadeau hors quota, intégralement compensé par avoir.' : 'Montant actuellement associé à la commande.' }}</p>
                 </div>
             </div>
             <dl class="sb-description-list">
@@ -62,8 +63,9 @@
                 <dd>{{ commande.qte|default(0) }}</dd>
                 <dt>Quantité validée</dt>
                 <dd>{{ commande.qtevalidee|default(0) }}</dd>
-                <dt>Prix total</dt>
+                <dt>{{ commande.gift ? 'Valeur TTC offerte' : 'Prix total' }}</dt>
                 <dd>{{ commande.total|number_format(2, ',', ' ') }} €</dd>
+                {% if commande.gift %}<dt>Net à payer</dt><dd><strong>0,00 €</strong><span class="d-block text-muted">Facture et avoir intégral dans vos documents.</span></dd>{% endif %}
             </dl>
         </section>
     </div>

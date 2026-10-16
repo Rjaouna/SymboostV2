@@ -91,5 +91,10 @@ class ProtectedEndpointsTest extends WebTestCase
         yield 'admin password reset' => ['POST', '/app/utilisateurs/3/reset-password'];
         yield 'SIM type catalog import' => ['POST', '/syma/business/config/1/sim-types/import'];
         yield 'bonus redemption' => ['POST', '/management/bonus/management/redeem'];
+        yield 'gift campaign administration' => ['GET', '/admin/cadeaux'];
+        yield 'gift campaign creation' => ['POST', '/admin/cadeaux/brouillon'];
+        yield 'reseller gift history' => ['GET', '/mes-cadeaux'];
+        yield 'gift availability' => ['GET', '/api/cadeaux/disponible'];
+        yield 'gift claim' => ['POST', '/api/cadeaux/1/reclamer'];
     }
 }

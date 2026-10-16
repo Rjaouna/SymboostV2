@@ -8,7 +8,7 @@
             <p class="sb-empty-state-text">{{ description }}</p>
         {% endif %}
         {% if action_label is defined and action_url is defined and action_label and action_url %}
-            <a class="btn btn-primary" href="{{ action_url }}">
+            <a class="btn btn-primary" href="{{ action_url }}"{% if action_panel|default(false) %} data-sb-panel{% endif %}>
                 {% if action_icon is defined %}<i class="{{ action_icon }} me-2" aria-hidden="true"></i>{% endif %}
                 {{ action_label }}
             </a>

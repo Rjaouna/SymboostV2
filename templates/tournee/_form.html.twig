@@ -1,4 +1,4 @@
-{{ form_start(form, {attr: {'data-action': 'submit->tournee-creation#submit'}}) }}
+{{ form_start(form, {action: path('tournee_new'), attr: {'data-action': 'submit->tournee-creation#submit'}}) }}
     {% if not can_create_tournee %}
         <div class="sb-tournee-unavailable" role="status">
             <i class="bi bi-info-circle" aria-hidden="true"></i>
@@ -12,7 +12,7 @@
     </div>
 
     <div class="sb-form-actions">
-        <a class="btn btn-secondary" href="{{ path('tournee_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+        <a class="btn btn-secondary" href="{{ path('tournee_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
         <button class="btn btn-primary"{% if not can_create_tournee %} disabled aria-disabled="true"{% endif %}>
             <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Créer la tournée
         </button>

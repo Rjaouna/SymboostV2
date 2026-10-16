@@ -73,14 +73,14 @@ final class UserController extends AbstractController
         CommercialRepository $commercialRepository,
     ): Response
     {
-        $users = $userRepository->findBy(['type' => 'Commercial']);
+        $users = $userRepository->findBy(['type' => 'Commercial'], ['nomResponsable' => 'ASC']);
         $tourneeMetricsByEmail = $commercialRepository->getTourneeMetricsByEmail();
 
         $completedTournees = 0;
         $commercialsOnTour = 0;
 
         foreach ($users as $user) {
-            $metrics = $tourneeMetricsByEmail[strtolower((string) $user->getEmail())] ?? ['completed' => 0, 'active' => 0];
+            $metrics = $tourneeMetricsByEmail[strtolower(trim((string) $user->getEmail()))] ?? ['completed' => 0, 'active' => 0];
             $completedTournees += $metrics['completed'];
             $commercialsOnTour += $metrics['active'] > 0 ? 1 : 0;
         }

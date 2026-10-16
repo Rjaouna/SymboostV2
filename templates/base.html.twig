@@ -47,7 +47,7 @@
                         </div>
                     {% endif %}
 
-                    {{ include('partials/_flash_messages.html.twig') }}
+                    <div id="sb-flash-region">{{ include('partials/_flash_messages.html.twig') }}</div>
 
                     <main class="sb-main" id="main-content" tabindex="-1">
                         {% block body %}{% endblock %}
@@ -63,7 +63,7 @@
                 </div>
             </div>
         {% else %}
-            {{ include('partials/_flash_messages.html.twig') }}
+            <div id="sb-flash-region">{{ include('partials/_flash_messages.html.twig') }}</div>
             <main class="sb-guest-main" id="main-content" tabindex="-1">
                 {% block guest_body %}{{ block('body') }}{% endblock %}
             </main>
@@ -75,6 +75,7 @@
         {% endif %}
 
         {{ include('components/_page_loader.html.twig') }}
+        {{ include('components/_async_workspace.html.twig') }}
 
         {% if app.environment == 'prod' %}
             <script>

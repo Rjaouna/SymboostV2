@@ -4,6 +4,7 @@
 
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-person-exclamation', section_title: 'Demandes d’inscription', section_description: 'Contrôlez et validez les nouveaux comptes revendeurs avant leur activation.'} %}
+    <div data-sb-refresh-region="interfaces_admin-users_count_no_code_client-index">
 
     <div class="sb-guidance mb-4" role="note"><span class="sb-guidance-icon"><i class="bi bi-info-lg" aria-hidden="true"></i></span><div><strong>Validation administrateur</strong><p>La validation attribue un code client et envoie au revendeur un mot de passe temporaire à modifier dès sa première connexion.</p></div></div>
 
@@ -19,7 +20,7 @@
                 <td>{{ user.telephoneMobile|default('Non renseigné') }}</td>
                 <td class="text-end">
                     <span class="sb-row-actions">
-                        <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
                         <form method="post" action="{{ path('app_user_approve', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Activer ce compte et envoyer un mot de passe temporaire par e-mail ?">
                             <input type="hidden" name="_token" value="{{ csrf_token('approve-user-' ~ user.id) }}">
                             <button class="btn btn-primary btn-sm" type="submit">
@@ -31,4 +32,5 @@
             </tr>{% endfor %}</tbody>
         </table></div></div>
     {% endif %}
+    </div>
 {% endblock %}

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Tournee;
+use App\Entity\Commercial;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -20,6 +21,24 @@ class TourneeRepository extends ServiceEntityRepository
 	{
 		parent::__construct($registry, Tournee::class);
 	}
+
+    /** @return Tournee[] */
+    public function findOpenTournees(?Commercial $commercial = null): array
+    {
+        $query = $this->createQueryBuilder('t')
+            ->addSelect('commercial', 'zone')
+            ->join('t.commercial', 'commercial')
+            ->join('t.zone', 'zone')
+            ->andWhere('t.status IS NULL OR t.status != :closed')
+            ->setParameter('closed', 'closed')
+            ->orderBy('t.id', 'DESC');
+
+        if ($commercial !== null) {
+            $query->andWhere('t.commercial = :commercial')->setParameter('commercial', $commercial);
+        }
+
+        return $query->getQuery()->getResult();
+    }
 
 	/**
 	 * Retourne toutes les tournées associées à un commercial spécifique.

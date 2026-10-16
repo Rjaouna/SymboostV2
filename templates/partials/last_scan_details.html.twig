@@ -1,7 +1,7 @@
 {% set last_scan_id = last_scan_id|default('last-scan-details') %}
 {% set last_scan_target = last_scan_target|default('') %}
 
-<section class="sb-last-scan" id="{{ last_scan_id }}" {{ last_scan_target|raw }} hidden aria-live="polite" aria-labelledby="{{ last_scan_id }}-title">
+<section {% if legacy_scan|default(false) %}data-legacy-scan-target="lastScan"{% endif %} class="sb-last-scan" id="{{ last_scan_id }}" {{ last_scan_target|raw }} hidden aria-live="polite" aria-labelledby="{{ last_scan_id }}-title">
     <div class="sb-last-scan-heading">
         <span class="sb-last-scan-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
         <div>

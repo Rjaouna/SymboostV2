@@ -10,6 +10,9 @@ use App\Repository\ChapeletRepository;
 use App\Repository\CommandeRepository;
 use App\Service\ChapeletCodeFormatValidator;
 use App\Service\ChapeletScanDetailsPresenter;
+use App\Service\CommercialWorkspace;
+use App\Service\CommercialDeliverySummary;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,48 +42,35 @@ class CommandeBipApiController extends AbstractController
 
 	#[IsGranted('ROLE_COMMERCIAL')]
 	#[Route('/advinced/api/commandes/{clientId}', name: 'advinced_api_commandes_client', methods: ['GET'])]
-	public function getAdvincedCommandesClient($clientId, CommandeRepository $commandeRepo): JsonResponse
-	{
-		// Récupération des commandes avec le statut en_cours ou en_attente
-		$commandesClient = $commandeRepo->findBy([
-			'user' => $clientId,'factured' => 0,
-			'soldBy' => $this->getUser()->getNomResponsable(),
-
-		]);
-
-		// Transformation des données en format de réponse JSON
-		$commandesData = [];
-		foreach ($commandesClient as $commande) {
-			$commandesData[] = [
-				'id' => $commande->getId(),
-				'user' => $commande->getUser()->getNomResponsable(),
-				'code_client' => $commande->getCodeClient(),
-				'typeCarte' => $commande->getSimType(),
-				'nomClient' => $commande->getUser(),
-				'numero' => $commande->getNumero(),
-				'qte' => $commande->getQte(),
-				'qtevalidee' => $commande->getQtevalidee(),
-				'status' => $commande->getStatus(),
-				'total' => $commande->getTotal(),
-				'date' => $commande->getCreatedAt()->format('Y-m-d H:i:s'),
-			];
-		}
-
-		// Retourner la réponse JSON
-		return new JsonResponse($commandesData);
-	}
-
-
+    public function getAdvincedCommandesClient($clientId, Request $request, UserRepository $users, CommercialWorkspace $workspace, CommercialDeliverySummary $summaries): JsonResponse
+    {
+        $client = $users->find($clientId);
+        if (!$client) return $this->json(['error' => 'Client introuvable.'], 404);
+        $workspace->assertClientAccess($client);
+        $sales = $workspace->sales($client, $this->getUser());
+        if ($request->query->getBoolean('deliverySummary')) {
+            return $this->json(['sales' => $sales, 'summaryHtml' => $this->renderView('interfaces_commercial/_delivery_summary.html.twig', [
+                'delivery_summary' => $summaries->forClient($client, $this->getUser()),
+            ])]);
+        }
+        return $this->json($sales);
+    }
 
 	#[IsGranted('ROLE_COMMERCIAL')]
 	#[Route('/advinced/api/commandes/{clientId}/valider-livraison', name: 'advinced_api_commandes_valider_livraison', methods: ['POST'])]
 	public function validateDeliveryCommands(
 		$clientId,
 		CommandeRepository $commandeRepo,
-		EntityManagerInterface $entityManager
-	): JsonResponse {
+        Request $request, UserRepository $users, CommercialWorkspace $workspace,
+    ): JsonResponse {
+        if (!$this->isCsrfTokenValid('commercial_delivery_'.$clientId, $request->headers->get('X-CSRF-TOKEN'))) {
+            return $this->json(['error' => 'Le formulaire a expiré. Rouvrez la livraison.'], 403);
+        }
+        $client = $users->find($clientId);
+        if (!$client) return $this->json(['error' => 'Client introuvable.'], 404);
+        $workspace->assertClientAccess($client);
 		// Seules les ventes terrain de ce commercial peuvent être validées ici.
-		$commandesClient = $commandeRepo->createQueryBuilder('c')
+		$pendingInvoices = (int) $commandeRepo->createQueryBuilder('c')->select('COUNT(c.id)')
 		->where('c.user = :clientId')
 		->andWhere('c.canalVente = :canalVente')
 		->andWhere('c.factured = :statutFacture')
@@ -90,15 +80,15 @@ class CommandeBipApiController extends AbstractController
 			->setParameter('canalVente', Commande::CANAL_TERRAIN)
 			->setParameter('statutFacture', false)
 			->getQuery()
-			->getResult();
+			->getSingleScalarResult();
 
-		if (empty($commandesClient)) {
+		if ($pendingInvoices === 0) {
 			return new JsonResponse(['message' => 'Aucune vente terrain en attente de facturation pour ce client.'], JsonResponse::HTTP_OK);
 		}
 
 		return new JsonResponse([
 			'message' => 'Livraison validée. Les ventes terrain seront reprises lors de la génération des factures.',
-			'pendingInvoices' => count($commandesClient),
+			'pendingInvoices' => $pendingInvoices,
 		], JsonResponse::HTTP_OK);
 	}
 

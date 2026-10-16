@@ -3,6 +3,7 @@
 {% block title %}Commandes en attente{% endblock %}
 
 {% block body %}
+<turbo-frame id="reseller-orders" data-turbo-action="advance" data-sb-refresh-region="reseller-orders">
     <header class="sb-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Commandes</span>
@@ -10,7 +11,7 @@
             <p class="sb-page-description">Suivez les commandes transmises qui attendent encore une validation.</p>
         </div>
         <div class="sb-page-actions">
-            <a class="btn btn-primary" href="{{ path('user_app_commande_new') }}">
+            <a data-sb-panel class="btn btn-primary" href="{{ path('user_app_commande_new') }}">
                 <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Nouvelle commande
             </a>
         </div>
@@ -20,4 +21,5 @@
         empty_title: 'Aucune commande en attente',
         empty_description: 'Toutes vos demandes ont été traitées ou aucune commande n’a encore été transmise.'
     } %}
+</turbo-frame>
 {% endblock %}

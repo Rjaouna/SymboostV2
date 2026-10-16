@@ -8,6 +8,7 @@ use App\Service\GeocodingService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -15,12 +16,25 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class GeocodingController extends AbstractController
 {
-    #[Route('/update-coordinates', name: 'geocoding_update_coordinates', methods: ['GET'])]
+    #[Route('/update-coordinates', name: 'geocoding_update_coordinates', methods: ['GET', 'POST'])]
     public function updateCoordinates(
+        Request $request,
         UserRepository $userRepository,
         GeocodingService $geocodingService,
         EntityManagerInterface $entityManager
     ): Response {
+        if ($request->isMethod('GET')) {
+            return $this->render('maintenance/confirm.html.twig', [
+                'title' => 'Actualiser la carte des clients',
+                'description' => 'Rechercher les coordonnées des clients dont la position manque. Le traitement peut prendre quelques instants.',
+                'action_route' => 'geocoding_update_coordinates',
+                'token_id' => 'update_coordinates',
+                'confirm_label' => 'Actualiser les coordonnées',
+            ]);
+        }
+        if (!$this->isCsrfTokenValid('update_coordinates', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('La confirmation a expiré.');
+        }
         $clients = $userRepository->findClientsMissingCoordinates();
 
         if ($clients === []) {

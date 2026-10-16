@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = [
@@ -111,7 +112,7 @@ export default class extends Controller {
                     typeCarteId: selectedType.value,
                 }),
             });
-            const payload = await response.json().catch(() => ({}));
+            const payload = await parseJson(response);
 
             if (!response.ok) {
                 throw new Error(payload.error || payload.message || `Le scan a échoué (${response.status}).`);
@@ -121,6 +122,7 @@ export default class extends Controller {
             this.prependHistoryEntry(payload.chapelet);
             this.updateLastPrefix(payload.chapelet?.codeChapelet);
             this.renderLastScan(payload.lastScan);
+            mutation({ source: 'stock-scan' });
         } catch (error) {
             this.showFeedback(error.message || 'Une erreur est survenue pendant le scan.', 'error');
         } finally {

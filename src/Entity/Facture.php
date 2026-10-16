@@ -65,6 +65,12 @@ class Facture
     #[ORM\Column(nullable: true)]
     private ?bool $seen = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $gift = false;
+
+    public function isGift(): bool { return $this->gift; }
+    public function setGift(bool $gift): static { $this->gift = $gift; return $this; }
+
     public function __construct()
     {
         $this->ligneFactures = new ArrayCollection();

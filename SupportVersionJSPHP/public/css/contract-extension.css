@@ -1,0 +1,57 @@
+.contract-period-head { flex-wrap: wrap; align-items: center; }
+.contract-period-head > div { flex: 1; min-width: 180px; }
+.contract-extend-button { gap: 8px; white-space: nowrap; }
+.contract-extend-button .ui-icon { width: 18px; height: 18px; }
+.contract-schedule { margin-top: 10px; font-size: .8rem; }
+.contract-schedule summary { color: var(--red); cursor: pointer; font-weight: 700; }
+.contract-schedule dl { margin: 12px 0 0; display: grid; gap: 0; }
+.contract-schedule dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+.contract-schedule dt { text-transform: capitalize; }
+.contract-schedule dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.contract-extension-dialog {
+  width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px);
+  padding: 0; border: 1px solid #dce5e8; border-radius: 8px; overflow: auto;
+  color: var(--ink); background: #fff; box-shadow: 0 24px 70px #14293a2e;
+}
+.contract-extension-dialog::backdrop { background: #10182766; backdrop-filter: blur(3px); }
+.extension-head { display: flex; align-items: center; gap: 14px; padding: 24px; border-bottom: 1px solid var(--line); }
+.extension-head > div { flex: 1; min-width: 0; }
+.extension-head .eyebrow { margin-bottom: 5px; overflow-wrap: anywhere; }
+.extension-head h2 { margin: 0; font-size: 1.25rem; line-height: 1.35; }
+.extension-icon { display: grid; flex: 0 0 44px; height: 44px; place-items: center; border-radius: 8px; background: #e9f8f0; color: #00864b; }
+.extension-icon .ui-icon { width: 24px; height: 24px; }
+.extension-close { display: grid; place-items: center; flex: 0 0 36px; height: 36px; padding: 0; background: #f5f7f9; border: 1px solid var(--line); border-radius: 6px; color: #64748b; cursor: pointer; }
+.extension-close:hover { background: #eaf0f4; color: #122033; }
+#contract-extension-form { padding: 24px; }
+.extension-period { display: grid; gap: 6px; margin-bottom: 24px; }
+.extension-period span { color: #00864b; font-weight: 750; font-size: .8rem; }
+.extension-period strong { font-size: .9rem; }
+.extension-pricing { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; margin: 0 0 18px; padding: 0; }
+.extension-pricing legend { margin-bottom: 10px; padding: 0; font-size: .85rem; font-weight: 750; }
+.extension-pricing label { display: flex; gap: 10px; align-items: flex-start; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.extension-pricing label:has(input:checked) { border-color: #00864b; background: #f1fbf6; }
+.extension-pricing input { width: 16px; height: 16px; flex: 0 0 16px; margin: 2px 0 0; accent-color: #00864b; }
+.extension-pricing span { display: grid; gap: 6px; font-size: .8rem; min-width: 0; }
+.extension-pricing strong { font-size: .85rem; overflow-wrap: anywhere; }
+.extension-custom-price { margin-bottom: 18px; }
+.extension-custom-price[hidden], .extension-error[hidden], .extension-actions [hidden] { display: none; }
+.extension-summary { margin: 0; padding: 0; }
+.extension-summary > div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-top: 1px solid var(--line); font-size: .83rem; }
+.extension-summary dt { color: var(--muted); }
+.extension-summary dd { margin: 0; font-weight: 750; text-align: right; }
+.extension-summary > div:nth-child(2) dd { color: #00864b; }
+.extension-error { margin: 16px 0 0; padding: 12px; border-left: 3px solid #c32d36; background: #fff2f3; color: #a5212b; font-size: .82rem; }
+.extension-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.extension-actions .btn { gap: 7px; }
+.contract-extension-dialog :focus-visible { outline: 3px solid #00864b55; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .contract-extend-button { width: 100%; }
+  .extension-head, #contract-extension-form { padding: 18px; }
+  .extension-head { gap: 10px; }
+  .extension-head h2 { font-size: 1.1rem; }
+  .extension-pricing { grid-template-columns: 1fr; }
+  .extension-summary > div { gap: 12px; }
+  .extension-summary dd { max-width: 55%; overflow-wrap: anywhere; }
+  .extension-actions { flex-direction: column-reverse; }
+  .extension-actions .btn { width: 100%; }
+}

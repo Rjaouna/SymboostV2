@@ -25,6 +25,7 @@ export function migrate(db) {
       logo_filename TEXT,
       logo_mime_type TEXT,
       contract_started_at TEXT,
+      contract_ends_at TEXT,
       budget_initial REAL NOT NULL DEFAULT 0,
       hourly_rate REAL NOT NULL DEFAULT 45,
       discount_percent REAL NOT NULL DEFAULT 0,
@@ -137,6 +138,7 @@ export function migrate(db) {
       logo_filename TEXT,
       logo_mime_type TEXT,
       developer_hourly_rate REAL NOT NULL DEFAULT 45,
+      daily_work_hours REAL NOT NULL DEFAULT 8 CHECK(daily_work_hours > 0 AND daily_work_hours <= 24),
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS quick_quotes (
@@ -180,6 +182,7 @@ export function migrate(db) {
   addColumn('users', 'client_id', 'INTEGER REFERENCES clients(id)');
   addColumn('users', 'last_login_at', 'TEXT');
   addColumn('clients', 'contract_started_at', 'TEXT');
+  addColumn('clients', 'contract_ends_at', 'TEXT');
   addColumn('clients', 'budget_initial', 'REAL NOT NULL DEFAULT 0');
   addColumn('clients', 'hourly_rate', 'REAL NOT NULL DEFAULT 45');
   addColumn('clients', 'discount_percent', 'REAL NOT NULL DEFAULT 0');
@@ -194,8 +197,21 @@ export function migrate(db) {
   addColumn('tasks', 'pinned', 'INTEGER NOT NULL DEFAULT 0');
   addColumn('quick_quotes', 'uses_standard_rate', 'INTEGER NOT NULL DEFAULT 1');
   addColumn('quick_quotes', 'cancelled_at', 'TEXT');
+  addColumn('app_settings', 'daily_work_hours', 'REAL NOT NULL DEFAULT 8 CHECK(daily_work_hours > 0 AND daily_work_hours <= 24)');
   addColumn('modules', 'service_code', 'TEXT');
   addColumn('modules', 'is_contract_module', 'INTEGER NOT NULL DEFAULT 0');
+
+  // Existing contracts keep their former duration while gaining an explicit inclusive end date.
+  const contractsWithoutEnd = db.prepare(`SELECT id, contract_started_at, contract_duration_months
+    FROM clients WHERE contract_ends_at IS NULL AND contract_started_at IS NOT NULL AND contract_duration_months IS NOT NULL`).all();
+  const setContractEnd = db.prepare('UPDATE clients SET contract_ends_at = ? WHERE id = ?');
+  contractsWithoutEnd.forEach((client) => {
+    const start = new Date(client.contract_started_at);
+    const duration = Number(client.contract_duration_months);
+    if (Number.isNaN(start.getTime()) || !Number.isInteger(duration) || duration < 1) return;
+    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + duration, 0));
+    setContractEnd.run(end.toISOString(), client.id);
+  });
   db.exec('CREATE INDEX IF NOT EXISTS idx_users_client ON users(client_id)');
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_one_client_account ON users(client_id) WHERE role = 'CLIENT'");
   db.exec('CREATE INDEX IF NOT EXISTS idx_tasks_client ON tasks(client_id)');

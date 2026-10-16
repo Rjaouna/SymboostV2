@@ -17,7 +17,7 @@ class CommercialRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<string, array{completed: int, active: int}>
+     * @return array<string, array{completed: int, active: int, total: int, tours: list<array{id: int, zone: string}>}>
      */
     public function getTourneeMetricsByEmail(): array
     {
@@ -26,6 +26,7 @@ class CommercialRepository extends ServiceEntityRepository
             ->select('commercial.email AS email')
             ->addSelect('SUM(CASE WHEN tournee.completed = true THEN 1 ELSE 0 END) AS completedCount')
             ->addSelect('SUM(CASE WHEN tournee.completed = false THEN 1 ELSE 0 END) AS activeCount')
+            ->addSelect('COUNT(tournee.id) AS totalCount')
             ->groupBy('commercial.id, commercial.email')
             ->getQuery()
             ->getScalarResult();
@@ -33,10 +34,25 @@ class CommercialRepository extends ServiceEntityRepository
         $metrics = [];
 
         foreach ($rows as $row) {
-            $metrics[strtolower((string) $row['email'])] = [
-                'completed' => (int) $row['completedCount'],
-                'active' => (int) $row['activeCount'],
-            ];
+            $email = strtolower(trim((string) $row['email']));
+            $metrics[$email] ??= ['completed' => 0, 'active' => 0, 'total' => 0, 'tours' => []];
+            $metrics[$email]['completed'] += (int) $row['completedCount'];
+            $metrics[$email]['active'] += (int) $row['activeCount'];
+            $metrics[$email]['total'] += (int) $row['totalCount'];
+        }
+
+        $activeTours = $this->createQueryBuilder('commercial')
+            ->innerJoin('commercial.tournees', 'tournee')
+            ->innerJoin('tournee.zone', 'zone')
+            ->select('commercial.email AS email, tournee.id AS id, zone.nom AS zoneName')
+            ->andWhere('tournee.completed = false')
+            ->orderBy('tournee.id', 'DESC')
+            ->getQuery()
+            ->getScalarResult();
+
+        foreach ($activeTours as $tour) {
+            $email = strtolower(trim((string) $tour['email']));
+            $metrics[$email]['tours'][] = ['id' => (int) $tour['id'], 'zone' => $tour['zoneName']];
         }
 
         return $metrics;

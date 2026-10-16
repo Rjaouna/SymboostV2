@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['confirmation', 'confirmButton', 'status', 'step'];
@@ -40,7 +41,7 @@ export default class extends Controller {
                 },
                 body: new FormData(event.currentTarget),
             });
-            const payload = await response.json();
+            const payload = await parseJson(response);
 
             if (!response.ok || !payload.success) {
                 throw new Error(payload.message || 'La remise à zéro a échoué.');

@@ -10,7 +10,7 @@
             <p class="sb-page-description">Sélectionnez le type de carte puis scannez chaque chapelet à intégrer.</p>
         </div>
         <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('app_carte_sim_index') }}">
+            <a class="btn btn-secondary" href="{{ path('app_carte_sim_index') }}" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour au stock
             </a>
         </div>
@@ -138,7 +138,7 @@
                  aria-hidden="true"
                  data-stock-scanner-target="typeModal"
                  data-action="hidden.bs.modal->stock-scanner#focusInput">
-                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-dialog modal-fullscreen">
                     <div class="modal-content">
                         <div class="modal-header">
                             <div>

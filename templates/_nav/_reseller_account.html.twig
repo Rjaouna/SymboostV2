@@ -1,0 +1,17 @@
+{{ include('_nav/_account_hub.html.twig', {
+    account_kind: 'reseller',
+    account_role: 'Revendeur',
+    account_heading: 'Votre boutique, vos services.',
+    account_description: 'Commandez vos cartes SIM, suivez vos commandes et retrouvez tous vos avantages.',
+    account_art: ['bi-sim', 'bi-gift'],
+    account_actions: [
+        {title: 'Commander des cartes SIM', description: 'Choisissez vos cartes et le nombre de chapelets, puis vérifiez votre commande.', label: 'Nouvelle commande', icon: 'bi-sim', primary: true, url: path('user_app_commande_new')},
+        {title: 'Suivre mes commandes', description: 'Retrouvez votre historique, les statuts et le détail de chaque commande.', label: 'Voir mes commandes', icon: 'bi-box-seam', primary: false, url: path('user_app_commande_index')}
+    ],
+    account_services: [
+        {title: 'Mes cartes SIM', description: 'Les cartes attribuées à votre compte.', icon: 'bi-sim', color: 'is-sims', url: path('cartesim_purchased')},
+        {title: 'Mes bonus', description: 'Consultez et utilisez vos avantages.', icon: 'bi-wallet2', color: 'is-bonus', url: path('app_user_Bonus_Controller')},
+        {title: 'Mes cadeaux', description: 'Vos gains et commandes offertes.', icon: 'bi-gift', color: 'is-gift', url: path('surprise_history')},
+        {title: 'Factures et avoirs', description: 'Tous vos documents et leurs détails.', icon: 'bi-file-earmark-text', color: 'is-documents', url: path('app_facture_client')}
+    ]
+}) }}

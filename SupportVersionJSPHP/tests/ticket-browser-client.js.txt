@@ -1,0 +1,13 @@
+    assert.equal(await page.locator('[data-action="view-task"]').count(),await page.locator('.task-row').count());
+    const customerViewerBefore = viewerSnapshot();
+    const customerView = page.locator(`[data-task-id="${done}"] [data-action="view-task"]`);
+    await customerView.click(); await page.waitForSelector('.ticket-detail-modal[open]');
+    assert.match(await page.locator('.ticket-information').textContent(),/Administration/);
+    assert.equal(await page.locator('.ticket-metrics dd').nth(2).textContent(),'24,00 €/h');
+    assert.equal(await page.locator('.ticket-metrics dd').nth(1).textContent(),'18,00 €');
+    assert.equal(await page.locator('.ticket-detail-modal [data-action="edit-time"], .ticket-detail-modal [data-action="edit-task"]').count(),0);
+    await page.waitForFunction(()=>[...document.querySelectorAll('.ticket-photo img')].every(img=>img.complete && img.naturalWidth>0));
+    await audit('client-ticket-detail',true);
+    await page.keyboard.press('Escape'); await page.waitForSelector('[data-modal]',{state:'detached'});
+    assert.equal(await customerView.evaluate(button=>button===document.activeElement),true);
+    assert.equal(viewerSnapshot(),customerViewerBefore);

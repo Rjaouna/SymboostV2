@@ -40,7 +40,7 @@
 
     <div class="menu">
         <!-- Menu 3 -->
-        <a href="{{ path('select_client') }}" 
+        <a data-sb-panel href="{{ path('select_client') }}"
            class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'select_client' ? 'text-primary' : 'text-secondary' }}">
             <i class="bi bi-bag-check me-2"></i> Vente directe (comptoir)
         </a>
@@ -49,7 +49,7 @@
 
     <div class="menu">
         <!-- Menu 4 -->
-        <a href="{{ path('select_advinced_client') }}" 
+        <a data-sb-panel href="{{ path('select_advinced_client') }}"
            class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'select_advinced_client' ? 'text-primary' : 'text-secondary' }}">
             <i class="bi bi-bag-check-fill me-2"></i> Vente Terrain (Limitations)
         </a>
@@ -164,7 +164,7 @@
 <!-- Modal pour la réinitialisation -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
     <!-- Contenu du modal -->
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-fullscreen">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Confirmer la réinitialisation</h5>
@@ -173,6 +173,7 @@
             <div class="modal-body">
                 <p>Êtes-vous sûr de vouloir réinitialiser les usages mensuels de tous les utilisateurs ? Cette action est irréversible.</p>
                 <form action="{{ path('reset_user_properties') }}" method="POST">
+                    <input type="hidden" name="_token" value="{{ csrf_token('reset_monthly_usage') }}">
                     <div class="mb-3">
                         <div class="form-floating sb-field-floating">
                             <input type="password" class="form-control" id="passwordDom" name="password" placeholder="Mot de passe secret" required>

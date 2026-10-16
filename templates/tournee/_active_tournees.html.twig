@@ -19,7 +19,7 @@
                     <span>Tournée #{{ tournee.id }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</span>
                 </div>
                 <div class="sb-tournee-active-commercial"><span>Commercial</span><strong>{{ tournee.commercial.nom|default('Non renseigné') }}</strong></div>
-                <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('tournee_show', {id: tournee.id}) }}" aria-label="Voir la tournée {{ tournee.id }}" data-bs-toggle="tooltip" data-bs-title="Voir la tournée"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('tournee_show', {id: tournee.id}) }}" aria-label="Voir la tournée {{ tournee.id }}" data-bs-toggle="tooltip" data-bs-title="Voir la tournée"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             </article>
         {% endfor %}
     </div>

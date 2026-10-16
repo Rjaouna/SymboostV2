@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { mutation } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['form', 'feedback', 'progress', 'progressBar', 'progressLabel', 'progressValue', 'submit'];
@@ -30,6 +31,7 @@ export default class extends Controller {
             }
 
             this.formTarget.reset();
+            mutation({ source: 'sim-card-import' });
             this.setProgress(100, 'Importation terminee.');
             this.showFeedback(payload.message || 'Importation réussie.', false);
             document.dispatchEvent(new CustomEvent('sb:ajax-feedback', {

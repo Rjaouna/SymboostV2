@@ -3,6 +3,8 @@
     {% set company_name = app.user.nomSociete|default('SYM Boost') %}
     {% set initials = display_name|slice(0, 2)|upper %}
     {% set role_label = is_granted('ROLE_ADMIN') ? 'Administration' : (is_granted('ROLE_COMMERCIAL') ? 'Espace commercial' : 'Espace revendeur') %}
+    {% set commercial_account = is_granted('ROLE_COMMERCIAL') and not is_granted('ROLE_ADMIN') %}
+    {% set reseller_account = is_granted('ROLE_USER') and not is_granted('ROLE_COMMERCIAL') and not is_granted('ROLE_ADMIN') %}
     {% set current_route = app.request.attributes.get('_route')|default('') %}
     {% set section_label = 'Tableau de bord' %}
     {% if is_granted('ROLE_ADMIN') %}
@@ -56,7 +58,7 @@
                 <i class="bi bi-list fs-5" aria-hidden="true"></i>
             </button>
             <div class="sb-topbar-title">
-                <span class="sb-topbar-kicker">Espace {{ role_label|lower }}</span>
+                <span class="sb-topbar-kicker">{{ is_granted('ROLE_ADMIN') ? 'Espace administration' : role_label }}</span>
                 <span class="sb-topbar-context">{{ section_label }}</span>
             </div>
         </div>
@@ -67,7 +69,7 @@
             </button>
 
             {% if is_granted('ROLE_ADMIN') %}
-                <a id="newUserWithoutCode" class="sb-icon-button d-none" href="{{ path('users_count_no_code_client') }}" data-bs-toggle="tooltip" data-bs-title="Comptes à valider" aria-label="Comptes à valider">
+                <a id="newUserWithoutCode" data-controller="account-notifications" data-account-notifications-url-value="/api/users/count/no-code-client" class="sb-icon-button d-none" href="{{ path('users_count_no_code_client') }}" data-bs-toggle="tooltip" data-bs-title="Comptes à valider" aria-label="Comptes à valider">
                     <i class="bi bi-person-exclamation" aria-hidden="true"></i>
                 </a>
             {% endif %}
@@ -95,7 +97,12 @@
                     </button>
                 </header>
 
-                <div class="modal-body sb-account-workspace-body">
+                <div class="modal-body sb-account-workspace-body {{ commercial_account or reseller_account ? 'sb-account-hub-body' : '' }}">
+                    {% if commercial_account %}
+                        {{ include('_nav/_commercial_account.html.twig') }}
+                    {% elseif reseller_account %}
+                        {{ include('_nav/_reseller_account.html.twig') }}
+                    {% else %}
                     <section class="sb-account-workspace-intro" aria-labelledby="accountWorkspaceTitle">
                         <span class="sb-avatar sb-account-workspace-avatar" aria-hidden="true">{{ initials }}</span>
                         <div>
@@ -136,7 +143,7 @@
                                 <a class="sb-account-workspace-link" href="{{ path('app_bonus_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-gift" aria-hidden="true"></i></span><span><strong>Bonus</strong><small>Avantages du réseau revendeur</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                                 <a class="sb-account-workspace-link" href="{{ path('app_limitation_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span><span><strong>Limitations</strong><small>Règles d'accès et plafonds</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                                 <a class="sb-account-workspace-link" href="{{ path('app_banner_index') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-images" aria-hidden="true"></i></span><span><strong>Bannières</strong><small>Informations affichées aux utilisateurs</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-                                <a class="sb-account-workspace-link" href="{{ path('reset_consommation') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span><span><strong>Usage mensuel</strong><small>Suivi et remise à zéro des consommations</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                <a class="sb-account-workspace-link" data-sb-panel href="{{ path('reset_consommation') }}"><span class="sb-account-workspace-link-icon"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span><span><strong>Usage mensuel</strong><small>Suivi et remise à zéro des consommations</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                             </div>
                             <button class="sb-account-workspace-reset" type="button" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#confirmModal">
                                 <i class="bi bi-arrow-repeat" aria-hidden="true"></i>Réinitialiser les usages mensuels
@@ -145,6 +152,7 @@
                     {% endif %}
 
                     <a class="sb-account-workspace-logout" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Déconnexion</a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -152,13 +160,14 @@
 
     {% if is_granted('ROLE_ADMIN') %}
         <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-fullscreen">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 class="modal-title fs-5" id="confirmModalLabel">Réinitialiser les usages mensuels</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
                     <form action="{{ path('reset_user_properties') }}" method="POST">
+                        <input type="hidden" name="_token" value="{{ csrf_token('reset_monthly_usage') }}">
                         <div class="modal-body">
                             <p>Cette action réinitialise les usages mensuels de tous les utilisateurs et ne peut pas être annulée.</p>
                             <div class="form-floating sb-field-floating">
@@ -174,30 +183,5 @@
                 </div>
             </div>
         </div>
-
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const notification = document.getElementById('newUserWithoutCode');
-
-                if (!notification || typeof axios === 'undefined') {
-                    return;
-                }
-
-                const refreshPendingUsers = async () => {
-                    try {
-                        const response = await axios.get('/api/users/count/no-code-client');
-                        const count = Number(response.data.count || 0);
-                        notification.classList.toggle('d-none', count < 1);
-                        notification.setAttribute('data-bs-title', `${count} compte${count > 1 ? 's' : ''} à valider`);
-                        notification.setAttribute('aria-label', `${count} compte${count > 1 ? 's' : ''} à valider`);
-                    } catch (error) {
-                        console.error('Impossible de charger les comptes à valider.', error);
-                    }
-                };
-
-                refreshPendingUsers();
-                window.setInterval(refreshPendingUsers, 30000);
-            });
-        </script>
     {% endif %}
 {% endif %}

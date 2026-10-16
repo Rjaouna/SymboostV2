@@ -1,0 +1,22 @@
+<div data-controller="surprise-gift" data-surprise-gift-url-value="{{ path('surprise_gift_available') }}" data-surprise-gift-token-value="{{ csrf_token('surprise_claim') }}" data-action="visibilitychange@document->surprise-gift#visibility">
+    <section class="sb-surprise-gift" data-surprise-gift-target="panel" aria-labelledby="surprise-gift-title" hidden>
+        <div class="sb-surprise-package" aria-hidden="true"><i class="bi bi-gift-fill"></i><i class="bi bi-box-seam-fill"></i></div>
+        <div class="sb-surprise-gift-copy">
+            <span class="sb-surprise-gift-eyebrow" data-surprise-gift-target="campaign"></span>
+            <h2 id="surprise-gift-title" data-surprise-gift-target="title">Un cadeau surprise vous attend !</h2>
+            <p data-surprise-gift-target="description"></p>
+            <p class="sb-surprise-gift-feedback" role="status" aria-live="polite" data-surprise-gift-target="feedback"></p>
+            <nav class="sb-surprise-gift-documents" aria-label="Documents du cadeau" data-surprise-gift-target="documents" hidden>
+                <a data-surprise-gift-target="order"><i class="bi bi-box-seam" aria-hidden="true"></i>Ma commande</a>
+                <a data-surprise-gift-target="invoice"><i class="bi bi-receipt" aria-hidden="true"></i>Facture</a>
+                <a data-surprise-gift-target="credit"><i class="bi bi-file-earmark-minus" aria-hidden="true"></i>Avoir</a>
+            </nav>
+        </div>
+        <div class="sb-surprise-gift-action" data-surprise-gift-target="actions">
+            <span data-surprise-gift-target="countdownLabel">À réclamer dans</span>
+            <time data-surprise-gift-target="countdown">00:00</time>
+            <button class="btn btn-primary" type="button" data-surprise-gift-target="open" data-action="surprise-gift#claim"><i class="bi bi-gift me-2" aria-hidden="true"></i>Ouvrir mon cadeau</button>
+        </div>
+        <button class="sb-surprise-gift-dismiss btn btn-secondary sb-row-action" type="button" data-surprise-gift-target="dismiss" data-action="surprise-gift#dismiss" title="Fermer la confirmation" aria-label="Fermer la confirmation" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </section>
+</div>

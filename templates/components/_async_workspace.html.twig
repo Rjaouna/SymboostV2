@@ -1,0 +1,15 @@
+<dialog class="sb-entity-dialog" id="sb-entity-dialog" aria-labelledby="sb-entity-title" data-turbo-temporary>
+    <div class="sb-entity-heading">
+        <h2 id="sb-entity-title" data-entity-title>Consultation et modification</h2>
+        <button type="button" class="btn btn-secondary sb-row-action" data-sb-panel-close aria-label="Fermer la fiche"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="sb-entity-content" data-entity-content tabindex="-1"></div>
+</dialog>
+<dialog class="sb-confirm-dialog" id="sb-confirm-dialog" aria-labelledby="sb-confirm-title" aria-describedby="sb-confirm-message" data-turbo-temporary>
+    <h2 id="sb-confirm-title">Confirmer l’action</h2>
+    <p id="sb-confirm-message" data-confirm-message></p>
+    <form method="dialog" class="sb-form-actions">
+        <button class="btn btn-secondary" value="cancel" data-confirm-cancel>Annuler</button>
+        <button class="btn btn-danger" value="confirm" data-confirm-accept>Confirmer</button>
+    </form>
+</dialog>

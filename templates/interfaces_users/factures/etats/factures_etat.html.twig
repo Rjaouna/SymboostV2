@@ -78,7 +78,7 @@
                     <p class="issuer-line"><strong>TVA</strong> {{ issuer.vat }}</p>
                 </td>
                 <td class="document-box">
-                    <div class="document-box-title">{{ document_label }}</div>
+                    <div class="document-box-title">{{ document_label }}{% if facture.gift %}<small style="color: #b51b2b; letter-spacing: 0;">CADEAU</small>{% endif %}</div>
                     <table class="document-row">
                         <tr><td class="document-label">Numéro</td><td class="document-value">{{ facture.numeroFacture }}</td></tr>
                         <tr><td class="document-label">Date</td><td class="document-value">{{ facture.createdAt|date('d/m/Y') }}</td></tr>
@@ -124,7 +124,7 @@
             <tr>
                 <td><span class="reference-label">Code client</span><span class="reference-value">{{ client.codeClient ?: 'Non renseigné' }}</span></td>
                 <td><span class="reference-label">Référence</span><span class="reference-value">{{ facture.numeroFacture }}</span></td>
-                <td><span class="reference-label">Échéance</span><span class="reference-value">{{ is_credit_note ? 'Avoir de bonus' : '30 jours date de facture' }}</span></td>
+                <td><span class="reference-label">Échéance</span><span class="reference-value">{{ facture.gift ? 'Cadeau offert - aucun règlement' : (is_credit_note ? 'Avoir de bonus' : '30 jours date de facture') }}</span></td>
             </tr>
         </table>
 
@@ -142,7 +142,7 @@
                 {% for ligne in facture.ligneFactures %}
                     <tr>
                         <td class="qty">{{ ligne.quantite }}</td>
-                        <td class="designation">{{ ligne.typeCarteSim }}</td>
+                        <td class="designation">{{ ligne.typeCarteSim }}{% if facture.gift and ligne.description %}<br><small>{{ ligne.description }}</small>{% endif %}</td>
                         <td class="price">{{ (ligne.prixUnitaireHT * 1.2)|number_format(2, ',', ' ') }} €</td>
                         <td class="price">{{ ligne.prixUnitaireHT|number_format(2, ',', ' ') }} €</td>
                         <td class="amount">{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</td>
@@ -153,9 +153,9 @@
             </tbody>
         </table>
 
-        <p class="payment-note">Valeur en votre aimable règlement.</p>
+        <p class="payment-note">{{ facture.gift ? 'CADEAU SURPRISE - OFFERT - AUCUN MONTANT A REGLER' : 'Valeur en votre aimable règlement.' }}</p>
         {% if is_credit_note %}
-            <p class="credit-note">Avoir émis au titre des bonus consommés{% if facture.factureOrigine %} - facture associée : {{ facture.factureOrigine.numeroFacture }}{% endif %}.</p>
+            <p class="credit-note">{{ facture.gift ? 'Avoir intégral au titre du cadeau surprise' : 'Avoir émis au titre des bonus consommés' }}{% if facture.factureOrigine %} - facture associée : {{ facture.factureOrigine.numeroFacture }}{% endif %}.</p>
         {% endif %}
 
         <div class="bottom-space"></div>

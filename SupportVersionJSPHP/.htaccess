@@ -1,0 +1,2 @@
+# Only public/ is a web root. Fail closed if the project root is exposed.
+Require all denied

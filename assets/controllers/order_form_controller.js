@@ -1,50 +1,201 @@
 import { Controller } from '@hotwired/stimulus';
+import Swup from 'swup';
+import { announce, disposeUi, fetchHtml, initializeContent, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
-    static targets = ['type', 'quantity', 'submit', 'availability', 'cards', 'total'];
-    static values = { cardsPerBundle: Number };
+    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewDetails', 'previewEmpty', 'availability', 'success'];
 
     connect() {
+        this.connected = true;
+        this.pageTitle = document.title;
+        const historyState = window.history.state;
+        this.swup = new Swup({
+            containers: ['#order-step'], linkSelector: '#order-step a[data-order-swup]',
+            animationSelector: '.transition-order', animationScope: 'containers',
+            cache: false, animateHistoryBrowsing: false, skipPopStateHandling: () => true,
+        });
+        // The assistant lives inside a Turbo page or modal; its steps have local
+        // history. Keep the surrounding page's URL, scroll and Turbo history intact.
+        window.history.replaceState(historyState, '', window.location.href);
+        this.swup.hooks.before('visit:start', (visit) => { visit.history.popstate = true; visit.scroll.reset = false; });
+        this.swup.hooks.replace('page:load', async (visit) => {
+            const pageUrl = window.location.pathname + window.location.search;
+            try {
+                const result = await fetchHtml(visit.to.url, { signal: this.getController.signal });
+                if (!result.page.querySelector('#order-step') || !result.page.body.classList.contains('sb-authenticated')) {
+                    throw new Error('Votre session a expiré. Reconnectez-vous avant de continuer.');
+                }
+                return { url: pageUrl, html: result.html };
+            } catch (error) {
+                visit.meta.error = error.message;
+                return { url: pageUrl, html: '<div id="order-step"></div>' };
+            }
+        });
+        this.swup.hooks.replace('content:replace', (visit, args, replace) => {
+            if (visit.meta.error) { this.swup.classes.remove('is-leaving'); return; }
+            disposeUi(this.step);
+            return replace(visit, args);
+        });
+        this.swup.hooks.replace('content:scroll', () => this.scrollToStep());
+        this.swup.hooks.on('page:view', (visit) => {
+            document.title = this.pageTitle;
+            if (!this.connected) return;
+            if (visit.meta.error) { this.feedback(visit.meta.error, true); return; }
+            initializeContent(this.element);
+            this.update();
+            if (this.workspace?.dirty) this.formTarget.setAttribute('data-sb-dirty', 'true');
+            this.step.querySelector('.sb-surprise-step-title')?.focus({ preventScroll: true });
+        });
         this.update();
     }
 
-    update() {
-        const option = this.typeTarget.selectedOptions[0];
-        const remaining = Number(option?.dataset.remaining || 0);
-        const hasType = Boolean(this.typeTarget.value) && remaining > 0;
-
-        this.quantityTarget.disabled = !hasType;
-        this.quantityTarget.max = hasType ? String(remaining) : '';
-
-        if (!hasType) {
-            this.quantityTarget.value = '';
-            this.availabilityTarget.textContent = this.typeTarget.value
-                ? 'Quota épuisé'
-                : 'Sélectionnez un type';
-        } else {
-            const suffix = remaining > 1 ? 's' : '';
-            this.availabilityTarget.textContent = `${remaining} chapelet${suffix}`;
-        }
-
-        this.updateSummary();
+    disconnect() {
+        this.connected = false;
+        this.getController?.abort();
+        this.swup?.visit.abort();
+        void this.swup?.destroy();
     }
 
-    updateSummary() {
-        const option = this.typeTarget.selectedOptions[0];
-        const remaining = Number(option?.dataset.remaining || 0);
-        const quantity = Number(this.quantityTarget.value || 0);
-        const price = Number(option?.dataset.price || 0);
-        const valid = Boolean(this.typeTarget.value)
-            && Number.isInteger(quantity)
-            && quantity >= 1
-            && quantity <= remaining;
-        const cards = valid ? quantity * this.cardsPerBundleValue : 0;
+    get step() { return this.element.querySelector('#order-step'); }
+    get workspace() {
+        const workspace = window.__symBoostAsyncWorkspace;
+        return workspace?.dialog?.open && workspace.content?.contains(this.element) ? workspace : null;
+    }
 
-        this.cardsTarget.textContent = String(cards);
-        this.totalTarget.textContent = new Intl.NumberFormat('fr-FR', {
-            style: 'currency',
-            currency: 'EUR',
-        }).format(cards * price);
-        this.submitTarget.disabled = !valid;
+    selection() {
+        const type = this.formTarget.elements.namedItem('simType');
+        const selected = type?.selectedOptions?.[0];
+        const quantity = Number(this.formTarget.elements.namedItem('quantity')?.value || 0);
+        return {
+            type: type?.value || '', quantity,
+            name: selected?.dataset.name || this.step.dataset.typeName,
+            price: Number(selected?.dataset.price ?? this.step.dataset.price),
+            remaining: Number(selected?.dataset.remaining ?? this.step.dataset.remaining),
+        };
+    }
+
+    update() {
+        if (!this.hasFormTarget) return;
+        const selected = this.selection();
+        const validType = Boolean(selected.type) && selected.remaining > 0;
+        const validQuantity = validType && Number.isInteger(selected.quantity) && selected.quantity > 0 && selected.quantity <= selected.remaining;
+        const cards = validQuantity ? selected.quantity * 5 : 0;
+        const step = Number(this.step.dataset.step);
+        this.previewTypeTarget.textContent = validType ? selected.name : 'Choisissez vos cartes';
+        if (this.hasPreviewQuantityTarget) this.previewQuantityTarget.textContent = validQuantity ? String(selected.quantity) : '';
+        if (this.hasPreviewCardsTarget) this.previewCardsTarget.textContent = validQuantity ? String(cards) : '';
+        if (this.hasPreviewTotalTarget) this.previewTotalTarget.textContent = validQuantity
+            ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(cards * selected.price) : '';
+        if (this.hasPreviewDetailsTarget) this.previewDetailsTarget.hidden = !validQuantity;
+        if (this.hasPreviewEmptyTarget) this.previewEmptyTarget.hidden = validQuantity;
+        const remaining = step === 3 && validQuantity ? selected.remaining - selected.quantity : selected.remaining;
+        this.availabilityTarget.textContent = validType ? `${remaining} chapelet${remaining > 1 ? 's' : ''}` : 'Choisissez un type de carte';
+        this.submitTarget.disabled = Boolean(this.busy || this.navigating || this.done)
+            || (step === 1 && !validType) || (step === 2 && !validQuantity) || (step === 3 && !this.confirmationTarget.checked);
+        this.step.querySelectorAll('a[data-order-step]').forEach((link) => {
+            const url = new URL(link.href);
+            url.searchParams.set('simType', selected.type);
+            url.searchParams.set('quantity', String(selected.quantity));
+            link.href = url.href;
+        });
+    }
+
+    preset(event) {
+        if (this.busy || this.navigating) return;
+        const input = this.formTarget.elements.namedItem('quantity');
+        input.value = event.currentTarget.dataset.quantity;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    async go(event) {
+        event.preventDefault();
+        if (this.busy || this.navigating || this.done) return;
+        await this.navigate(event.currentTarget.href);
+    }
+
+    async navigate(href) {
+        const url = new URL(href, window.location.href);
+        if (url.origin !== window.location.origin || this.navigating) return;
+        this.navigating = true;
+        this.element.setAttribute('aria-busy', 'true');
+        this.update();
+        this.getController = new AbortController();
+        try {
+            const visit = this.swup.createVisit({ to: url.pathname + url.search });
+            await this.swup.performNavigation(visit);
+            if (this.workspace && !visit.meta.error) this.workspace.panelUrl = url.href;
+        } finally {
+            if (this.connected) { this.navigating = false; this.element.removeAttribute('aria-busy'); this.update(); }
+        }
+    }
+
+    async submit(event) {
+        event.preventDefault();
+        if (this.busy || this.navigating || this.done || !this.formTarget.reportValidity()) return;
+        const form = this.formTarget;
+        const data = new FormData(form);
+        if (form.method.toLowerCase() === 'get') {
+            const url = new URL(form.action, window.location.href);
+            url.search = new URLSearchParams(data).toString();
+            await this.navigate(url.href);
+            return;
+        }
+        this.busy = true;
+        const workspace = this.workspace;
+        if (workspace) workspace.panelBusy = true;
+        this.element.setAttribute('aria-busy', 'true');
+        this.update();
+        this.feedback('Enregistrement de votre commande…');
+        try {
+            // Only the final confirmation writes. Never cancel or automatically
+            // retry it; its session draft identifies a deliberate duplicate request.
+            const response = await fetch(form.action, { method: 'POST', credentials: 'same-origin', body: data,
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            const result = await parseJson(response);
+            if (!response.ok || !result.success) throw new Error(result.message || 'La commande n’a pas pu être enregistrée.');
+            this.done = true;
+            if (!this.connected) return;
+            const detail = this.safeUrl(result.orderUrl);
+            const list = this.safeUrl(result.ordersUrl);
+            if (workspace) workspace.dirty = false;
+            this.step.replaceChildren(this.successTarget.content.cloneNode(true));
+            this.step.querySelector('[data-order-success-message]').textContent = result.message;
+            this.step.querySelector('[data-order-success-number]').textContent = result.orderNumber;
+            this.step.querySelector('[data-order-success-detail]').href = detail;
+            this.step.querySelector('[data-order-success-list]').href = list;
+            this.step.querySelector('h2').focus({ preventScroll: true });
+            this.scrollToStep();
+            mutation({ source: 'reseller-order' });
+            if (workspace) {
+                try { await workspace.refresh(workspace.originUrl); }
+                catch { announce('Commande enregistrée. La liste n’a pas pu être actualisée.', true); }
+            }
+            announce(result.message);
+        } catch (error) {
+            if (this.connected) this.feedback(error instanceof TypeError
+                ? 'La confirmation n’a pas pu être reçue. Vérifiez vos commandes avant de réessayer.' : error.message, true);
+        } finally {
+            this.busy = false;
+            if (workspace) workspace.panelBusy = false;
+            if (this.connected) { this.element.removeAttribute('aria-busy'); this.update(); }
+        }
+    }
+
+    safeUrl(value) {
+        const url = new URL(value, window.location.href);
+        if (url.origin !== window.location.origin || !['http:', 'https:'].includes(url.protocol)) throw new Error('Le lien de suivi est indisponible. Consultez vos commandes.');
+        return url.href;
+    }
+
+    feedback(message, error = false) {
+        if (!this.hasFeedbackTarget) return;
+        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.classList.toggle('is-error', error);
+        if (error) this.feedbackTarget.focus({ preventScroll: true });
+    }
+
+    scrollToStep() {
+        if (this.workspace) this.workspace.content.scrollTop = 0;
+        else this.element.scrollIntoView({ block: 'start', behavior: 'auto' });
     }
 }

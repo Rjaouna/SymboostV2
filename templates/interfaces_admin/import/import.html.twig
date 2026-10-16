@@ -26,7 +26,7 @@
             {{ form_row(form.csvFile, {'label': 'Fichier CSV', 'attr': {'class': 'form-control'}}) }}
             {{ form_row(form.simType, {'label': 'Type de carte SIM', 'attr': {'class': 'form-select'}}) }}
             <div class="sb-form-actions">
-                <a class="btn btn-secondary" href="{{ path('app_carte_sim_types_block_index') }}"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <a class="btn btn-secondary" href="{{ path('app_carte_sim_types_block_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
                 <button type="submit" class="btn btn-primary" data-sim-card-import-target="submit"><i class="bi bi-upload me-2" aria-hidden="true"></i>Lancer l’importation</button>
             </div>
         {{ form_end(form) }}

@@ -7,6 +7,8 @@ import { canAccessTask, completeTask, createCompletedTask, createTask, getAttach
 import { CLIENT_SERVICE_CODES, ensureContractModules, listModulesForClient } from '../services/client-module-catalog.js';
 import { getAppSettings, presentAppSettings } from '../services/app-settings.js';
 import { cancelQuickQuote, convertQuickQuote, createQuickQuote, listQuickQuotes } from '../services/quote-service.js';
+import { extendClientContract } from '../services/contract-service.js';
+import { getGlobalOverview } from '../services/overview-service.js';
 
 export function createApiRouter(db, loginLimiter) {
   const router = express.Router();
@@ -16,7 +18,7 @@ export function createApiRouter(db, loginLimiter) {
   const clientAccount = (clientId) => db.prepare(`SELECT id, username, last_login_at AS lastLoginAt
     FROM users WHERE client_id = ? AND role = 'CLIENT' LIMIT 1`).get(clientId) || null;
   const clientServices = (clientId) => db.prepare('SELECT service_code AS code FROM client_services WHERE client_id = ? ORDER BY service_code').all(clientId).map((service) => service.code);
-  const presentClient = (client) => client && ({ id: client.id, name: client.name, primaryColor: client.primary_color, active: client.active, billingMode: client.billing_mode, contractStartedAt: client.contract_started_at, budgetInitial: client.budget_initial, discountPercent: Number(client.discount_percent || 0), hasLogo: Boolean(client.logo_filename), logoUrl: client.logo_filename ? `/api/clients/${client.id}/logo` : null, services: clientServices(client.id), account: clientAccount(client.id) });
+  const presentClient = (client) => client && ({ id: client.id, name: client.name, primaryColor: client.primary_color, active: client.active, billingMode: client.billing_mode, contractStartedAt: client.contract_started_at, contractEndsAt: client.contract_ends_at, budgetInitial: client.budget_initial, discountPercent: Number(client.discount_percent || 0), hasLogo: Boolean(client.logo_filename), logoUrl: client.logo_filename ? `/api/clients/${client.id}/logo` : null, services: clientServices(client.id), account: clientAccount(client.id) });
   const presentUser = (user) => ({ id: user.id, username: user.username, name: user.display_name ?? user.name, role: user.role, clientId: user.client_id ?? user.clientId ?? null, client: presentClient(db.prepare('SELECT * FROM clients WHERE id = ?').get(user.client_id ?? user.clientId ?? null)) });
   const parseColor = (value) => {
     const color = String(value || '').trim();
@@ -42,13 +44,19 @@ export function createApiRouter(db, loginLimiter) {
     const text = String(value || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new Error('La date de début de contrat est obligatoire.');
     const date = new Date(`${text}T00:00:00.000Z`);
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text || date.getTime() > Date.now()) throw new Error('La date de début de contrat est invalide.');
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) throw new Error('La date de début de contrat est invalide.');
     return date.toISOString();
   };
-  const contractMonthKeys = (startDate) => Array.from({ length: 12 }, (_, index) => {
-    const date = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth() + index, 1));
-    return date.toISOString().slice(0, 7);
-  });
+  const contractMonthCount = (startDate, endDate) => (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 12 + endDate.getUTCMonth() - startDate.getUTCMonth() + 1;
+  const legacyContractEnd = (startDate, durationMonths) => new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth() + durationMonths, 0)).toISOString();
+  const parseContractEnd = (value, startDate) => {
+    const text = String(value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new Error('La date de fin de contrat est obligatoire.');
+    const date = new Date(`${text}T00:00:00.000Z`);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text || date < startDate) throw new Error('La date de fin de contrat est invalide.');
+    if (contractMonthCount(startDate, date) > 60) throw new Error('Un contrat ne peut pas dépasser 60 mois.');
+    return date.toISOString();
+  };
   const parseServices = (value) => {
     const services = Array.isArray(value) ? value : [];
     const unique = [...new Set(services.map((service) => String(service || '').trim()).filter(Boolean))];
@@ -63,14 +71,19 @@ export function createApiRouter(db, loginLimiter) {
     const discountPercent = Number(payload.discountPercent ?? 0);
     if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) throw new Error('La réduction commerciale doit être comprise entre 0 et 100 %.');
     const services = parseServices(payload.services);
+    if (payload.contractEndsAt) {
+      const endsAt = parseContractEnd(payload.contractEndsAt, startDate);
+      const durationMonths = contractMonthCount(startDate, new Date(endsAt));
+      return { mode: 'PACKAGE', startsAt, endsAt, discountPercent, durationMonths, budgetInitial: parseMoney(payload.totalAmount, 'Le budget total HT'), monthlyAmount: null, monthlyAmounts: [], services };
+    }
     if (mode === 'PACKAGE') {
       const durationMonths = Number(payload.durationMonths);
       if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 60) throw new Error('La durée du forfait doit être comprise entre 1 et 60 mois.');
-      return { mode, startsAt, discountPercent, durationMonths, budgetInitial: parseMoney(payload.totalAmount, 'Le montant du forfait'), monthlyAmount: null, monthlyAmounts: [], services };
+      return { mode, startsAt, endsAt: legacyContractEnd(startDate, durationMonths), discountPercent, durationMonths, budgetInitial: parseMoney(payload.totalAmount, 'Le montant du forfait'), monthlyAmount: null, monthlyAmounts: [], services };
     }
     if (mode === 'ANNUAL_FIXED') {
       const monthlyAmount = parseMoney(payload.monthlyAmount, 'Le montant mensuel');
-      return { mode, startsAt, discountPercent, durationMonths: 12, budgetInitial: Math.round(monthlyAmount * 12 * 100) / 100, monthlyAmount, monthlyAmounts: [], services };
+      return { mode, startsAt, endsAt: legacyContractEnd(startDate, 12), discountPercent, durationMonths: 12, budgetInitial: Math.round(monthlyAmount * 12 * 100) / 100, monthlyAmount, monthlyAmounts: [], services };
     }
     let values;
     try { values = typeof payload.monthlyAmounts === 'string' ? JSON.parse(payload.monthlyAmounts) : payload.monthlyAmounts; } catch { throw new Error('La répartition mensuelle est invalide.'); }
@@ -84,7 +97,7 @@ export function createApiRouter(db, loginLimiter) {
     const byMonth = new Map(values.map((item) => [String(item.monthKey || ''), parseMoney(item.amount, 'Le montant mensuel')]));
     if (expected.some((key) => !byMonth.has(key))) throw new Error('Renseignez les montants des 12 mois du contrat annuel.');
     const monthlyAmounts = expected.map((monthKey) => ({ monthKey, amount: byMonth.get(monthKey) }));
-    return { mode, startsAt, discountPercent, durationMonths, budgetInitial: Math.round(monthlyAmounts.reduce((sum, item) => sum + item.amount, 0) * 100) / 100, monthlyAmount: null, monthlyAmounts, services };
+    return { mode, startsAt, endsAt: legacyContractEnd(startDate, durationMonths), discountPercent, durationMonths, budgetInitial: Math.round(monthlyAmounts.reduce((sum, item) => sum + item.amount, 0) * 100) / 100, monthlyAmount: null, monthlyAmounts, services };
   };
 
   router.use((req, res, next) => {
@@ -132,8 +145,10 @@ export function createApiRouter(db, loginLimiter) {
       if (name.length < 2 || name.length > 80) throw new Error('Le nom de l’application doit contenir entre 2 et 80 caractères.');
       const color = req.body.primaryColor === undefined ? current.primary_color : parseColor(req.body.primaryColor);
       const developerRate = req.body.developerHourlyRate === undefined ? Number(current.developer_hourly_rate) : parseMoney(req.body.developerHourlyRate, 'Le taux standard développeur');
-      db.prepare(`UPDATE app_settings SET application_name = ?, primary_color = ?, developer_hourly_rate = ?, logo_filename = ?, logo_mime_type = ?, updated_at = ? WHERE id = 1`)
-        .run(name, color, developerRate, req.file?.filename || current.logo_filename, req.file?.mimetype || current.logo_mime_type, new Date().toISOString());
+      const dailyWorkHours = req.body.dailyWorkHours === undefined ? Number(current.daily_work_hours) : Number(req.body.dailyWorkHours);
+      if ((req.body.dailyWorkHours !== undefined && !['number', 'string'].includes(typeof req.body.dailyWorkHours)) || !Number.isFinite(dailyWorkHours) || dailyWorkHours <= 0 || dailyWorkHours > 24 || Math.round(dailyWorkHours * 100) / 100 !== dailyWorkHours) throw new Error('L’objectif quotidien doit être compris entre 0,01 et 24 heures, avec deux décimales au maximum.');
+      db.prepare(`UPDATE app_settings SET application_name = ?, primary_color = ?, developer_hourly_rate = ?, daily_work_hours = ?, logo_filename = ?, logo_mime_type = ?, updated_at = ? WHERE id = 1`)
+        .run(name, color, developerRate, dailyWorkHours, req.file?.filename || current.logo_filename, req.file?.mimetype || current.logo_mime_type, new Date().toISOString());
       respond(res, presentAppSettings(getAppSettings(db), true), 'Configuration de l’application enregistrée.');
     } catch (error) { removeUploadedFile(req.file); failure(res, 422, error); }
   });
@@ -146,6 +161,10 @@ export function createApiRouter(db, loginLimiter) {
   });
 
   router.get('/dashboard', requireAuth, (req, res) => respond(res, getDashboard(db, req.user, req.query)));
+  router.get('/overview', requireAuth, requireRole('ADMIN'), (req, res) => {
+    try { respond(res, getGlobalOverview(db, req.user, req.query)); }
+    catch (error) { failure(res, 422, error); }
+  });
   router.get('/clients', requireAuth, (req, res) => {
     if (req.user.role === 'CLIENT') return respond(res, [presentClient(db.prepare('SELECT * FROM clients WHERE id = ?').get(req.user.clientId))].filter(Boolean));
     respond(res, db.prepare('SELECT * FROM clients ORDER BY active DESC, name').all().map(presentClient));
@@ -214,10 +233,17 @@ export function createApiRouter(db, loginLimiter) {
       const contract = parseContract(req.body);
       const timestamp = new Date().toISOString();
       const save = db.transaction(() => {
-        db.prepare(`UPDATE clients SET contract_started_at = ?, budget_initial = ?, discount_percent = ?, billing_mode = ?,
+        const current = getClientFinancials(db, client.id);
+        if (req.body.revision !== undefined && req.body.revision !== current.revision) {
+          throw Object.assign(new Error('Ce contrat a changé. Actualisez la page avant de l’enregistrer.'), { status: 409 });
+        }
+        const preserveSchedule = current.hasMonthlySchedule && contract.mode === 'PACKAGE'
+          && contract.startsAt === current.contractStartedAt && contract.endsAt === current.contractEndsAt
+          && Math.round(contract.budgetInitial * 100) === Math.round(current.budgetInitial * 100);
+        db.prepare(`UPDATE clients SET contract_started_at = ?, contract_ends_at = ?, budget_initial = ?, discount_percent = ?, billing_mode = ?,
           contract_duration_months = ?, monthly_amount = ?, updated_at = ? WHERE id = ?`)
-          .run(contract.startsAt, contract.budgetInitial, contract.discountPercent, contract.mode, contract.durationMonths, contract.monthlyAmount, timestamp, client.id);
-        db.prepare('DELETE FROM client_contract_months WHERE client_id = ?').run(client.id);
+          .run(contract.startsAt, contract.endsAt, contract.budgetInitial, contract.discountPercent, contract.mode, contract.durationMonths, contract.monthlyAmount, timestamp, client.id);
+        if (!preserveSchedule) db.prepare('DELETE FROM client_contract_months WHERE client_id = ?').run(client.id);
         if (contract.monthlyAmounts.length) {
           const insert = db.prepare('INSERT INTO client_contract_months (client_id, month_key, amount) VALUES (?, ?, ?)');
           contract.monthlyAmounts.forEach((month) => insert.run(client.id, month.monthKey, month.amount));
@@ -229,9 +255,14 @@ export function createApiRouter(db, loginLimiter) {
         }
         ensureContractModules(db);
       });
-      save();
+      save.immediate();
       respond(res, getClientFinancials(db, client.id), 'Contrat et réduction commerciale enregistrés.');
-    } catch (error) { failure(res, 422, error); }
+    } catch (error) { failure(res, error.status || 422, error); }
+  });
+  router.post('/clients/:id/contract/extend', requireAuth, requireRole('ADMIN'), requireCsrf, (req, res) => {
+    try {
+      respond(res, extendClientContract(db, Number(req.params.id), req.body), 'Contrat prolongé d’un mois.');
+    } catch (error) { failure(res, error.status || 422, error); }
   });
   router.get('/clients/:id/logo', requireAuth, (req, res) => {
     const client = db.prepare('SELECT * FROM clients WHERE id = ?').get(Number(req.params.id));

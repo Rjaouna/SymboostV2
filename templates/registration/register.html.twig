@@ -11,7 +11,7 @@
         <p>Nous vous enverrons un lien sécurisé pour poursuivre la création de votre compte.</p>
     </div>
 
-    {{ form_start(emailForm, {attr: {class: 'sb-registration-form', novalidate: 'novalidate', 'data-turbo': 'false'}}) }}
+    {{ form_start(emailForm, {attr: {class: 'sb-registration-form', novalidate: 'novalidate'}}) }}
         {{ form_row(emailForm.companyWebsite) }}
         {{ form_row(emailForm.email, {row_attr: {class: 'mb-0'}}) }}
         {{ form_widget(emailForm._token, {value: csrf_token('registration_email')}) }}

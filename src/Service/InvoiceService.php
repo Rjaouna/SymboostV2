@@ -6,11 +6,44 @@ use App\Entity\User;
 use App\Entity\Facture;
 use App\Entity\SimType;
 use App\Entity\LigneFacture;
+use App\Entity\Commande;
 use App\Repository\FactureRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class InvoiceService
 {
+    /** @return array{invoice: Facture, creditNote: Facture} */
+    public function createGiftDocuments(Commande $commande, \DateTimeImmutable $issuedAt): array
+    {
+        $quantity = (int) $commande->getQte();
+        $htCents = (int) round((float) $commande->getMontantHt() * 100);
+        $ttcCents = (int) round((float) $commande->getTotal() * 100);
+        if (!$commande->isGift() || $quantity < 1 || $htCents <= 0 || $ttcCents < $htCents || $commande->getUser() === null) {
+            throw new \DomainException('La commande cadeau ne contient pas de montants de facturation valides.');
+        }
+
+        $documents = [];
+        foreach (['invoice' => 1, 'creditNote' => -1] as $key => $sign) {
+            $document = (new Facture())->setClient($commande->getUser())->setCreatedAt($issuedAt)
+                ->setType($sign === 1 ? 'FAC' : 'AVV')->setGift(true)
+                ->setMontantHT($sign * $htCents / 100)->setMontantTVA($sign * ($ttcCents - $htCents) / 100)
+                ->setMontantTTC($sign * $ttcCents / 100)->setModePaiement('Avoir cadeau')
+                ->setStatutPaiement($sign === 1 ? 'Payé' : 'Imputé');
+            if ($sign === 1) { $document->setPaiementAt($issuedAt); }
+            $line = (new LigneFacture())->setTypeCarteSim(mb_substr((string) $commande->getSimType(), 0, 20))
+                ->setDescription('CADEAU - '.(string) $commande->getSimType().' - '.$commande->getNumero())
+                ->setQuantite($quantity)->setPrixUnitaireHT($sign * $htCents / 100 / $quantity)
+                ->setMontantTotalHT($sign * $htCents / 100);
+            $document->addLigneFacture($line);
+            $this->invoiceNumbering->assignNumber($document);
+            $this->entityManager->persist($document);
+            $documents[$key] = $document;
+        }
+        $documents['invoice']->addAvoir($documents['creditNote']);
+        $commande->setFactured(true);
+        return $documents;
+    }
+
 	private EntityManagerInterface $entityManager;
 	private InvoiceGenerationReadiness $generationReadiness;
 

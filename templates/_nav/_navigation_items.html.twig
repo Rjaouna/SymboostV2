@@ -23,9 +23,10 @@
     <div class="sb-nav-label">Opérations</div>
     <a class="sb-nav-link {{ orders_active ? 'is-active' : '' }}" href="{{ path('app_commande_index') }}"><i class="bi bi-bag" aria-hidden="true"></i><span>Commandes</span></a>
     <a class="sb-nav-link {{ delivery_active ? 'is-active' : '' }}" href="{{ path('users_with_orders') }}"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Valider une commande</span></a>
-    <a class="sb-nav-link {{ counter_sale_active ? 'is-active' : '' }}" href="{{ path('select_client') }}"><i class="bi bi-shop" aria-hidden="true"></i><span>Vente comptoir</span></a>
-    <a class="sb-nav-link {{ field_sale_active ? 'is-active' : '' }}" href="{{ path('select_advinced_client') }}"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Vente terrain</span></a>
+    <a data-sb-panel class="sb-nav-link {{ counter_sale_active ? 'is-active' : '' }}" href="{{ path('select_client') }}"><i class="bi bi-shop" aria-hidden="true"></i><span>Vente comptoir</span></a>
+    <a data-sb-panel class="sb-nav-link {{ field_sale_active ? 'is-active' : '' }}" href="{{ path('select_advinced_client') }}"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Vente terrain</span></a>
     <a class="sb-nav-link {{ invoices_active ? 'is-active' : '' }}" href="{{ path('app_facture_list') }}"><i class="bi bi-receipt" aria-hidden="true"></i><span>Factures</span></a>
+    <a class="sb-nav-link {{ current_route starts with 'surprise_admin_' ? 'is-active' : '' }}" href="{{ path('surprise_admin_index') }}"><i class="bi bi-gift" aria-hidden="true"></i><span>Cadeaux surprises</span></a>
     <div class="sb-nav-label">Stock SIM</div>
     <a class="sb-nav-link {{ production_active ? 'is-active' : '' }}" href="{{ path('app_carte_sim_types_block_index') }}"><i class="bi bi-hdd-stack" aria-hidden="true"></i><span>Base de production</span></a>
     <a class="sb-nav-link {{ pending_stock_active ? 'is-active' : '' }}" href="{{ path('app_pending_sim_cards_index') }}"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Préproduction</span></a>
@@ -36,22 +37,24 @@
     <a class="sb-nav-link {{ resellers_active ? 'is-active' : '' }}" href="{{ path('app_user_revendeurs') }}"><i class="bi bi-shop-window" aria-hidden="true"></i><span>Revendeurs</span></a>
     <a class="sb-nav-link {{ commercials_active ? 'is-active' : '' }}" href="{{ path('app_user_commerciaux') }}"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Commerciaux</span></a>
     <a class="sb-nav-link {{ administrators_active ? 'is-active' : '' }}" href="{{ path('app_user_index') }}"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Administrateurs</span></a>
-    <a class="sb-nav-link {{ new_user_active ? 'is-active' : '' }}" href="{{ path('app_user_new_commercial') }}"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Ajouter un utilisateur</span></a>
+    <a data-sb-panel class="sb-nav-link {{ new_user_active ? 'is-active' : '' }}" href="{{ path('app_user_new_commercial') }}"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Ajouter un utilisateur</span></a>
     <div class="sb-nav-label">Territoires</div>
     <a class="sb-nav-link {{ current_route starts with 'zone_' ? 'is-active' : '' }}" href="{{ path('zone_index') }}"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Zones</span></a>
     <a class="sb-nav-link {{ current_route starts with 'tournee_' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}"><i class="bi bi-map" aria-hidden="true"></i><span>Tournées</span></a>
-    <a class="sb-nav-link {{ current_route == 'geocoding_update_coordinates' ? 'is-active' : '' }}" href="{{ path('geocoding_update_coordinates') }}"><i class="bi bi-bullseye" aria-hidden="true"></i><span>Géolocalisation</span></a>
+    <a class="sb-nav-link {{ current_route == 'geocoding_update_coordinates' ? 'is-active' : '' }}" data-sb-panel href="{{ path('geocoding_update_coordinates') }}"><i class="bi bi-bullseye" aria-hidden="true"></i><span>Géolocalisation</span></a>
 {% elseif is_granted('ROLE_COMMERCIAL') %}
     <div class="sb-nav-label">Terrain</div>
+    <a data-sb-panel class="sb-nav-link {{ current_route == 'commercial_clients' ? 'is-active' : '' }}" href="{{ path('commercial_clients') }}"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Servir un client</span></a>
     <a class="sb-nav-link {{ current_route starts with 'tournee_' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}"><i class="bi bi-map" aria-hidden="true"></i><span>Mes tournées</span></a>
 {% elseif is_granted('ROLE_USER') %}
     <div class="sb-nav-label">Commandes</div>
-    <a class="sb-nav-link {{ current_route == 'user_app_commande_new' ? 'is-active' : '' }}" href="{{ path('user_app_commande_new') }}"><i class="bi bi-plus-square" aria-hidden="true"></i><span>Nouvelle commande</span></a>
-    <a class="sb-nav-link {{ current_route in ['user_app_commande_attente', 'user_app_commande_encours'] ? 'is-active' : '' }}" href="{{ path('user_app_commande_attente') }}"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Suivi des commandes</span></a>
-    <a class="sb-nav-link {{ current_route == 'user_app_commande_index' ? 'is-active' : '' }}" href="{{ path('user_app_commande_index') }}"><i class="bi bi-card-list" aria-hidden="true"></i><span>Historique</span></a>
+    <a data-sb-panel class="sb-nav-link {{ current_route == 'user_app_commande_new' ? 'is-active' : '' }}" href="{{ path('user_app_commande_new') }}"><i class="bi bi-plus-square" aria-hidden="true"></i><span>Nouvelle commande</span></a>
+    <a data-turbo-frame="reseller-orders" class="sb-nav-link {{ current_route in ['user_app_commande_attente', 'user_app_commande_encours'] ? 'is-active' : '' }}" href="{{ path('user_app_commande_attente') }}"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Suivi des commandes</span></a>
+    <a data-turbo-frame="reseller-orders" class="sb-nav-link {{ current_route == 'user_app_commande_index' ? 'is-active' : '' }}" href="{{ path('user_app_commande_index') }}"><i class="bi bi-card-list" aria-hidden="true"></i><span>Historique</span></a>
     <div class="sb-nav-label">Mon activité</div>
     <a class="sb-nav-link {{ current_route == 'cartesim_purchased' ? 'is-active' : '' }}" href="{{ path('cartesim_purchased') }}"><i class="bi bi-sim" aria-hidden="true"></i><span>Mes cartes SIM</span></a>
     <a class="sb-nav-link {{ current_route == 'app_user_Bonus_Controller' ? 'is-active' : '' }}" href="{{ path('app_user_Bonus_Controller') }}"><i class="bi bi-gift" aria-hidden="true"></i><span>Mes bonus</span></a>
+    <a class="sb-nav-link {{ current_route == 'surprise_history' ? 'is-active' : '' }}" href="{{ path('surprise_history') }}"><i class="bi bi-gift-fill" aria-hidden="true"></i><span>Mes cadeaux</span></a>
     <a class="sb-nav-link {{ current_route == 'app_facture_client' ? 'is-active' : '' }}" href="{{ path('app_facture_client') }}"><i class="bi bi-receipt" aria-hidden="true"></i><span>Mes factures</span></a>
 {% endif %}
 <div class="sb-nav-label">Compte</div>

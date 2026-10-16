@@ -25,4 +25,16 @@ return [
     '@hotwired/turbo' => [
         'version' => '7.3.0',
     ],
+    'swup' => [
+        'version' => '4.9.2',
+    ],
+    'canvas-confetti' => [
+        'version' => '1.9.4',
+    ],
+    'delegate-it' => [
+        'version' => '6.4.0',
+    ],
+    'path-to-regexp' => [
+        'version' => '6.3.0',
+    ],
 ];

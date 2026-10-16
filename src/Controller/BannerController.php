@@ -13,6 +13,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\String\Slugger\SluggerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormError;
 
 
 #[IsGranted('ROLE_ADMIN')]
@@ -36,40 +38,15 @@ final class BannerController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
         $banner = new Banner();
-        $form = $this->createForm(BannerType::class, $banner);
+        $form = $this->createForm(BannerType::class, $banner, ['require_image' => true]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            // Gestion de l'upload de fichier
-            $imageFile = $form->get('image')->getData();
-
-            if ($imageFile) {
-                // Renommer le fichier avec un nom unique
-                $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
-                $newFilename = $safeFilename . '-' . uniqid() . '.' . $imageFile->guessExtension();
-
-                // Déplacer le fichier dans le répertoire configuré
-                try {
-                    $imageFile->move(
-                        $this->getParameter('banners_directory'),
-                        $newFilename
-                    );
-                } catch (FileException $e) {
-                    // Gérer les erreurs liées au téléchargement
-                    $this->addFlash('danger', 'Erreur lors du téléchargement de l\'image.');
-                    return $this->redirectToRoute('app_banner_new');
-                }
-
-                // Stocker le nom de fichier dans l'entité `Banner`
-                $banner->setImage($newFilename);
-            }
-
-            // Enregistrer les données en base
+        if ($form->isSubmitted() && $form->isValid() && $this->storeImage($form, $banner, $slugger)) {
             $entityManager->persist($banner);
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_banner_index');
+            $this->addFlash('success', 'La bannière a été créée.');
+            return $this->redirectToRoute('app_banner_index', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('banner/new.html.twig', [
@@ -81,14 +58,14 @@ final class BannerController extends AbstractController
 
 
     #[Route('/{id}/edit', name: 'app_banner_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Banner $banner, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Banner $banner, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
         $form = $this->createForm(BannerType::class, $banner);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted() && $form->isValid() && $this->storeImage($form, $banner, $slugger)) {
             $entityManager->flush();
-
+            $this->addFlash('success', 'La bannière a été mise à jour.');
             return $this->redirectToRoute('app_banner_index', [], Response::HTTP_SEE_OTHER);
         }
 
@@ -101,11 +78,28 @@ final class BannerController extends AbstractController
     #[Route('/{id}', name: 'app_banner_delete', methods: ['POST'])]
     public function delete(Request $request, Banner $banner, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete' . $banner->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($banner);
-            $entityManager->flush();
+        if (!$this->isCsrfTokenValid('delete' . $banner->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('La confirmation a expiré.');
         }
-
+        $entityManager->remove($banner);
+        $entityManager->flush();
+        $this->addFlash('success', 'La bannière a été supprimée.');
         return $this->redirectToRoute('app_banner_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    private function storeImage(FormInterface $form, Banner $banner, SluggerInterface $slugger): bool
+    {
+        $image = $form->get('image')->getData();
+        if (!$image) return true;
+        $name = $slugger->slug(pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME))
+            .'-'.bin2hex(random_bytes(8)).'.'.$image->guessExtension();
+        try {
+            $image->move($this->getParameter('banners_directory'), $name);
+        } catch (FileException) {
+            $form->get('image')->addError(new FormError('L’image n’a pas pu être enregistrée. Réessayez avec votre fichier.'));
+            return false;
+        }
+        $banner->setImage($name);
+        return true;
     }
 }

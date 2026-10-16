@@ -8,6 +8,8 @@ use App\Repository\CommandeRepository;
 use App\Repository\SimTypeRepository;
 use App\Service\SimOrderAvailability;
 use App\Service\SimUsageUpdater;
+use App\Service\OrderNumberingService;
+use App\Service\ResellerOrderWizard;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -51,7 +53,9 @@ final class UserCommandeController extends AbstractController
 		CommandeRepository $commandeRepository,
 		SimTypeRepository $simTypeRepository,
 		SimUsageUpdater $simUsageUpdater,
-		SimOrderAvailability $availability
+		SimOrderAvailability $availability,
+		OrderNumberingService $orderNumbering,
+		ResellerOrderWizard $wizard,
 	): Response
 	{
 		$user = $this->getUser();
@@ -81,52 +85,68 @@ final class UserCommandeController extends AbstractController
 		}
 
 		if ($request->isMethod('GET')) {
-			return $this->render('interfaces_users/commande/new.html.twig', [
-				'order_options' => $orderOptions,
-			]);
+			return $this->render('interfaces_users/commande/new.html.twig', $wizard->context($request, $orderOptions));
 		}
+
+        $wizardMode = $request->request->getBoolean('_wizard');
+        $reject = function (string $message, int $status = 422) use ($request, $wizardMode, $wizard, $orderOptions): Response {
+            if ($wizardMode) {
+                if ($request->isXmlHttpRequest()) {
+                    return $this->json(['success' => false, 'message' => $message], $status);
+                }
+                return $this->render('interfaces_users/commande/new.html.twig', array_replace(
+                    $wizard->context($request, $orderOptions), ['wizard_error' => $message]
+                ), new Response(status: $status));
+            }
+            $this->addFlash('danger', $message);
+            return $this->redirectToRoute('user_app_commande_new');
+        };
 
 		if (!$this->isCsrfTokenValid('create_sim_order', $request->request->getString('_token'))) {
-			$this->addFlash('danger', 'Le formulaire a expiré. Veuillez réessayer.');
-
-			return $this->redirectToRoute('user_app_commande_new');
+			return $reject('Le formulaire a expiré. Veuillez réessayer.', 403);
 		}
+
+        if ($wizardMode) {
+            if ($request->request->get('confirmed') !== '1') {
+                return $reject('Confirmez le récapitulatif avant de valider la commande.');
+            }
+            try { $existingId = $wizard->confirmedOrder($request); }
+            catch (\DomainException $error) { return $reject($error->getMessage(), 409); }
+            if ($existingId !== null) {
+                $existing = $commandeRepository->findOneBy(['id' => $existingId, 'user' => $user]);
+                if (!$existing) return $reject('Cette commande n’est plus disponible.', 409);
+                return $this->orderCreatedResponse($request, $existing);
+            }
+        }
 
 		$simTypeId = $request->request->getInt('simType');
 		$quantity = $request->request->getInt('quantity');
 		$typeSim = $simTypeId > 0 ? $simTypeRepository->find($simTypeId) : null;
 
 		if (!$typeSim) {
-			$this->addFlash('danger', 'Sélectionnez un type de carte SIM disponible.');
-
-			return $this->redirectToRoute('user_app_commande_new');
+			return $reject('Sélectionnez un type de carte SIM disponible.');
 		}
 
 		if (!$availability->isOrderable($typeSim)) {
-			$this->addFlash('danger', sprintf(
+			return $reject(sprintf(
 				'Le type « %s » n’est pas disponible pour les commandes revendeur.',
 				$typeSim->getNom()
 			));
-
-			return $this->redirectToRoute('user_app_commande_new');
 		}
 
 		$remaining = $availability->getRemainingChapelets($user, $typeSim);
 		if ($quantity < 1 || $quantity > $remaining) {
-			$this->addFlash('danger', sprintf(
+			return $reject(sprintf(
 				'Quantité invalide. Vous pouvez commander entre 1 et %d chapelet%s pour ce type.',
 				$remaining,
 				$remaining > 1 ? 's' : ''
 			));
-
-			return $this->redirectToRoute('user_app_commande_new');
 		}
 
 		$prix = (float) str_replace(',', '.', (string) $typeSim->getPrix());
 
 		// Générer un nouveau numéro de commande
-		$lastCommande = $commandeRepository->findOneBy([], ['id' => 'DESC']);
-		$newCode = $lastCommande ? 'CDE_' . str_pad((int)substr($lastCommande->getNumero(), 4) + 1, 6, '0', STR_PAD_LEFT) : 'CDE_000001';
+		$newCode = $orderNumbering->nextNumber();
 		//Vérifier combien de bonus utiliser 
 
 		// Créer et persister la nouvelle commande
@@ -165,7 +185,23 @@ final class UserCommandeController extends AbstractController
 		$simUsageUpdater->updateSimUsage($user, $typeSim, $quantity);
 		$entityManager->flush();
 
-		$this->addFlash('success', 'Commande créée avec succès. Elle est maintenant en attente de validation.');
+        if ($wizardMode) $wizard->complete($request, (int) $commande->getId());
+        return $this->orderCreatedResponse($request, $commande);
+	}
+
+    private function orderCreatedResponse(Request $request, Commande $commande): Response
+    {
+        $message = 'Commande créée avec succès. Elle est maintenant en attente de validation.';
+        if ($request->request->getBoolean('_wizard') && $request->isXmlHttpRequest()) {
+            return $this->json([
+                'success' => true, 'message' => $message,
+                'orderNumber' => $commande->getNumero(),
+                'orderUrl' => $this->generateUrl('lignes_commande_show', ['numeroCommande' => $commande->getNumero()]),
+                'ordersUrl' => $this->generateUrl('user_app_commande_attente'),
+            ]);
+        }
+
+		$this->addFlash('success', $message);
 
 		return $this->redirectToRoute('app_syma_business', [], Response::HTTP_SEE_OTHER);
 	}

@@ -6,5 +6,5 @@
         <div class="sb-section-header"><h2 class="sb-section-title" id="limitation-details-title">Règle tarifaire</h2></div>
         <dl class="sb-description-list"><dt>Type de carte SIM</dt><dd>{{ limitation.typeCarte }}</dd><dt>Palier</dt><dd>{{ limitation.limite }} cartes</dd><dt>Prix unitaire</dt><dd>{{ limitation.prix|number_format(2, ',', ' ') }} €</dd></dl>
     </section>
-    <div class="sb-form-actions">{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('limitation/_delete_form.html.twig') }}{% endif %}<a class="btn btn-primary" href="{{ path('app_limitation_edit', {id: limitation.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a></div>
+    <div class="sb-form-actions">{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('limitation/_delete_form.html.twig') }}{% endif %}<a data-sb-panel class="btn btn-primary" href="{{ path('app_limitation_edit', {id: limitation.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a></div>
 {% endblock %}

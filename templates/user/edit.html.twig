@@ -24,7 +24,7 @@
     }) }}
 
     {% if password_reset_form %}
-        <section class="sb-form-section mt-4" aria-labelledby="user-password-reset-title">
+        <section id="sb-password-reset" class="sb-form-section mt-4" aria-labelledby="user-password-reset-title">
             <div class="d-flex align-items-start gap-3 mb-4">
                 <span class="text-primary fs-4 lh-1" aria-hidden="true">
                     <i class="bi bi-key"></i>
@@ -40,6 +40,7 @@
             {{ form_start(password_reset_form, {
                 attr: {
                     class: 'needs-validation',
+                    'data-sb-update-region': 'sb-password-reset',
                     novalidate: 'novalidate'
                 }
             }) }}

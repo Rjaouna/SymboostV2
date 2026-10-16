@@ -6,12 +6,12 @@
     <header class="sb-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Terrain</span>
-            <h1 class="sb-page-title"><i class="bi bi-map me-2" aria-hidden="true"></i>Gestion des tournées</h1>
-            <p class="sb-page-description">Suivez les secteurs, les commerciaux et les clients à livrer.</p>
+            <h1 class="sb-page-title"><i class="bi bi-map me-2" aria-hidden="true"></i>{{ is_granted('ROLE_ADMIN') ? 'Gestion des tournées' : 'Mes tournées' }}</h1>
+            <p class="sb-page-description">{{ is_granted('ROLE_ADMIN') ? 'Suivez les secteurs, les commerciaux et les clients à livrer.' : 'Retrouvez vos zones, vos clients et le suivi des livraisons.' }}</p>
         </div>
         {% if is_granted('ROLE_ADMIN') %}
             <div class="sb-page-actions">
-                <a class="btn btn-primary" href="{{ path('tournee_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Configurer une tournée</a>
+                <a data-sb-panel class="btn btn-primary" href="{{ path('tournee_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Configurer une tournée</a>
             </div>
         {% endif %}
     </header>
@@ -44,9 +44,9 @@
                     </dl>
 
                     <footer class="sb-tournee-card-actions">
-                        <a href="{{ path('tournee_show', {id: tournee.id}) }}" class="btn btn-secondary btn-sm"><i class="bi bi-eye me-2" aria-hidden="true"></i>Voir la tournée</a>
+                        <a data-sb-panel href="{{ path('tournee_show', {id: tournee.id}) }}" class="btn btn-secondary btn-sm"><i class="bi bi-eye me-2" aria-hidden="true"></i>Voir la tournée</a>
                         {% if is_granted('ROLE_ADMIN') and not tournee.isCompleted() %}
-                            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" class="sb-inline-delivery-form">
+                            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" class="sb-inline-delivery-form" data-sb-stay data-sb-confirm="Enregistrer ce client comme livré ?">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
                                 <select class="form-select form-select-sm" name="client_id" required aria-label="Client à livrer">
                                     <option value="" disabled selected>Choisir un client</option>
@@ -54,7 +54,7 @@
                                         {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomSociete|upper }}</option>{% endif %}
                                     {% endfor %}
                                 </select>
-                                <button class="btn btn-primary btn-sm sb-row-action" type="submit" title="Ouvrir la livraison" aria-label="Ouvrir la livraison"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                                <button class="btn btn-primary btn-sm sb-row-action" type="submit" title="Confirmer la livraison" aria-label="Confirmer la livraison"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
                             </form>
                         {% endif %}
                     </footer>

@@ -97,7 +97,7 @@
     </div>
 
     <div class="sb-form-actions">
-        <a href="{{ cancel_path|default(path('app_user_index')) }}" class="btn btn-secondary">Annuler</a>
+        <a href="{{ cancel_path|default(path('app_user_index')) }}" class="btn btn-secondary" data-sb-cancel>Annuler</a>
         <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement...">
             <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer') }}
         </button>

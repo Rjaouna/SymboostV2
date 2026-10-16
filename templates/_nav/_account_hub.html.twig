@@ -1,0 +1,47 @@
+<div class="sb-reseller-home sb-account-hub sb-account-hub--{{ account_kind }}">
+    <section class="sb-reseller-banner sb-account-hub-welcome" aria-labelledby="accountWorkspaceTitle">
+        <div>
+            <span>SYM BOOST · {{ role_label|upper }}</span>
+            <h2 id="accountWorkspaceTitle">{{ account_heading }}</h2>
+            <p>{{ account_description }}</p>
+            <a class="sb-account-hub-home" href="{{ path('app_syma_business') }}"><i class="bi bi-grid" aria-hidden="true"></i>Mon tableau de bord<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="sb-reseller-banner-art" aria-hidden="true">{% for icon in account_art %}<i class="bi {{ icon }}"></i>{% endfor %}</div>
+    </section>
+
+    <div class="sb-account-hub-grid">
+        <section aria-labelledby="accountMenuActivityTitle">
+            <div class="sb-account-hub-heading"><h2 id="accountMenuActivityTitle">Mon activité</h2><p>Un accès direct à vos actions du quotidien.</p></div>
+            <nav class="sb-account-hub-actions" aria-label="Accès rapides {{ account_role }}">
+                {% for action in account_actions %}
+                    <a class="sb-reseller-action-card sb-account-hub-action" data-sb-panel href="{{ action.url }}">
+                        <span class="sb-account-hub-action-top"><span class="sb-reseller-action-icon {{ action.primary ? '' : 'is-delivery' }}"><i class="bi {{ action.icon }}" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                        <div><h3>{{ action.title }}</h3><p>{{ action.description }}</p></div>
+                        <span class="sb-reseller-card-button {{ action.primary ? 'is-primary' : '' }}">{{ action.label }}<i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </a>
+                {% endfor %}
+            </nav>
+        </section>
+
+        <section aria-labelledby="accountMenuAccountTitle">
+            <div class="sb-account-hub-heading"><h2 id="accountMenuAccountTitle">Mon compte</h2><p>Vos informations et votre accès.</p></div>
+            <div class="sb-reseller-card sb-account-hub-account">
+                <div class="sb-account-hub-identity"><span class="sb-avatar" aria-hidden="true">{{ initials }}</span><div><strong>{{ display_name }}</strong><span>{{ account_role }} · {{ company_name }}</span></div></div>
+                <div class="sb-account-hub-email"><span>Adresse e-mail</span><strong>{{ app.user.userIdentifier }}</strong></div>
+                <a class="sb-account-hub-profile" data-sb-panel href="{{ path('app_profile') }}"><span class="sb-reseller-card-icon is-profile"><i class="bi bi-person" aria-hidden="true"></i></span><span><strong>Mon profil</strong><small>Coordonnées et sécurité</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                <a class="sb-account-hub-logout" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Déconnexion</a>
+            </div>
+        </section>
+    </div>
+
+    {% if account_services %}
+        <section aria-labelledby="accountMenuServicesTitle">
+            <div class="sb-account-hub-heading"><h2 id="accountMenuServicesTitle">Mes services</h2><p>Vos cartes SIM, vos avantages et vos documents.</p></div>
+            <nav class="sb-account-hub-services" aria-label="Services revendeur">
+                {% for service in account_services %}
+                    <a class="sb-account-hub-service" data-sb-panel href="{{ service.url }}"><span class="sb-reseller-card-icon {{ service.color }}"><i class="bi {{ service.icon }}" aria-hidden="true"></i></span><span><strong>{{ service.title }}</strong><small>{{ service.description }}</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                {% endfor %}
+            </nav>
+        </section>
+    {% endif %}
+</div>

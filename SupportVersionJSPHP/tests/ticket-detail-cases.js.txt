@@ -1,0 +1,48 @@
+test('fiche ticket : donnees completes, photos privees, isolation et lecture sans mutation', async () => {
+  const admin=await login('jaouna.ridouane','ewEmRite_oj7');
+  const headers={'Content-Type':'application/json','X-CSRF-Token':admin.payload.data.csrfToken};
+  const created=await request('/api/clients',{method:'POST',headers,body:JSON.stringify({name:'Client fiche ticket',primaryColor:'#0879e8',username:'ticket.client@example.test',password:'TestTicket_2026'})},admin.cookie);
+  assert.equal(created.response.status,200);
+  const clientId=created.payload.data.id;
+  const customer=await login('ticket.client@example.test','TestTicket_2026');
+  const outsider=await login('promobile59810@gmail.com','promobile59810@gmail.com');
+  const module=(await request('/api/modules?clientId='+clientId,{},admin.cookie)).payload.data[0];
+  const type=(await request('/api/task-types',{},admin.cookie)).payload.data[0];
+  const description='Description complete\r\n<img src=x onerror="alert(1)">';
+  const form=new FormData();
+  for(const [key,value] of Object.entries({moduleId:module.id,typeId:type.id,title:'Ticket avec photo',description,priority:'IMPORTANTE'})) form.set(key,value);
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aG2kAAAAASUVORK5CYII=','base64');
+  form.set('requestPhoto',new Blob([png],{type:'image/png'}),'Capture <demande>.png');
+  const result=await request('/api/tasks',{method:'POST',headers:{'X-CSRF-Token':customer.payload.data.csrfToken},body:form},customer.cookie);
+  assert.equal(result.response.status,200,JSON.stringify(result.payload));
+  const id=result.payload.data.id;
+  db.prepare('INSERT INTO task_time_entries (task_id,started_at,ended_at,duration_seconds,hourly_rate,created_by) VALUES (?,?,?,?,?,?)').run(id,'2026-10-10T10:00:00.000Z','2026-10-10T11:30:00.000Z',5400,30,admin.payload.data.user.id);
+  const snapshot=()=>JSON.stringify({task:db.prepare('SELECT * FROM tasks WHERE id=?').get(id),entries:db.prepare('SELECT * FROM task_time_entries WHERE task_id=?').all(id),history:db.prepare('SELECT * FROM task_history WHERE task_id=?').all(id)});
+  const before=snapshot();
+  const rate=(await request('/api/settings',{},admin.cookie)).payload.data.developerHourlyRate;
+  for(const actor of [admin,customer]) {
+    const detail=await request('/api/tasks/'+id,{},actor.cookie);
+    assert.equal(detail.response.status,200);
+    assert.match(detail.response.headers.get('cache-control'),/no-store/);
+    assert.equal(detail.payload.data.description,description);
+    assert.equal(detail.payload.data.priority,'IMPORTANTE');
+    assert.equal(detail.payload.data.client.id,clientId);
+    assert.equal(detail.payload.data.creator.role,'CLIENT');
+    assert.equal(detail.payload.data.durationSeconds,5400);
+    assert.equal(detail.payload.data.hourlyRate,rate);
+    assert.equal(detail.payload.data.cost,Math.round(rate*1.5*100)/100);
+    assert.equal(detail.payload.data.attachments.length,1);
+    const attachment=detail.payload.data.attachments[0];
+    assert.equal(attachment.originalFilename,'Capture <demande>.png');
+    assert.equal(attachment.stored_filename,undefined);
+    const photo=await fetch(baseUrl+attachment.url,{headers:{Cookie:actor.cookie}});
+    assert.equal(photo.status,200);
+    assert.deepEqual(Buffer.from(await photo.arrayBuffer()),png);
+    assert.equal((await fetch(baseUrl+attachment.url)).status,401);
+    assert.equal((await fetch(baseUrl+attachment.url,{headers:{Cookie:outsider.cookie}})).status,404);
+  }
+  assert.equal((await request('/api/tasks/'+id)).response.status,401);
+  assert.equal((await request('/api/tasks/'+id,{},outsider.cookie)).response.status,404);
+  assert.equal((await request('/api/tasks/999999999',{},admin.cookie)).response.status,404);
+  assert.equal(snapshot(),before);
+});

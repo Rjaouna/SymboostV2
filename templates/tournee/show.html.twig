@@ -3,6 +3,10 @@
 {% block title %}Tournée #{{ tournee.id }}{% endblock %}
 
 {% block body %}
+    <div data-controller="tournee-position"
+         data-tournee-position-url-value="{{ path('geoloc_save') }}"
+         data-tournee-position-refresh-url-value="{{ path('tournee_show', {id: tournee.id}) }}"
+         data-tournee-position-token-value="{{ csrf_token('geoloc') }}">
     <header class="sb-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Tournée #{{ tournee.id }}</span>
@@ -10,8 +14,8 @@
             <p class="sb-page-description">Parcours des clients affectés et suivi de l’avancement terrain.</p>
         </div>
         <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('tournee_index') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
-            <button id="get-location" type="button" class="btn btn-primary"><i class="bi bi-crosshair me-2" aria-hidden="true"></i>Actualiser ma position</button>
+            <a class="btn btn-secondary" href="{{ path('tournee_index') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
+            <button id="get-location" data-tournee-position-target="button" data-action="tournee-position#locate" type="button" class="btn btn-primary"><i class="bi bi-crosshair me-2" aria-hidden="true"></i>Actualiser ma position</button>
         </div>
     </header>
 
@@ -23,11 +27,12 @@
                 <p class="sb-identity-meta">{{ tournee.commercial.nom|default('Commercial non renseigné') }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</p>
             </div>
         </div>
-        <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }}">{{ tournee.isCompleted() ? 'Terminée' : 'En cours' }}</span>
+        <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }}">{{ tournee.status == 'closed' ? 'Clôturée' : (tournee.isCompleted() ? 'Terminée' : 'En cours') }}</span>
     </section>
 
 
-    <section aria-labelledby="tour-clients-title">
+    <p class="sb-scan-feedback mb-4" role="status" aria-live="polite" data-tournee-position-target="status">Actualisez votre position pour recalculer les distances.</p>
+    <section aria-labelledby="tour-clients-title" data-tournee-position-target="clients">
         <div class="sb-section-header">
             <div>
                 <h2 class="sb-section-title" id="tour-clients-title">Clients de la tournée</h2>
@@ -55,6 +60,9 @@
                                 {% endif %}
                             </div>
                         </div>
+                        {% if is_granted('ROLE_COMMERCIAL') and not client.isDelivered() and not tournee.isCompleted() %}
+                            <a class="btn btn-primary sb-commercial-route-action" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Servir ce client</a>
+                        {% endif %}
                     </article>
                 {% endfor %}
             </div>
@@ -64,9 +72,9 @@
     {% if is_granted('ROLE_ADMIN') and not tournee.isCompleted() %}
         <section class="sb-panel mt-4" aria-labelledby="tour-delivery-title">
             <div class="sb-section-header">
-                <div><h2 class="sb-section-title" id="tour-delivery-title">Ouvrir une livraison</h2><p class="sb-section-description">Sélectionnez le prochain client à servir.</p></div>
+                <div><h2 class="sb-section-title" id="tour-delivery-title">Enregistrer une livraison</h2><p class="sb-section-description">Sélectionnez le prochain client à servir.</p></div>
             </div>
-            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post">
+            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" data-sb-stay data-sb-confirm="Enregistrer ce client comme livré ?">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
                 <div class="form-floating sb-field-floating">
                     <select class="form-select" id="client_id" name="client_id" required>
@@ -77,71 +85,19 @@
                     </select>
                     <label for="client_id">Client à livrer</label>
                 </div>
-                <div class="sb-form-actions"><button type="submit" class="btn btn-primary"><i class="bi bi-truck me-2" aria-hidden="true"></i>Ouvrir la livraison</button></div>
+                <div class="sb-form-actions"><button type="submit" class="btn btn-primary"><i class="bi bi-truck me-2" aria-hidden="true"></i>Confirmer la livraison</button></div>
             </form>
         </section>
     {% endif %}
 
-    {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() %}
+    {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() and tournee.status != 'closed' %}
         <div class="sb-danger-zone mt-4">
-            <div><strong>Clôturer cette tournée</strong><span>La tournée terminée sera retirée de la liste active.</span></div>
-            <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" onsubmit="return confirm('Clôturer définitivement cette tournée ?');">
+            <div><strong>Clôturer cette tournée</strong><span>La tournée sera retirée de la liste active et conservée dans les statistiques du commercial.</span></div>
+            <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" data-sb-confirm="Clôturer définitivement cette tournée ?" data-sb-stay>
                 <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
                 <button class="btn btn-danger"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
             </form>
         </div>
     {% endif %}
-
-    <script>
-        (() => {
-            const status = document.getElementById('location-status');
-            const button = document.getElementById('get-location');
-
-            const setStatus = (message, state = '') => {
-                status.textContent = message;
-                status.className = `sb-scan-feedback${state ? ` ${state}` : ''} mb-4`;
-            };
-
-            const requestLocation = () => {
-                if (!navigator.geolocation) {
-                    setStatus('La géolocalisation n’est pas prise en charge par ce navigateur.', 'is-error');
-                    return;
-                }
-
-                button.disabled = true;
-                setStatus('Détection de votre position en cours…', 'is-pending');
-
-                navigator.geolocation.getCurrentPosition(async position => {
-                    try {
-                        const response = await fetch('{{ path('geoloc_save') }}', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': '{{ csrf_token('geoloc') }}'},
-                            body: JSON.stringify({latitude: position.coords.latitude, longitude: position.coords.longitude})
-                        });
-                        const payload = await response.json();
-                        if (!response.ok || !payload.success) throw new Error(payload.message || 'Enregistrement impossible.');
-                        setStatus('Position enregistrée. Actualisation du parcours…', 'is-success');
-                        window.setTimeout(() => window.location.reload(), 700);
-                    } catch (error) {
-                        setStatus(error.message || 'Une erreur est survenue pendant l’enregistrement.', 'is-error');
-                        button.disabled = false;
-                    }
-                }, error => {
-                    const messages = {
-                        1: 'Autorisation de géolocalisation refusée.',
-                        2: 'Position actuellement indisponible.',
-                        3: 'La détection de position a expiré.'
-                    };
-                    setStatus(messages[error.code] || 'Impossible de détecter votre position.', 'is-error');
-                    button.disabled = false;
-                }, {enableHighAccuracy: true, timeout: 10000});
-            };
-
-            button.addEventListener('click', requestLocation);
-
-            {% if not hasCurrentPosition %}
-                requestLocation();
-            {% endif %}
-        })();
-    </script>
+    </div>
 {% endblock %}

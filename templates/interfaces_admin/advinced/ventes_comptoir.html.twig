@@ -1,82 +1,36 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Livraison · {{ client.nomSociete }}{% endblock %}
-
 {% block body %}
-    <div data-controller="delivery-scanner"
-         data-delivery-scanner-client-id-value="{{ clientId }}"
-         data-delivery-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}">
+<div class="sb-delivery-page" data-controller="delivery-scanner"
+     data-delivery-scanner-client-id-value="{{ clientId }}"
+     data-delivery-scanner-token-value="{{ csrf_token('commercial_delivery_' ~ clientId) }}"
+     data-delivery-scanner-initial-orders-value="{{ initial_sales|json_encode|e('html_attr') }}"
+     data-delivery-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}">
     <header class="sb-page-header">
-        <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Livraison terrain</span>
-            <h1 class="sb-page-title"><i class="bi bi-truck me-2" aria-hidden="true"></i>{{ client.nomSociete }}</h1>
-            <p class="sb-page-description">Scannez les chapelets remis au client puis finalisez la livraison.</p>
-        </div>
+        <div class="sb-page-heading"><span class="sb-page-eyebrow">Espace terrain</span><h1 class="sb-page-title">Livraison · {{ client.nomSociete }}</h1><p class="sb-page-description">Vérifiez le récapitulatif, puis scannez les chapelets remis au client.</p></div>
         <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('select_advinced_client') }}">
-                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Changer de client
-            </a>
-            <button type="button"
-                    class="btn btn-primary"
-                    data-delivery-scanner-target="invoiceButton"
-                    data-action="delivery-scanner#validateDelivery">
-                <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la livraison
-            </button>
+            <a data-sb-panel class="btn btn-secondary" href="{{ path(is_granted('ROLE_ADMIN') ? 'select_advinced_client' : 'commercial_clients') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Changer de client</a>
+            <button type="button" class="btn btn-primary" data-delivery-scanner-target="invoiceButton" data-action="delivery-scanner#validateDelivery"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la livraison</button>
         </div>
     </header>
-
-    <section class="sb-identity-panel" aria-labelledby="delivery-client-title">
-        <div class="sb-identity-main">
-            <span class="sb-identity-avatar" aria-hidden="true">{{ client.nomSociete|slice(0, 2)|upper }}</span>
-            <div>
-                <h2 class="sb-identity-title" id="delivery-client-title">{{ client.nomSociete }}</h2>
-                <p class="sb-identity-meta">{{ client.nomResponsable }} · {{ client.codeClient|default('Code client non renseigné') }}</p>
-            </div>
-        </div>
-        <span class="sb-status sb-status-warning">{{ qteALivrer }} chapelet{{ qteALivrer > 1 ? 's' : '' }} à livrer</span>
+    <section class="sb-delivery-client" aria-labelledby="delivery-client-title">
+        <span class="sb-delivery-client-avatar" aria-hidden="true"><i class="bi bi-shop"></i></span>
+        <div class="sb-delivery-client-copy"><span class="sb-delivery-eyebrow">Point de vente</span><h2 id="delivery-client-title">{{ client.nomSociete ?: client.nomResponsable }}</h2><p>{{ client.nomResponsable }} <span>·</span> {{ client.codeClient|default('Code client non renseigné') }}</p><div class="sb-delivery-client-contact"><span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ client.adresse|default('Adresse non renseignée', true) }}</span>{% if client.telephoneMobile %}<span><i class="bi bi-telephone" aria-hidden="true"></i>{{ client.telephoneMobile }}</span>{% endif %}</div></div>
+        {% if client.tournee %}<span class="sb-delivery-tour-badge"><i class="bi bi-map" aria-hidden="true"></i><span>Tournée #{{ client.tournee.id }}<strong>{{ client.tournee.zone.nom }}</strong></span></span>{% else %}<span class="sb-status sb-status-info">Suivi de livraison</span>{% endif %}
     </section>
-
-    <section class="sb-scan-workspace" aria-labelledby="delivery-scan-title">
-        <div class="sb-scan-workspace-heading">
-            <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
-            <div>
-                <h2 class="sb-section-title" id="delivery-scan-title">Scanner un chapelet</h2>
-                <p class="sb-section-description">Chaque scan met à jour la liste des ventes et le montant total.</p>
-            </div>
-        </div>
-
-        <div class="sb-scan-feedback" data-delivery-scanner-target="feedback" role="status" aria-live="polite">Prêt à scanner.</div>
-
-        <form data-action="submit->delivery-scanner#submit">
-            <div class="form-floating sb-field-floating mb-3 position-relative">
-                <input class="form-control form-control-lg"
-                       type="text"
-                       id="chapeletCode"
-                       name="chapeletCode"
-                       required
-                       placeholder="Code chapelet"
-                       autocomplete="off"
-                       data-delivery-scanner-target="input"
-                       data-action="input->delivery-scanner#scanWhenReady"
-                       data-autofocus-desktop>
-            <label for="chapeletCode">Code chapelet</label>
-        </div>
-        </form>
-    </section>
-
-    {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details', last_scan_target: 'data-delivery-scanner-target="lastScan"'} %}
-
-    <section class="mt-4" aria-labelledby="delivery-sales-title">
-        <div class="sb-section-header">
-            <div>
-                <h2 class="sb-section-title" id="delivery-sales-title">Ventes de la livraison</h2>
-                <p class="sb-section-description">Commandes enregistrées pour ce client.</p>
-            </div>
-            <div class="sb-total-chip">Total <strong data-delivery-scanner-target="total">0,00 €</strong></div>
-        </div>
-        <div class="sb-live-order-grid" data-delivery-scanner-target="ordersList" aria-live="polite">
-            <div class="sb-live-loading"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Chargement des ventes…</div>
-        </div>
-    </section>
+    <div class="sb-delivery-workspace-grid">
+        <div class="sb-delivery-summary" data-delivery-scanner-target="summary" aria-live="polite" aria-atomic="true">{% include 'interfaces_commercial/_delivery_summary.html.twig' %}</div>
+        <aside class="sb-delivery-scan-column" aria-label="Enregistrement des chapelets">
+            <section class="sb-scan-workspace sb-delivery-scanner" aria-labelledby="delivery-scan-title">
+                <div class="sb-scan-workspace-heading"><span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span><div><span class="sb-delivery-eyebrow">Enregistrement en direct</span><h2 class="sb-section-title" id="delivery-scan-title">Scanner un chapelet</h2><p class="sb-section-description">Présentez le code du chapelet au lecteur.</p></div></div>
+                <div class="sb-delivery-scan-hint"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Un scan, un chapelet.<strong>5 cartes SIM enregistrées.</strong></span></div>
+                <div class="sb-scan-feedback" data-delivery-scanner-target="feedback" role="status" aria-live="polite">Prêt à scanner.</div>
+                <form data-action="submit->delivery-scanner#submit"><div class="form-floating sb-field-floating"><input class="form-control form-control-lg" type="text" id="chapeletCode" name="chapeletCode" required placeholder="Code chapelet" autocomplete="off" data-delivery-scanner-target="input" data-action="input->delivery-scanner#scanWhenReady" data-autofocus-desktop><label for="chapeletCode">Code chapelet</label></div></form>
+                <p class="sb-delivery-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Le récapitulatif et les ventes s’actualisent après chaque scan. Vérifiez le résultat avant de scanner à nouveau.</p>
+            </section>
+            {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details', last_scan_target: 'data-delivery-scanner-target="lastScan"'} %}
+        </aside>
     </div>
+    <section class="sb-delivery-plan sb-delivery-sales" aria-labelledby="delivery-sales-title"><div class="sb-section-header"><div><span class="sb-delivery-eyebrow">Déjà enregistré</span><h2 class="sb-section-title" id="delivery-sales-title">Ventes de la livraison</h2><p class="sb-section-description">Vos scans pour ce client, en attente de facturation.</p></div><div class="sb-total-chip">Total <strong data-delivery-scanner-target="total">{{ delivery_summary.sales.total|number_format(2, ',', ' ') }} €</strong></div></div><div class="sb-live-order-grid" data-delivery-scanner-target="ordersList" aria-live="polite"><div class="sb-live-loading"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Chargement des ventes…</div></div></section>
+</div>
 {% endblock %}

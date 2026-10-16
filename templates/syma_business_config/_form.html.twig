@@ -14,13 +14,14 @@
     <section class="sb-form-section mb-3" aria-labelledby="business-branding-title">
         <h2 class="sb-form-section-title" id="business-branding-title">Identité visuelle</h2>
 
-        <div class="sb-branding-editor">
+        <div class="sb-branding-editor" data-controller="image-preview">
             <div class="sb-logo-preview" aria-label="Logo actuellement utilisé">
-                <img src="{{ asset(symboost_logo_path()) }}" alt="Logo actuel de SYM Boost">
+                <img src="{{ asset(symboost_logo_path()) }}" alt="Logo actuel de SYM Boost" data-image-preview-target="preview">
             </div>
             <div class="sb-branding-upload">
                 {{ form_row(form.logoFile, {
-                    row_attr: {class: 'mb-0'}
+                    row_attr: {class: 'mb-0'},
+                    attr: {'data-image-preview-target': 'input', 'data-action': 'change->image-preview#update'}
                 }) }}
             </div>
         </div>
@@ -98,7 +99,7 @@
     </section>
 
     <div class="sb-form-actions">
-        <a class="btn btn-secondary" href="{{ cancel_path|default(path('app_syma_business_config_index')) }}">Annuler</a>
+        <a class="btn btn-secondary" href="{{ cancel_path|default(path('app_syma_business_config_index')) }}" data-sb-cancel>Annuler</a>
         <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement...">
             <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer') }}
         </button>

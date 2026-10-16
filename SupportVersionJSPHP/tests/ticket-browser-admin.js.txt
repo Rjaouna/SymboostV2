@@ -1,0 +1,64 @@
+    const viewerSnapshot = () => JSON.stringify({
+      tasks: db.prepare('SELECT * FROM tasks ORDER BY id').all(),
+      entries: db.prepare('SELECT * FROM task_time_entries ORDER BY id').all(),
+      history: db.prepare('SELECT * FROM task_history ORDER BY id').all(),
+    });
+    const viewerBefore = viewerSnapshot();
+    const pendingView = page.locator(`[data-task-id="${pending}"] [data-action="view-task"]`);
+    const filterBefore = await page.locator('[data-filter]').evaluateAll(nodes => nodes.map(n => [n.dataset.filter,n.value,n.checked]));
+    // Change the fixture after loading the list to check that the viewer fetches fresh data.
+    db.prepare('UPDATE tasks SET description=? WHERE id=?').run(ticketDescription+'\nDerniere information du serveur.',pending);
+    const freshViewerBefore = viewerSnapshot();
+    await pendingView.click(); await page.waitForSelector('.ticket-detail-modal[open]');
+    assert.equal(await page.locator('.ticket-description p').textContent(),ticketDescription+'\nDerniere information du serveur.');
+    assert.equal(await page.locator('.ticket-priority').textContent(),'Priorité Importante');
+    assert.equal(await page.locator('.ticket-description img').count(),0);
+    assert.equal(await page.evaluate(()=>window.ticketXss),undefined);
+    assert.equal(await page.locator('.ticket-attachments').count(),0);
+    assert.equal(await page.locator('.ticket-detail-modal input, .ticket-detail-modal textarea').count(),0);
+    await audit('ticket-detail-pending',true);
+    for(let i=0;i<8;i++) {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(()=>Boolean(document.activeElement.closest('.ticket-detail-modal'))),true);
+    }
+    await page.keyboard.press('Escape'); await page.waitForSelector('[data-modal]',{state:'detached'});
+    assert.equal(await pendingView.evaluate(button=>button===document.activeElement),true);
+    assert.equal(await pendingView.isEnabled(),true);
+    assert.deepEqual(await page.locator('[data-filter]').evaluateAll(nodes=>nodes.map(n=>[n.dataset.filter,n.value,n.checked])),filterBefore);
+    assert.equal(await page.locator('[data-action="select-client"]').inputValue(),String(clientId));
+    const doneView = page.locator(`[data-task-id="${done}"] [data-action="view-task"]`);
+    await doneView.click(); await page.waitForSelector('.ticket-detail-modal[open]');
+    assert.equal(await page.locator('.ticket-labels .badge').textContent(),'Terminée');
+    assert.equal(await page.locator('.ticket-metrics dd').nth(1).textContent(),'6,00 €');
+    assert.equal(await page.locator('.ticket-metrics dd').nth(2).textContent(),'12,00 €/h');
+    assert.equal(await page.locator('.ticket-attachments').count(),2);
+    assert.equal(await page.locator('.ticket-photo > span').first().textContent(),'Demande <capture>.png');
+    await page.waitForFunction(()=>[...document.querySelectorAll('.ticket-photo img')].every(img=>img.complete && img.naturalWidth>0));
+    for(const href of await page.locator('.ticket-photo').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')))) assert.match(href,/^\/api\/attachments\/\d+$/);
+    await audit('ticket-detail-photos',true);
+    await page.locator('.ticket-detail-modal .modal-actions [data-action="close-modal"]').click(); await page.waitForSelector('[data-modal]',{state:'detached'});
+    assert.equal(await doneView.evaluate(button=>button===document.activeElement),true);
+    await page.locator(`[data-task-id="${running}"] [data-action="view-task"]`).click(); await page.waitForSelector('.ticket-detail-modal[open]');
+    assert.equal(await page.locator('.ticket-labels .badge').textContent(),'En cours');
+    assert.equal(await page.locator('.ticket-metrics small').textContent(),'Chronomètre en cours');
+    await page.keyboard.press('Escape'); await page.waitForSelector('[data-modal]',{state:'detached'});
+    assert.equal(viewerSnapshot(),freshViewerBefore,'reading tickets does not write tasks, history or time entries');
+    assert.notEqual(viewerBefore,freshViewerBefore,'fixture was changed before opening the viewer');
+    await navigate('dashboard','.view-dashboard');
+    const compactView = page.locator('.recent-panel [data-action="view-task"]').first();
+    await compactView.click(); await page.waitForSelector('.ticket-detail-modal[open]');
+    await page.keyboard.press('Escape'); await page.waitForSelector('[data-modal]',{state:'detached'});
+    assert.equal(await compactView.evaluate(button=>button===document.activeElement),true);
+    await navigate('tasks','.filters');
+    let releaseViewer;
+    const viewerGate = new Promise(resolve=>{releaseViewer=resolve;});
+    const slowViewerRoute = async route=>{await viewerGate;await route.continue();};
+    await page.route('**/api/tasks/'+pending,slowViewerRoute);
+    await page.locator(`[data-task-id="${pending}"] [data-action="view-task"]`).click();
+    await navigate('dashboard','.view-dashboard');
+    const staleViewerResponse=page.waitForResponse(r=>r.url().endsWith('/api/tasks/'+pending));
+    releaseViewer(); await staleViewerResponse;
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('.ticket-detail-modal').count(),0,'a stale request must not open over a different screen');
+    await page.unroute('**/api/tasks/'+pending,slowViewerRoute);
+    await navigate('tasks','.filters');

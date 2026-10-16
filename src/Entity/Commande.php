@@ -90,6 +90,12 @@ class Commande
     #[ORM\Column(length: 20, options: ['default' => self::CANAL_COMPTOIR])]
     private string $canalVente = self::CANAL_COMPTOIR;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $gift = false;
+
+    public function isGift(): bool { return $this->gift; }
+    public function setGift(bool $gift): static { $this->gift = $gift; return $this; }
+
     public function __construct()
     {
         $this->lignesCommandes = new ArrayCollection();
@@ -214,7 +220,7 @@ class Commande
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = new \DateTimeImmutable();
-        $this->factured = false;
+        $this->factured = $this->gift ? ($this->factured ?? false) : false;
     }
     #[ORM\PreUpdate]
     public function onPreUpdate()

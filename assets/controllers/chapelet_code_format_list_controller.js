@@ -1,20 +1,30 @@
 import { Controller } from '@hotwired/stimulus';
+import { initializeContent, invalidateTableRow, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['feedback', 'modal', 'modalTitle', 'modalBody', 'tableBody'];
 
+    disconnect() { this.openController?.abort(); }
+
     async open(event) {
         event.preventDefault();
         const link = event.currentTarget;
+        this.openController?.abort();
+        const controller = new AbortController();
+        this.openController = controller;
         this.modalTitleTarget.textContent = link.dataset.modalTitle || 'Format de chapelet';
         this.modalBodyTarget.innerHTML = '<div class="py-4 text-center text-body-secondary"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Chargement du formulaire…</div>';
         this.getModal().show();
 
         try {
-            const response = await fetch(link.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
-            if (!response.ok) throw new Error('Le formulaire n’a pas pu être chargé.');
-            this.modalBodyTarget.innerHTML = await response.text();
+            const response = await fetch(link.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: controller.signal });
+            if (!response.ok || response.redirected) throw new Error('Le formulaire n’a pas pu être chargé. Vérifiez votre session.');
+            const html = await response.text();
+            if (this.openController !== controller) return;
+            this.modalBodyTarget.innerHTML = html;
+            initializeContent(this.modalBodyTarget);
         } catch (error) {
+            if (error.name === 'AbortError') return;
             this.modalBodyTarget.innerHTML = `<p class="mb-0 text-danger">${this.escapeHtml(error.message || 'Le formulaire n’a pas pu être chargé.')}</p>`;
         }
     }
@@ -22,6 +32,8 @@ export default class extends Controller {
     async submitForm(event) {
         event.preventDefault();
         const form = event.currentTarget;
+        if (this.busy) return;
+        this.busy = true;
         const submit = form.querySelector('[type="submit"]');
         if (submit) submit.disabled = true;
 
@@ -29,16 +41,19 @@ export default class extends Controller {
             const response = await fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
             if (response.status === 422) {
                 this.modalBodyTarget.innerHTML = await response.text();
+                initializeContent(this.modalBodyTarget);
                 return;
             }
-            const payload = await response.json().catch(() => ({}));
+            const payload = await parseJson(response);
             if (!response.ok) throw new Error(payload.message || 'L’enregistrement a échoué.');
             this.upsertRow(payload.rowHtml, payload.formatId);
             this.getModal().hide();
             this.showFeedback(payload.message, 'success');
+            mutation({ formatId: payload.formatId });
         } catch (error) {
             this.showFeedback(error.message || 'L’enregistrement a échoué.', 'error');
         } finally {
+            this.busy = false;
             if (submit && document.contains(submit)) submit.disabled = false;
         }
     }
@@ -49,6 +64,7 @@ export default class extends Controller {
         const row = form.closest('tr');
         const button = form.querySelector('button');
         if (!row || !button) return;
+        if (button.disabled) return;
 
         button.disabled = true;
         try {
@@ -58,7 +74,7 @@ export default class extends Controller {
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 body: new FormData(form),
             });
-            const payload = await response.json().catch(() => ({}));
+            const payload = await parseJson(response);
             if (!response.ok) throw new Error(payload.message || 'La mise à jour a échoué.');
 
             const active = Boolean(payload.active);
@@ -71,6 +87,8 @@ export default class extends Controller {
             if (icon) icon.className = `bi ${active ? 'bi-toggle-on' : 'bi-toggle-off'}`;
             button.setAttribute('aria-label', `${active ? 'Désactiver' : 'Activer'} ce format`);
             button.dataset.bsTitle = active ? 'Désactiver' : 'Activer';
+            invalidateTableRow(row);
+            mutation({ formatId: row.dataset.formatId });
             this.showFeedback(payload.message, 'success');
         } catch (error) {
             this.showFeedback(error.message || 'La mise à jour a échoué.', 'error');
@@ -89,11 +107,22 @@ export default class extends Controller {
         const template = document.createElement('template');
         template.innerHTML = rowHtml.trim();
         const row = template.content.firstElementChild;
+        const table = this.tableBodyTarget.closest('table');
+        const $ = window.jQuery;
+        if ($?.fn?.dataTable?.isDataTable(table)) {
+            const api = $(table).DataTable();
+            const index = api.rows().indexes().toArray().find((index) => api.row(index).node()?.dataset.formatId === String(formatId));
+            if (index !== undefined) api.row(index).remove();
+            api.row.add(row).draw(false);
+            initializeContent(table);
+            return;
+        }
         const existing = this.tableBodyTarget.querySelector(`[data-format-id="${CSS.escape(String(formatId))}"]`);
         const empty = this.tableBodyTarget.querySelector('[data-chapelet-code-format-list-target="emptyRow"]');
         if (empty) empty.remove();
         if (existing) existing.replaceWith(row);
         else this.tableBodyTarget.append(row);
+        initializeContent(table);
     }
 
     getModal() {

@@ -6,82 +6,114 @@
     {% include 'partials/header_card.html.twig' with {
         icon_class: 'bi bi-briefcase',
         section_title: 'Commerciaux',
-        section_description: 'Gérez les comptes de l’équipe terrain et leurs accès.',
+        section_description: 'Équipe terrain et suivi des tournées.',
         button_text: 'Ajouter un commercial',
         button_link: path('app_user_new_commercial'),
+        button_panel: true,
         button_icon_class: 'bi bi-plus-lg',
         button_style: 'primary'
     } %}
+    <div data-sb-refresh-region="user-commerciaux">
 
     {% if users is empty %}
         {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-briefcase', title: 'Aucun commercial', description: 'Ajoutez un compte pour préparer les tournées.', action_label: 'Ajouter un commercial', action_url: path('app_user_new_commercial'), action_icon: 'bi bi-plus-lg'} %}
     {% else %}
-        <section class="sb-kpi-grid sb-commercial-summary" aria-label="Synthèse de l'équipe terrain">
-            <article class="sb-kpi">
-                <span class="sb-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-                <strong class="sb-kpi-value">{{ users|length }}</strong>
-                <span class="sb-kpi-label">Commerciaux</span>
-                <span class="sb-kpi-meta">Équipe terrain active</span>
+        <section class="sb-commercial-summary" aria-label="Synthèse de l'équipe terrain">
+            <article class="sb-commercial-stat">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <div><span>Commerciaux</span><strong>{{ users|length }}</strong></div>
             </article>
-            <article class="sb-kpi">
-                <span class="sb-kpi-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
-                <strong class="sb-kpi-value">{{ commercials_on_tour }}</strong>
-                <span class="sb-kpi-label">En tournée</span>
-                <span class="sb-kpi-meta">Tournée non terminée en cours</span>
+            <article class="sb-commercial-stat is-info">
+                <i class="bi bi-truck" aria-hidden="true"></i>
+                <div><span>En tournée</span><strong>{{ commercials_on_tour }}</strong></div>
             </article>
-            <article class="sb-kpi">
-                <span class="sb-kpi-icon"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></span>
-                <strong class="sb-kpi-value">{{ completed_tournees }}</strong>
-                <span class="sb-kpi-label">Tournées réalisées</span>
-                <span class="sb-kpi-meta">Tournées clôturées</span>
+            <article class="sb-commercial-stat is-positive">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                <div><span>Disponibles</span><strong>{{ users|length - commercials_on_tour }}</strong></div>
+            </article>
+            <article class="sb-commercial-stat">
+                <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+                <div><span>Tournées effectuées</span><strong>{{ completed_tournees }}</strong></div>
             </article>
         </section>
 
-        <div class="sb-table-shell">
+        <section class="sb-table-shell sb-commercial-list" data-controller="commercial-list" aria-labelledby="commercial-list-title">
+            <header class="sb-commercial-toolbar">
+                <h2 id="commercial-list-title">Équipe commerciale <span>{{ users|length }}</span></h2>
+                <div class="sb-commercial-filter">
+                    <label for="commercial-status">Statut terrain</label>
+                    <select id="commercial-status" data-sb-preserve class="form-select form-select-sm" data-commercial-list-target="status" data-action="change->commercial-list#refresh">
+                        <option value="">Tous les statuts</option>
+                        <option value="active">En tournée</option>
+                        <option value="available">Disponible</option>
+                    </select>
+                </div>
+            </header>
             <div class="table-responsive">
-                <table id="myDataTable" class="table table-hover align-middle">
+                <table id="myDataTable" class="table table-hover align-middle" data-commercial-list-target="table">
+                    <caption class="visually-hidden">Commerciaux, coordonnées et activité des tournées</caption>
                     <thead>
                         <tr>
-                            <th>Commercial</th>
-                            <th>Contact</th>
-                            <th>Tournées réalisées</th>
-                            <th>Statut terrain</th>
-                            <th class="text-end"><span class="visually-hidden">Actions</span></th>
+                            <th data-priority="1">Commercial</th>
+                            <th data-priority="5">Coordonnées</th>
+                            <th data-priority="4">Tournées effectuées</th>
+                            <th data-priority="2" class="min-tablet">Statut terrain</th>
+                            <th data-priority="6">Tournées en cours</th>
+                            <th data-priority="3" data-orderable="false" data-searchable="false" class="text-end"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
                     {% for user in users %}
-                        {% set tournee_metrics = tournee_metrics_by_email[user.email|lower]|default({completed: 0, active: 0}) %}
+                        {% set tournee_metrics = tournee_metrics_by_email[user.email|trim|lower]|default({completed: 0, active: 0, total: 0, tours: []}) %}
                         {% set is_on_tour = tournee_metrics.active > 0 %}
-                        <tr>
+                        <tr data-terrain-status="{{ is_on_tour ? 'active' : 'available' }}">
                             <td>
-                                <div class="sb-table-metric is-info">
-                                    <i class="bi bi-person-badge" aria-hidden="true"></i>
-                                    <span><strong>{{ user.nomResponsable }}</strong><small>{{ user.type|default('Commercial') }}</small></span>
+                                <div class="sb-commercial-identity">
+                                    <span class="sb-commercial-avatar" aria-hidden="true">{{ user.nomResponsable|trim|slice(0, 1)|upper }}</span>
+                                    <div>
+                                        <a data-sb-panel href="{{ path('app_user_show', {id: user.id}) }}">{{ user.nomResponsable|default('Commercial') }}</a>
+                                        <small class="sb-commercial-role">{{ user.type|default('Commercial') }}</small>
+                                        <span class="sb-commercial-mobile-status sb-status {{ is_on_tour ? 'sb-status-info' : 'sb-status-success' }}">{{ is_on_tour ? 'En tournée' : 'Disponible' }}</span>
+                                    </div>
                                 </div>
                             </td>
                             <td>
-                                <div class="sb-table-metric is-muted">
-                                    <i class="bi bi-envelope" aria-hidden="true"></i>
-                                    <span><strong><a href="mailto:{{ user.email }}">{{ user.email }}</a></strong><small>{{ user.telephoneMobile|default('Téléphone non renseigné') }}</small></span>
+                                <div class="sb-commercial-contact">
+                                    <a href="mailto:{{ user.email }}">{{ user.email }}</a>
+                                    {% if user.telephoneMobile %}
+                                        <a class="sb-commercial-phone" href="tel:{{ user.telephoneMobile|replace({' ': '', '.': '', '-': ''}) }}">{{ user.telephoneMobile }}</a>
+                                    {% else %}
+                                        <small>Téléphone non renseigné</small>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td data-order="{{ tournee_metrics.completed }}">
+                                <div class="sb-commercial-count">
+                                    <strong>{{ tournee_metrics.completed }}</strong>
+                                    <small>sur {{ tournee_metrics.total }} attribuée{{ tournee_metrics.total > 1 ? 's' : '' }}</small>
                                 </div>
                             </td>
                             <td>
-                                <div class="sb-table-metric {{ tournee_metrics.completed > 0 ? 'is-positive' : 'is-muted' }}">
-                                    <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-                                    <span><strong>{{ tournee_metrics.completed }} tournée{{ tournee_metrics.completed > 1 ? 's' : '' }}</strong><small>{{ tournee_metrics.completed > 0 ? 'Tournée' ~ (tournee_metrics.completed > 1 ? 's' : '') ~ ' clôturée' ~ (tournee_metrics.completed > 1 ? 's' : '') : 'Aucune tournée clôturée' }}</small></span>
+                                <div class="sb-commercial-terrain">
+                                    <span class="sb-status {{ is_on_tour ? 'sb-status-info' : 'sb-status-success' }}">{{ is_on_tour ? 'En tournée' : 'Disponible' }}</span>
+                                    <small>{{ is_on_tour ? tournee_metrics.active ~ ' tournée' ~ (tournee_metrics.active > 1 ? 's' : '') ~ ' en cours' : 'Aucune tournée en cours' }}</small>
                                 </div>
                             </td>
                             <td>
-                                <div class="sb-table-metric {{ is_on_tour ? 'is-info' : 'is-muted' }}">
-                                    <i class="bi {{ is_on_tour ? 'bi-truck' : 'bi-check2-circle' }}" aria-hidden="true"></i>
-                                    <span><strong>{{ is_on_tour ? 'En tournée' : 'Disponible' }}</strong><small>{{ is_on_tour ? tournee_metrics.active ~ ' tournée' ~ (tournee_metrics.active > 1 ? 's' : '') ~ ' en cours' : 'Aucune tournée en cours' }}</small></span>
-                                </div>
+                                {% if tournee_metrics.tours is not empty %}
+                                    <ul class="sb-commercial-tours">
+                                        {% for tour in tournee_metrics.tours %}
+                                            <li><a data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ tour.zone }} <small>#{{ tour.id }}</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <span class="sb-commercial-unassigned">Aucune affectation</span>
+                                {% endif %}
                             </td>
                             <td class="text-end">
                                 <span class="sb-row-actions">
-                                    <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Voir le compte"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                                    <a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Voir le compte"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     {% if is_granted('ROLE_SUPER_ADMIN') %}
                                         <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce commercial ?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
@@ -95,6 +127,7 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     {% endif %}
+    </div>
 {% endblock %}

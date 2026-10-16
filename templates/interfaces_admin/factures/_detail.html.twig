@@ -18,6 +18,7 @@
         <section class="sb-invoice-paper-document" aria-label="Références du document">
             <div class="sb-invoice-paper-document-title">
                 <span>{{ is_credit_note ? 'Avoir' : 'Facture' }}</span>
+                {% if facture.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}
                 <small>Document de facturation</small>
             </div>
             <dl>
@@ -58,7 +59,7 @@
         <div>
             {% if is_credit_note %}
                 <span>Facture associée</span>
-                {% if facture.factureOrigine %}<a href="{{ path(back_route|default('app_facture_list') == 'app_facture_list' ? 'facture_detail' : 'facture_client_detail', {id: facture.factureOrigine.id}) }}" class="sb-invoice-origin-link"><i class="bi bi-link-45deg" aria-hidden="true"></i>{{ facture.factureOrigine.numeroFacture }}</a>{% else %}<strong class="sb-invoice-origin-missing">Historique non rattaché</strong>{% endif %}
+                {% if facture.factureOrigine %}<a data-sb-panel href="{{ path(back_route|default('app_facture_list') == 'app_facture_list' ? 'facture_detail' : 'facture_client_detail', {id: facture.factureOrigine.id}) }}" class="sb-invoice-origin-link"><i class="bi bi-link-45deg" aria-hidden="true"></i>{{ facture.factureOrigine.numeroFacture }}</a>{% else %}<strong class="sb-invoice-origin-missing">Historique non rattaché</strong>{% endif %}
             {% else %}
                 <span>Échéance</span>
                 <strong>{% if is_settled_by_credit %}Compensée par avoir{% elseif is_paid and facture.paiementAt %}Réglée le {{ facture.paiementAt|date('d/m/Y') }}{% elseif is_paid %}Réglée{% else %}30 jours date de facture{% endif %}</strong>
@@ -83,7 +84,7 @@
                 {% for ligne in facture.ligneFactures %}
                     <tr>
                         <td class="sb-invoice-paper-quantity">{{ ligne.quantite }}</td>
-                        <td>{{ ligne.typeCarteSim }}</td>
+                        <td>{{ ligne.typeCarteSim }}{% if facture.gift and ligne.description %}<small class="d-block text-muted">{{ ligne.description }}</small>{% endif %}</td>
                         <td class="text-end">{{ (ligne.prixUnitaireHT * 1.2)|number_format(2, ',', ' ') }} €</td>
                         <td class="text-end">{{ ligne.prixUnitaireHT|number_format(2, ',', ' ') }} €</td>
                         <td class="text-end"><strong>{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</strong></td>
@@ -96,7 +97,7 @@
         </div>
     </section>
 
-    <p class="sb-invoice-paper-payment-note">{% if is_credit_note %}Avoir émis au titre des bonus consommés.{% else %}Valeur en votre aimable règlement.{% endif %}</p>
+    <p class="sb-invoice-paper-payment-note">{% if facture.gift %}Cadeau surprise offert. {% if is_credit_note %}Avoir intégral rattaché à la facture d’origine.{% else %}Facture intégralement compensée par avoir. Aucun montant à régler.{% endif %}{% elseif is_credit_note %}Avoir émis au titre des bonus consommés.{% else %}Valeur en votre aimable règlement.{% endif %}</p>
 
     <footer class="sb-invoice-paper-footer">
         <div class="sb-invoice-paper-legal">
@@ -120,7 +121,7 @@
             <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Fermer
         </button>
     {% else %}
-        <a href="{{ path(back_route) }}" class="btn btn-secondary">
+        <a href="{{ path(back_route) }}" class="btn btn-secondary" data-sb-cancel>
             <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux factures
         </a>
     {% endif %}

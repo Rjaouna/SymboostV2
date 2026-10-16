@@ -9,9 +9,11 @@
         section_description: 'Gérez le catalogue, les codes techniques et les tarifs par carte ou par chapelet.',
         button_text: 'Ajouter un type',
         button_link: path('app_sim_type_new'),
+        button_panel: true,
         button_style: 'primary',
         button_icon_class: 'bi bi-plus-lg'
     } %}
+    <div data-sb-refresh-region="sim_type-index">
 
     <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">
         <i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i>
@@ -53,8 +55,8 @@
                             <td>{{ sim_type.updatedAt ? sim_type.updatedAt|date('d/m/Y H:i') : '—' }}</td>
                             <td class="text-end">
                                 <div class="sb-row-actions" aria-label="Actions pour {{ sim_type.nom }}">
-                                    <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_sim_type_show', {id: sim_type.id}) }}" aria-label="Voir {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                                    <a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}" aria-label="Modifier {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_sim_type_show', {id: sim_type.id}) }}" aria-label="Voir {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}" aria-label="Modifier {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     {% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('sim_type/_delete_form.html.twig') }}{% endif %}
                                 </div>
                             </td>
@@ -71,7 +73,9 @@
             description: 'Créez le premier type pour alimenter le catalogue.',
             action_label: 'Ajouter un type',
             action_url: path('app_sim_type_new'),
+            action_panel: true,
             action_icon: 'bi bi-plus-lg'
         }) }}
     {% endif %}
+    </div>
 {% endblock %}

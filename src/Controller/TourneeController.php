@@ -32,12 +32,12 @@ class TourneeController extends AbstractController
 
 		if ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN')) {
 			// Administrateurs voient toutes les tournées
-			$tournees = $tourneeRepository->findAll();
+			$tournees = $tourneeRepository->findOpenTournees();
 		} elseif ($this->isGranted('ROLE_COMMERCIAL')) {
 			// Commerciaux voient uniquement leurs tournées
 			$commercial = $commercialRepository->findOneBy(['email' => $user->getUserIdentifier()]);
 			if ($commercial) {
-				$tournees = $tourneeRepository->findBy(['commercial' => $commercial]);
+				$tournees = $tourneeRepository->findOpenTournees($commercial);
 			}
 		} else {
 			// Autres rôles ou non authentifié : liste vide ou redirection
@@ -271,12 +271,19 @@ class TourneeController extends AbstractController
 
 		// Vérifie la validité du jeton CSRF
 		if ($this->isCsrfTokenValid('delete' . $tournee->getId(), $submittedToken)) {
+			if ($tournee->getStatus() === 'closed') {
+				$this->addFlash('info', 'Cette tournée est déjà clôturée.');
+				return $this->redirectToRoute('tournee_index');
+			}
+
 			// Vérifie si la tournée est complétée
 			if ($tournee->isCompleted()) {
 				$zone = $tournee->getZone();
 				$zone->setStatut(null);
 				$entityManager->persist($zone);
-				$entityManager->remove($tournee);
+				// Keep completed tours so commercial activity counts survive closure.
+				$tournee->setStatus('closed');
+				$entityManager->persist($tournee);
 				$entityManager->flush();
 				// Envoi de l'email
 				$email = (new Email())

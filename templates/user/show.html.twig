@@ -17,7 +17,7 @@
             <p class="sb-page-description">Informations d’identité, coordonnées et paramètres attribués.</p>
         </div>
         <div class="sb-page-actions">
-            <a href="{{ path('app_user_index') }}" class="btn btn-secondary">
+            <a href="{{ path('app_user_index') }}" class="btn btn-secondary" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour à la liste
             </a>
         </div>
@@ -101,10 +101,10 @@
             </form>
             <span class="visually-hidden" role="status" data-account-status-target="feedback"></span>
         {% endif %}
-        <a href="{{ path('app_generate_qrcode', {id: user.id}) }}" class="btn btn-secondary">
+        <a data-sb-download href="{{ path('app_generate_qrcode', {id: user.id}) }}" class="btn btn-secondary">
             <i class="bi bi-qr-code me-2" aria-hidden="true"></i>Télécharger le QR code
         </a>
-        <a href="{{ path('app_user_edit', {id: user.id}) }}" class="btn btn-primary">
+        <a data-sb-panel href="{{ path('app_user_edit', {id: user.id}) }}" class="btn btn-primary">
             <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le compte
         </a>
     </div>

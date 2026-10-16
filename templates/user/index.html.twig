@@ -9,9 +9,11 @@
         section_description: 'Consultez les comptes disposant d’un accès d’administration.',
         button_text: 'Ajouter un utilisateur',
         button_link: path('app_user_new_commercial'),
+        button_panel: true,
         button_style: 'primary',
         button_icon_class: 'bi bi-plus-lg'
     } %}
+    <div data-sb-refresh-region="user-index">
 
     {% if users is not empty %}
         <div class="table-responsive">
@@ -45,14 +47,14 @@
                             <td><span class="sb-status sb-status-neutral">{{ user.type|default('Non défini') }}</span></td>
                             <td class="text-end">
                                 <div class="sb-row-actions" aria-label="Actions pour {{ user.nomResponsable }}">
-                                    <a class="btn btn-secondary btn-sm sb-row-action"
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action"
                                        href="{{ path('app_user_show', {id: user.id}) }}"
                                        data-bs-toggle="tooltip"
                                        data-bs-title="Voir les détails"
                                        aria-label="Voir les détails de {{ user.nomResponsable }}">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </a>
-                                    <a class="btn btn-primary btn-sm sb-row-action"
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action"
                                        href="{{ path('app_user_edit', {id: user.id}) }}"
                                        data-bs-toggle="tooltip"
                                        data-bs-title="Modifier"
@@ -85,7 +87,9 @@
             description: 'Ajoutez un utilisateur pour commencer à gérer les accès administratifs.',
             action_label: 'Ajouter un utilisateur',
             action_url: path('app_user_new_commercial'),
+            action_panel: true,
             action_icon: 'bi bi-plus-lg'
         }) }}
     {% endif %}
+    </div>
 {% endblock %}

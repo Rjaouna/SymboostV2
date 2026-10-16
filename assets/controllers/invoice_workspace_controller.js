@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { captureTables, disposeUi, initializeContent, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['invoice', 'credit', 'pending', 'paid', 'modalContent', 'summary', 'tableContainer'];
@@ -10,6 +11,8 @@ export default class extends Controller {
     };
 
     connect() {
+        this.handlePayment = () => void this.reloadList().catch((error) => { if (error.name !== 'AbortError') this.announce(error.message, true); });
+        document.addEventListener('sb:invoice-paid', this.handlePayment);
         this.filter = (settings, _data, index) => this.matches(settings, index);
 
         window.setTimeout(() => {
@@ -23,6 +26,9 @@ export default class extends Controller {
     }
 
     disconnect() {
+        document.removeEventListener('sb:invoice-paid', this.handlePayment);
+        this.openController?.abort();
+        this.listController?.abort();
         const filters = window.jQuery?.fn?.dataTable?.ext.search;
         const index = filters?.indexOf(this.filter);
         if (index >= 0) {
@@ -33,7 +39,7 @@ export default class extends Controller {
     refresh() {
         const table = this.element.querySelector('#myDataTable');
         if (window.jQuery?.fn?.dataTable?.isDataTable(table)) {
-            window.jQuery(table).DataTable().draw();
+            window.jQuery(table).DataTable().draw(false);
         }
     }
 
@@ -65,17 +71,24 @@ export default class extends Controller {
         event.preventDefault();
 
         const id = event.currentTarget.dataset.invoiceId;
+        this.openController?.abort();
+        const controller = new AbortController();
+        this.openController = controller;
         this.modalContentTarget.textContent = 'Chargement...';
         window.bootstrap?.Modal.getOrCreateInstance(this.element.querySelector('#invoiceWorkspaceModal'))?.show();
 
         try {
-            const response = await fetch(this.modalUrlValue.replace('/0/modal', `/${id}/modal`));
-            if (!response.ok) {
+            const response = await fetch(this.modalUrlValue.replace('/0/modal', `/${id}/modal`), { signal: controller.signal });
+            if (!response.ok || response.redirected) {
                 throw new Error('Le document est indisponible.');
             }
 
-            this.modalContentTarget.innerHTML = await response.text();
+            const html = await response.text();
+            if (this.openController !== controller) return;
+            this.modalContentTarget.innerHTML = html;
+            initializeContent(this.modalContentTarget);
         } catch (error) {
+            if (error.name === 'AbortError') return;
             this.modalContentTarget.textContent = error.message;
         }
     }
@@ -96,7 +109,7 @@ export default class extends Controller {
                     'X-CSRF-TOKEN': this.generateCsrfTokenValue,
                 },
             });
-            const payload = await response.json();
+            const payload = await parseJson(response);
 
             if (!response.ok || !payload.success) {
                 throw new Error(payload.message || 'La génération des factures a échoué.');
@@ -113,23 +126,26 @@ export default class extends Controller {
     }
 
     async reloadList() {
+        this.listController?.abort();
+        const controller = new AbortController();
+        this.listController = controller;
         const response = await fetch(this.listUrlValue, {
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            signal: controller.signal,
         });
-        const payload = await response.json();
+        const payload = await parseJson(response);
 
         if (!response.ok || !payload.html || !payload.summary) {
             throw new Error(payload.message || 'La liste des factures n’a pas pu être actualisée.');
         }
 
-        const table = this.tableContainerTarget.querySelector('#myDataTable');
-        if (table && window.jQuery?.fn?.dataTable?.isDataTable(table)) {
-            window.jQuery(table).DataTable().destroy();
-        }
-
+        if (this.listController !== controller) return;
+        const states = captureTables(this.tableContainerTarget);
+        disposeUi(this.tableContainerTarget);
         this.tableContainerTarget.innerHTML = payload.html;
         this.summaryTarget.textContent = `${payload.summary.total} documents · ${payload.summary.pending} à encaisser · ${Number(payload.summary.outstanding).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € à recevoir`;
-        document.dispatchEvent(new Event('sb:initialize-data-tables'));
+        initializeContent(this.tableContainerTarget, states);
+        this.refresh();
     }
 
     async downloadPdf(event) {
@@ -141,7 +157,7 @@ export default class extends Controller {
 
         try {
             const response = await fetch(button.href, { headers: { Accept: 'application/pdf' } });
-            if (!response.ok) {
+            if (!response.ok || response.redirected || !response.headers.get('Content-Type')?.includes('application/pdf')) {
                 throw new Error('Le PDF n’a pas pu être généré.');
             }
 

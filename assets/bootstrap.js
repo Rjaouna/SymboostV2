@@ -24,6 +24,16 @@ import TourneeCreationController from './controllers/tournee_creation_controller
 import OrdersFilterController from './controllers/orders_filter_controller.js';
 import StockQuantityController from './controllers/stock_quantity_controller.js';
 import DatabaseResetController from './controllers/database_reset_controller.js';
+import CommercialListController from './controllers/commercial_list_controller.js';
+import SurpriseWizardController from './controllers/surprise_wizard_controller.js';
+import SurpriseAdminController from './controllers/surprise_admin_controller.js';
+import SurpriseGiftController from './controllers/surprise_gift_controller.js';
+import TourneePositionController from './controllers/tournee_position_controller.js';
+import SimCardFormController from './controllers/sim_card_form_controller.js';
+import LegacyScanController from './controllers/legacy_scan_controller.js';
+import ImagePreviewController from './controllers/image_preview_controller.js';
+import AccountNotificationsController from './controllers/account_notifications_controller.js';
+import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
@@ -52,5 +62,15 @@ if (!window.__symBoostStimulusApp) {
     app.register('orders-filter', OrdersFilterController);
     app.register('stock-quantity', StockQuantityController);
     app.register('database-reset', DatabaseResetController);
+    app.register('commercial-list', CommercialListController);
+    app.register('surprise-wizard', SurpriseWizardController);
+    app.register('surprise-admin', SurpriseAdminController);
+    app.register('surprise-gift', SurpriseGiftController);
+    app.register('tournee-position', TourneePositionController);
+    app.register('sim-card-form', SimCardFormController);
+    app.register('legacy-scan', LegacyScanController);
+    app.register('image-preview', ImagePreviewController);
+    app.register('account-notifications', AccountNotificationsController);
+    app.register('commercial-dashboard', CommercialDashboardController);
     window.__symBoostStimulusApp = app;
 }

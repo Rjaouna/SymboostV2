@@ -9,9 +9,11 @@
         section_description: 'Gérez les comptes clients, leur zone et le suivi des visites commerciales.',
         button_text: 'Ajouter un revendeur',
         button_link: path('app_user_new_commercial'),
+        button_panel: true,
         button_icon_class: 'bi bi-plus-lg',
         button_style: 'primary'
     } %}
+    <div data-sb-refresh-region="user-revendeurs">
 
     {% if users is empty %}
         {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-shop', title: 'Aucun revendeur', description: 'Créez un premier compte revendeur pour commencer.', action_label: 'Ajouter un revendeur', action_url: path('app_user_new_commercial'), action_icon: 'bi bi-plus-lg'} %}
@@ -84,8 +86,8 @@
                                         </button>
                                     </form>
                                     <span class="visually-hidden" role="status" data-account-status-target="feedback"></span>
-                                    <a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                                    <a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     {% if is_granted('ROLE_SUPER_ADMIN') %}
                                         <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce revendeur ?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
@@ -101,4 +103,5 @@
             </div>
         </div>
     {% endif %}
+    </div>
 {% endblock %}

@@ -3,6 +3,7 @@
 {% block title %}Livraisons en cours{% endblock %}
 
 {% block body %}
+<turbo-frame id="reseller-orders" data-turbo-action="advance" data-sb-refresh-region="reseller-orders">
     <header class="sb-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Commandes</span>
@@ -10,7 +11,7 @@
             <p class="sb-page-description">Consultez les commandes validées dont la livraison est en cours.</p>
         </div>
         <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('user_app_commande_index') }}">
+            <a data-turbo-frame="reseller-orders" class="btn btn-secondary" href="{{ path('user_app_commande_index') }}">
                 <i class="bi bi-clock-history me-2" aria-hidden="true"></i>Historique
             </a>
         </div>
@@ -20,4 +21,5 @@
         empty_title: 'Aucune livraison en cours',
         empty_description: 'Les commandes prises en charge apparaîtront ici.'
     } %}
+</turbo-frame>
 {% endblock %}

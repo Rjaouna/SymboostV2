@@ -11,7 +11,7 @@
         </div>
         {% if not user.mustChangePassword %}
             <div class="sb-page-actions">
-                <a class="btn btn-primary" href="{{ path('app_profile_edit') }}">
+                <a data-sb-panel class="btn btn-primary" href="{{ path('app_profile_edit') }}">
                     <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le profil
                 </a>
             </div>

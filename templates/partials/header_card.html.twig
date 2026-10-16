@@ -42,7 +42,7 @@
                                 {{ button_text }}
                             </button>
                         {% else %}
-                            <a href="{{ button_link }}" class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }}">
+                            <a href="{{ button_link }}" class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }}"{% if button_panel|default(false) %} data-sb-panel{% endif %}>
                                 {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
                                 {{ button_text }}
                             </a>

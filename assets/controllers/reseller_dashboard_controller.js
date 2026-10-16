@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['pending', 'active', 'validated', 'bonus', 'sims'];
@@ -11,6 +12,8 @@ export default class extends Controller {
     connect() {
         this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
+        this.handleMutation = () => void this.refresh();
+        document.addEventListener('sb:mutation', this.handleMutation);
         this.intervalId = window.setInterval(() => {
             if (document.visibilityState === 'visible') {
                 this.refresh();
@@ -24,6 +27,8 @@ export default class extends Controller {
         }
 
         document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+        document.removeEventListener('sb:mutation', this.handleMutation);
+        this.requestController?.abort();
     }
 
     handleVisibilityChange() {
@@ -33,20 +38,27 @@ export default class extends Controller {
     }
 
     async refresh() {
+        if (this.refreshing) return;
+        this.refreshing = true;
+        this.requestController = new AbortController();
         try {
             const response = await fetch(this.urlValue, {
                 cache: 'no-store',
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json' },
+                signal: this.requestController.signal,
             });
 
             if (!response.ok) {
                 throw new Error(`La requête a échoué (${response.status}).`);
             }
 
-            this.render(await response.json());
+            this.render(await parseJson(response));
         } catch (error) {
+            if (error.name === 'AbortError') return;
             console.error('Impossible d’actualiser les indicateurs du compte.', error);
+        } finally {
+            this.refreshing = false;
         }
     }
 
@@ -57,7 +69,8 @@ export default class extends Controller {
         this.pendingTarget.textContent = orders.filter((order) => order.status === 'en_attente').length;
         this.activeTarget.textContent = orders.filter((order) => order.status === 'en_cours').length;
         this.validatedTarget.textContent = validatedOrders.length;
-        this.bonusTarget.textContent = user?.totalBonus ?? 0;
+        const balance = Number(String(user?.totalBonus ?? 0).replace(',', '.'));
+        this.bonusTarget.textContent = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number.isFinite(balance) ? balance : 0);
         this.simsTarget.textContent = validatedOrders.reduce(
             (total, order) => total + Number(order.qtevalidee || 0),
             0,

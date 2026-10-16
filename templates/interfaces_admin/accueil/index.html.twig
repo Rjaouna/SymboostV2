@@ -78,7 +78,7 @@
         <div class="sb-dashboard-action-grid">
             <a href="{{ path('app_commande_index') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-cart3" aria-hidden="true"></i></span><span><strong>Commandes clients</strong><small>Voir et gérer les commandes</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
             <a href="{{ path('users_with_orders') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span><span><strong>Valider une commande</strong><small>Scanner et préparer une livraison</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-            <a href="{{ path('select_advinced_client') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-shop" aria-hidden="true"></i></span><span><strong>Vente terrain</strong><small>Enregistrer une vente directe</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            <a data-sb-panel href="{{ path('select_advinced_client') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-shop" aria-hidden="true"></i></span><span><strong>Vente terrain</strong><small>Enregistrer une vente directe</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
             <a href="{{ path('management_import_carte_sim') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></span><span><strong>Importer du stock</strong><small>Charger un fichier de cartes SIM</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
             <a href="{{ path('app_pending_sim_cards_index') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><span><strong>Préproduction</strong><small>Contrôler les cartes en attente</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
             <a href="{{ path('app_carte_sim_types_block_index') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-database" aria-hidden="true"></i></span><span><strong>Stock de production</strong><small>Consulter les cartes disponibles</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
@@ -99,7 +99,7 @@
         </div>
     </section>
     <div class="modal fade" id="onlineClientsModal" tabindex="-1" aria-labelledby="onlineClientsModalTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-sm modal-dialog-centered">
+        <div class="modal-dialog modal-fullscreen">
             <div class="modal-content sb-online-clients-modal">
                 <div class="modal-header">
                     <div>
@@ -124,7 +124,7 @@
         </div>
     </div>
     <div class="modal fade" id="incompleteRegistrationsModal" tabindex="-1" aria-labelledby="incompleteRegistrationsModalTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-md modal-dialog-centered">
+        <div class="modal-dialog modal-fullscreen">
             <div class="modal-content sb-online-clients-modal">
                 <div class="modal-header">
                     <div>

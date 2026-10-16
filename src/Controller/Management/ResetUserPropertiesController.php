@@ -19,6 +19,9 @@ final class ResetUserPropertiesController extends AbstractController
 	#[Route('/management/reset-user-properties', name: 'reset_user_properties', methods: ['POST'])]
 	public function resetUserProperties(Request $request): Response
 	{
+        if (!$this->isCsrfTokenValid('reset_monthly_usage', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('La confirmation a expiré.');
+        }
 		// Le mot de passe ou mot-clé que vous voulez vérifier
 		$secretWord = 'password';
 

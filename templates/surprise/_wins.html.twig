@@ -1,0 +1,17 @@
+{% if wins is empty %}
+    {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-gift', title: 'Aucun cadeau attribué', description: admin ? 'Les gains confirmés apparaîtront ici avec leurs commandes et documents.' : 'Vos cadeaux gagnés apparaîtront ici.'} %}
+{% else %}
+    <div class="sb-table-shell sb-surprise-history"><div class="table-responsive">
+        <table class="table align-middle table-hover" data-sb-table="static">
+            <thead><tr><th>Date du gain</th><th>Campagne</th>{% if admin %}<th>Revendeur</th>{% endif %}<th>Cadeau</th><th>Commande</th><th>Documents</th></tr></thead>
+            <tbody>{% for win in wins %}<tr>
+                <td>{{ win.createdAt|date('d/m/Y', 'Europe/Paris') }}<small>{{ win.createdAt|date('H:i', 'Europe/Paris') }}</small></td>
+                <td>{% if admin %}<a class="sb-surprise-name" href="{{ path('surprise_admin_show', {id: win.campaign.id}) }}">{{ win.campaign.name }}</a>{% else %}{{ win.campaign.name }}{% endif %}</td>
+                {% if admin %}<td><strong>{{ win.reseller.nomSociete|default(win.reseller.nomResponsable) }}</strong><small>{{ win.reseller.nomResponsable }} · {{ win.reseller.codeClient }}</small></td>{% endif %}
+                <td><strong>{{ win.chapelets }} chapelet{{ win.chapelets > 1 ? 's' : '' }} de {{ win.giftName }}</strong><small>{{ win.quantity }} SIM offertes · Hors quota</small></td>
+                <td><a href="{{ path(admin ? 'app_commande_show' : 'lignes_commande_show', admin ? {id: win.commande.id} : {numeroCommande: win.commande.numero}) }}">{{ win.commande.numero }}</a>{% include 'surprise/_badge.html.twig' %}</td>
+                <td><div class="sb-surprise-documents"><a data-sb-panel href="{{ path(admin ? 'facture_detail' : 'facture_client_detail', {id: win.invoice.id}) }}"><i class="bi bi-receipt me-1" aria-hidden="true"></i>{{ win.invoice.numeroFacture }}</a><a data-sb-panel href="{{ path(admin ? 'facture_detail' : 'facture_client_detail', {id: win.creditNote.id}) }}"><i class="bi bi-file-earmark-minus me-1" aria-hidden="true"></i>{{ win.creditNote.numeroFacture }}</a></div></td>
+            </tr>{% endfor %}</tbody>
+        </table>
+    </div></div>
+{% endif %}

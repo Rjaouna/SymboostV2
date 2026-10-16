@@ -110,7 +110,7 @@
                                 <div class="sb-inventory-cell is-muted"><strong>Non affectée</strong><small>Aucun client associé</small></div>
                             {% endif %}
                         </td>
-                        <td class="text-end"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_carte_sim_show', {id: carte_sim.id}) }}" title="Voir les détails" aria-label="Voir la carte {{ carte_sim.serialNumber }}"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+                        <td class="text-end"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_carte_sim_show', {id: carte_sim.id}) }}" title="Voir les détails" aria-label="Voir la carte {{ carte_sim.serialNumber }}"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>

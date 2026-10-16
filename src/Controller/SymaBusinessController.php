@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Service\ProfileCompletionService;
 use App\Service\ResellerDashboardMetrics;
+use App\Service\CommercialWorkspace;
 use App\Repository\BannerRepository;
 use App\Repository\CarteSimRepository;
 use App\Repository\CommandeRepository;
@@ -37,7 +38,8 @@ class SymaBusinessController extends AbstractController
         RegistrationRequestRepository $registrationRequestRepository,
         CommandeRepository $commandeRepository,
         CarteSimRepository $carteSimRepository,
-        ResellerDashboardMetrics $dashboardMetrics
+        ResellerDashboardMetrics $dashboardMetrics,
+        CommercialWorkspace $commercialWorkspace,
     ): Response
     {
         if (!$this->businessConfigChecker->isConfigComplete() && $this->isGranted('ROLE_ADMIN')) {
@@ -52,7 +54,7 @@ class SymaBusinessController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
         // Récupérer tous les clients avec coordonnées
-        $clientsWithCoordinates = $clientRepository->findAllWithCoordinates();
+        $clientsWithCoordinates = $this->isGranted('ROLE_ADMIN') ? $clientRepository->findAllWithCoordinates() : [];
         
 
         // Récupérer toutes les factures pour l'utilisateur connecté
@@ -112,6 +114,7 @@ class SymaBusinessController extends AbstractController
             'factures' => $factures,
             'clients' => $clientsWithCoordinates,
             'reseller_dashboard' => $dashboardMetrics->forUser($user),
+            'commercial_dashboard' => $this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN') ? $commercialWorkspace->dashboard($user) : CommercialWorkspace::emptyDashboard(),
             'dashboard_summary' => $dashboardSummary,
             'online_clients' => $onlineClients,
             'online_clients_count' => $onlineClientsCount,

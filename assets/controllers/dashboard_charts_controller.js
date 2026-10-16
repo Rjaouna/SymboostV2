@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['ordersCanvas', 'ordersFeedback', 'quotaCanvas', 'quotaFeedback', 'stockCanvas', 'stockFeedback'];
@@ -12,6 +13,9 @@ export default class extends Controller {
         this.animationFrames = new Map();
         this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
+        this.handleMutation = () => { if (document.visibilityState === 'visible') void this.loadCharts(); };
+        document.addEventListener('sb:mutation', this.handleMutation);
+        this.requestController = new AbortController();
         this.resizeObserver = new ResizeObserver(() => window.requestAnimationFrame(() => this.redrawCharts()));
         this.availableCanvases().forEach((canvas) => this.resizeObserver.observe(canvas.parentElement));
         this.renderLoadingPreviews();
@@ -28,6 +32,8 @@ export default class extends Controller {
         this.connected = false;
         window.clearInterval(this.refreshTimer);
         document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+        document.removeEventListener('sb:mutation', this.handleMutation);
+        this.requestController?.abort();
         this.resizeObserver?.disconnect();
         this.animationFrames?.forEach((frame) => window.cancelAnimationFrame(frame));
         this.animationFrames?.clear();
@@ -40,11 +46,13 @@ export default class extends Controller {
     }
 
     async loadCharts() {
-        await Promise.all([
+        if (this.loadingCharts) return;
+        this.loadingCharts = true;
+        try { await Promise.all([
             this.hasOrdersCanvasTarget ? this.loadOrdersChart() : Promise.resolve(),
             this.hasQuotaCanvasTarget ? this.loadQuotaChart() : Promise.resolve(),
             this.hasStockCanvasTarget ? this.loadStockChart() : Promise.resolve(),
-        ]);
+        ]); } finally { this.loadingCharts = false; }
     }
 
     async loadOrdersChart() {
@@ -109,9 +117,9 @@ export default class extends Controller {
     }
 
     async fetchJson(url) {
-        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: this.requestController.signal });
         if (!response.ok) throw new Error(`La requête ${url} a échoué (${response.status}).`);
-        return response.json();
+        return parseJson(response);
     }
 
     renderLoadingPreviews() {

@@ -9,9 +9,11 @@
         section_description: 'Définissez les paliers de prix appliqués à chaque type de carte SIM.',
         button_text: 'Ajouter une limitation',
         button_link: path('app_limitation_new'),
+        button_panel: true,
         button_style: 'primary',
         button_icon_class: 'bi bi-plus-lg'
     } %}
+    <div data-sb-refresh-region="limitation-index">
 
     {% if groupedLimitations is not empty %}
         <ul class="nav nav-tabs sb-tabs" id="cardTab" role="tablist">
@@ -38,7 +40,7 @@
                                             <td class="text-end">{{ limitation.limite }} cartes</td>
                                             <td class="text-end fw-semibold">{{ limitation.prix|number_format(2, ',', ' ') }} €</td>
                                             <td class="text-muted">Les {{ limitation.limite }} cartes suivant le palier précédent sont facturées à ce prix.</td>
-                                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour la limitation {{ limitation.id }}"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_limitation_show', {id: limitation.id}) }}" aria-label="Voir la limitation" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_limitation_edit', {id: limitation.id}) }}" aria-label="Modifier la limitation" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('limitation/_delete_form.html.twig') }}{% endif %}</div></td>
+                                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour la limitation {{ limitation.id }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_limitation_show', {id: limitation.id}) }}" aria-label="Voir la limitation" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_limitation_edit', {id: limitation.id}) }}" aria-label="Modifier la limitation" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('limitation/_delete_form.html.twig') }}{% endif %}</div></td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -53,4 +55,5 @@
     {% else %}
         {{ include('partials/empty_state.html.twig', {icon: 'bi bi-funnel', title: 'Aucune limitation tarifaire', description: 'Ajoutez un premier palier pour structurer la tarification.', action_label: 'Ajouter une limitation', action_url: path('app_limitation_new'), action_icon: 'bi bi-plus-lg'}) }}
     {% endif %}
+    </div>
 {% endblock %}

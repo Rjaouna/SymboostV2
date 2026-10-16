@@ -13,6 +13,7 @@
             {% include 'partials/_stock_sync_form.html.twig' with {icon_class: 'bi bi-arrow-repeat'} %}
         </div>
     </header>
+    <div data-sb-refresh-region="pending_sim_cards-index">
 
     <div class="sb-guidance mb-4" role="note">
         <span class="sb-guidance-icon" aria-hidden="true"><i class="bi bi-info-lg"></i></span>
@@ -58,7 +59,7 @@
                                     <td>{{ card.createdAt ? card.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                                     <td>{{ card.updatedAt ? card.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                                     <td><span class="sb-status sb-status-warning">À publier</span></td>
-                                    <td class="text-end"><a class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_pending_sim_cards_show', {id: card.id}) }}" aria-label="Voir la carte {{ card.serialNumber }}" title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+                                    <td class="text-end"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_pending_sim_cards_show', {id: card.id}) }}" aria-label="Voir la carte {{ card.serialNumber }}" title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
                                 </tr>
                             {% endfor %}
                             </tbody>
@@ -98,5 +99,6 @@
                 </div>
             {% endif %}
         </div>
+    </div>
     </div>
 {% endblock %}

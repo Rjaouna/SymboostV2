@@ -8,6 +8,7 @@ parameters:
     branding_directory: '%kernel.project_dir%/public/uploads/branding'
     env(DEV_LOGIN_EMAIL): ''
     env(DEV_LOGIN_PASSWORD): ''
+    surprise_gifts_enabled: true
 
 services:
     # default configuration for services in *this* file

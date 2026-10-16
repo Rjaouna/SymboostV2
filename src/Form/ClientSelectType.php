@@ -41,12 +41,13 @@ class ClientSelectType extends AbstractType
 						])),
 					];
 				},
-				'query_builder' => static fn (UserRepository $userRepository) => $userRepository->createSelectableClientQueryBuilder(),
+                'query_builder' => $options['client_query_builder'] ?? static fn (UserRepository $userRepository) => $userRepository->createSelectableClientQueryBuilder(),
 			]);
 	}
 
 	public function configureOptions(OptionsResolver $resolver): void
 	{
-		$resolver->setDefaults([]);
+        $resolver->setDefaults(['client_query_builder' => null]);
+        $resolver->setAllowedTypes('client_query_builder', ['null', 'callable']);
 	}
 }

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ title }} | SYM Boost{% endblock %}
+{% block body %}
+    <header class="sb-page-header"><div class="sb-page-heading"><h1 class="sb-page-title">{{ title }}</h1><p class="sb-page-description">{{ description }}</p></div></header>
+    <section class="sb-panel">
+        <form method="post" action="{{ path(action_route) }}" data-sb-confirm="Confirmer cette opération pour l’ensemble des clients ?">
+            <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+            <div class="sb-form-actions">
+                <a class="btn btn-secondary" href="{{ path('app_syma_business') }}" data-sb-cancel>Annuler</a>
+                <button class="btn btn-primary" type="submit">{{ confirm_label }}</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

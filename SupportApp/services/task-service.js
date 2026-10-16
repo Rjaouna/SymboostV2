@@ -322,6 +322,19 @@ function addMonths(date, count) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + count, 1));
 }
 
+function addDays(date, count) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + count));
+}
+
+function contractMonthCount(startDate, endDate) {
+  return (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 12 + endDate.getUTCMonth() - startDate.getUTCMonth() + 1;
+}
+
+function weekStart(date) {
+  const midnight = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  return addDays(midnight, -((midnight.getUTCDay() + 6) % 7));
+}
+
 function consumptionForPeriod(db, clientId, from, to = null, hourlyRate = developerHourlyRate(db)) {
   const entries = db.prepare(`SELECT e.started_at, e.ended_at, e.duration_seconds, e.hourly_rate
     FROM task_time_entries e JOIN tasks t ON t.id = e.task_id
@@ -368,67 +381,102 @@ function activityForPeriod(db, clientId, from, to) {
   };
 }
 
-export function getClientFinancials(db, clientId) {
+export function getClientFinancials(db, clientId, { includeActivity = true, at = new Date() } = {}) {
   const client = db.prepare('SELECT * FROM clients WHERE id = ?').get(clientId);
   if (!client) return null;
   const start = client.contract_started_at ? new Date(client.contract_started_at) : null;
+  const storedEnd = client.contract_ends_at ? new Date(client.contract_ends_at) : null;
   const mode = client.billing_mode || 'UNCONFIGURED';
   const discountedClientRate = clientHourlyRate(db, client.discount_percent);
+  const storedMonths = db.prepare('SELECT month_key, amount FROM client_contract_months WHERE client_id = ? ORDER BY month_key').all(client.id);
+  const services = db.prepare('SELECT service_code AS code FROM client_services WHERE client_id = ? ORDER BY service_code').all(client.id).map((service) => service.code);
+  const revision = createHash('sha256').update(JSON.stringify([
+    mode, client.contract_started_at, client.contract_ends_at, client.budget_initial,
+    client.contract_duration_months, client.monthly_amount, client.discount_percent, storedMonths, services,
+  ])).digest('hex');
   const base = {
     clientId: client.id,
     clientName: client.name,
     mode,
     contractStartedAt: client.contract_started_at,
+    contractEndsAt: client.contract_ends_at,
     durationMonths: client.contract_duration_months,
     developerHourlyRate: developerHourlyRate(db),
     discountPercent: Number(client.discount_percent || 0),
     clientHourlyRate: discountedClientRate,
     budgetInitial: client.budget_initial,
     monthlyAmount: client.monthly_amount,
+    revision,
+    hasMonthlySchedule: mode === 'PACKAGE' && storedMonths.length > 0,
     configured: false,
     monthly: [],
     current: { revenue: 0, cost: 0, margin: 0, status: 'NEUTRAL' },
     totals: { revenue: 0, paidToDate: 0, cost: 0, margin: 0 },
+    consumption: { total: 0, month: 0, week: 0, day: 0, percentage: 0 },
     alert: null,
-    services: db.prepare('SELECT service_code AS code FROM client_services WHERE client_id = ? ORDER BY service_code').all(client.id).map((service) => service.code),
+    services,
   };
   const validStart = start && !Number.isNaN(start.getTime());
-  const durationMonths = mode === 'PACKAGE' || mode === 'ANNUAL_VARIABLE' ? Number(client.contract_duration_months) : mode === 'ANNUAL_FIXED' ? 12 : 0;
-  if (!validStart || !durationMonths || durationMonths < 1) return base;
-  const variableAmounts = new Map(db.prepare('SELECT month_key, amount FROM client_contract_months WHERE client_id = ?').all(client.id).map((item) => [item.month_key, item.amount]));
+  const legacyDuration = mode === 'PACKAGE' || mode === 'ANNUAL_VARIABLE' ? Number(client.contract_duration_months) : mode === 'ANNUAL_FIXED' ? 12 : 0;
+  const contractEnd = storedEnd && !Number.isNaN(storedEnd.getTime())
+    ? storedEnd
+    : validStart && legacyDuration > 0 ? new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + legacyDuration, 0)) : null;
+  const durationMonths = validStart && contractEnd && contractEnd >= start ? contractMonthCount(start, contractEnd) : 0;
+  if (!validStart || !contractEnd || !durationMonths || durationMonths < 1) return base;
+  const variableAmounts = new Map(storedMonths.map((item) => [item.month_key, item.amount]));
   const startOfContract = monthStart(start);
   const totalPackage = Number(client.budget_initial || 0);
+  const totalPackageCents = Math.round(totalPackage * 100);
+  const baseMonthlyCents = durationMonths > 1
+    ? Math.min(Math.round(totalPackageCents / durationMonths), Math.floor(totalPackageCents / (durationMonths - 1)))
+    : totalPackageCents;
   const fixedMonthly = Number(client.monthly_amount || 0);
-  const now = new Date();
+  const now = at;
   const currentMonth = monthStart(now);
+  const contractEndExclusive = addDays(contractEnd, 1);
+  // Extensions snapshot the existing allocation, so a new price never changes past months.
+  const automaticBudget = mode === 'PACKAGE' && !base.hasMonthlySchedule;
   const monthly = Array.from({ length: durationMonths }, (_, index) => {
     const periodStart = addMonths(startOfContract, index);
     const periodEnd = addMonths(periodStart, 1);
     const key = monthKey(periodStart);
     let revenue = 0;
-    if (mode === 'PACKAGE') revenue = index === durationMonths - 1 ? totalPackage - money((totalPackage / durationMonths) * index) : money(totalPackage / durationMonths);
-    if (mode === 'ANNUAL_FIXED') revenue = fixedMonthly;
-    if (mode === 'ANNUAL_VARIABLE') revenue = Number(variableAmounts.get(key) || 0);
+    if (automaticBudget) {
+      const cents = index === durationMonths - 1
+        ? totalPackageCents - baseMonthlyCents * index
+        : baseMonthlyCents;
+      revenue = cents / 100;
+    }
+    if (!automaticBudget && mode === 'ANNUAL_FIXED') revenue = fixedMonthly;
+    if (!automaticBudget && (mode === 'ANNUAL_VARIABLE' || mode === 'PACKAGE')) revenue = Number(variableAmounts.get(key) || 0);
     const effectiveStart = new Date(Math.max(start.getTime(), periodStart.getTime()));
-    const effectiveEnd = new Date(Math.min(periodEnd.getTime(), now.getTime()));
+    const effectiveEnd = new Date(Math.min(periodEnd.getTime(), contractEndExclusive.getTime(), now.getTime()));
     const cost = effectiveEnd > effectiveStart ? consumptionForPeriod(db, client.id, effectiveStart, effectiveEnd, discountedClientRate) : 0;
     const margin = money(revenue - cost);
-    return { key, startsAt: periodStart.toISOString(), endsAt: periodEnd.toISOString(), revenue: money(revenue), cost, margin, status: margin < -0.005 ? 'LOSS' : margin > 0.005 ? 'PROFIT' : 'NEUTRAL', current: key === monthKey(currentMonth), activity: activityForPeriod(db, client.id, periodStart, periodEnd) };
+    return { key, startsAt: periodStart.toISOString(), endsAt: periodEnd.toISOString(), revenue: money(revenue), cost, margin, status: margin < -0.005 ? 'LOSS' : margin > 0.005 ? 'PROFIT' : 'NEUTRAL', current: key === monthKey(currentMonth), ...(includeActivity ? { activity: activityForPeriod(db, client.id, periodStart, periodEnd) } : {}) };
   });
-  const contractEnd = addMonths(startOfContract, durationMonths);
-  const current = monthly.find((item) => item.current) || { revenue: 0, cost: consumptionForPeriod(db, client.id, currentMonth, now, discountedClientRate), margin: 0, status: 'NEUTRAL', activity: activityForPeriod(db, client.id, currentMonth, addMonths(currentMonth, 1)) };
+  const current = monthly.find((item) => item.current) || { revenue: 0, cost: consumptionForPeriod(db, client.id, currentMonth, now, discountedClientRate), margin: 0, status: 'NEUTRAL', ...(includeActivity ? { activity: activityForPeriod(db, client.id, currentMonth, addMonths(currentMonth, 1)) } : {}) };
   current.margin = money(current.revenue - current.cost);
   current.status = current.margin < -0.005 ? 'LOSS' : current.margin > 0.005 ? 'PROFIT' : 'NEUTRAL';
+  const consumptionEnd = new Date(Math.min(now.getTime(), contractEndExclusive.getTime()));
+  const currentDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const consumption = {
+    total: consumptionEnd > start ? consumptionForPeriod(db, client.id, start, consumptionEnd, discountedClientRate) : 0,
+    month: consumptionEnd > currentMonth ? consumptionForPeriod(db, client.id, new Date(Math.max(start.getTime(), currentMonth.getTime())), consumptionEnd, discountedClientRate) : 0,
+    week: consumptionEnd > weekStart(now) ? consumptionForPeriod(db, client.id, new Date(Math.max(start.getTime(), weekStart(now).getTime())), consumptionEnd, discountedClientRate) : 0,
+    day: consumptionEnd > currentDay ? consumptionForPeriod(db, client.id, new Date(Math.max(start.getTime(), currentDay.getTime())), consumptionEnd, discountedClientRate) : 0,
+  };
   const totals = {
     revenue: money(monthly.reduce((sum, item) => sum + item.revenue, 0)),
     paidToDate: money(monthly.filter((item) => new Date(item.startsAt).getTime() <= now.getTime()).reduce((sum, item) => sum + item.revenue, 0)),
-    cost: money(monthly.reduce((sum, item) => sum + item.cost, 0)),
+    cost: consumption.total,
     margin: 0,
   };
   totals.margin = money(totals.revenue - totals.cost);
-  const remainingDays = Math.ceil((contractEnd.getTime() - now.getTime()) / 86400000);
+  consumption.percentage = totals.revenue > 0 ? money(Math.min(100, consumption.total / totals.revenue * 100)) : 0;
+  const remainingDays = Math.ceil((contractEndExclusive.getTime() - now.getTime()) / 86400000);
   const alert = remainingDays < 0 ? { level: 'EXPIRED', message: 'Le contrat est arrivé à son terme.' } : remainingDays <= 30 ? { level: 'WARNING', message: `Le contrat se termine dans ${remainingDays} jour${remainingDays > 1 ? 's' : ''}.` } : null;
-  return { ...base, configured: true, endsAt: contractEnd.toISOString(), monthly, current, totals, alert };
+  return { ...base, configured: true, contractEndsAt: contractEnd.toISOString(), endsAt: contractEnd.toISOString(), durationMonths, monthly, current, totals, consumption, alert };
 }
 
 export function getDashboard(db, user, filters = {}) {
@@ -457,6 +505,12 @@ export function getDashboard(db, user, filters = {}) {
       endsAt: financial.endsAt,
       durationMonths: financial.durationMonths,
       totalAmount: financial.totals.revenue,
+      standardHourlyRate: financial.developerHourlyRate,
+      discountPercent: financial.discountPercent,
+      clientHourlyRate: financial.clientHourlyRate,
+      remaining: money(financial.totals.revenue - financial.consumption.total),
+      consumption: { total: financial.consumption.total, month: financial.consumption.month,
+        percentage: financial.totals.revenue > 0 ? money(financial.consumption.total / financial.totals.revenue * 100) : 0 },
       current: { key: financial.current?.key || null, amount: financial.current?.revenue || 0 },
       alert: financial.alert,
       services: financial.services,
@@ -468,3 +522,4 @@ export function getDashboard(db, user, filters = {}) {
 }
 import { canUseModuleForClient } from './client-module-catalog.js';
 import { clientHourlyRate, developerHourlyRate } from './app-settings.js';
+import { createHash } from 'node:crypto';

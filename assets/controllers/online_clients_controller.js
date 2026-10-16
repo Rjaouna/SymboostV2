@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['count', 'avatars', 'allButton', 'modalList'];
@@ -42,7 +43,7 @@ export default class extends Controller {
                 return;
             }
 
-            this.render(await response.json());
+            this.render(await parseJson(response));
         } catch {
             // The dashboard remains usable if a background refresh is unavailable.
         }

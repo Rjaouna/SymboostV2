@@ -10,11 +10,12 @@
             <p class="sb-page-description">Les commandes ouvertes sont regroupées par client pour accélérer le pointage.</p>
         </div>
         <div class="sb-page-actions">
-            <a class="btn btn-primary" href="{{ path('select_client') }}">
+            <a data-sb-panel class="btn btn-primary" href="{{ path('select_client') }}">
                 <i class="bi bi-shop me-2" aria-hidden="true"></i>Vente comptoir
             </a>
         </div>
     </header>
+    <div data-sb-refresh-region="interfaces_admin-user_commande_with_orders-index">
 
     {% if usersWithOrders is empty %}
         {% include 'partials/empty_state.html.twig' with {
@@ -62,7 +63,7 @@
                                 </div>
                             </td>
                             <td class="text-center">
-                                <a href="{{ path('biper_commande', {'clientId': item.user.codeClient}) }}"
+                                <a data-sb-panel href="{{ path('biper_commande', {'clientId': item.user.codeClient}) }}"
                                    class="btn btn-primary btn-sm sb-row-action"
                                    aria-label="Scanner les commandes de {{ item.user.nomResponsable }}"
                                    data-bs-toggle="tooltip"
@@ -77,4 +78,5 @@
             </div>
         </div>
     {% endif %}
+    </div>
 {% endblock %}

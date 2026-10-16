@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { confirmAction, invalidateTableRow, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['form', 'button', 'icon', 'label', 'status', 'token', 'feedback'];
@@ -23,13 +24,10 @@ export default class extends Controller {
             ? 'Activer ce compte et envoyer un mot de passe temporaire par e-mail ?'
             : 'Désactiver ce compte ? Le revendeur ne pourra plus se connecter.';
 
-        if (!window.confirm(confirmation)) {
-            return;
-        }
-
         this.setBusy(true);
 
         try {
+            if (!await confirmAction(confirmation)) return;
             const response = await fetch(this.formTarget.action, {
                 method: 'POST',
                 body: new FormData(this.formTarget),
@@ -38,7 +36,7 @@ export default class extends Controller {
                     'X-Requested-With': 'XMLHttpRequest',
                 },
             });
-            const payload = await response.json();
+            const payload = await parseJson(response);
 
             if (!response.ok || !payload.success) {
                 throw new Error(payload.message || 'La mise à jour du compte a échoué.');
@@ -46,6 +44,8 @@ export default class extends Controller {
 
             this.updateState(payload.active);
             this.feedbackTarget.textContent = payload.message;
+            invalidateTableRow(this.element.closest('tr'));
+            mutation({ account: true });
         } catch (error) {
             this.feedbackTarget.textContent = error.message || 'La mise à jour du compte a échoué.';
         } finally {

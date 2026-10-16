@@ -3,7 +3,7 @@ export function getAppSettings(db) {
 }
 
 export function developerHourlyRate(db) {
-  return Number(getAppSettings(db)?.developer_hourly_rate || 45);
+  return Number(getAppSettings(db)?.developer_hourly_rate ?? 45);
 }
 
 export function clientHourlyRate(db, discountPercent = 0) {
@@ -17,6 +17,6 @@ export function presentAppSettings(settings, isAdmin = false) {
     name: settings.application_name,
     primaryColor: settings.primary_color,
     logoUrl: settings.logo_filename ? '/api/settings/logo' : null,
-    ...(isAdmin ? { developerHourlyRate: Number(settings.developer_hourly_rate || 45) } : {}),
+    ...(isAdmin ? { developerHourlyRate: Number(settings.developer_hourly_rate ?? 45), dailyWorkHours: Number(settings.daily_work_hours ?? 8) } : {}),
   };
 }

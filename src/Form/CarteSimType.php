@@ -42,6 +42,8 @@ class CarteSimType extends AbstractType
                 'required' => false, // Permet de ne pas sélectionner de client
                 'attr' => [
                     'id' => 'reserved_checkbox', // Ajoutez un ID pour le JavaScript
+                    'data-sim-card-form-target' => 'reserved',
+                    'data-action' => 'change->sim-card-form#toggle',
                 ],
             ])
             ->add('purchasedBy', EntityType::class, [
@@ -52,13 +54,13 @@ class CarteSimType extends AbstractType
             'label' => false, // Supprime le label
             'attr' => [
                 'id' => 'purchased_by_select', // Ajoutez un ID pour le JavaScript
-                'style' => 'display:none;', // Masquez le champ par défaut
+                'data-sim-card-form-target' => 'client',
             ],
             ])
             ->add('type', EntityType::class, [
                 'class' => SimType::class,
                 'choice_label' => 'nom',
-            'placeholder' => 'Select a SIM type', // Placeholder text
+            'placeholder' => 'Choisissez un type de carte SIM', // Placeholder text
             ]);
     }
 

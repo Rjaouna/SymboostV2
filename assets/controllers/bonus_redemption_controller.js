@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['balance', 'selection', 'empty', 'summary', 'bundleCount', 'remaining', 'feedback', 'submit'];
@@ -96,7 +97,7 @@ export default class extends Controller {
                     items: Array.from(this.items.values()).map(({ id, quantity }) => ({ typeId: id, quantity })),
                 }),
             });
-            const payload = await response.json();
+            const payload = await parseJson(response);
 
             if (!response.ok || !payload.success) {
                 throw new Error(payload.message || 'L’opération n’a pas pu être validée.');
@@ -104,6 +105,7 @@ export default class extends Controller {
 
             this.balanceCentsValue = Number(payload.balanceCents);
             this.items.clear();
+            mutation({ source: 'bonus-redemption' });
             this.showFeedback(payload.message || 'Opération validée avec succès.');
             document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message: payload.message || 'Opération validée.' } }));
         } catch (error) {

@@ -13,6 +13,7 @@ use App\Repository\ChapeletRepository;
 use App\Repository\CommandeRepository;
 use App\Service\ChapeletCodeFormatValidator;
 use App\Service\ChapeletScanDetailsPresenter;
+use App\Service\OrderNumberingService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -68,6 +69,7 @@ class VentesComptoirApiController extends AbstractController
 		UserRepository $userRepo, // Ajouter le repository User
 		ChapeletCodeFormatValidator $codeFormatValidator,
 		ChapeletScanDetailsPresenter $scanDetailsPresenter,
+		OrderNumberingService $orderNumbering,
 	): JsonResponse {
 		$data = json_decode($request->getContent(), true);
 		$chapeletCode = isset($data['chapeletCode']) && is_scalar($data['chapeletCode'])
@@ -109,11 +111,7 @@ class VentesComptoirApiController extends AbstractController
 		}
 
 		// Récupérer la dernière commande pour obtenir son numéro
-		$lastCommande = $commandeRepository->findOneBy([], ['id' => 'DESC']);
-		$lastNumero = $lastCommande ? $lastCommande->getNumero() : 'CDE_000000';
-
-		// Générer un nouveau numéro de commande
-		$newCode = 'CDE_' . str_pad((int)substr($lastNumero, 4) + 1, 6, '0', STR_PAD_LEFT);
+		$newCode = $orderNumbering->nextNumber();
 
 		// Créer une nouvelle commande
 		$commande = new Commande();

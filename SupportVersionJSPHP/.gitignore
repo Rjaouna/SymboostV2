@@ -1,0 +1,10 @@
+/private/database/*
+!/private/database/.gitkeep
+/private/uploads/*
+!/private/uploads/.gitkeep
+/private/sessions/*
+!/private/sessions/.gitkeep
+/private/logs/*
+!/private/logs/.gitkeep
+/tests/artifacts/
+/config.local.php

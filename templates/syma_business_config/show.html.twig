@@ -10,7 +10,7 @@
             <p class="sb-page-description">Identité, coordonnées et informations légales utilisées dans l’application.</p>
         </div>
         <div class="sb-page-actions">
-            <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-secondary">
+            <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-secondary" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux configurations
             </a>
         </div>
@@ -112,7 +112,7 @@
         {% if is_granted('ROLE_SUPER_ADMIN') %}
             {{ include('syma_business_config/_delete_form.html.twig') }}
         {% endif %}
-        <a href="{{ path('app_syma_business_config_edit', {id: syma_business_config.id}) }}" class="btn btn-primary">
+        <a data-sb-panel href="{{ path('app_syma_business_config_edit', {id: syma_business_config.id}) }}" class="btn btn-primary">
             <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier la configuration
         </a>
     </div>

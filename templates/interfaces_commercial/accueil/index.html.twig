@@ -1,27 +1,23 @@
-{% include 'partials/header_card.html.twig' with {
-    icon_class: 'bi bi-geo-alt',
-    section_title: 'Espace commercial',
-    section_description: 'Préparez votre tournée et accédez rapidement au parcours de livraison.',
-    button_text: 'Déconnexion',
-    button_link: path('app_logout'),
-    button_style: 'secondary'
-} %}
-
-<div class="sb-commercial-focus">
-    <section class="sb-scan-panel" aria-labelledby="commercial-scan-title">
-        <div>
-            <span class="sb-scan-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span>
-            <h2 class="sb-section-title mb-2" id="commercial-scan-title">Scannez le QR code du client</h2>
-            <p class="text-muted mb-0">Le code client ouvre directement le parcours de livraison correspondant.</p>
-        </div>
-    </section>
-
-    <aside class="sb-panel" aria-labelledby="commercial-next-action-title">
-        <span class="sb-page-eyebrow">Prochaine action</span>
-        <h2 class="sb-section-title mb-2" id="commercial-next-action-title">Consulter mes tournées</h2>
-        <p class="text-muted mb-4">Retrouvez les clients affectés, l'ordre de passage et l'état de chaque livraison.</p>
-        <a href="{{ path('tournee_index') }}" class="btn btn-primary w-100">
-            <i class="bi bi-map me-2" aria-hidden="true"></i>Ouvrir mes tournées
-        </a>
-    </aside>
+<div class="sb-reseller-home sb-commercial-home" data-controller="commercial-dashboard" data-commercial-dashboard-url-value="{{ path('app_syma_business') }}">
+    <header class="sb-reseller-welcome"><div><span>Espace commercial · SYM Boost</span><h1>Bienvenue {{ app.user.nomResponsable }} !</h1><p>Vos tournées, vos clients et vos livraisons au même endroit.</p></div><button class="btn btn-secondary" type="button" data-commercial-dashboard-target="refresh" data-action="commercial-dashboard#refresh"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Actualiser</button></header>
+    <p class="sb-commercial-feedback" role="status" aria-live="polite" data-commercial-dashboard-target="feedback"></p>
+    <div class="sb-commercial-activity" data-sb-refresh-region="commercial-home" data-commercial-dashboard-target="content">
+        <section class="sb-reseller-banner" aria-labelledby="commercial-banner-title"><div><span>VOTRE ESPACE TERRAIN</span><h2 id="commercial-banner-title">Une tournée claire,<br>des clients bien accompagnés.</h2><p>Préparez votre parcours, retrouvez le bon client et enregistrez vos chapelets.</p></div><div class="sb-reseller-banner-art" aria-hidden="true"><i class="bi bi-truck"></i><i class="bi bi-pin-map"></i></div></section>
+        <section class="sb-reseller-primary-actions" aria-label="Actions principales du commercial">
+            <a class="sb-reseller-action-card" data-sb-panel href="{{ path('commercial_clients') }}"><span class="sb-reseller-action-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span><div><h2>Servir un client</h2><p>Sélectionnez sa boutique, scannez les chapelets et validez la livraison.</p><span class="sb-reseller-card-button is-primary">Ouvrir une livraison<i class="bi bi-arrow-right" aria-hidden="true"></i></span></div></a>
+            <a class="sb-reseller-action-card" data-sb-panel href="{{ path('tournee_index') }}"><span class="sb-reseller-action-icon is-delivery"><i class="bi bi-map" aria-hidden="true"></i></span><div><h2>Mes tournées</h2><p>Retrouvez vos zones et l’ordre des clients à visiter.</p><span class="sb-reseller-card-button">Voir mes tournées<i class="bi bi-arrow-right" aria-hidden="true"></i></span></div></a>
+        </section>
+        <section class="sb-reseller-stat-grid" aria-label="Mon activité terrain">
+            <a data-sb-panel href="{{ path('tournee_index') }}"><span class="sb-reseller-stat-icon is-delivery"><i class="bi bi-truck" aria-hidden="true"></i></span><span class="sb-reseller-stat-copy"><strong>{{ commercial_dashboard.active }}</strong><span>Tournées en cours</span></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            <a data-sb-panel href="{{ path('commercial_clients') }}"><span class="sb-reseller-stat-icon is-pending"><i class="bi bi-shop" aria-hidden="true"></i></span><span class="sb-reseller-stat-copy"><strong>{{ commercial_dashboard.clients }}</strong><span>Clients à servir</span></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            <section class="sb-commercial-completed"><span class="sb-reseller-stat-icon is-validated"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span class="sb-reseller-stat-copy"><strong>{{ commercial_dashboard.completed }}</strong><span>Tournées terminées</span></span></section>
+        </section>
+            <section class="sb-reseller-card" aria-labelledby="commercial-tours-title"><div class="sb-reseller-section-heading"><h2 id="commercial-tours-title">Mes tournées à suivre</h2><a data-sb-panel href="{{ path('tournee_index') }}">Voir tout<i class="bi bi-arrow-right" aria-hidden="true"></i></a></div><div class="sb-commercial-tour-list">
+                {% for tour in commercial_dashboard.tours %}<a class="sb-commercial-tour" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}"><span class="sb-reseller-card-icon is-documents"><i class="bi bi-map" aria-hidden="true"></i></span><div><strong>{{ tour.zone }}</strong><small>Tournée #{{ tour.id }} · {{ tour.clients }} client{{ tour.clients > 1 ? 's' : '' }} affecté{{ tour.clients > 1 ? 's' : '' }}</small></div><span class="sb-status {{ tour.completed ? 'sb-status-success' : 'sb-status-info' }}">{{ tour.completed ? 'Terminée' : 'En cours' }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                {% else %}<div class="sb-reseller-empty"><i class="bi bi-map" aria-hidden="true"></i><p>Aucune tournée ne vous est affectée pour le moment.</p></div>{% endfor %}
+            </div></section>
+        <section class="sb-reseller-card" aria-labelledby="commercial-next-clients-title"><div class="sb-reseller-section-heading"><h2 id="commercial-next-clients-title">Clients à servir</h2><a data-sb-panel href="{{ path('commercial_clients') }}">Tous mes clients<i class="bi bi-arrow-right" aria-hidden="true"></i></a></div><div class="sb-commercial-next-clients">
+            {% for client in commercial_dashboard.next_clients %}<a class="sb-commercial-next-client" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}"><span class="sb-reseller-card-icon is-sims"><i class="bi bi-shop" aria-hidden="true"></i></span><div><strong>{{ client.company ?: client.name }}</strong><small>{{ client.code }} · Tournée #{{ client.tourId }}</small></div><span class="sb-reseller-card-button">Servir<i class="bi bi-arrow-right" aria-hidden="true"></i></span></a>{% else %}<div class="sb-reseller-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><p>Aucun client à servir dans vos tournées en cours.</p></div>{% endfor %}
+        </div></section>
+    </div>
 </div>

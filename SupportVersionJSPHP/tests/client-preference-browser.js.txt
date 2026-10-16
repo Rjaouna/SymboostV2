@@ -1,0 +1,94 @@
+    const preferenceKey = 'supportapp.active-client.'+admin.id;
+    const alternateClient = db.prepare('SELECT * FROM clients WHERE active=1 AND id<>? ORDER BY name,id LIMIT 1').get(clientId);
+    assert.ok(alternateClient);
+    let intentionalReloads = 0;
+    const waitActiveClient = async id => {
+      await page.waitForFunction(expected => document.querySelector('.active-client')?.dataset.activeClientId===String(expected),id);
+      const selector=page.locator('[data-action="select-client"]');
+      if(await selector.count()) assert.equal(await selector.inputValue(),String(id));
+    };
+    const savedClient = key => page.evaluate(key=>localStorage.getItem(key),key);
+    const reloadClient = async id => {
+      const before=reloads;
+      const dashboard=page.waitForResponse(response=>response.url().includes('/api/dashboard?') && new URL(response.url()).searchParams.get('clientId')===String(id) && response.status()===200);
+      await page.reload(); await dashboard; await waitActiveClient(id);
+      assert.equal(reloads,before+1,'exactly one intentional F5-style reload');
+      intentionalReloads++; reloads=before;
+    };
+    const logoutPreferenceUser = async () => {
+      await page.locator('[data-action="open-navigation"]').click();
+      await page.locator('[data-action="logout"]').click();
+      await page.waitForSelector('#login-form');
+    };
+    // Header switcher, portfolio, identity page, contract and save actions share the preference.
+    await page.locator('[data-action="select-client"]').selectOption(String(alternateClient.id));
+    await waitActiveClient(alternateClient.id);
+    assert.equal(await savedClient(preferenceKey),String(alternateClient.id));
+    await reloadClient(alternateClient.id);
+    await navigate('clients','.clients-portfolio');
+    await page.locator(`[data-client-card="${clientId}"] [data-action="select-client-card"]`).click();
+    await waitActiveClient(clientId); await reloadClient(clientId);
+    await navigate('clients','.clients-portfolio');
+    await page.locator(`[data-client-card="${alternateClient.id}"] [data-action="configure-client"]`).click();
+    await page.waitForSelector('#client-config-form');
+    await waitActiveClient(clientId);
+    await page.locator('[data-action="select-config-client"]').click();
+    await waitActiveClient(alternateClient.id); await reloadClient(alternateClient.id);
+    await navigate('overview','.global-overview');
+    await page.locator(`[data-action="overview-contract"][data-id="${clientId}"]`).click();
+    await page.waitForSelector('#client-finance-form');
+    await waitActiveClient(clientId); await reloadClient(clientId);
+    await navigate('clients','.clients-portfolio');
+    await page.locator(`[data-client-card="${alternateClient.id}"] [data-action="configure-client"]`).click();
+    await page.waitForSelector('#client-config-form');
+    await page.locator('#client-config-form .btn-primary').click();
+    await waitActiveClient(alternateClient.id); await reloadClient(alternateClient.id);
+    await page.locator('[data-action="select-client"]').selectOption(String(clientId)); await waitActiveClient(clientId);
+    await logoutPreferenceUser();
+    assert.equal(await savedClient(preferenceKey),String(clientId));
+    await login(); await waitActiveClient(clientId);
+    // Separate accounts must never inherit each other's remembered selection.
+    const otherAdminId=Number(db.prepare("INSERT INTO users (username,display_name,password_hash,role) VALUES ('theme.admin2','Admin UI 2',?,'ADMIN')").run(admin.password_hash).lastInsertRowid);
+    const otherPreferenceKey='supportapp.active-client.'+otherAdminId;
+    await page.evaluate(({key,id})=>localStorage.setItem(key,String(id)),{key:otherPreferenceKey,id:alternateClient.id});
+    await logoutPreferenceUser(); await login('theme.admin2'); await waitActiveClient(alternateClient.id);
+    await page.locator('[data-action="select-client"]').selectOption(String(clientId)); await waitActiveClient(clientId);
+    await page.locator('[data-action="select-client"]').selectOption(String(alternateClient.id)); await waitActiveClient(alternateClient.id);
+    assert.equal(await savedClient(otherPreferenceKey),String(alternateClient.id));
+    assert.equal(await savedClient(preferenceKey),String(clientId));
+    await reloadClient(alternateClient.id);
+    await logoutPreferenceUser(); await login(); await waitActiveClient(clientId);
+    // A deleted, inaccessible or suspended client is not restored from browser storage.
+    await page.evaluate(key=>localStorage.setItem(key,'999999999'),preferenceKey);
+    const fallback=db.prepare('SELECT id FROM clients WHERE active=1 ORDER BY name,id LIMIT 1').get().id;
+    await reloadClient(fallback);
+    assert.equal(await savedClient(preferenceKey),String(fallback));
+    await page.evaluate(({key,id})=>localStorage.setItem(key,String(id)),{key:preferenceKey,id:alternateClient.id});
+    db.prepare('UPDATE clients SET active=0 WHERE id=?').run(alternateClient.id);
+    try {
+      const activeFallback=db.prepare('SELECT id FROM clients WHERE active=1 ORDER BY name,id LIMIT 1').get().id;
+      await reloadClient(activeFallback);
+      assert.equal(await savedClient(preferenceKey),String(activeFallback));
+    } finally { db.prepare('UPDATE clients SET active=1 WHERE id=?').run(alternateClient.id); }
+    // Browsers blocking storage must still allow normal operation in the current page.
+    const blockedContext=await browser.newContext({storageState:await page.context().storageState()});
+    const blockedPage=await blockedContext.newPage();
+    const blockedErrors=[]; blockedPage.on('pageerror',error=>blockedErrors.push(error.message));
+    try {
+      await blockedPage.addInitScript(()=>{
+        for(const method of ['getItem','setItem','removeItem']) {
+          const original=Storage.prototype[method];
+          Storage.prototype[method]=function(key,...args) {
+            if(String(key).startsWith('supportapp.active-client.')) throw new DOMException('Storage blocked','SecurityError');
+            return original.call(this,key,...args);
+          };
+        }
+      });
+      await blockedPage.goto(`http://127.0.0.1:${server.address().port}/`);
+      await blockedPage.waitForSelector('[data-action="select-client"]');
+      await blockedPage.locator('[data-action="select-client"]').selectOption(String(clientId));
+      await blockedPage.waitForFunction(id=>document.querySelector('.active-client')?.dataset.activeClientId===String(id),clientId);
+      assert.deepEqual(blockedErrors,[]);
+    } finally { await blockedContext.close(); }
+    await page.locator('[data-action="select-client"]').selectOption(String(clientId)); await waitActiveClient(clientId);
+    assert.equal(await savedClient(preferenceKey),String(clientId));

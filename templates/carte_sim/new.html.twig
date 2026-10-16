@@ -3,14 +3,4 @@
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-sim', section_title: 'Ajouter une carte SIM', section_description: 'Enregistrez une carte individuellement dans le stock.', button_text: 'Retour au stock', button_link: path('app_carte_sim_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
     <section class="sb-panel" aria-label="Nouvelle carte SIM">{{ include('carte_sim/_form.html.twig') }}</section>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const reservedCheckbox = document.getElementById('carte_sim_reserved');
-            const purchasedBySelect = document.getElementById('carte_sim_purchasedBy');
-            if (!reservedCheckbox || !purchasedBySelect) return;
-            const togglePurchasedByField = () => { purchasedBySelect.style.display = reservedCheckbox.checked ? 'block' : 'none'; };
-            reservedCheckbox.addEventListener('change', togglePurchasedByField);
-            togglePurchasedByField();
-        });
-    </script>
 {% endblock %}

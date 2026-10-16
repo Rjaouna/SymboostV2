@@ -24,6 +24,7 @@
     </section>
 
     {% if serialNumbers is not empty %}
+        <span hidden data-sb-mutation-success></span>
         <section class="sb-panel" aria-labelledby="generated-serials-title">
             <div class="sb-section-header">
                 <div><h2 class="sb-section-title" id="generated-serials-title">Résultat de l’import</h2><p class="sb-section-description">{{ count }} carte{{ count > 1 ? 's' : '' }} ajoutée{{ count > 1 ? 's' : '' }} au stock.</p></div>

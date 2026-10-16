@@ -75,7 +75,7 @@
         {{ include('partials/empty_state.html.twig', {icon: 'bi bi-sim', title: 'Aucune carte en stock', description: 'Les types de cartes sont configurés. Scannez un premier chapelet pour alimenter la base de production.', action_label: 'Alimenter le stock', action_url: path('scan_chapelet'), action_icon: 'bi bi-upc-scan'}) }}
     {% endif %}
         <div class="modal fade" id="stockQuantityEmptyModal" tabindex="-1" aria-labelledby="stockQuantityEmptyModalTitle" aria-hidden="true" data-stock-quantity-target="modal">
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-fullscreen">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 class="modal-title fs-5" id="stockQuantityEmptyModalTitle" data-stock-quantity-target="modalTitle">Aucune carte disponible</h2>

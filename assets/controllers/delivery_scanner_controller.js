@@ -1,24 +1,30 @@
 import { Controller } from '@hotwired/stimulus';
+import { confirmAction, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
-    static targets = ['feedback', 'input', 'invoiceButton', 'ordersList', 'total', 'lastScan'];
+    static targets = ['feedback', 'input', 'invoiceButton', 'ordersList', 'total', 'lastScan', 'summary'];
 
     static values = {
         clientId: String,
         codeFormats: Array,
+        token: String,
+        initialOrders: Array,
     };
 
     connect() {
         this.busy = false;
+        this.connected = true;
         this.pollTimer = null;
         this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
 
-        void this.refreshOrders();
+        this.renderOrders(this.initialOrdersValue);
         this.startPolling();
     }
 
     disconnect() {
+        this.connected = false;
+        this.readController?.abort();
         document.removeEventListener('visibilitychange', this.handleVisibilityChange);
         this.stopPolling();
     }
@@ -49,6 +55,10 @@ export default class extends Controller {
 
         const chapeletCode = this.normalizeCode(this.inputTarget.value);
         this.inputTarget.value = chapeletCode;
+        if (!this.matchesActiveFormat(chapeletCode)) {
+            this.showFeedback(this.formatProgressMessage(chapeletCode), 'error');
+            return;
+        }
 
         this.setBusy(true);
         this.showFeedback('Enregistrement du chapelet en cours…', 'pending');
@@ -58,46 +68,62 @@ export default class extends Controller {
                 method: 'POST',
                 body: JSON.stringify({ chapeletCode }),
             });
-
+            mutation({ source: 'delivery-scan' });
+            if (!this.connected) return;
+            this.inputTarget.value = '';
             this.showFeedback(payload.success || payload.message || 'Chapelet ajouté à la livraison.', 'success');
             this.renderLastScan(payload.lastScan);
             await this.refreshOrders();
         } catch (error) {
+            if (!this.connected) return;
             this.showFeedback(error.message || 'Une erreur est survenue pendant le scan.', 'error');
         } finally {
-            this.inputTarget.value = '';
             this.setBusy(false);
-            this.inputTarget.focus();
+            if (this.connected) this.inputTarget.focus();
         }
     }
 
     async validateDelivery() {
-        if (this.busy || !window.confirm('Confirmer la fin de la livraison ? Les ventes terrain seront facturées lors de la génération des factures.')) {
-            return;
-        }
-
-        this.busy = true;
-        this.invoiceButtonTarget.disabled = true;
-
+        if (this.busy) return;
+        this.setBusy(true);
         try {
+            if (!await confirmAction('Confirmer la fin de la livraison ? Les ventes terrain seront facturées lors de la génération des factures.')) return;
             const payload = await this.requestJson(this.deliveryValidationUrl, { method: 'POST' });
+            mutation({ source: 'delivery-validation' });
+            if (!this.connected) return;
             this.showFeedback(payload.message || 'La livraison a été validée avec succès.', 'success');
             await this.refreshOrders();
         } catch (error) {
-            this.showFeedback(error.message || 'La livraison n’a pas pu être validée.', 'error');
+            if (this.connected) this.showFeedback(error.message || 'La livraison n’a pas pu être validée.', 'error');
         } finally {
-            this.busy = false;
-            this.invoiceButtonTarget.disabled = false;
+            this.setBusy(false);
         }
     }
 
     async refreshOrders() {
+        if (!this.connected) return;
+        if (this.reading) { this.readAgain = true; return; }
+        this.readAgain = false;
+        this.reading = true;
+        this.readController = new AbortController();
         try {
-            const commandes = await this.requestJson(this.ordersUrl);
-            this.renderOrders(Array.isArray(commandes) ? commandes : []);
+            const payload = await this.requestJson(this.ordersUrl + '?deliverySummary=1', { signal: this.readController.signal });
+            if (this.connected) {
+                this.renderOrders(Array.isArray(payload) ? payload : (payload.sales || []));
+                if (typeof payload.summaryHtml === 'string') this.renderSummary(payload.summaryHtml);
+            }
         } catch (error) {
-            this.renderLoadError(error.message);
+            if (this.connected && error.name !== 'AbortError') this.renderLoadError(error.message);
+        } finally {
+            this.reading = false;
+            if (this.readAgain && this.connected) void this.refreshOrders();
         }
+    }
+
+    renderSummary(html) {
+        if (!this.hasSummaryTarget) return;
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        this.summaryTarget.replaceChildren(...page.body.childNodes);
     }
 
     renderOrders(commandes) {
@@ -195,16 +221,22 @@ export default class extends Controller {
     }
 
     async requestJson(url, options = {}) {
-        const response = await fetch(url, {
+        let response;
+        try { response = await fetch(url, {
+            cache: 'no-store',
             credentials: 'same-origin',
             headers: {
                 Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                ...(options.method === 'POST' ? { 'X-CSRF-TOKEN': this.tokenValue } : {}),
             },
             ...options,
-        });
-        const payload = await response.json().catch(() => ({}));
+        }); } catch (error) {
+            if (options.method === 'POST') throw new Error('La confirmation n’a pas pu être reçue. Vérifiez les ventes avant de renvoyer cette action.');
+            throw error;
+        }
+        const payload = await parseJson(response);
 
         if (!response.ok) {
             throw new Error(payload.error || payload.message || `La requête a échoué (${response.status}).`);
@@ -238,7 +270,15 @@ export default class extends Controller {
 
     setBusy(busy) {
         this.busy = busy;
+        if (busy) {
+            const workspace = window.__symBoostAsyncWorkspace;
+            this.workspace = workspace?.dialog?.open && workspace.content?.contains(this.element) ? workspace : null;
+        }
+        if (this.workspace) this.workspace.panelBusy = busy;
+        if (!this.connected) return;
         this.inputTarget.disabled = busy;
+        this.invoiceButtonTarget.disabled = busy;
+        if (this.workspace && !busy) this.workspace.dirty = false;
         this.element.setAttribute('aria-busy', String(busy));
     }
 

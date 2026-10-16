@@ -4,16 +4,26 @@ namespace App\Tests\Security;
 
 use App\Entity\User;
 use App\Entity\SimType;
+use App\Entity\RegistrationRequest;
 use App\Repository\BannerRepository;
 use App\Repository\CarteSimRepository;
 use App\Repository\CommandeRepository;
 use App\Repository\FactureRepository;
 use App\Repository\UserRepository;
 use App\Repository\SimTypeRepository;
+use App\Repository\RegistrationRequestRepository;
+use App\Repository\SurpriseWinRepository;
 use App\Service\BannerService;
 use App\Service\Configuration\BusinessConfigChecker;
 use App\Service\InvoiceGenerationReadiness;
 use App\Service\ProfileCompletionService;
+use App\Service\CommercialWorkspace;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\ORMSetup;
+use Doctrine\ORM\Mapping\UnderscoreNamingStrategy;
+use Doctrine\ORM\Tools\SchemaTool;
+use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
@@ -33,6 +43,16 @@ final class HomeRoutingTest extends WebTestCase
     {
         $client = $this->createAuthenticatedClient('ROLE_ADMIN', 'Administration', true);
         $client->disableReboot();
+        $client->catchExceptions(false);
+
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $ormConfig = ORMSetup::createAttributeMetadataConfiguration([dirname(__DIR__, 2).'/src/Entity'], true);
+        $ormConfig->setNamingStrategy(new UnderscoreNamingStrategy(CASE_LOWER));
+        $entityManager = new EntityManager($connection, $ormConfig);
+        (new SchemaTool($entityManager))->createSchema([$entityManager->getClassMetadata(RegistrationRequest::class)]);
+        $registry = $this->createMock(ManagerRegistry::class);
+        $registry->method('getManagerForClass')->willReturn($entityManager);
+        static::getContainer()->set(RegistrationRequestRepository::class, new RegistrationRequestRepository($registry));
 
         $commandeRepository = $this->createMock(CommandeRepository::class);
         $commandeRepository->method('countByStatus')->willReturn([]);
@@ -145,8 +165,40 @@ final class HomeRoutingTest extends WebTestCase
         self::assertSelectorTextSame('#nombreEnAttente', '0');
         self::assertSelectorTextSame('#nombreEnCours', '0');
         self::assertSelectorTextSame('#nombreValidee', '0');
-        self::assertSelectorTextSame('#totalBonus', '0');
+        self::assertSelectorTextSame('#totalBonus', '0,00');
         self::assertSelectorTextSame('#totalQuantiteValidee', '0');
+        self::assertSelectorExists('.sb-reseller-advantages');
+        self::assertSelectorExists('a[href="/mes-cadeaux"]');
+        self::assertSelectorExists('[data-controller="surprise-gift"][data-surprise-gift-url-value="/api/cadeaux/disponible"]');
+        self::assertSelectorExists('[data-surprise-gift-target="panel"][hidden]');
+    }
+
+    public function testGiftWizardRendersFiveStepsAndAnAjaxSaveForm(): void
+    {
+        $client = $this->createAuthenticatedClient('ROLE_ADMIN', 'Administration', true);
+        $client->disableReboot();
+        $types = $this->createMock(SimTypeRepository::class);
+        $types->method('findBy')->willReturn([]);
+        static::getContainer()->set(SimTypeRepository::class, $types);
+        $client->request('GET', '/admin/cadeaux/nouvelle');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(5, '.sb-surprise-steps > *');
+        self::assertSelectorExists('#surprise-step.transition-surprise');
+        self::assertSelectorExists('[data-controller="surprise-wizard"][data-turbo="false"]');
+        self::assertSelectorExists('form[action="/admin/cadeaux/brouillon"][method="post"] input[name="_token"]');
+    }
+
+    public function testGiftHistoryIsScopedToTheConnectedReseller(): void
+    {
+        $client = $this->createAuthenticatedClient('ROLE_USER', 'Revendeur', true);
+        $client->disableReboot();
+        $wins = $this->createMock(SurpriseWinRepository::class);
+        $wins->expects(self::once())->method('history')->with(self::callback(static fn ($user) => $user instanceof User && $user->getType() === 'Revendeur'), null, 50, 0)->willReturn([]);
+        $wins->expects(self::once())->method('count')->with(self::callback(static fn ($criteria) => isset($criteria['reseller']) && $criteria['reseller'] instanceof User))->willReturn(0);
+        static::getContainer()->set(SurpriseWinRepository::class, $wins);
+        $client->request('GET', '/mes-cadeaux');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Mes cadeaux gagnés');
     }
 
     public function testResellerMustChangeTemporaryPasswordBeforeAccessingTheDashboard(): void
@@ -217,6 +269,10 @@ final class HomeRoutingTest extends WebTestCase
         $userRepository->method('countResellersByQuota')->willReturn([]);
         $userRepository->method('countPendingResellers')->willReturn(0);
         $container->set(UserRepository::class, $userRepository);
+        $commercialWorkspace = $this->createMock(CommercialWorkspace::class);
+        $commercialWorkspace->method('dashboard')->willReturn(CommercialWorkspace::emptyDashboard());
+        $container->set(CommercialWorkspace::class, $commercialWorkspace);
+
 
 
         $bannerRepository = $this->createMock(BannerRepository::class);

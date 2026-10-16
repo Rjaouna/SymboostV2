@@ -1,85 +1,82 @@
 {% set unseen_invoices = 0 %}
-{% for facture in factures %}
-    {% if not facture.seen %}{% set unseen_invoices = unseen_invoices + 1 %}{% endif %}
-{% endfor %}
-
-<header class="sb-page-header">
-    <div class="sb-page-heading">
-        <span class="sb-page-eyebrow">{{ app.user.nomSociete|default('Espace revendeur') }}</span>
-        <h1 class="sb-page-title">Bonjour {{ app.user.nomResponsable }}</h1>
-        <p class="sb-page-description">Retrouvez vos commandes, cartes SIM, bonus et documents dans un même espace.</p>
-    </div>
-    <div class="sb-page-actions">
-        <a class="btn btn-primary" href="{{ path('user_app_commande_new') }}">
-            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Nouvelle commande
+{% for facture in factures %}{% if not facture.seen %}{% set unseen_invoices = unseen_invoices + 1 %}{% endif %}{% endfor %}
+<div class="sb-reseller-home" data-controller="reseller-dashboard" data-reseller-dashboard-url-value="{{ path('api_user_information') }}" data-reseller-dashboard-refresh-interval-value="30000">
+    <header class="sb-reseller-welcome">
+        <div><span>{{ app.user.nomSociete|default('SYM Boost') }}</span><h1>Bienvenue {{ app.user.nomResponsable }} !</h1><p>Retrouvez chaque service dans son espace dédié.</p></div>
+        <a href="{{ path('app_facture_client') }}" class="sb-reseller-notification" title="Mes documents" aria-label="Mes documents, {{ unseen_invoices }} non consulté(s)"><i class="bi bi-bell" aria-hidden="true"></i>{% if unseen_invoices %}<span>{{ unseen_invoices }}</span>{% endif %}</a>
+    </header>
+    <section class="sb-reseller-banner" aria-labelledby="reseller-banner-title">
+        <div><span>VOTRE ESPACE SYM BOOST</span><h2 id="reseller-banner-title">L’essentiel de votre activité,<br>à portée de main.</h2><p>Commandez vos cartes SIM, suivez vos livraisons et profitez de vos avantages.</p></div>
+        <div class="sb-reseller-banner-art" aria-hidden="true"><i class="bi bi-sim"></i><i class="bi bi-gift"></i></div>
+    </section>
+    {% include 'surprise/_gift.html.twig' %}
+    <section class="sb-reseller-primary-actions" aria-label="Actions principales">
+        <a data-sb-panel href="{{ path('user_app_commande_new') }}" class="sb-reseller-action-card">
+            <span class="sb-reseller-action-icon"><i class="bi bi-sim" aria-hidden="true"></i></span>
+            <div><h2>Commander des cartes SIM</h2><p>Choisissez vos cartes et la quantité souhaitée.</p><span class="sb-reseller-card-button is-primary">Nouvelle commande<i class="bi bi-arrow-right" aria-hidden="true"></i></span></div>
         </a>
+        <a data-turbo-frame="reseller-orders" href="{{ path('user_app_commande_attente') }}" class="sb-reseller-action-card">
+            <span class="sb-reseller-action-icon is-delivery"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <div><h2>Suivre mes commandes</h2><p>Retrouvez vos commandes en préparation et en livraison.</p><span class="sb-reseller-card-button">Voir mes commandes<i class="bi bi-arrow-right" aria-hidden="true"></i></span></div>
+        </a>
+    </section>
+    <div class="sb-reseller-service-grid">
+        <section class="sb-reseller-card sb-reseller-advantages" aria-labelledby="reseller-bonus-title">
+            <div class="sb-reseller-card-heading"><span class="sb-reseller-card-icon is-bonus"><i class="bi bi-wallet2" aria-hidden="true"></i></span><h2 id="reseller-bonus-title">Mes bonus</h2></div>
+            <p class="sb-reseller-card-description">Votre solde disponible</p>
+            <p class="sb-reseller-card-value"><strong id="totalBonus" data-reseller-dashboard-target="bonus" aria-live="polite">{{ reseller_dashboard.bonus|number_format(2, ',', ' ') }}</strong><span>€</span></p>
+            <p class="sb-reseller-card-note">Utilisez vos bonus pour commander des cartes SIM.</p>
+            <a href="{{ path('app_user_Bonus_Controller') }}" class="sb-reseller-card-link">Utiliser mes bonus<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
+        <section class="sb-reseller-card" aria-labelledby="reseller-sims-title">
+            <div class="sb-reseller-card-heading"><span class="sb-reseller-card-icon is-sims"><i class="bi bi-sim" aria-hidden="true"></i></span><h2 id="reseller-sims-title">Mes cartes SIM</h2></div>
+            <p class="sb-reseller-card-description">Cartes SIM attribuées</p>
+            <p class="sb-reseller-card-value"><strong id="totalQuantiteValidee" data-reseller-dashboard-target="sims" aria-live="polite">{{ reseller_dashboard.sims }}</strong></p>
+            <p class="sb-reseller-card-note">Consultez les cartes de vos commandes validées.</p>
+            <a href="{{ path('cartesim_purchased') }}" class="sb-reseller-card-link">Voir mes cartes SIM<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
+        <section class="sb-reseller-card" aria-labelledby="client-documents-title">
+            <div class="sb-reseller-card-heading"><span class="sb-reseller-card-icon is-documents"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span><h2 id="client-documents-title">Mes factures et avoirs</h2></div>
+            <p class="sb-reseller-card-description">Documents non consultés</p>
+            <p class="sb-reseller-card-value"><strong>{{ unseen_invoices }}</strong></p>
+            <p class="sb-reseller-card-note">Retrouvez vos factures, vos avoirs et leurs détails.</p>
+            <a href="{{ path('app_facture_client') }}" class="sb-reseller-card-link">Consulter mes documents<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
     </div>
-</header>
-
-<section aria-labelledby="client-activity-title">
-    <div class="sb-section-header">
-        <div>
-            <h2 class="sb-section-title" id="client-activity-title">Mon activité</h2>
-            <p class="sb-section-description">Un aperçu de vos opérations récentes et éléments à suivre.</p>
+    <section class="sb-reseller-activity" aria-labelledby="client-activity-title">
+        <div class="sb-reseller-section-heading"><h2 id="client-activity-title">Le suivi de mes commandes</h2><a data-turbo-frame="reseller-orders" href="{{ path('user_app_commande_index') }}">Tout l’historique<i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+        <div class="sb-reseller-stat-grid">
+            <a data-turbo-frame="reseller-orders" href="{{ path('user_app_commande_attente') }}"><span class="sb-reseller-stat-icon is-pending"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span class="sb-reseller-stat-copy"><strong id="nombreEnAttente" data-reseller-dashboard-target="pending" aria-live="polite">{{ reseller_dashboard.pending }}</strong><span>En attente</span></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            <a data-turbo-frame="reseller-orders" href="{{ path('user_app_commande_encours') }}"><span class="sb-reseller-stat-icon is-delivery"><i class="bi bi-truck" aria-hidden="true"></i></span><span class="sb-reseller-stat-copy"><strong id="nombreEnCours" data-reseller-dashboard-target="active" aria-live="polite">{{ reseller_dashboard.active }}</strong><span>En livraison</span></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            <a data-turbo-frame="reseller-orders" href="{{ path('user_app_commande_index') }}"><span class="sb-reseller-stat-icon is-validated"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span class="sb-reseller-stat-copy"><strong id="nombreValidee" data-reseller-dashboard-target="validated" aria-live="polite">{{ reseller_dashboard.validated }}</strong><span>Commandes validées</span></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </div>
+    </section>
+    <div class="sb-reseller-bottom-grid">
+        <section class="sb-reseller-card sb-reseller-recent" aria-labelledby="client-recent-title">
+            <div class="sb-reseller-section-heading"><h2 id="client-recent-title">Dernières commandes</h2><a data-turbo-frame="reseller-orders" href="{{ path('user_app_commande_index') }}">Voir tout<i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+            {% set recent_orders = app.user.commandes|sort((a, b) => b.createdAt <=> a.createdAt)|slice(0, 5) %}
+            {% if recent_orders is empty %}
+                <div class="sb-reseller-empty"><i class="bi bi-box-seam" aria-hidden="true"></i><p>Aucune commande pour le moment.</p><a data-sb-panel href="{{ path('user_app_commande_new') }}">Passer ma première commande<i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+            {% else %}
+                <div class="table-responsive"><table class="table align-middle" data-sb-table="static"><thead><tr><th>Commande</th><th>Cartes SIM</th><th>Statut</th><th class="text-end">Montant</th></tr></thead><tbody>{% for order in recent_orders %}<tr>
+                    <td><a data-sb-panel href="{{ path('lignes_commande_show', {numeroCommande: order.numero}) }}">{{ order.numero }}</a><small>{{ order.createdAt|date('d/m/Y', 'Europe/Paris') }}</small>{% if order.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
+                    <td>{{ order.qte }} × {{ order.simType }}</td>
+                    <td><span class="sb-status sb-status-{{ order.status == 'validee' ? 'success' : (order.status == 'en_cours' ? 'info' : 'warning') }}">{{ {en_attente: 'En attente', en_cours: 'En livraison', validee: 'Validée', annulee: 'Annulée', livree: 'Livrée'}[order.status]|default(order.status) }}</span></td>
+                    <td class="text-end">{% if order.gift %}Offert<small>0,00 € à payer</small>{% else %}{{ order.total|number_format(2, ',', ' ') }} €{% endif %}</td>
+                </tr>{% endfor %}</tbody></table></div>
+            {% endif %}
+        </section>
+        <div class="sb-reseller-shortcuts">
+            <section class="sb-reseller-card" aria-labelledby="reseller-gifts-title">
+                <div class="sb-reseller-card-heading"><span class="sb-reseller-card-icon is-gift"><i class="bi bi-gift" aria-hidden="true"></i></span><h2 id="reseller-gifts-title">Mes cadeaux gagnés</h2></div>
+                <p class="sb-reseller-card-note">Retrouvez vos surprises et les commandes offertes.</p>
+                <a href="{{ path('surprise_history') }}" class="sb-reseller-card-link">Voir mes cadeaux<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </section>
+            <section class="sb-reseller-card" aria-labelledby="reseller-profile-title">
+                <div class="sb-reseller-card-heading"><span class="sb-reseller-card-icon is-profile"><i class="bi bi-person" aria-hidden="true"></i></span><h2 id="reseller-profile-title">Mon profil</h2></div>
+                <p class="sb-reseller-card-note">Vos coordonnées et les informations de votre entreprise.</p>
+                <a href="{{ path('app_profile') }}" class="sb-reseller-card-link">Consulter mon profil<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </section>
         </div>
     </div>
-
-    <div class="sb-kpi-grid"
-         data-controller="reseller-dashboard"
-         data-reseller-dashboard-url-value="{{ path('api_user_information') }}"
-         data-reseller-dashboard-refresh-interval-value="30000">
-        <a href="{{ path('user_app_commande_attente') }}" class="sb-kpi">
-            <span class="sb-kpi-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
-            <span class="sb-kpi-value" id="nombreEnAttente" data-reseller-dashboard-target="pending" aria-live="polite">{{ reseller_dashboard.pending }}</span>
-            <span class="sb-kpi-label">Commandes en attente</span>
-        </a>
-        <a href="{{ path('user_app_commande_encours') }}" class="sb-kpi">
-            <span class="sb-kpi-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
-            <span class="sb-kpi-value" id="nombreEnCours" data-reseller-dashboard-target="active" aria-live="polite">{{ reseller_dashboard.active }}</span>
-            <span class="sb-kpi-label">Livraisons en cours</span>
-        </a>
-        <a href="{{ path('user_app_commande_index') }}" class="sb-kpi">
-            <span class="sb-kpi-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
-            <span class="sb-kpi-value" id="nombreValidee" data-reseller-dashboard-target="validated" aria-live="polite">{{ reseller_dashboard.validated }}</span>
-            <span class="sb-kpi-label">Commandes validées</span>
-        </a>
-        <a href="{{ path('app_user_Bonus_Controller') }}" class="sb-kpi">
-            <span class="sb-kpi-icon"><i class="bi bi-gift" aria-hidden="true"></i></span>
-            <span class="sb-kpi-value" id="totalBonus" data-reseller-dashboard-target="bonus" aria-live="polite">{{ reseller_dashboard.bonus }}</span>
-            <span class="sb-kpi-label">Bonus disponible</span>
-        </a>
-        <a href="{{ path('cartesim_purchased') }}" class="sb-kpi">
-            <span class="sb-kpi-icon"><i class="bi bi-sim" aria-hidden="true"></i></span>
-            <span class="sb-kpi-value" id="totalQuantiteValidee" data-reseller-dashboard-target="sims" aria-live="polite">{{ reseller_dashboard.sims }}</span>
-            <span class="sb-kpi-label">Cartes SIM attribuées</span>
-        </a>
-        <a href="{{ path('app_facture_client') }}" class="sb-kpi">
-            <span class="sb-kpi-icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
-            <span class="sb-kpi-value">{{ unseen_invoices }}</span>
-            <span class="sb-kpi-label">Factures non consultées</span>
-        </a>
-    </div>
-</section>
-
-<section aria-labelledby="client-shortcuts-title">
-    <div class="sb-section-header">
-        <div>
-            <h2 class="sb-section-title" id="client-shortcuts-title">Accès rapides</h2>
-            <p class="sb-section-description">Consultez votre historique ou mettez à jour vos informations.</p>
-        </div>
-    </div>
-    <div class="sb-action-grid">
-        <a class="sb-action-tile" href="{{ path('user_app_commande_index') }}">
-            <span class="sb-action-tile-icon"><i class="bi bi-card-list" aria-hidden="true"></i></span>
-            <span><strong>Historique des commandes</strong><small>Voir toutes les opérations validées</small></span>
-        </a>
-        <a class="sb-action-tile" href="{{ path('app_facture_client') }}">
-            <span class="sb-action-tile-icon"><i class="bi bi-download" aria-hidden="true"></i></span>
-            <span><strong>Mes factures</strong><small>Consulter et télécharger les documents</small></span>
-        </a>
-        <a class="sb-action-tile" href="{{ path('app_profile') }}">
-            <span class="sb-action-tile-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
-            <span><strong>Mon profil</strong><small>Vérifier mes coordonnées</small></span>
-        </a>
-    </div>
-</section>
+</div>

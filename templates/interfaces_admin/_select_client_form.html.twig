@@ -6,7 +6,7 @@
         </div>
     </div>
 
-    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate', 'data-sb-panel-next': ''}}) }}
         <div class="sb-client-search mb-4" data-controller="client-search">
             <label class="sb-client-search-label" for="{{ form.client.vars.id }}_search">Client</label>
             <div class="sb-client-search-control">

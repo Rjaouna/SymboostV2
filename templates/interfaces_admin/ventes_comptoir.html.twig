@@ -3,6 +3,9 @@
 {% block title %}Vente comptoir · {{ client.nomResponsable }}{% endblock %}
 
 {% block body %}
+    <div data-controller="legacy-scan"
+         data-legacy-scan-endpoint-value="{{ path('api_comptoir', {clientId: clientId}) }}"
+         data-legacy-scan-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}">
     <header class="sb-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Vente directe</span>
@@ -10,7 +13,7 @@
             <p class="sb-page-description">Attribuez immédiatement un chapelet au compte sélectionné.</p>
         </div>
         <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('select_client') }}">
+            <a data-sb-panel class="btn btn-secondary" href="{{ path('select_client') }}">
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Changer de client
             </a>
         </div>
@@ -32,17 +35,17 @@
             <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
             <div>
                 <h2 class="sb-section-title" id="counter-scan-title">Scanner le chapelet vendu</h2>
-                <p class="sb-section-description">Le code doit comporter 14 caractères. L’attribution est enregistrée dès sa validation.</p>
+                <p class="sb-section-description">Le code doit correspondre à un format de chapelet configuré. L’attribution est enregistrée dès sa validation.</p>
             </div>
         </div>
 
-        <div class="sb-scan-feedback" id="responseMessage" role="status" aria-live="polite">Prêt à scanner.</div>
+        <div class="sb-scan-feedback" id="responseMessage" data-legacy-scan-target="feedback" role="status" aria-live="polite">Prêt à scanner.</div>
 
-        <form id="biperForm">
+        <form id="biperForm" data-action="submit->legacy-scan#submit">
             <div class="form-floating sb-field-floating mb-3 position-relative">
                 <input class="form-control form-control-lg"
                        type="text"
-                       id="chapeletCode"
+                       id="chapeletCode" data-legacy-scan-target="input" data-action="input->legacy-scan#input"
                        name="chapeletCode"
                        required
                        placeholder="Code chapelet"
@@ -54,67 +57,6 @@
         </form>
     </section>
 
-    {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details'} %}
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const input = document.getElementById('chapeletCode');
-            const clientId = document.getElementById('clientId').value;
-            const feedback = document.getElementById('responseMessage');
-            const lastScanPanel = document.getElementById('last-scan-details');
-            const activeCodeFormats = {{ chapelet_code_formats()|json_encode|raw }};
-
-            const matchesActiveFormat = code => activeCodeFormats.some(format => {
-                const prefix = String(format.prefix || '').toUpperCase();
-                const digits = Number(format.digits);
-                return prefix && Number.isInteger(digits)
-                    && code.length === prefix.length + digits
-                    && code.startsWith(prefix)
-                    && /^\d+$/.test(code.slice(prefix.length));
-            });
-
-            const showFeedback = (message, state) => {
-                feedback.textContent = message;
-                feedback.className = `sb-scan-feedback ${state ? `is-${state}` : ''}`;
-            };
-
-            const renderLastScan = lastScan => {
-                if (!lastScan || !lastScanPanel) return;
-
-                const cards = Array.isArray(lastScan.cards) ? lastScan.cards : [];
-                lastScanPanel.hidden = false;
-                lastScanPanel.querySelector('[data-last-scan-type]').textContent = lastScan.type || 'Type non renseigné';
-                lastScanPanel.querySelector('[data-last-scan-code]').textContent = lastScan.code || '—';
-                lastScanPanel.querySelector('[data-last-scan-count]').textContent = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
-
-                const cardsContainer = lastScanPanel.querySelector('[data-last-scan-cards]');
-                cardsContainer.replaceChildren(...cards.map(card => {
-                    const item = document.createElement('span');
-                    item.className = 'sb-code-value';
-                    item.textContent = card;
-                    return item;
-                }));
-            };
-
-            input.addEventListener('input', async () => {
-                const chapeletCode = input.value.replace(/\s+/g, '').toUpperCase();
-                input.value = chapeletCode;
-                if (!matchesActiveFormat(chapeletCode)) return;
-                input.disabled = true;
-                showFeedback('Enregistrement de la vente en cours…', 'pending');
-
-                try {
-                    const response = await axios.post(`/api/comptoir/${encodeURIComponent(clientId)}`, {chapeletCode});
-                    showFeedback(response.data.success || response.data.error, response.data.success ? 'success' : 'error');
-                    renderLastScan(response.data.lastScan);
-                } catch (error) {
-                    showFeedback(error.response?.data?.error || 'Une erreur est survenue pendant le scan.', 'error');
-                } finally {
-                    input.value = '';
-                    input.disabled = false;
-                    input.focus();
-                }
-            });
-        });
-    </script>
+    {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details', legacy_scan: true} %}
+    </div>
 {% endblock %}
