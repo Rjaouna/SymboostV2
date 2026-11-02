@@ -67,7 +67,7 @@
                         <tr>
                             <td><strong class="sb-code-value">{{ commande.numero }}</strong></td>
                             <td>{{ commande.user.nomResponsable }}</td>
-                            <td>{{ commande.SimType }}</td>
+                            <td>{{ commande.productSummary }}{% for line in commande.preparationLines %}<small class="d-block text-body-secondary">{{ line.type.nom }} : {{ line.validated }} / {{ line.quantity }} SIM</small>{% endfor %}</td>
                             <td><span class="sb-status {{ commande.status == 'en_cours' ? 'sb-status-info' : 'sb-status-warning' }}">{{ commande.status == 'en_cours' ? 'En cours' : commande.status }}</span></td>
                             <td class="text-end">{{ commande.qte }}</td>
                             <td class="text-end"><strong>{{ commande.qte - commande.qtevalidee }}</strong></td>

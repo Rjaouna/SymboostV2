@@ -192,10 +192,9 @@ class CommandeRepository extends ServiceEntityRepository
      */
     public function findOpenScanSummariesByClientCode(string $clientCode): array
     {
-        return $this->createQueryBuilder('c')
-            ->select('c.id, u.nomResponsable AS user, c.code_client, t.nom AS typeCarte, c.numero, c.qte, c.qtevalidee, c.status, c.createdAt AS date')
+        $orders = $this->createQueryBuilder('c')
+            ->select('c.id, u.nomResponsable AS user, c.code_client, c.simType AS typeCarte, c.numero, c.qte, c.qtevalidee, c.status, c.createdAt AS date')
             ->innerJoin('c.user', 'u')
-            ->innerJoin('c.TypeSim', 't')
             ->andWhere('c.code_client = :clientCode')
             ->andWhere('c.status IN (:statuses)')
             ->setParameter('clientCode', $clientCode)
@@ -203,6 +202,14 @@ class CommandeRepository extends ServiceEntityRepository
             ->orderBy('c.createdAt', 'ASC')
             ->getQuery()
             ->getArrayResult();
+        if ($orders === []) { return []; }
+        $items = $this->getEntityManager()->createQueryBuilder()->select('IDENTITY(i.commande) AS orderId, t.nom AS name, i.quantity, i.validatedQuantity AS validated')
+            ->from(\App\Entity\CommandeItem::class, 'i')->join('i.simType', 't')->where('i.commande IN (:ids)')
+            ->setParameter('ids', array_column($orders, 'id'))->orderBy('i.id', 'ASC')->getQuery()->getArrayResult();
+        $byOrder = [];
+        foreach ($items as $item) { $byOrder[$item['orderId']][] = $item; }
+        foreach ($orders as &$order) { $order['items'] = $byOrder[$order['id']] ?? []; }
+        return $orders;
     }
 
 

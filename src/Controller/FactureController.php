@@ -2,9 +2,7 @@
 
 namespace App\Controller;
 
-use App\Entity\Commande;
 use App\Entity\Facture;
-use App\Entity\LigneFacture;
 use App\Repository\CommandeRepository;
 use App\Repository\UserRepository;
 use App\Service\InvoiceGenerationReadiness;
@@ -71,60 +69,9 @@ class FactureController extends AbstractController
 				// Passer au client suivant si aucune commande non facturée n'est trouvée
 				continue;
 			}
-			// Cumuler les quantités et montants pour chaque type de carte SIM
-			$simTypes = [];
-			$totalMontant = 0;
-
-			foreach ($commandes as $commande) {
-				$simType = $commande->getTypeSim();
-				if (!isset($simTypes[$simType->getId()])) {
-					$simTypes[$simType->getId()] = [
-						'qte' => 0,
-						'montantHt' => 0,
-						'simType' => $simType
-					];
-				}
-
-				$simTypes[$simType->getId()]['qte'] += $commande->getQte();
-				$simTypes[$simType->getId()]['montantHt'] += $commande->getTotal();
-				$totalMontant += $commande->getTotal();
-			}
-
-			// Créer une facture pour ce client
-			$facture = new Facture();
-			$facture->setClient($client);
-			$facture->setMontantHT($totalMontant);
-			$facture->setMontantTVA($totalMontant * 0.2); // Par exemple, TVA à 20%
-			$facture->setMontantTTC($totalMontant * 1.2); // Montant TTC
-			$facture->setType('FAC');
-			$facture->setStatutPaiement('Non payé');
-			$facture->setModePaiement('Non défini');
-			$invoiceNumbering->assignNumber($facture);
-
-			// Créer des lignes de facture pour chaque type de carte SIM
-			foreach ($simTypes as $simTypeData) {
-				$ligneFacture = new LigneFacture();
-
-				// Assigner la facture à la ligne de facture
-				$ligneFacture->setFacture($facture);
-
-				// Assigner le type de carte SIM
-				$ligneFacture->setTypeCarteSim($simTypeData['simType']->getNom()); // Utiliser le nom ou une propriété du type de carte SIM
-
-				// Assigner la quantité
-				$ligneFacture->setQuantite($simTypeData['qte']);
-
-				// Assigner le prix unitaire HT
-				$prixUnitaireHT = $simTypeData['simType']->getPrix(); // On suppose que `getPrixUnitaireHT()` existe dans l'entité `SimType`
-				$ligneFacture->setPrixUnitaireHT($prixUnitaireHT);
-
-				// Calculer le montant total HT pour cette ligne
-				$montantTotalHT = $prixUnitaireHT * $simTypeData['qte'];
-				$ligneFacture->setMontantTotalHT($montantTotalHT);
-
-				// Ajouter la ligne de facture à la facture
-				$facture->addLigneFacture($ligneFacture);
-			}
+            $facture = (new Facture())->setClient($client)->setType('FAC')->setStatutPaiement('Non payé')->setModePaiement('Non défini');
+            $invoiceService->addSalesOrders($facture, $commandes);
+            $invoiceNumbering->assignNumber($facture);
 
 
 			// Sauvegarder la facture dans la base de données

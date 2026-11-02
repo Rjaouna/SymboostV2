@@ -44,7 +44,7 @@
                 {% for commande in commandes %}
                     <tr>
                         <td><strong class="sb-code-value">{{ commande.numero }}</strong>{% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
-                        <td>{{ commande.simType }}</td>
+                        <td>{{ commande.productSummary }}</td>
                         <td>{{ commande.qte }}</td>
                         <td>{{ commande.qtevalidee|default(0) }}</td>
                         <td data-order="{{ commande.gift ? 0 : commande.total }}"><strong>{{ commande.gift ? 'Offert' : commande.total|number_format(2, ',', ' ') ~ ' €' }}</strong>{% if commande.gift %}<small class="d-block text-muted">Avoir intégral · 0,00 € à payer</small>{% endif %}</td>

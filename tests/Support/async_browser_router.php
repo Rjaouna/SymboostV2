@@ -6,10 +6,11 @@ $root = dirname(__DIR__, 2);
 $public = realpath($root.'/public');
 $file = realpath($public.'/'.parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 if ($file && str_starts_with($file, $public.DIRECTORY_SEPARATOR) && is_file($file) && pathinfo($file, PATHINFO_EXTENSION) !== 'php') return false;
-if (!is_file($root.'/var/tmp/ajax-browser.sqlite')) { http_response_code(503); exit('Create the isolated fixture first.'); }
+$fixturePath = getenv('SB_BROWSER_DATABASE') ?: $root.'/var/tmp/ajax-browser.sqlite';
+if (!is_file($fixturePath)) { http_response_code(503); exit('Create the isolated fixture first.'); }
 $environment = [
     'APP_ENV' => 'dev', 'APP_DEBUG' => '1', 'APP_SECRET' => 'isolated-ajax-browser-only',
-    'DATABASE_URL' => 'sqlite:///'.str_replace('\\', '/', $root).'/var/tmp/ajax-browser.sqlite',
+    'DATABASE_URL' => 'sqlite:///'.str_replace('\\', '/', $fixturePath),
     'MAILER_DSN' => 'null://null', 'MESSENGER_TRANSPORT_DSN' => 'in-memory://',
     'COMPANY_LOOKUP_BASE_URL' => 'http://127.0.0.1:1/disabled-in-browser-fixture',
     'DEV_LOGIN_EMAIL' => '', 'DEV_LOGIN_PASSWORD' => '',

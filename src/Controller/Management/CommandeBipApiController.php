@@ -2,10 +2,7 @@
 
 namespace App\Controller\Management;
 
-use App\Entity\CarteSim;
 use App\Entity\Commande;
-use App\Entity\LignesCommande;
-use App\Repository\CarteSimRepository;
 use App\Repository\ChapeletRepository;
 use App\Repository\CommandeRepository;
 use App\Service\ChapeletCodeFormatValidator;
@@ -13,7 +10,6 @@ use App\Service\ChapeletScanDetailsPresenter;
 use App\Service\CommercialWorkspace;
 use App\Service\CommercialDeliverySummary;
 use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -93,120 +89,21 @@ class CommandeBipApiController extends AbstractController
 	}
 
 
-	#[IsGranted('ROLE_ADMIN')]
-	#[Route('/api/biper/{clientId}', name: 'api_biper', methods: ['POST'])]
-	public function biperChaplet(
-		Request $request,
-		string $clientId,
-		CarteSimRepository $carteSimRepo,
-		ChapeletRepository $chapeletRepo,
-		CommandeRepository $commandeRepo,
-		EntityManagerInterface $entityManager,
-		ChapeletCodeFormatValidator $codeFormatValidator,
-		ChapeletScanDetailsPresenter $scanDetailsPresenter,
-	): JsonResponse {
-		$data = json_decode($request->getContent(), true);
-		$chapeletCode = isset($data['chapeletCode']) && is_scalar($data['chapeletCode'])
-			? $codeFormatValidator->normalize((string) $data['chapeletCode'])
-			: null;
-
-		if (!$chapeletCode) {
-			return $this->json(['error' => 'Le code chapelet est requis.'], 400);
-		}
-
-		// Recherche du chapelet par son code
-		$chapelet = $chapeletRepo->findOneBy(['codeChapelet' => $chapeletCode]);
-
-		if (!$chapelet) {
-			return $this->json(['error' => 'Le chapelet est introuvable.'], 404);
-		}
-
-		// Récupérer le type de cartes SIM du chapelet
-		$simType = $chapelet->getTypeCartes();  // Retourne un objet SimType
-
-		// Vérifier si une commande en cours ou en attente existe pour ce client et ce type de SIM
-		$commande = $commandeRepo->findOneBy([
-			'code_client' => $clientId,
-			'TypeSim' => $simType,  // Utilisation de la propriété TypeSim
-			'status' => ['en_cours', 'en_attente']  // Vérification des statuts
-		]);
-
-
-		if (!$commande) {
-			return $this->json(['error' => 'Aucune commande en cours ou en attente pour ce client.'], 404);
-		}
-
-		// Vérifier si le chapelet est réservé
-		if ($chapelet->isReserved()) {
-			return $this->json(['error' => 'Le chapelet est déjà réservé.'], 400);
-		}
-
-		// Récupérer les cartes SIM associées au chapelet
-		$cartesSim = $carteSimRepo->findBy([
-			'chapelet' => $chapelet,
-			'reserved' => false,
-		]);
-
-		// Vérifier si toutes les 5 cartes SIM sont libres
-		if (count($cartesSim) !== 5) {
-			return $this->json(['error' => 'Le chapelet ne contient pas 5 cartes SIM libres.'], 400);
-		}
-
-		// Création des lignes de commande pour les cartes SIM
-		foreach ($cartesSim as $carteSim) {
-			$this->createLigneCommande($entityManager, $carteSim, $commande);
-		}
-
-		// Mise à jour du statut de la commande
-		$this->updateCommande($commande, count($cartesSim));
-
-		// Marquer le chapelet comme réservé
-		$chapelet->setReserved(true);
-		$chapelet->setSoldBy($this->getUser()?->getNomResponsable());
-		$entityManager->persist($chapelet);
-
-		// Enregistrer les modifications dans la base de données
-		$entityManager->flush();
-
-		return $this->json([
-			'success' => 'Chapelet réservé, les cartes SIM associées ont été bien réservées.',
-			'lastScan' => $scanDetailsPresenter->present($chapelet, $cartesSim),
-		]);
-	}
-
-	private function createLigneCommande(EntityManagerInterface $entityManager, CarteSim $carteSim, Commande $commande): void
-	{
-		$ligneCommande = new LignesCommande();
-		$ligneCommande->setCartesSims($carteSim);
-		$ligneCommande->setSerialNumber($carteSim->getSerialNumber());
-		$ligneCommande->setCommande($commande);
-		$ligneCommande->setNumeroCommande($commande->getNumero());
-		$ligneCommande->setPrixUnitaire($carteSim->getType()->getPrix());
-		$ligneCommande->setTypeSim($carteSim->getType());
-
-		// Marquer la carte SIM comme réservée
-		$carteSim->setReserved(true);
-		$carteSim->setPurchasedBy($commande->getUser());
-		$carteSim->setUser($commande->getUser());
-		$carteSim->setCanalVente('Vente via Application');
-		$carteSim->setSoldBy($this->getUser()?->getNomResponsable());
-
-
-		$entityManager->persist($ligneCommande);
-		$entityManager->persist($carteSim);
-	}
-
-	private function updateCommande(Commande $commande, int $nbCartes): void
-	{
-		// Mise à jour de la quantité validée de la commande
-		$commande->setQtevalidee($commande->getQtevalidee() + $nbCartes);
-
-		// Vérifier si la commande est entièrement validée
-		if ($commande->getQtevalidee() >= $commande->getQte()) {
-			$commande->setStatus('validee');
-		} else {
-			$commande->setStatus('en_cours');
-		}
-	}
-
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/api/biper/{clientId}', name: 'api_biper', methods: ['POST'])]
+    public function biperChaplet(Request $request, string $clientId, ChapeletRepository $chapeletRepo,
+        ChapeletCodeFormatValidator $codeFormatValidator, ChapeletScanDetailsPresenter $scanDetailsPresenter,
+        \App\Service\OrderPreparationService $preparation): JsonResponse
+    {
+        if (!$this->isCsrfTokenValid('prepare_order_'.$clientId, $request->headers->get('X-CSRF-TOKEN'))) { return $this->json(['error' => 'Le formulaire a expiré. Rouvrez le poste de scan.'], 403); }
+        $data = json_decode($request->getContent(), true);
+        $code = isset($data['chapeletCode']) && is_scalar($data['chapeletCode']) ? $codeFormatValidator->normalize((string) $data['chapeletCode']) : null;
+        if (!$code) { return $this->json(['error' => 'Le code chapelet est requis.'], 400); }
+        $chapelet = $chapeletRepo->findOneBy(['codeChapelet' => $code]);
+        if (!$chapelet) { return $this->json(['error' => 'Le chapelet est introuvable.'], 404); }
+        try {
+            $result = $preparation->scanChapelet($clientId, $chapelet, $this->getUser()?->getNomResponsable());
+            return $this->json(['success' => 'Chapelet enregistré sur la commande '.$result['order']->getNumero().'.', 'lastScan' => $scanDetailsPresenter->present($chapelet, $result['cards'])]);
+        } catch (\DomainException $error) { return $this->json(['error' => $error->getMessage()], 409); }
+    }
 }

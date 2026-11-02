@@ -229,7 +229,7 @@ final class HomeRoutingTest extends WebTestCase
         $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', $expectedNavigationLabel);
+        self::assertSelectorTextContains('nav.sb-portal-nav', $expectedNavigationLabel);
     }
 
     public static function operationalRoleProvider(): iterable

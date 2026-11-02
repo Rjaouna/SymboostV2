@@ -13,6 +13,7 @@
         button_icon_class: 'bi bi-arrow-left'
     } %}
     <section class="sb-panel" aria-labelledby="sim-type-details-title">
+        <img class="sb-sim-detail-visual" src="{{ asset(sim_type_visual(sim_type)) }}" alt="Visuel de {{ sim_type.nom }}" width="150" height="200">
         <div class="sb-section-header"><h2 class="sb-section-title" id="sim-type-details-title">Informations du catalogue</h2><span class="sb-status sb-status-success">Actif</span></div>
         <dl class="sb-description-list">
             <dt>Nom</dt><dd>{{ sim_type.nom }}</dd>

@@ -22,4 +22,5 @@
 ###> symfony/asset-mapper ###
 
 /assets/vendor/
+/public/uploads/sim-types/
 ###< symfony/asset-mapper ###

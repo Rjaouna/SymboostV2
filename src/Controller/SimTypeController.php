@@ -5,17 +5,23 @@ namespace App\Controller;
 use App\Entity\SimType;
 use App\Form\SimTypeType;
 use App\Repository\SimTypeRepository;
+use App\Service\SimTypeVisuals;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/sim/type')]
 final class SimTypeController extends AbstractController
 {
+    public function __construct(private readonly SimTypeVisuals $visuals) {}
+
     #[Route(name: 'app_sim_type_index', methods: ['GET'])]
     public function index(SimTypeRepository $simTypeRepository): Response
     {
@@ -31,17 +37,14 @@ final class SimTypeController extends AbstractController
         $form = $this->createForm(SimTypeType::class, $simType);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($simType);
-            $entityManager->flush();
-
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, $simType, $entityManager)) {
             return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('sim_type/new.html.twig', [
             'sim_type' => $simType,
             'form' => $form,
-        ]);
+        ], new Response(status: $form->isSubmitted() ? 422 : 200));
     }
 
     #[Route('/{id}', name: 'app_sim_type_show', methods: ['GET'])]
@@ -58,16 +61,14 @@ final class SimTypeController extends AbstractController
         $form = $this->createForm(SimTypeType::class, $simType);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, $simType, $entityManager)) {
             return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('sim_type/edit.html.twig', [
             'sim_type' => $simType,
             'form' => $form,
-        ]);
+        ], new Response(status: $form->isSubmitted() ? 422 : 200));
     }
 
     #[Route('/{id}', name: 'app_sim_type_delete', methods: ['POST'])]
@@ -81,13 +82,35 @@ final class SimTypeController extends AbstractController
             return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);
         }
 
+        $filename = $simType->getImageFilename();
         $entityManager->remove($simType);
         $entityManager->flush();
+        $this->visuals->remove($filename);
 
         if ($request->isXmlHttpRequest()) {
             return $this->json(['success' => true, 'message' => 'Le type de carte SIM a été supprimé.']);
         }
 
         return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    private function save(FormInterface $form, SimType $type, EntityManagerInterface $manager): bool
+    {
+        $previous = $type->getImageFilename();
+        $uploaded = null;
+        if ($file = $form->get('imageFile')->getData()) {
+            try { $uploaded = $this->visuals->upload($file); }
+            catch (FileException $error) { $form->get('imageFile')->addError(new FormError($error->getMessage())); return false; }
+            $type->setImageFilename($uploaded);
+        } elseif ($form->get('removeImage')->getData()) { $type->setImageFilename(null); }
+        try {
+            $manager->persist($type);
+            $manager->flush();
+        } catch (\Throwable $error) {
+            $this->visuals->remove($uploaded);
+            throw $error;
+        }
+        if ($previous !== $type->getImageFilename()) { $this->visuals->remove($previous); }
+        return true;
     }
 }

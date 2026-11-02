@@ -1,22 +1,16 @@
-{% set unseen_invoices = 0 %}
-{% for facture in factures %}{% if not facture.seen %}{% set unseen_invoices = unseen_invoices + 1 %}{% endif %}{% endfor %}
 <div class="sb-reseller-home" data-controller="reseller-dashboard" data-reseller-dashboard-url-value="{{ path('api_user_information') }}" data-reseller-dashboard-refresh-interval-value="30000">
-    <header class="sb-reseller-welcome">
-        <div><span>{{ app.user.nomSociete|default('SYM Boost') }}</span><h1>Bienvenue {{ app.user.nomResponsable }} !</h1><p>Retrouvez chaque service dans son espace dédié.</p></div>
-        <a href="{{ path('app_facture_client') }}" class="sb-reseller-notification" title="Mes documents" aria-label="Mes documents, {{ unseen_invoices }} non consulté(s)"><i class="bi bi-bell" aria-hidden="true"></i>{% if unseen_invoices %}<span>{{ unseen_invoices }}</span>{% endif %}</a>
-    </header>
     <section class="sb-reseller-banner" aria-labelledby="reseller-banner-title">
-        <div><span>VOTRE ESPACE SYM BOOST</span><h2 id="reseller-banner-title">L’essentiel de votre activité,<br>à portée de main.</h2><p>Commandez vos cartes SIM, suivez vos livraisons et profitez de vos avantages.</p></div>
-        <div class="sb-reseller-banner-art" aria-hidden="true"><i class="bi bi-sim"></i><i class="bi bi-gift"></i></div>
+        <div><span>BIENVENUE DANS VOTRE ESPACE</span><h2 id="reseller-banner-title">Vos cartes SIM,<br>tout simplement.</h2><p>Commandez, suivez vos livraisons et retrouvez tous vos avantages.</p></div>
+        {% include 'components/_portal_product_art.html.twig' %}
     </section>
     {% include 'surprise/_gift.html.twig' %}
     <section class="sb-reseller-primary-actions" aria-label="Actions principales">
         <a data-sb-panel href="{{ path('user_app_commande_new') }}" class="sb-reseller-action-card">
-            <span class="sb-reseller-action-icon"><i class="bi bi-sim" aria-hidden="true"></i></span>
+            <img class="sb-portal-action-image" src="{{ asset('img/sim-types/sim-10.svg') }}" alt="" width="100" height="135">
             <div><h2>Commander des cartes SIM</h2><p>Choisissez vos cartes et la quantité souhaitée.</p><span class="sb-reseller-card-button is-primary">Nouvelle commande<i class="bi bi-arrow-right" aria-hidden="true"></i></span></div>
         </a>
         <a data-turbo-frame="reseller-orders" href="{{ path('user_app_commande_attente') }}" class="sb-reseller-action-card">
-            <span class="sb-reseller-action-icon is-delivery"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <img class="sb-portal-action-image" src="{{ asset('img/portal/delivery.svg') }}" alt="" width="100" height="135">
             <div><h2>Suivre mes commandes</h2><p>Retrouvez vos commandes en préparation et en livraison.</p><span class="sb-reseller-card-button">Voir mes commandes<i class="bi bi-arrow-right" aria-hidden="true"></i></span></div>
         </a>
     </section>
@@ -60,7 +54,7 @@
             {% else %}
                 <div class="table-responsive"><table class="table align-middle" data-sb-table="static"><thead><tr><th>Commande</th><th>Cartes SIM</th><th>Statut</th><th class="text-end">Montant</th></tr></thead><tbody>{% for order in recent_orders %}<tr>
                     <td><a data-sb-panel href="{{ path('lignes_commande_show', {numeroCommande: order.numero}) }}">{{ order.numero }}</a><small>{{ order.createdAt|date('d/m/Y', 'Europe/Paris') }}</small>{% if order.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
-                    <td>{{ order.qte }} × {{ order.simType }}</td>
+                    <td>{{ order.qte }} SIM · {{ order.productSummary }}</td>
                     <td><span class="sb-status sb-status-{{ order.status == 'validee' ? 'success' : (order.status == 'en_cours' ? 'info' : 'warning') }}">{{ {en_attente: 'En attente', en_cours: 'En livraison', validee: 'Validée', annulee: 'Annulée', livree: 'Livrée'}[order.status]|default(order.status) }}</span></td>
                     <td class="text-end">{% if order.gift %}Offert<small>0,00 € à payer</small>{% else %}{{ order.total|number_format(2, ',', ' ') }} €{% endif %}</td>
                 </tr>{% endfor %}</tbody></table></div>

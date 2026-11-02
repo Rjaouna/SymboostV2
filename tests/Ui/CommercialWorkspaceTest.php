@@ -219,7 +219,8 @@ final class CommercialWorkspaceTest extends WebTestCase
         $service = static::getContainer()->get(CommercialDeliverySummary::class);
         $id = $this->fixture['reseller']->getId();
         $rows = $service->forClients([$id, $this->foreignClient->getId()], $this->commercialUser);
-        self::assertCount(4, $logger->queries);
+        // Six batch queries cover legacy orders and product lines, regardless of the client count.
+        self::assertCount(6, $logger->queries);
         $this->manager->getConnection()->getConfiguration()->setSQLLogger(null);
         self::assertSame(10, $rows[$id]['gift']['remaining']);
         self::assertSame(8, $rows[$id]['orders']['remaining']);

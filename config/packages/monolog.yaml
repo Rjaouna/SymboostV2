@@ -1,6 +1,25 @@
 monolog:
     channels:
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - email
+    handlers:
+        email:
+            type: fallbackgroup
+            members: [email_file, email_fallback]
+            channels: [email]
+        email_file:
+            type: rotating_file
+            path: '%kernel.logs_dir%/email_%kernel.environment%.log'
+            level: warning
+            max_files: 14
+            file_permission: '0640'
+            use_locking: true
+            formatter: monolog.formatter.json
+        email_fallback:
+            type: stream
+            path: php://stderr
+            level: warning
+            formatter: monolog.formatter.json
 
 when@dev:
     monolog:
@@ -9,7 +28,7 @@ when@dev:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
-                channels: ["!event"]
+                channels: ["!event", "!email"]
             # uncomment to get logging in your browser
             # you may have to allow bigger header sizes in your Web server configuration
             #firephp:
@@ -21,7 +40,7 @@ when@dev:
             console:
                 type: console
                 process_psr_3_messages: false
-                channels: ["!event", "!doctrine", "!console"]
+                channels: ["!event", "!doctrine", "!console", "!email"]
 
 when@test:
     monolog:
@@ -31,7 +50,7 @@ when@test:
                 action_level: error
                 handler: nested
                 excluded_http_codes: [404, 405]
-                channels: ["!event"]
+                channels: ["!event", "!email"]
             nested:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
@@ -46,6 +65,7 @@ when@prod:
                 handler: nested
                 excluded_http_codes: [404, 405]
                 buffer_size: 50 # How many messages should be saved? Prevent memory leaks
+                channels: ["!email"]
             nested:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
@@ -54,7 +74,7 @@ when@prod:
             console:
                 type: console
                 process_psr_3_messages: false
-                channels: ["!event", "!doctrine"]
+                channels: ["!event", "!doctrine", "!email"]
             deprecation:
                 type: stream
                 channels: [deprecation]

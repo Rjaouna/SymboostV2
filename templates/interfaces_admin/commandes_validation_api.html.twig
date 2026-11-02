@@ -5,6 +5,7 @@
 {% block body %}
     <div data-controller="legacy-scan"
          data-legacy-scan-endpoint-value="{{ path('api_biper', {clientId: clientId}) }}"
+         data-legacy-scan-token-value="{{ csrf_token('prepare_order_' ~ clientId) }}"
          data-legacy-scan-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}"
          data-legacy-scan-orders-url-value="{{ path('api_commandes_client', {clientId: clientId}) }}"
          data-legacy-scan-initial-orders-value="{{ initial_commandes|json_encode|e('html_attr') }}">

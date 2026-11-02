@@ -6,7 +6,7 @@ import { test } from 'node:test';
 function environment(method = 'post', reply = 'success') {
     const requests = [], navigations = [];
     const form = { method, action: 'https://symboost.test/user/commande/new',
-        values: { simType: '1', quantity: '2', step: '3', _draft: 'same-draft', ...(method === 'post' ? { _wizard: '1', _token: 'csrf-token', confirmed: '1' } : {}) },
+        values: { 'quantities[1]': '2', 'quantities[2]': '0', step: '2', _draft: 'same-draft', ...(method === 'post' ? { _wizard: '1', _token: 'csrf-token', confirmed: '1' } : {}) },
         reportValidity: () => true };
     const source = readFileSync(new URL('../../assets/controllers/order_form_controller.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace('export default class', 'globalThis.OrderController = class');
@@ -32,8 +32,8 @@ test('intermediate order steps navigate with GET and never create an order', asy
     assert.equal(env.requests.length, 0);
     assert.equal(env.navigations.length, 1);
     const url = new URL(env.navigations[0]);
-    assert.equal(url.searchParams.get('simType'), '1');
-    assert.equal(url.searchParams.get('quantity'), '2');
+    assert.equal(url.searchParams.get('quantities[1]'), '2');
+    assert.equal(url.searchParams.get('step'), '2');
     assert.equal(url.searchParams.get('_draft'), 'same-draft');
     assert.equal(url.searchParams.has('_token'), false);
 });
@@ -56,7 +56,7 @@ test('a rejected confirmation preserves the selection and allows correction', as
     await env.controller.submit(env.event);
     assert.equal(env.controller.done, undefined);
     assert.equal(env.controller.busy, false);
-    assert.equal(env.form.values.quantity, '2');
+    assert.equal(env.form.values['quantities[1]'], '2');
     assert.equal(env.requests.length, 1);
 });
 
@@ -89,17 +89,59 @@ function previewEnvironment(step, quantity = '0') {
     env.controller.submitTarget = {};
     env.controller.confirmationTarget = {checked: false};
     for (const name of ['PreviewQuantity', 'PreviewCards', 'PreviewTotal', 'PreviewDetails', 'PreviewEmpty']) {
-        env.controller[`has${name}Target`] = step > 1;
+        env.controller[`has${name}Target`] = true;
         const property = `${name[0].toLowerCase()}${name.slice(1)}Target`;
-        if (step > 1) env.controller[property] = {};
-        else Object.defineProperty(env.controller, property, {get() { throw new Error('A later-step target was requested'); }});
+        env.controller[property] = {};
     }
     env.updatePreview = () => Object.getPrototypeOf(env.controller).update.call(env.controller);
     env.quantity = quantityInput;
     return env;
 }
 
-test('the first step updates selection and availability without later-step fields, even after going back', () => {
+function cartEnvironment(step, lines) {
+    const env = previewEnvironment(step);
+    env.controller.hasProductTarget = true;
+    env.controller.productTargets = lines.map((line) => {
+        const input = {value: String(line.quantity), max: '10', disabled: Boolean(line.disabled)};
+        return {
+            dataset: {id: line.id, name: line.name, denomination: line.denomination, price: '2.47', remaining: line.disabled ? '0' : '10'},
+            querySelector: selector => selector === '[data-order-quantity]' ? input : null,
+        };
+    });
+    return env;
+}
+
+test('multiple products calculate a single estimate and preserve every quantity on back links', () => {
+    const env = cartEnvironment(1, [
+        {id: '1', name: 'SIM 5', denomination: '5', quantity: 2},
+        {id: '2', name: 'SIM 10', denomination: '10', quantity: 3},
+    ]);
+    const link = {href: 'https://symboost.test/user/commande/new?step=1&_draft=draft&types%5B0%5D=99&quantities%5B99%5D=1'};
+    env.controller.element.querySelector = () => ({dataset: {step: '1'}, querySelectorAll: selector => selector === 'a[data-order-step]' ? [link] : []});
+    env.updatePreview();
+    assert.equal(env.controller.previewQuantityTarget.textContent, '5');
+    assert.equal(env.controller.previewCardsTarget.textContent, '25');
+    assert.match(env.controller.previewTotalTarget.textContent, /61,75/);
+    assert.equal(env.controller.submitTarget.disabled, false);
+    const params = new URL(link.href).searchParams;
+    assert.deepEqual(params.getAll('types[]'), ['1', '2']);
+    assert.equal(params.get('quantities[1]'), '2');
+    assert.equal(params.get('quantities[2]'), '3');
+    assert.equal(params.has('quantities[99]'), false);
+    assert.equal(params.get('_draft'), 'draft');
+});
+
+test('aliases share a quota and invalid quantities hide the estimate', () => {
+    const env = cartEnvironment(1, [
+        {id: '1', name: 'SIM 5', denomination: '5', quantity: 6},
+        {id: '2', name: 'SIM alternative 5', denomination: '5', quantity: 6},
+    ]);
+    env.updatePreview();
+    assert.equal(env.controller.submitTarget.disabled, true);
+    assert.equal(env.controller.previewDetailsTarget.hidden, true);
+});
+
+test('the first step shows quantity and price estimates immediately', () => {
     const env = previewEnvironment(1, '2');
     env.updatePreview();
     assert.equal(env.controller.previewTypeTarget.textContent, 'Carte SIM 5');
@@ -108,7 +150,7 @@ test('the first step updates selection and availability without later-step field
 });
 
 test('the quantity estimate appears for valid input and hides again when the quantity is cleared or invalid', () => {
-    const env = previewEnvironment(2);
+    const env = previewEnvironment(1);
     env.updatePreview();
     assert.equal(env.controller.previewDetailsTarget.hidden, true);
     assert.equal(env.controller.previewEmptyTarget.hidden, false);
@@ -132,11 +174,37 @@ test('the quantity estimate appears for valid input and hides again when the qua
 });
 
 test('the last step displays the remaining quota and still requires explicit confirmation', () => {
-    const env = previewEnvironment(3, '2');
+    const env = previewEnvironment(2, '2');
     env.updatePreview();
     assert.equal(env.controller.availabilityTarget.textContent, '38 chapelets');
     assert.equal(env.controller.submitTarget.disabled, true);
     env.controller.confirmationTarget.checked = true;
     env.updatePreview();
     assert.equal(env.controller.submitTarget.disabled, false);
+});
+
+test('zero quantities remove a product and unavailable types cannot join the cart', () => {
+    const env = cartEnvironment(1, [
+        {id: '1', name: 'SIM 5', denomination: '5', quantity: 2},
+        {id: '2', name: 'SIM 10', denomination: '10', quantity: 0},
+        {id: '3', name: 'SIM 15', denomination: '15', quantity: 1, disabled: true},
+    ]);
+    env.updatePreview();
+    assert.equal(env.controller.previewTypeTarget.textContent, 'SIM 5');
+    assert.equal(env.controller.previewQuantityTarget.textContent, '2');
+    assert.equal(env.controller.submitTarget.disabled, false);
+    env.controller.productTargets[0].querySelector('[data-order-quantity]').value = '0';
+    env.updatePreview();
+    assert.equal(env.controller.submitTarget.disabled, true);
+    assert.equal(env.controller.previewDetailsTarget.hidden, true);
+});
+
+test('an empty catalogue selection never requests the confirmation screen', async () => {
+    const env = environment('get');
+    env.controller.hasProductTarget = true;
+    env.controller.productTargets = [{dataset: {id: '1', name: 'SIM 5', denomination: '5', price: '2.47', remaining: '10'},
+        querySelector: selector => selector === '[data-order-quantity]' ? {value: '0'} : null}];
+    await env.controller.submit(env.event);
+    assert.equal(env.navigations.length, 0);
+    assert.equal(env.requests.length, 0);
 });

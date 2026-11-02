@@ -52,7 +52,7 @@
                                     <div class="sb-delivery-order">
                                         <div>
                                             <strong>{{ commande.numero }}</strong>
-                                            <span>{{ commande.simType }}</span>
+                                            <span>{{ commande.productSummary }}</span>
                                         </div>
                                         <span class="sb-delivery-quantity">{{ commande.qte }} carte{{ commande.qte > 1 ? 's' : '' }}</span>
                                         <span class="sb-status {{ commande.status == 'en_cours' ? 'sb-status-info' : 'sb-status-warning' }}">

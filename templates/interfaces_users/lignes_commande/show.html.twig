@@ -45,7 +45,7 @@
                 <dt>Code client</dt>
                 <dd>{{ app.user.codeClient|default('Non renseigné') }}</dd>
                 <dt>Type de SIM</dt>
-                <dd>{{ commande.simType }}</dd>
+                <dd>{{ commande.productSummary }}</dd>
                 <dt>Lignes validées</dt>
                 <dd>{{ commande.lignesCommandes|length }}</dd>
             </dl>
@@ -70,6 +70,7 @@
         </section>
     </div>
 
+    {% include 'commande/_requested_items.html.twig' %}
     <section aria-labelledby="order-lines-title">
         <div class="sb-section-header">
             <div>

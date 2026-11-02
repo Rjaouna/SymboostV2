@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="370" viewBox="0 0 280 370" role="img" aria-labelledby="title">
+<title id="title">Pochette SYM Boost cartes offertes </title>
+<defs>
+<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fcfbf8"/><stop offset="1" stop-color="#e8e6e2"/></linearGradient>
+<linearGradient id="red" x2="1" y2="1"><stop stop-color="#bd2141"/><stop offset="1" stop-color="#e83b47"/></linearGradient>
+<linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f7dfa4"/><stop offset="1" stop-color="#c39848"/></linearGradient>
+<filter id="shadow" x="-.4" y="-.2" width="1.8" height="1.6"><feDropShadow dx="1" dy="12" stdDeviation="10" flood-color="#24202c" flood-opacity=".17"/></filter>
+</defs>
+<g filter="url(#shadow)">
+<path d="M54 15H220Q231 15 231 27V326Q231 340 217 342L53 346Q39 345 39 331V30Q39 16 54 15Z" fill="#d9d6d2"/>
+<path d="M49 14H215Q228 14 228 28V323Q228 337 214 338H49Q35 337 35 323V29Q35 14 49 14Z" fill="url(#paper)" stroke="#d3d1ce"/>
+<path d="M35 81H228V190L35 228Z" fill="url(#red)"/>
+<path d="M35 199L228 151V190L35 228Z" fill="#fff" opacity=".09"/>
+<rect x="108" y="27" width="47" height="7" rx="3.5" fill="#ddd9d4"/><rect x="109" y="28" width="45" height="4" rx="2" fill="#ece9e5"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="53" y="65" fill="#bd2141" font-size="21" font-weight="800" letter-spacing="-.5">SYM<tspan fill="#22222a" font-size="13" letter-spacing="1"> BOOST</tspan></text>
+<text x="53" y="106" fill="#fff" font-size="9" letter-spacing="2.4">RÉSEAU PROFESSIONNEL</text>
+<text x="53" y="151" fill="#fff" font-size="33" font-weight="800" letter-spacing="-2">CADEAU</text>
+<text x="53" y="187" fill="#ffeaed" font-size="10" letter-spacing="2">UNE ATTENTION POUR VOUS</text>
+<text x="53" y="251" fill="#24232a" font-size="16" font-weight="800">CARTES OFFERTES</text>
+<text x="53" y="270" fill="#717079" font-size="10">Votre connexion au quotidien.</text>
+<text x="53" y="318" fill="#8b8990" font-size="8" letter-spacing="1">SYMBOOST</text>
+</g>
+<g transform="translate(175 281)"><path d="M0 0H20L29 9V32H0Z" fill="url(#gold)" stroke="#ae8c4f" stroke-width=".8"/><path d="M0 11H29M0 21H29M10 0V11L17 21V32M20 0V11L10 21V32" fill="none" stroke="#b28e48" stroke-width=".8"/></g>
+<path d="M41 36V320Q41 331 52 331" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
+</g></svg>

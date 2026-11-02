@@ -28,12 +28,10 @@ final class BlockTypeCartesSimController extends AbstractController
 		$quantitesRestantes = [];
 
 		foreach ($commandes as $commande) {
-			$qteValidee = $commande->getQtevalidee() ?? 0;
-			$quantiteRestante = $commande->getQte() - $qteValidee;
-			$simType = $commande->getSimType();
-
-			// Si le type de carte existe déjà dans le tableau, ajouter la différence
-			$quantitesRestantes[$simType] = ($quantitesRestantes[$simType] ?? 0) + $quantiteRestante;
+            foreach ($commande->getPreparationLines() as $line) {
+                $label = $line['type']->getNom();
+                $quantitesRestantes[$label] = ($quantitesRestantes[$label] ?? 0) + $line['remaining'];
+            }
 		}
 
 		$formats = $codeFormatRepository->findBy([], ['prefixe' => 'ASC']);

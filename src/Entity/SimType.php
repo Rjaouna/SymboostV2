@@ -25,6 +25,12 @@ class SimType
     #[ORM\Column(length: 50)]
     private ?string $prix = null;
 
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $imageFilename = null;
+
+    public function getImageFilename(): ?string { return $this->imageFilename; }
+    public function setImageFilename(?string $filename): static { $this->imageFilename = $filename; return $this; }
+
     /**
      * @var Collection<int, CarteSim>
      */

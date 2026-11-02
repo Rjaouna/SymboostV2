@@ -34,6 +34,8 @@ import LegacyScanController from './controllers/legacy_scan_controller.js';
 import ImagePreviewController from './controllers/image_preview_controller.js';
 import AccountNotificationsController from './controllers/account_notifications_controller.js';
 import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
+import PortalNavigationController from './controllers/portal_navigation_controller.js';
+import AdminNavigationController from './controllers/admin_navigation_controller.js';
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
@@ -72,5 +74,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('image-preview', ImagePreviewController);
     app.register('account-notifications', AccountNotificationsController);
     app.register('commercial-dashboard', CommercialDashboardController);
+    app.register('portal-navigation', PortalNavigationController);
+    app.register('admin-navigation', AdminNavigationController);
     window.__symBoostStimulusApp = app;
 }

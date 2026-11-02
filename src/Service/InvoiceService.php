@@ -12,6 +12,42 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class InvoiceService
 {
+    /** Reuse the monthly invoice, preserving legacy orders and snapshotting new product lines. */
+    public function addSalesOrders(Facture $invoice, array $orders): void
+    {
+        $htCents = $vatCents = $legacyHtCents = 0;
+        $legacy = [];
+        foreach ($orders as $order) {
+            if (!$order->getRequestedItems()->isEmpty()) {
+                foreach ($order->getRequestedItems() as $item) {
+                    $lineHt = $item->getHtCents();
+                    $line = (new LigneFacture())->setTypeCarteSim(mb_substr((string) $item->getSimType()->getNom(), 0, 20))
+                        ->setDescription($item->getSimType()->getNom().' - '.$order->getNumero())->setQuantite($item->getQuantity())
+                        ->setPrixUnitaireHT($lineHt / 100 / $item->getQuantity())->setMontantTotalHT($lineHt / 100);
+                    $invoice->addLigneFacture($line);
+                    $htCents += $lineHt;
+                    $vatCents += $item->getTotalCents() - $lineHt;
+                }
+            } else {
+                $type = $order->getTypeSim();
+                if ($type === null) { throw new \DomainException('Une commande ne contient aucun type de SIM facturable.'); }
+                $key = $type->getId() ?? spl_object_id($type);
+                $legacy[$key] ??= ['type' => $type, 'quantity' => 0];
+                $legacy[$key]['quantity'] += $order->getQte();
+                $amount = (int) round((float) $order->getTotal() * 100);
+                $legacyHtCents += $amount;
+            }
+        }
+        foreach ($legacy as $item) {
+            $price = (float) str_replace(',', '.', (string) $item['type']->getPrix());
+            $invoice->addLigneFacture((new LigneFacture())->setTypeCarteSim(mb_substr((string) $item['type']->getNom(), 0, 20))
+                ->setQuantite($item['quantity'])->setPrixUnitaireHT($price)->setMontantTotalHT($price * $item['quantity']));
+        }
+        $htCents += $legacyHtCents;
+        $vatCents += (int) round($legacyHtCents * .2);
+        $invoice->setMontantHT($htCents / 100)->setMontantTVA($vatCents / 100)->setMontantTTC(($htCents + $vatCents) / 100);
+    }
+
     /** @return array{invoice: Facture, creditNote: Facture} */
     public function createGiftDocuments(Commande $commande, \DateTimeImmutable $issuedAt): array
     {

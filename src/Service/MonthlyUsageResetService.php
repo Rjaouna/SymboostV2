@@ -2,9 +2,9 @@
 
 namespace App\Service;
 
+use App\Logging\EmailFailureLogger;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 
@@ -14,7 +14,7 @@ final class MonthlyUsageResetService
         private readonly EntityManagerInterface $entityManager,
         private readonly UserRepository $userRepository,
         private readonly MailerInterface $mailer,
-        private readonly LoggerInterface $logger,
+        private readonly EmailFailureLogger $emailFailureLogger,
     ) {
     }
 
@@ -36,6 +36,7 @@ final class MonthlyUsageResetService
         $notificationsFailed = 0;
 
         foreach ($users as $user) {
+            $stage = 'preparation';
             try {
                 $email = (new TemplatedEmail())
                     ->from('service@sym-boost.com')
@@ -47,15 +48,12 @@ final class MonthlyUsageResetService
                         'clientDashboardUrl' => 'https://yourapp.com/client-dashboard',
                     ]);
 
+                $stage = 'send';
                 $this->mailer->send($email);
                 ++$notificationsSent;
             } catch (\Throwable $exception) {
                 ++$notificationsFailed;
-                $this->logger->warning('Monthly usage reset notification could not be sent.', [
-                    'user_id' => $user->getId(),
-                    'email' => $user->getEmail(),
-                    'exception' => $exception,
-                ]);
+                $this->emailFailureLogger->logFailure('monthly_usage_reset', $user, 'emails/usages/usage_reset.html.twig', $exception, $stage);
             }
         }
 

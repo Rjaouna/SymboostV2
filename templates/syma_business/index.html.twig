@@ -1,5 +1,7 @@
 {% extends 'base.html.twig' %}
 
+{% set unseen_invoices = factures|default([])|filter(facture => not facture.seen)|length %}
+
 {% block title %}Symboost{% endblock %}
 
 {% block body %}

@@ -32,6 +32,11 @@ services:
         arguments:
             $baseUrl: '%env(resolve:COMPANY_LOOKUP_BASE_URL)%'
 
+    App\Logging\EmailFailureLogger:
+        arguments:
+            $logger: '@monolog.logger.email'
+            $mailerDsn: '%env(MAILER_DSN)%'
+
     App\Controller\Management\CommandeBipApiController:
         tags: ['controller.service_arguments']
     

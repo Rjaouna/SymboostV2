@@ -1,22 +1,21 @@
 {% extends 'base.html.twig' %}
+{% from 'interfaces_users/profile/_header.html.twig' import heading, edit_action %}
+
+{% set profile_header_in_topbar = is_granted('ROLE_ADMIN') and app.request.headers.get('X-SB-Async') != '1' %}
 
 {% block title %}Mon profil{% endblock %}
 
 {% block body %}
+    {% if not profile_header_in_topbar %}
     <header class="sb-page-header">
-        <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Mon compte</span>
-            <h1 class="sb-page-title"><i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil</h1>
-            <p class="sb-page-description">Vérifiez vos coordonnées, votre société et votre adresse de référence.</p>
-        </div>
+        {{ heading() }}
         {% if not user.mustChangePassword %}
             <div class="sb-page-actions">
-                <a data-sb-panel class="btn btn-primary" href="{{ path('app_profile_edit') }}">
-                    <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le profil
-                </a>
+                {{ edit_action(user) }}
             </div>
         {% endif %}
     </header>
+    {% endif %}
 
     {% if user.mustChangePassword %}
         <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">

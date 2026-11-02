@@ -40,7 +40,7 @@
 .sb-reseller-card-icon, .sb-reseller-stat-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; font-size: 1.25rem; }
 .sb-reseller-card-icon.is-bonus { background: #fff4e4; color: #986115; }
 .sb-reseller-card-icon.is-sims { background: #edf5f2; color: #246c58; }
-.sb-reseller-card-icon.is-documents { background: #eff2fb; color: #4b5f9a; }
+.sb-reseller-card-icon.is-documents { background: var(--sb-color-info-soft); color: var(--sb-color-info); }
 .sb-reseller-card-icon.is-gift { background: #fff0f2; color: #b51d32; }
 .sb-reseller-card-icon.is-profile { background: #f0f1f3; color: #58616c; }
 .sb-reseller-card-description { margin: 0 0 5px; color: var(--sb-color-text-muted); font-size: .75rem; }
@@ -60,7 +60,7 @@
 .sb-reseller-stat-grid > a:hover { border-color: #c8cdd4; }
 .sb-reseller-stat-grid > a > i { margin-left: auto; color: #8b929c; font-size: .75rem; }
 .sb-reseller-stat-icon.is-pending { background: #fff5e7; color: #99671e; }
-.sb-reseller-stat-icon.is-delivery { background: #eff2fb; color: #4b5f9a; }
+.sb-reseller-stat-icon.is-delivery { background: var(--sb-color-info-soft); color: var(--sb-color-info); }
 .sb-reseller-stat-icon.is-validated { background: #edf5f2; color: #246c58; }
 .sb-reseller-stat-copy { display: grid; gap: 2px; min-width: 0; }
 .sb-reseller-stat-copy > strong { font-size: 1.625rem; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -9,6 +9,8 @@ final class ResellerOrderWizard
 {
     private const SESSION_KEY = 'reseller_order_wizard';
 
+    public function __construct(private readonly ResellerOrderCart $cart = new ResellerOrderCart()) {}
+
     public function context(Request $request, array $options): array
     {
         $input = $request->isMethod('POST') ? $request->request : $request->query;
@@ -20,33 +22,45 @@ final class ResellerOrderWizard
             $request->getSession()->set(self::SESSION_KEY, array_slice($drafts, -10, null, true));
         }
 
-        $selected = null;
-        $typeId = $input->getInt('simType');
-        foreach ($options as $option) {
-            if ($option['type']->getId() === $typeId) { $selected = $option; break; }
-        }
-        $quantity = max(0, $input->getInt('quantity'));
-        $step = max(1, min(3, $input->getInt('step', 1)));
+        usort($options, static fn (array $a, array $b): int => (($b['remaining'] > 0) <=> ($a['remaining'] > 0))
+            ?: strnatcasecmp((string) $a['type']->getNom(), (string) $b['type']->getNom()));
+        $step = max(1, min(2, $input->getInt('step', 1)));
         $error = '';
-        if ($step > 1 && ($selected === null || $selected['remaining'] < 1)) {
-            $step = 1;
-            $error = 'Choisissez un type de carte SIM avec un quota disponible.';
-        } elseif ($step === 3 && ($quantity < 1 || $quantity > $selected['remaining'])) {
-            $step = 2;
-            $error = 'Vérifiez la quantité : votre quota disponible a peut-être changé.';
+        $lines = [];
+        $valid = false;
+        if ($step > 1 || $input->has('quantities') || $input->has('types') || $input->has('simType')) {
+            try { $lines = $this->cart->select($input->all(), $options, false); }
+            catch (\DomainException $exception) { $step = 1; $error = $exception->getMessage(); }
+            if ($error === '') {
+                try { $this->cart->select($input->all(), $options); $valid = true; }
+                catch (\DomainException $exception) { $step = 1; $error = $exception->getMessage(); }
+            }
         }
-        $price = $selected ? (float) str_replace(',', '.', (string) $selected['type']->getPrix()) : 0;
+        $quantities = [];
+        $raw = $input->all()['quantities'] ?? [];
+        foreach ($options as $option) {
+            $id = $option['type']->getId();
+            $value = is_array($raw) ? ($raw[$id] ?? 0) : 0;
+            $parsed = is_scalar($value) ? filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 10000]]) : false;
+            $quantities[$id] = $option['remaining'] > 0 && $parsed !== false ? $parsed : 0;
+        }
+        foreach ($lines as $line) { if ($line['remaining'] > 0) $quantities[$line['type']->getId()] = $line['quantity']; }
+        $lines = array_values(array_filter($lines, static fn (array $line): bool => $line['quantity'] > 0));
+        $ids = array_map(static fn (array $line): int => (int) $line['type']->getId(), $lines);
+        $quantity = array_sum(array_column($lines, 'quantity'));
 
         return [
             'order_options' => $options,
             'wizard_step' => $step,
             'wizard_error' => $error,
-            'wizard_params' => ['_draft' => $draft, 'simType' => $typeId, 'quantity' => $quantity],
-            'selected_option' => $selected,
+            'order_valid' => $valid,
+            'wizard_params' => ['_draft' => $draft, 'types' => $ids, 'quantities' => $quantities],
+            'order_lines' => $lines,
+            'order_selected_ids' => $ids,
+            'order_quantities' => $quantities,
             'order_quantity' => $quantity,
             'order_sim_quantity' => $quantity * 5,
-            'order_unit_price' => $price,
-            'order_total' => $quantity * 5 * $price,
+            'order_total' => array_sum(array_column($lines, 'totalCents')) / 100,
         ];
     }
 

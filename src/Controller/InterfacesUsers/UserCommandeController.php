@@ -7,10 +7,8 @@ use App\Entity\User;
 use App\Repository\CommandeRepository;
 use App\Repository\SimTypeRepository;
 use App\Service\SimOrderAvailability;
-use App\Service\SimUsageUpdater;
-use App\Service\OrderNumberingService;
+use App\Service\ResellerOrderService;
 use App\Service\ResellerOrderWizard;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -46,148 +44,46 @@ final class UserCommandeController extends AbstractController
 		]);
 	}
 
-	#[Route('/new', name: 'user_app_commande_new', methods: ['GET', 'POST'])]
-	public function new(
-		Request $request,
-		EntityManagerInterface $entityManager,
-		CommandeRepository $commandeRepository,
-		SimTypeRepository $simTypeRepository,
-		SimUsageUpdater $simUsageUpdater,
-		SimOrderAvailability $availability,
-		OrderNumberingService $orderNumbering,
-		ResellerOrderWizard $wizard,
-	): Response
-	{
-		$user = $this->getUser();
-		if (!$user instanceof User) {
-			// Si l'utilisateur n'est pas authentifié, renvoie une erreur ou redirige
-			throw $this->createAccessDeniedException('Vous devez être connecté pour accéder à cette fonctionnalité.');
-		}
-		$codeClient = $user->getCodeClient();
-
-		if (!$codeClient) {
-			$this->addFlash('danger', 'Votre compte n\'est pas encore activé.');  // Message flash d'erreur
-			return $this->redirectToRoute('app_syma_business');  // Rediriger vers une route appropriée
-		}
-
-		$simTypes = $simTypeRepository->findBy([], ['nom' => 'ASC']);
-		$orderOptions = [];
-		foreach ($simTypes as $simType) {
-			if (!$availability->isOrderable($simType)) {
-				continue;
-			}
-
-			$orderOptions[] = [
-				'type' => $simType,
-				'denomination' => $availability->getDenomination($simType),
-				'remaining' => $availability->getRemainingChapelets($user, $simType),
-			];
-		}
-
-		if ($request->isMethod('GET')) {
-			return $this->render('interfaces_users/commande/new.html.twig', $wizard->context($request, $orderOptions));
-		}
-
-        $wizardMode = $request->request->getBoolean('_wizard');
-        $reject = function (string $message, int $status = 422) use ($request, $wizardMode, $wizard, $orderOptions): Response {
-            if ($wizardMode) {
-                if ($request->isXmlHttpRequest()) {
-                    return $this->json(['success' => false, 'message' => $message], $status);
-                }
-                return $this->render('interfaces_users/commande/new.html.twig', array_replace(
-                    $wizard->context($request, $orderOptions), ['wizard_error' => $message]
-                ), new Response(status: $status));
+    #[Route('/new', name: 'user_app_commande_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, CommandeRepository $commandeRepository, SimTypeRepository $simTypeRepository,
+        SimOrderAvailability $availability, ResellerOrderWizard $wizard, ResellerOrderService $orders): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) { throw $this->createAccessDeniedException(); }
+        if (!$user->getCodeClient()) {
+            $this->addFlash('danger', 'Votre compte n’est pas encore activé.');
+            return $this->redirectToRoute('app_syma_business');
+        }
+        $options = [];
+        foreach ($simTypeRepository->findBy([], ['nom' => 'ASC']) as $type) {
+            if ($availability->isOrderable($type)) {
+                $options[] = ['type' => $type, 'denomination' => $availability->getDenomination($type), 'remaining' => $availability->getRemainingChapelets($user, $type)];
             }
+        }
+        if ($request->isMethod('GET')) { return $this->render('interfaces_users/commande/new.html.twig', $wizard->context($request, $options)); }
+        $wizardMode = $request->request->getBoolean('_wizard');
+        $reject = function (string $message, int $status = 422) use ($request): Response {
+            if ($request->isXmlHttpRequest()) { return $this->json(['success' => false, 'message' => $message], $status); }
             $this->addFlash('danger', $message);
             return $this->redirectToRoute('user_app_commande_new');
         };
-
-		if (!$this->isCsrfTokenValid('create_sim_order', $request->request->getString('_token'))) {
-			return $reject('Le formulaire a expiré. Veuillez réessayer.', 403);
-		}
-
-        if ($wizardMode) {
-            if ($request->request->get('confirmed') !== '1') {
-                return $reject('Confirmez le récapitulatif avant de valider la commande.');
+        if (!$this->isCsrfTokenValid('create_sim_order', $request->request->getString('_token'))) { return $reject('Le formulaire a expiré. Veuillez réessayer.', 403); }
+        try {
+            if ($wizardMode) {
+                if ($request->request->get('confirmed') !== '1') { return $reject('Confirmez le récapitulatif avant de valider la commande.'); }
+                try { $existingId = $wizard->confirmedOrder($request); }
+                catch (\DomainException $error) { return $reject($error->getMessage(), 409); }
+                if ($existingId !== null) {
+                    $existing = $commandeRepository->findOneBy(['id' => $existingId, 'user' => $user]);
+                    if (!$existing) { return $reject('Cette commande n’est plus disponible.', 409); }
+                    return $this->orderCreatedResponse($request, $existing);
+                }
             }
-            try { $existingId = $wizard->confirmedOrder($request); }
-            catch (\DomainException $error) { return $reject($error->getMessage(), 409); }
-            if ($existingId !== null) {
-                $existing = $commandeRepository->findOneBy(['id' => $existingId, 'user' => $user]);
-                if (!$existing) return $reject('Cette commande n’est plus disponible.', 409);
-                return $this->orderCreatedResponse($request, $existing);
-            }
-        }
-
-		$simTypeId = $request->request->getInt('simType');
-		$quantity = $request->request->getInt('quantity');
-		$typeSim = $simTypeId > 0 ? $simTypeRepository->find($simTypeId) : null;
-
-		if (!$typeSim) {
-			return $reject('Sélectionnez un type de carte SIM disponible.');
-		}
-
-		if (!$availability->isOrderable($typeSim)) {
-			return $reject(sprintf(
-				'Le type « %s » n’est pas disponible pour les commandes revendeur.',
-				$typeSim->getNom()
-			));
-		}
-
-		$remaining = $availability->getRemainingChapelets($user, $typeSim);
-		if ($quantity < 1 || $quantity > $remaining) {
-			return $reject(sprintf(
-				'Quantité invalide. Vous pouvez commander entre 1 et %d chapelet%s pour ce type.',
-				$remaining,
-				$remaining > 1 ? 's' : ''
-			));
-		}
-
-		$prix = (float) str_replace(',', '.', (string) $typeSim->getPrix());
-
-		// Générer un nouveau numéro de commande
-		$newCode = $orderNumbering->nextNumber();
-		//Vérifier combien de bonus utiliser 
-
-		// Créer et persister la nouvelle commande
-		$commande = new Commande();
-
-		// Définir le numéro de la commande
-		$commande->setNumero($newCode);
-
-		// Associer l'utilisateur à la commande
-		$commande->setUser($user);
-
-		// Calculer la quantité totale (par exemple, quantity * 5)
-		$commande->setQte($quantity * 5);
-
-		// Calculer le montant total TTC (quantity * 5) * prix
-		$totalTTC = ($quantity * 5) * $prix;
-		$commande->setTotal($totalTTC);
-
-		// Calculer le montant HT avec une TVA de 20%
-		$montantHT = $totalTTC / 1.20;
-		$commande->setMontantHt($montantHT);
-
-		// Définir le statut de la commande
-		$commande->setStatus('en_attente');
-		$commande->setCanalVente(Commande::CANAL_CLIENT);
-
-		// Définir le type de SIM
-		$commande->setSimType($typeSim->getNom());
-		$commande->setTypeSim($typeSim);
-
-		// Définir le code client
-		$commande->setCodeClient($codeClient);
-
-
-		$entityManager->persist($commande);
-		$simUsageUpdater->updateSimUsage($user, $typeSim, $quantity);
-		$entityManager->flush();
-
-        if ($wizardMode) $wizard->complete($request, (int) $commande->getId());
-        return $this->orderCreatedResponse($request, $commande);
-	}
+            $order = $orders->create($user, $request->request->all(), $wizardMode ? $request->request->getString('_draft') : null);
+            if ($wizardMode) { $wizard->complete($request, (int) $order->getId()); }
+            return $this->orderCreatedResponse($request, $order);
+        } catch (\DomainException $error) { return $reject($error->getMessage()); }
+    }
 
     private function orderCreatedResponse(Request $request, Commande $commande): Response
     {

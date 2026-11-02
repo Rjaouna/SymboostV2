@@ -7,6 +7,7 @@ use App\Entity\Limitation;
 use App\Entity\User;
 use App\Entity\Banner;
 use App\Entity\Commande;
+use App\Entity\SimType;
 use App\Tests\Support\AsyncUiEnvironment;
 use App\Tests\Support\SurpriseGiftEnvironment;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,13 +41,16 @@ final class AsyncWorkspaceTest extends WebTestCase
 
     public function testListsExposePanelLinksAndSharedAccessibleDialogs(): void
     {
-        foreach (['/app/utilisateurs/revendeurs', '/quota', '/limitation', '/sim/type', '/zone/', '/commande'] as $url) {
+        foreach (['/app/utilisateurs/revendeurs' => 'network', '/quota' => 'settings', '/limitation' => 'settings', '/sim/type' => 'stock', '/zone/' => 'territories', '/commande' => 'operations'] as $url => $section) {
             $this->browser->request('GET', $url);
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('#main-content a[data-sb-panel]');
             self::assertSelectorExists('dialog#sb-entity-dialog[aria-labelledby]');
             self::assertSelectorExists('dialog#sb-confirm-dialog[aria-describedby]');
             self::assertSelectorExists('#sb-confirm-dialog form[method="dialog"]');
+            self::assertSelectorCount(1, '.sb-portal-nav a[aria-current="page"]');
+            self::assertSelectorExists('.sb-portal-nav details[data-section="'.$section.'"] summary.is-active');
+            self::assertSelectorExists('#admin-menu-'.$section.' a[aria-current="page"]');
         }
     }
 
@@ -142,7 +146,7 @@ final class AsyncWorkspaceTest extends WebTestCase
         $this->browser->request('POST', '/user/commande/new', $data, [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
         self::assertResponseStatusCodeSame(422);
         $error = json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        self::assertStringContainsString('Quantité invalide', $error['message']);
+        self::assertStringContainsString('quota', $error['message']);
         self::assertCount(2, $this->manager->getRepository(Commande::class)->findAll());
     }
 
@@ -151,51 +155,129 @@ final class AsyncWorkspaceTest extends WebTestCase
         $this->browser->loginUser($this->fixture['reseller']);
         $this->browser->request('GET', '/user/commande/new', ['step' => 3, 'simType' => $this->fixture['types'][0]->getId(), 'quantity' => 99999]);
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('#order-step[data-step="2"] input[name="quantity"]');
-        self::assertSelectorTextContains('[data-order-form-target="feedback"]', 'Vérifiez la quantité');
+        self::assertSelectorExists('#order-step[data-step="1"] input[data-order-quantity]');
+        self::assertSelectorTextContains('[data-order-form-target="feedback"]', 'nombre entier');
         $this->browser->request('GET', '/user/commande/new', ['step' => 3, 'simType' => 99999, 'quantity' => 1]);
-        self::assertSelectorExists('#order-step[data-step="1"] select[name="simType"]');
+        self::assertSelectorExists('#order-step[data-step="1"] input[data-order-quantity]');
         self::assertCount(2, $this->manager->getRepository(Commande::class)->findAll());
     }
 
-    public function testOrderPreviewOnlyShowsInformationForTheCurrentStep(): void
+    public function testCombinedCartShowsEstimatesAndPreservesQuantitiesWhenEditing(): void
     {
         $this->browser->loginUser($this->fixture['reseller']);
         $crawler = $this->browser->request('GET', '/user/commande/new');
-        self::assertSelectorExists('#order-step[data-step="1"] .sb-order-preview');
-        self::assertSelectorNotExists('.sb-order-preview [data-order-form-target="previewQuantity"]');
-        self::assertSelectorNotExists('.sb-order-preview [data-order-form-target="previewCards"]');
-        self::assertSelectorNotExists('.sb-order-preview [data-order-form-target="previewTotal"]');
-        self::assertSelectorTextNotContains('.sb-order-preview', 'À définir');
-
-        $crawler = $this->browser->submit($crawler->filter('#order-step form')->form(['simType' => (string) $this->fixture['types'][0]->getId()]));
-        self::assertSelectorExists('#order-step[data-step="2"]');
+        self::assertSelectorExists('#order-step[data-step="1"] input[data-order-quantity][min="0"][value="0"]');
+        self::assertSelectorCount(2, '.sb-order-steps > *');
+        self::assertSelectorNotExists('#order-step input[type="checkbox"]');
         self::assertSelectorExists('[data-order-form-target="previewDetails"][hidden]');
         self::assertSelectorExists('[data-order-form-target="previewEmpty"]:not([hidden])');
-
-        $crawler = $this->browser->submit($crawler->filter('#order-step form')->form(['quantity' => '2']));
-        self::assertSelectorExists('#order-step[data-step="3"]');
+        $type = $this->fixture['types'][0]->getId();
+        $crawler = $this->browser->submit($crawler->filter('#order-step form')->form(['quantities['.$type.']' => '2']));
+        self::assertSelectorExists('#order-step[data-step="2"] form[method="post"]');
         self::assertSelectorExists('[data-order-form-target="previewDetails"]:not([hidden])');
         self::assertSelectorTextContains('[data-order-form-target="previewQuantity"]', '2');
         self::assertSelectorTextContains('[data-order-form-target="previewCards"]', '10');
-        self::assertSelectorTextContains('.sb-order-preview-stock', 'Après cette commande');
-
-        $this->browser->request('GET', $crawler->filter('a[aria-label="Modifier le type de carte SIM"]')->attr('href'));
-        self::assertSelectorExists('#order-step[data-step="1"] input[name="quantity"][value="2"]');
-        self::assertSelectorNotExists('.sb-order-preview [data-order-form-target="previewQuantity"]');
-        self::assertSelectorNotExists('.sb-order-preview [data-order-form-target="previewTotal"]');
+        self::assertSelectorTextContains('.sb-order-preview-stock', 'Quota restant par type');
+        $this->browser->request('GET', $crawler->filter('.sb-order-recap-edit a')->attr('href'));
+        self::assertSelectorExists('#order-step[data-step="1"] input[name="quantities['.$type.']"][value="2"]');
+        self::assertSelectorExists('[data-order-form-target="previewDetails"]:not([hidden])');
         self::assertCount(2, $this->manager->getRepository(Commande::class)->findAll());
     }
 
-    private function orderConfirmation(int $quantity = 1): array
+    public function testExhaustedTypesAreDisabledAndPlacedAfterAvailableTypes(): void
+    {
+        $this->browser->loginUser($this->fixture['reseller']);
+        $user = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        $user->setSim5Usage(100)->setSim10Usage(100);
+        $this->manager->flush();
+        $crawler = $this->browser->request('GET', '/user/commande/new');
+        $rows = $crawler->filter('[data-order-form-target="product"]');
+        self::assertSame(['Carte Sim 15', 'Carte Sim 20', 'Carte Sim 5', 'Carte Sim 10'], $rows->each(fn ($row) => $row->attr('data-name')));
+        self::assertSelectorCount(2, '.sb-order-product.is-unavailable[aria-disabled="true"]');
+        self::assertSelectorCount(2, '.sb-order-product.is-unavailable input[disabled][value="0"]');
+        self::assertSelectorCount(4, '.sb-order-product.is-unavailable button[disabled]');
+        self::assertSelectorExists('.sb-order-product.is-unavailable .sb-order-product-image img');
+        self::assertSelectorTextContains('.sb-order-unavailable-title', 'Types indisponibles');
+    }
+
+    public function testGroupedOrderUsesOneNumberAndRetainsEveryProductInHistory(): void
+    {
+        $this->browser->loginUser($this->fixture['reseller']);
+        $data = $this->orderConfirmation(2, [0 => 2, 1 => 3]);
+        $this->browser->request('POST', '/user/commande/new', $data, [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        self::assertResponseIsSuccessful();
+        $result = json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        $order = $this->manager->getRepository(Commande::class)->findOneBy(['numero' => $result['orderNumber']]);
+        self::assertCount(3, $this->manager->getRepository(Commande::class)->findAll());
+        self::assertCount(2, $order->getRequestedItems());
+        self::assertSame(25, $order->getQte());
+        self::assertSame('61.75', $order->getTotal());
+        self::assertNull($order->getTypeSim());
+        $this->browser->request('GET', $result['orderUrl']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#main-content', 'Carte Sim 5');
+        self::assertSelectorTextContains('#main-content', 'Carte Sim 10');
+        $this->browser->loginUser($this->fixture['admin']);
+        $this->browser->request('GET', '/commande/'.$order->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#main-content', 'Carte Sim 10');
+        $this->browser->request('GET', '/api/commandes/C12345679');
+        self::assertResponseIsSuccessful();
+        $scan = json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertCount(3, $scan);
+        self::assertCount(2, $scan[2]['items']);
+    }
+
+    private function orderConfirmation(int $quantity = 1, ?array $selection = null): array
     {
         $crawler = $this->browser->request('GET', '/user/commande/new');
-        $crawler = $this->browser->submit($crawler->filter('#order-step form')->form(['simType' => (string) $this->fixture['types'][0]->getId()]));
-        self::assertSelectorExists('#order-step[data-step="2"]');
-        $crawler = $this->browser->submit($crawler->filter('#order-step form')->form(['quantity' => (string) $quantity]));
-        self::assertSelectorExists('#order-step[data-step="3"]');
+        $values = $crawler->filter('#order-step form')->form()->getPhpValues();
+        foreach ($selection ?? [0 => $quantity] as $index => $count) {
+            $values['quantities'][$this->fixture['types'][$index]->getId()] = (string) $count;
+        }
+        $crawler = $this->browser->request('GET', '/user/commande/new', $values);
+        self::assertSelectorExists('#order-step[data-step="2"] form[method="post"]');
         self::assertSelectorExists('form[method="post"] input[name="_token"]');
         return $crawler->filter('#order-step form')->form(['confirmed' => '1'])->getPhpValues();
+    }
+
+    public function testMonthlyInvoicingIncludesAllGroupedProductsOnceAtTheConfirmedTotal(): void
+    {
+        $this->browser->loginUser($this->fixture['reseller']);
+        $data = $this->orderConfirmation(2, [0 => 2, 1 => 3]);
+        $this->browser->request('POST', '/user/commande/new', $data, [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        $created = json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        $order = $this->manager->getRepository(Commande::class)->findOneBy(['numero' => $created['orderNumber']]);
+        foreach ($order->getRequestedItems() as $item) { $order->recordPrepared($item->getSimType(), $item->getQuantity()); }
+        $this->manager->flush();
+        $this->browser->loginUser($this->fixture['admin']);
+        $crawler = $this->browser->request('GET', '/app/factures');
+        $token = $crawler->filter('[data-invoice-workspace-generate-csrf-token-value]')->attr('data-invoice-workspace-generate-csrf-token-value');
+        $this->browser->request('POST', '/generate-invoices-fac', [], [], ['HTTP_X_CSRF_TOKEN' => $token]);
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('1 facture', json_decode($this->browser->getResponse()->getContent(), true)['message']);
+        $invoice = $this->manager->getRepository(Facture::class)->findOneBy([], ['id' => 'DESC']);
+        self::assertSame(61.75, $invoice->getMontantTTC());
+        self::assertCount(2, $invoice->getLigneFactures());
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT factured FROM commande WHERE id = ?', [$order->getId()]));
+        $this->browser->request('POST', '/generate-invoices-fac', [], [], ['HTTP_X_CSRF_TOKEN' => $token]);
+        self::assertResponseIsSuccessful();
+        self::assertCount(3, $this->manager->getRepository(Facture::class)->findAll());
+    }
+
+    public function testOrderScannerKeepsCsrfProtectionAndRejectsARepeatedBundle(): void
+    {
+        $crawler = $this->browser->request('GET', '/management/list/commande/C12345679');
+        $token = $crawler->filter('[data-legacy-scan-token-value]')->attr('data-legacy-scan-token-value');
+        $payload = json_encode(['chapeletCode' => '02GBA000000001']);
+        $this->browser->request('POST', '/api/biper/C12345679', [], [], ['CONTENT_TYPE' => 'application/json'], $payload);
+        self::assertResponseStatusCodeSame(403);
+        $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token];
+        $this->browser->request('POST', '/api/biper/C12345679', [], [], $headers, $payload);
+        self::assertResponseIsSuccessful();
+        self::assertArrayHasKey('success', json_decode($this->browser->getResponse()->getContent(), true));
+        $this->browser->request('POST', '/api/biper/C12345679', [], [], $headers, $payload);
+        self::assertResponseStatusCodeSame(409);
     }
 
     public function testInvoicePaymentAndServerSummaryStayConsistent(): void
@@ -271,6 +353,84 @@ final class AsyncWorkspaceTest extends WebTestCase
             $this->browser->request('POST', $url, ['_token' => 'invalid']);
             self::assertResponseStatusCodeSame(403);
             $this->browser->catchExceptions(false);
+        }
+    }
+
+    public function testSimVisualUploadReplacementValidationAndResellerDisplay(): void
+    {
+        $paths = [];
+        try {
+            $crawler = $this->browser->request('GET', '/sim/type/new');
+            $values = $crawler->filter('#main-content form')->form()->getPhpValues();
+            $values['sim_type'] = array_replace($values['sim_type'], ['nom' => 'Carte spéciale 5', 'code' => 'special05', 'prix' => '4.00', 'quotaSimOffertes' => '0']);
+            $source = tempnam(sys_get_temp_dir(), 'sb-sim-');
+            file_put_contents($source, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP/IAAAAASUVORK5CYII='));
+            $png = file_get_contents($source);
+            $this->browser->request('POST', '/sim/type/new', $values, ['sim_type' => ['imageFile' => new UploadedFile($source, 'pochette.png', 'image/png', test: true)]]);
+            self::assertResponseRedirects('/sim/type', 303);
+            $type = $this->manager->getRepository(SimType::class)->findOneBy(['code' => 'special05']);
+            $filename = $type->getImageFilename();
+            self::assertMatchesRegularExpression('/^sim-[a-f0-9]{32}\.png$/', $filename);
+            $paths[] = dirname(__DIR__, 2).'/public/uploads/sim-types/'.$filename;
+            self::assertFileExists($paths[0]);
+
+            $this->browser->loginUser($this->fixture['reseller']);
+            $this->browser->request('GET', '/user/commande/new');
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('[data-order-form-target="product"] img[src="/uploads/sim-types/'.$filename.'"]');
+            $this->browser->catchExceptions(true);
+            $this->browser->request('GET', '/sim/type/'.$type->getId().'/edit');
+            self::assertResponseStatusCodeSame(403);
+            $this->browser->catchExceptions(false);
+            $this->browser->loginUser($this->fixture['admin']);
+
+            $url = '/sim/type/'.$type->getId().'/edit';
+            $crawler = $this->browser->request('GET', $url);
+            $values = $crawler->filter('#main-content form')->form()->getPhpValues();
+            $source = tempnam(sys_get_temp_dir(), 'sb-sim-');
+            file_put_contents($source, $png);
+            $this->browser->request('POST', $url, $values, ['sim_type' => ['imageFile' => new UploadedFile($source, 'nouveau.png', 'image/png', test: true)]]);
+            self::assertResponseRedirects('/sim/type', 303);
+            $type = $this->manager->find(SimType::class, $type->getId());
+            $this->manager->refresh($type);
+            $paths[] = dirname(__DIR__, 2).'/public/uploads/sim-types/'.$type->getImageFilename();
+            self::assertFileDoesNotExist($paths[0]);
+            self::assertFileExists($paths[1]);
+
+            $crawler = $this->browser->request('GET', $url);
+            $values = $crawler->filter('#main-content form')->form()->getPhpValues();
+            $source = tempnam(sys_get_temp_dir(), 'sb-sim-');
+            file_put_contents($source, 'This is not an image.');
+            $this->browser->request('POST', $url, $values, ['sim_type' => ['imageFile' => new UploadedFile($source, 'faux.png', 'image/png', test: true)]]);
+            self::assertResponseStatusCodeSame(422);
+            self::assertSelectorExists('#main-content .is-invalid');
+            self::assertFileExists($paths[1]);
+
+            $crawler = $this->browser->request('GET', $url);
+            $values = $crawler->filter('#main-content form')->form()->getPhpValues();
+            $values['sim_type']['removeImage'] = '1';
+            $this->browser->request('POST', $url, $values);
+            self::assertResponseRedirects('/sim/type', 303);
+            $type = $this->manager->find(SimType::class, $type->getId());
+            $this->manager->refresh($type);
+            self::assertNull($type->getImageFilename());
+            self::assertFileDoesNotExist($paths[1]);
+            $this->browser->request('GET', $url);
+            self::assertSelectorExists('img[data-image-preview-target="preview"][src*="sim-5-"]');
+        } finally {
+            foreach ($paths as $path) { if (is_file($path)) unlink($path); }
+            if (isset($source) && is_file($source)) unlink($source);
+        }
+    }
+
+    public function testExistingCatalogHasProductVisualsBeforeAnyUpload(): void
+    {
+        $this->browser->loginUser($this->fixture['reseller']);
+        $this->browser->request('GET', '/user/commande/new');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(4, '.sb-order-product-image img');
+        foreach ([5, 10, 15, 20] as $amount) {
+            self::assertSelectorExists('.sb-order-product-image img[src*="sim-'.$amount.'-"]');
         }
     }
 

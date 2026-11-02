@@ -1,0 +1,22 @@
+{% set reseller_home_header = app.request.attributes.get('_route') == 'app_syma_business' and not is_granted('ROLE_ADMIN') and not is_granted('ROLE_COMMERCIAL') %}
+{% set profile_header_in_topbar = profile_header_in_topbar|default(false) %}
+{% from 'interfaces_users/profile/_header.html.twig' import heading as profile_heading, edit_action as profile_edit_action %}
+<header class="sb-portal-topbar{{ reseller_home_header ? ' sb-portal-topbar--welcome' : '' }}{{ profile_header_in_topbar ? ' sb-portal-topbar--page' : '' }}">
+    <div class="sb-portal-heading">
+        <button class="sb-icon-button sb-portal-menu-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavigation" aria-controls="mobileNavigation" aria-label="Ouvrir la navigation"><i class="bi bi-list" aria-hidden="true"></i></button>
+        {% if reseller_home_header %}
+            <div class="sb-portal-welcome"><h1>Bienvenue <strong>{{ display_name }}</strong> !</h1><p>{{ app.user.nomSociete|default('SYM Boost') }}</p></div>
+        {% elseif profile_header_in_topbar %}
+            <div class="sb-portal-page-heading">{{ profile_heading() }}</div>
+        {% else %}
+            <span>{{ role_label }}<small>{{ section_label|default(app.user.nomSociete|default('SYM Boost')) }}</small></span>
+        {% endif %}
+    </div>
+    <div class="sb-portal-tools">
+        {% if profile_header_in_topbar %}{{ profile_edit_action(app.user) }}{% endif %}
+        <button id="install-button" class="sb-icon-button" type="button" hidden aria-label="Installer l'application"><i class="bi bi-download" aria-hidden="true"></i></button>
+        {% if reseller_home_header %}<a href="{{ path('app_facture_client') }}" class="sb-reseller-notification" title="Mes documents" aria-label="Mes documents, {{ unseen_invoices|default(0) }} non consulté(s)"><i class="bi bi-bell" aria-hidden="true"></i>{% if unseen_invoices|default(0) %}<span>{{ unseen_invoices }}</span>{% endif %}</a>{% endif %}
+        {% if is_granted('ROLE_ADMIN') %}<a id="newUserWithoutCode" data-controller="account-notifications" data-account-notifications-url-value="{{ path('api_users_count_no_code_client') }}" class="sb-icon-button d-none" href="{{ path('users_count_no_code_client') }}" data-bs-toggle="tooltip" data-bs-title="Comptes à valider" aria-label="Comptes à valider"><i class="bi bi-person-exclamation" aria-hidden="true"></i></a>{% endif %}
+        <div class="dropdown"><button class="sb-portal-profile" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu de {{ display_name }}"><span>{{ display_name|slice(0, 1)|upper }}</span><span class="sb-portal-profile-copy{{ reseller_home_header ? ' visually-hidden' : '' }}">{{ display_name }}<small>Mon compte</small></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil</a></li>{% if is_granted('ROLE_ADMIN') %}<li><a class="dropdown-item" href="{{ path('app_syma_business_config_index') }}"><i class="bi bi-gear me-2" aria-hidden="true"></i>Paramètres de l’application</a></li>{% endif %}<li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion</a></li></ul></div>
+    </div>
+</header>

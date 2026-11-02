@@ -153,6 +153,10 @@ final class CommandeController extends AbstractController
     #[Route('/{id}/edit', name: 'app_commande_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Commande $commande, EntityManagerInterface $entityManager): Response
     {
+        if (!$commande->getRequestedItems()->isEmpty()) {
+            $this->addFlash('warning', 'Le détail de cette commande est fixé à sa confirmation. Utilisez la préparation pour valider les cartes.');
+            return $this->redirectToRoute('app_commande_show', ['id' => $commande->getId()]);
+        }
         $form = $this->createForm(CommandeType::class, $commande);
         $form->handleRequest($request);
 

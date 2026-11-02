@@ -1,0 +1,32 @@
+{% set route = app.request.attributes.get('_route')|default('') %}
+{% set commercial = is_granted('ROLE_COMMERCIAL') %}
+{% set role_label = commercial ? 'Espace commercial' : 'Espace revendeur' %}
+{% set display_name = app.user.nomResponsable|default(app.user.userIdentifier) %}
+{% set links = [{label: 'Accueil', icon: 'bi-grid', url: path('app_syma_business'), active: route == 'app_syma_business', panel: false}] %}
+{% if commercial %}
+    {% set links = links|merge([
+        {label: 'Servir un client', icon: 'bi-upc-scan', url: path('commercial_clients'), active: route == 'commercial_clients' or route starts with 'advinced_', panel: true},
+        {label: 'Mes tournées', icon: 'bi-map', url: path('tournee_index'), active: route starts with 'tournee_', panel: true}
+    ]) %}
+{% else %}
+    {% set links = links|merge([
+        {label: 'Nouvelle commande', icon: 'bi-bag-plus', url: path('user_app_commande_new'), active: route == 'user_app_commande_new', panel: true},
+        {label: 'Mes commandes', icon: 'bi-box-seam', url: path('user_app_commande_attente'), active: route in ['user_app_commande_attente', 'user_app_commande_encours', 'user_app_commande_index', 'lignes_commande_show'], panel: false},
+        {label: 'Mes cartes SIM', icon: 'bi-sim', url: path('cartesim_purchased'), active: route == 'cartesim_purchased', panel: false},
+        {label: 'Mes bonus', icon: 'bi-wallet2', url: path('app_user_Bonus_Controller'), active: route == 'app_user_Bonus_Controller', panel: false},
+        {label: 'Mes cadeaux', icon: 'bi-gift', url: path('surprise_history'), active: route == 'surprise_history', panel: false},
+        {label: 'Mes factures', icon: 'bi-file-earmark-text', url: path('app_facture_client'), active: route starts with 'app_facture_client', panel: false}
+    ]) %}
+{% endif %}
+<aside class="sb-portal-rail" aria-label="Navigation principale">
+    <a class="sb-portal-brand" href="{{ path('app_syma_business') }}" aria-label="Accueil SYM Boost"><img src="{{ asset(brand_logo_path) }}" alt="SYM Boost" width="60" height="36"></a>
+    <nav class="sb-portal-nav" aria-label="{{ role_label }}">
+        {% for link in links %}<a href="{{ link.url }}" class="sb-portal-link{{ link.active ? ' is-active' : '' }}" aria-label="{{ link.label }}" {% if link.active %}aria-current="page"{% endif %} {% if link.panel %}data-sb-panel{% endif %} data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="{{ link.label }}"><i class="bi {{ link.icon }}" aria-hidden="true"></i><span class="visually-hidden">{{ link.label }}</span></a>{% endfor %}
+    </nav>
+    <div class="sb-portal-rail-footer"><a class="sb-portal-link" href="{{ path('app_profile') }}" aria-label="Mon profil" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Mon profil"><i class="bi bi-gear" aria-hidden="true"></i></a><a class="sb-portal-link" href="{{ path('app_logout') }}" aria-label="Déconnexion" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Déconnexion"><i class="bi bi-power" aria-hidden="true"></i></a></div>
+</aside>
+{% include '_nav/_portal_topbar.html.twig' %}
+<div class="offcanvas offcanvas-start sb-portal-mobile-nav" tabindex="-1" id="mobileNavigation" aria-labelledby="mobileNavigationLabel" data-controller="portal-navigation" data-action="click->portal-navigation#follow">
+    <div class="offcanvas-header"><div><strong id="mobileNavigationLabel">SYM Boost</strong><small>{{ role_label }}</small></div><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer la navigation"></button></div>
+    <div class="offcanvas-body"><nav aria-label="Navigation mobile">{% for link in links %}<a class="sb-portal-mobile-link{{ link.active ? ' is-active' : '' }}" href="{{ link.url }}" {% if link.panel %}data-sb-panel{% endif %} {% if link.active %}aria-current="page"{% endif %}><i class="bi {{ link.icon }}" aria-hidden="true"></i>{{ link.label }}</a>{% endfor %}<hr><a class="sb-portal-mobile-link" href="{{ path('app_profile') }}"><i class="bi bi-gear" aria-hidden="true"></i>Mon profil</a><a class="sb-portal-mobile-link" href="{{ path('app_logout') }}"><i class="bi bi-power" aria-hidden="true"></i>Déconnexion</a></nav></div>
+</div>

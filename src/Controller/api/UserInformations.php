@@ -115,12 +115,10 @@ class UserInformations extends AbstractController
 
 		// Regrouper les commandes par type de carte SIM
 		$carteSimCounts = array_reduce($commandesValidees, function ($acc, $commande) {
-			$typeCarteSim = $commande->getSimType();
-			$quantite = $commande->getQtevalidee() ?: 0;
-
-			if ($typeCarteSim) {
-				$acc[$typeCarteSim] = ($acc[$typeCarteSim] ?? 0) + $quantite;
-			}
+            foreach ($commande->getPreparationLines() as $line) {
+                $label = $line['type']->getNom();
+                $acc[$label] = ($acc[$label] ?? 0) + $line['validated'];
+            }
 			return $acc;
 		}, []);
 

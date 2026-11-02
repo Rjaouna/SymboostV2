@@ -157,7 +157,7 @@
                                 <td><strong class="sb-code-value">{{ commande.numero }}</strong>{% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
                                 <td><strong>{{ client ? client.nomResponsable|default('Client non renseigné') : 'Client non renseigné' }}</strong>{% if client and client.codeClient %}<small class="d-block text-body-secondary">{{ client.codeClient }}</small>{% endif %}</td>
                                 <td>{{ client and client.codeZone ? client.codeZone.nom : 'Non attribuée' }}</td>
-                                <td>{{ commande.SimType|default('-') }}</td>
+                                <td>{{ commande.productSummary|default('-') }}</td>
                                 <td><span class="sb-status {{ commande.venteTerrain ? 'sb-status-info' : (commande.canalVente == 'client' ? 'sb-status-success' : 'sb-status-neutral') }}">{{ commande.venteTerrain ? 'Terrain' : (commande.canalVente == 'client' ? 'Commande client' : 'Comptoir') }}</span></td>
                                 <td><span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">{{ status_labels[commande.status]|default(commande.status) }}</span></td>
                                 <td><span class="sb-status {{ commande.factured ? 'sb-status-success' : 'sb-status-warning' }}">{{ commande.factured ? 'Facturée' : 'À facturer' }}</span></td>

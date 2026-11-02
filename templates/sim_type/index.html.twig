@@ -41,7 +41,7 @@
                 <tbody>
                     {% for sim_type in sim_types %}
                         <tr>
-                            <td class="fw-semibold">{{ sim_type.nom }}</td>
+                            <td><div class="sb-sim-catalog-name"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="" width="52" height="72" loading="lazy"><strong>{{ sim_type.nom }}</strong></div></td>
                             <td><span class="sb-code-value">{{ sim_type.code }}</span></td>
                             <td class="text-end">
                                 <strong class="sb-price-value">{{ sim_type.prix|number_format(2, ',', ' ') }} €</strong>

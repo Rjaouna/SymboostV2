@@ -74,8 +74,15 @@ class Commande
     private ?string $qteBonusUsed = null;
 
     #[ORM\ManyToOne(inversedBy: 'commandes')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?SimType $TypeSim = null;
+
+    /** @var Collection<int, CommandeItem> */
+    #[ORM\OneToMany(targetEntity: CommandeItem::class, mappedBy: 'commande', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $requestedItems;
+
+    #[ORM\Column(length: 32, nullable: true, unique: true)]
+    private ?string $clientRequestToken = null;
 
     #[ORM\Column(nullable: true)]
     private ?bool $factured = null;
@@ -99,6 +106,50 @@ class Commande
     public function __construct()
     {
         $this->lignesCommandes = new ArrayCollection();
+        $this->requestedItems = new ArrayCollection();
+    }
+
+    /** @return Collection<int, CommandeItem> */
+    public function getRequestedItems(): Collection { return $this->requestedItems; }
+    public function addRequestedItem(CommandeItem $item): void
+    {
+        if ($item->getCommande() !== $this) { throw new \InvalidArgumentException('Cette ligne appartient à une autre commande.'); }
+        if (!$this->requestedItems->contains($item)) { $this->requestedItems->add($item); }
+    }
+    public function isGrouped(): bool { return $this->requestedItems->count() > 1; }
+    public function getClientRequestToken(): ?string { return $this->clientRequestToken; }
+    public function setClientRequestToken(?string $token): self { $this->clientRequestToken = $token; return $this; }
+    public function getProductSummary(): string
+    {
+        return $this->requestedItems->isEmpty() ? (string) $this->simType : implode(' + ', $this->requestedItems->map(static fn (CommandeItem $item): string => (string) $item->getSimType()->getNom())->toArray());
+    }
+
+    /** Requested products, including a fallback for orders created before multi-type ordering. */
+    public function getPreparationLines(): array
+    {
+        if (!$this->requestedItems->isEmpty()) {
+            return array_values($this->requestedItems->map(static fn (CommandeItem $item): array => [
+                'type' => $item->getSimType(), 'quantity' => $item->getQuantity(), 'validated' => $item->getValidatedQuantity(),
+                'remaining' => $item->getRemaining(), 'unitPrice' => number_format($item->getUnitPriceCents() / 100, 2, '.', ''),
+            ])->toArray());
+        }
+        return $this->TypeSim === null ? [] : [['type' => $this->TypeSim, 'quantity' => (int) $this->qte,
+            'validated' => (int) $this->qtevalidee, 'remaining' => max(0, (int) $this->qte - (int) $this->qtevalidee), 'unitPrice' => $this->TypeSim->getPrix()]];
+    }
+
+    public function recordPrepared(SimType $type, int $quantity): void
+    {
+        if (!in_array($this->status, ['en_attente', 'en_cours'], true)) { throw new \DomainException('Cette commande n’est plus ouverte à la préparation.'); }
+        $matched = false;
+        foreach ($this->requestedItems as $item) {
+            if ($item->getSimType()->getId() === $type->getId()) { $item->prepare($quantity); $matched = true; break; }
+        }
+        if ($this->requestedItems->isEmpty()) {
+            $matched = $this->TypeSim?->getId() === $type->getId() && $quantity > 0 && $quantity <= (int) $this->qte - (int) $this->qtevalidee;
+        }
+        if (!$matched) { throw new \DomainException('Ce type de SIM n’est pas attendu ou est déjà entièrement préparé.'); }
+        $this->qtevalidee = (int) $this->qtevalidee + $quantity;
+        $this->status = $this->qtevalidee >= (int) $this->qte ? 'validee' : 'en_cours';
     }
 
     public function getId(): ?int

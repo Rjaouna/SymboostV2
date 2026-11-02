@@ -1,0 +1,90 @@
+{% set route = app.request.attributes.get('_route')|default('') %}
+{% set subject_type = app.request.attributes.get('_navigation_subject_type') %}
+{% set account_detail = route in ['app_user_show', 'app_user_edit', 'app_user_reset_password'] %}
+{% set role_label = 'Administration' %}
+{% set display_name = app.user.nomResponsable|default(app.user.userIdentifier) %}
+{% set sections = [
+    {id: 'operations', label: 'Opérations', icon: 'bi-bag', items: [
+        {route: 'app_commande_index', label: 'Commandes', icon: 'bi-bag', active: route starts with 'app_commande_' or route == 'lignes_commande_show'},
+        {route: 'users_with_orders', label: 'Valider une commande', icon: 'bi-upc-scan', active: route in ['users_with_orders', 'commandes_validation', 'commandes_validation_api', 'biper_commande', 'biper_serial_number', 'Commande_Ligne_Auto_Validato']},
+        {route: 'select_client', label: 'Vente comptoir', icon: 'bi-shop', panel: true, active: route in ['select_client', 'ventes_comptoir', 'ventes_comptoir_api']},
+        {route: 'select_advinced_client', label: 'Vente terrain', icon: 'bi-briefcase', panel: true, active: route in ['select_advinced_client', 'advinced_biper_commande_comptoir', 'advinced_ventes_comptoir', 'advinced_ventes_comptoir_api']},
+        {route: 'app_facture_list', label: 'Factures', icon: 'bi-receipt', active: route starts with 'app_facture_' or route starts with 'generate_invoices'},
+        {route: 'surprise_admin_index', label: 'Cadeaux surprises', icon: 'bi-gift', active: route starts with 'surprise_admin_'}
+    ]},
+    {id: 'stock', label: 'Stock SIM', icon: 'bi-sim', items: [
+        {route: 'app_carte_sim_types_block_index', label: 'Base de production', icon: 'bi-hdd-stack', active: route in ['app_carte_sim_types_block_index', 'app_carte_sim_by_type', 'app_carte_sim_index', 'app_carte_sim_show', 'app_carte_sim_edit']},
+        {route: 'app_pending_sim_cards_index', label: 'Préproduction', icon: 'bi-hourglass-split', active: route starts with 'app_pending_sim_cards_'},
+        {route: 'app_sim_type_index', label: 'Types de cartes', icon: 'bi-sim', active: route starts with 'app_sim_type_'},
+        {route: 'scan_chapelet', label: 'Alimenter le stock', icon: 'bi-upc-scan', active: route == 'scan_chapelet'},
+        {route: 'management_import_carte_sim', label: 'Import CSV', icon: 'bi-cloud-arrow-up', active: route == 'management_import_carte_sim'}
+    ]},
+    {id: 'network', label: 'Réseau', icon: 'bi-people', items: [
+        {route: 'app_user_revendeurs', label: 'Revendeurs', icon: 'bi-shop-window', active: route == 'app_user_revendeurs' or (account_detail and subject_type == 'Revendeur')},
+        {route: 'app_user_commerciaux', label: 'Commerciaux', icon: 'bi-person-badge', active: route == 'app_user_commerciaux' or (account_detail and subject_type == 'Commercial')},
+        {route: 'app_user_index', label: 'Administrateurs', icon: 'bi-shield-check', active: route == 'app_user_index' or (account_detail and subject_type == 'Administration')},
+        {route: 'app_user_new_commercial', label: 'Ajouter un utilisateur', icon: 'bi-person-plus', panel: true, active: route in ['app_user_new', 'app_user_new_commercial']},
+        {route: 'users_count_no_code_client', label: 'Comptes à valider', icon: 'bi-person-exclamation', active: route == 'users_count_no_code_client'}
+    ]},
+    {id: 'territories', label: 'Territoires', icon: 'bi-map', items: [
+        {route: 'zone_index', label: 'Zones', icon: 'bi-geo-alt', active: route starts with 'zone_'},
+        {route: 'tournee_index', label: 'Tournées', icon: 'bi-map', active: route starts with 'tournee_'},
+        {route: 'geocoding_update_coordinates', label: 'Géolocalisation', icon: 'bi-bullseye', panel: true, active: route == 'geocoding_update_coordinates'}
+    ]},
+    {id: 'settings', label: 'Configuration', icon: 'bi-gear', items: [
+        {route: 'app_syma_business_config_index', label: 'Paramètres de l’application', icon: 'bi-building-gear', active: route starts with 'app_syma_business_config_'},
+        {route: 'app_chapelet_code_format_index', label: 'Formats de chapelets', icon: 'bi-upc-scan', active: route starts with 'app_chapelet_code_format_'},
+        {route: 'app_quota_index', label: 'Quotas', icon: 'bi-speedometer2', active: route starts with 'app_quota_'},
+        {route: 'app_bonus_index', label: 'Bonus', icon: 'bi-gift', active: route starts with 'app_bonus_'},
+        {route: 'app_limitation_index', label: 'Limitations', icon: 'bi-sliders', active: route starts with 'app_limitation_'},
+        {route: 'app_banner_index', label: 'Bannières', icon: 'bi-image', active: route starts with 'app_banner_'}
+    ]}
+] %}
+{% set section_label = route == 'app_syma_business' ? 'Tableau de bord' : 'Votre espace de gestion' %}
+{% for section in sections %}
+    {% for item in section.items %}
+        {% if item.active %}{% set section_label = section.label ~ ' / ' ~ item.label %}{% endif %}
+    {% endfor %}
+{% endfor %}
+{% if route in ['app_profile', 'app_profile_edit'] %}{% set section_label = 'Mon profil' %}{% endif %}
+
+{% macro item(item) %}
+    <a class="sb-admin-menu-link{{ item.active ? ' is-active' : '' }}" href="{{ path(item.route) }}" {% if item.active %}aria-current="page"{% endif %} {% if item.panel|default(false) %}data-sb-panel{% endif %} data-action="admin-navigation#follow"><i class="bi {{ item.icon }}" aria-hidden="true"></i><span>{{ item.label }}</span>{% if item.active %}<span class="sb-admin-current-dot" aria-hidden="true"></span>{% endif %}</a>
+{% endmacro %}
+
+<div class="sb-admin-navigation" data-controller="admin-navigation" data-action="click@document->admin-navigation#outside keydown@document->admin-navigation#keydown resize@window->admin-navigation#reposition turbo:before-cache@document->admin-navigation#close">
+    <aside class="sb-portal-rail" aria-label="Navigation principale">
+        <a class="sb-portal-brand" href="{{ path('app_syma_business') }}" aria-label="Accueil SYM Boost"><img src="{{ asset(brand_logo_path) }}" alt="SYM Boost" width="60" height="36"></a>
+        <nav class="sb-portal-nav" aria-label="Administration">
+            <a class="sb-portal-link{{ route == 'app_syma_business' ? ' is-active' : '' }}" href="{{ path('app_syma_business') }}" aria-label="Accueil" {% if route == 'app_syma_business' %}aria-current="page"{% endif %} data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Accueil"><i class="bi bi-grid" aria-hidden="true"></i></a>
+            {% for section in sections %}
+                {% set active = section.items|filter(item => item.active)|length > 0 %}
+                <details class="sb-admin-section" name="admin-desktop-sections" data-admin-navigation-target="group" data-action="toggle->admin-navigation#toggle" data-section="{{ section.id }}">
+                    <summary class="sb-portal-link{{ active ? ' is-active' : '' }}" aria-controls="admin-menu-{{ section.id }}" aria-label="{{ section.label }}" title="{{ section.label }}"><i class="bi {{ section.icon }}" aria-hidden="true"></i><span class="visually-hidden">{{ section.label }}</span></summary>
+                    <div class="sb-admin-flyout" id="admin-menu-{{ section.id }}" data-admin-navigation-target="panel">
+                        <div class="sb-admin-menu-heading"><div><small>Administration</small><strong>{{ section.label }}</strong></div><button class="sb-admin-menu-close" type="button" aria-label="Fermer {{ section.label }}" data-action="admin-navigation#dismiss"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+                        {% for item in section.items %}{{ _self.item(item) }}{% endfor %}
+                        {% if section.id == 'settings' %}<div class="sb-admin-menu-divider"></div><button class="sb-admin-menu-link sb-admin-reset" type="button" data-action="admin-navigation#confirmReset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Réinitialiser les usages mensuels</span></button>{% endif %}
+                    </div>
+                </details>
+            {% endfor %}
+        </nav>
+        <div class="sb-portal-rail-footer"><a class="sb-portal-link{{ route in ['app_profile', 'app_profile_edit'] ? ' is-active' : '' }}" href="{{ path('app_profile') }}" aria-label="Mon profil" {% if route in ['app_profile', 'app_profile_edit'] %}aria-current="page"{% endif %} data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Mon profil"><i class="bi bi-person-circle" aria-hidden="true"></i></a><a class="sb-portal-link" href="{{ path('app_logout') }}" aria-label="Déconnexion" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Déconnexion"><i class="bi bi-power" aria-hidden="true"></i></a></div>
+    </aside>
+    {% include '_nav/_portal_topbar.html.twig' %}
+    <div class="offcanvas offcanvas-start sb-portal-mobile-nav sb-admin-mobile-nav" tabindex="-1" id="mobileNavigation" aria-labelledby="mobileNavigationLabel">
+        <div class="offcanvas-header"><div><strong id="mobileNavigationLabel">SYM Boost</strong><small>Administration</small></div><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer la navigation"></button></div>
+        <div class="offcanvas-body"><nav aria-label="Navigation mobile">
+            <a class="sb-portal-mobile-link{{ route == 'app_syma_business' ? ' is-active' : '' }}" href="{{ path('app_syma_business') }}" {% if route == 'app_syma_business' %}aria-current="page"{% endif %} data-action="admin-navigation#follow"><i class="bi bi-grid" aria-hidden="true"></i>Accueil</a>
+            {% for section in sections %}
+                {% set active = section.items|filter(item => item.active)|length > 0 %}
+                <details class="sb-admin-mobile-section" name="admin-mobile-sections" data-admin-navigation-target="group" data-action="toggle->admin-navigation#toggle" {% if active %}open{% endif %}>
+                    <summary class="sb-portal-mobile-link{{ active ? ' is-active' : '' }}"><i class="bi {{ section.icon }}" aria-hidden="true"></i><span>{{ section.label }}</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                    <div class="sb-admin-mobile-items">{% for item in section.items %}{{ _self.item(item) }}{% endfor %}{% if section.id == 'settings' %}<button class="sb-admin-menu-link sb-admin-reset" type="button" data-action="admin-navigation#confirmReset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Réinitialiser les usages mensuels</span></button>{% endif %}</div>
+                </details>
+            {% endfor %}
+            <hr><a class="sb-portal-mobile-link" href="{{ path('app_profile') }}" data-action="admin-navigation#follow"><i class="bi bi-person-circle" aria-hidden="true"></i>Mon profil</a><a class="sb-portal-mobile-link" href="{{ path('app_logout') }}" data-action="admin-navigation#follow"><i class="bi bi-power" aria-hidden="true"></i>Déconnexion</a>
+        </nav></div>
+    </div>
+    {% include '_nav/_monthly_usage_confirmation.html.twig' %}
+</div>

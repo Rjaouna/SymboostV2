@@ -3,13 +3,10 @@
 namespace App\Controller\Management;
 
 use App\Entity\CarteSim;
-use App\Entity\Commande;
-use App\Entity\LignesCommande;
 use App\Form\CommandeValidationType;
 use App\Repository\CarteSimRepository;
 use App\Repository\CommandeRepository;
-use Doctrine\ORM\EntityManagerInterface;
-use App\Repository\LignesCommandeRepository;
+use App\Service\OrderPreparationService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -25,8 +22,7 @@ class CommandeBipController extends AbstractController
 		string $clientId,
 		CarteSimRepository $carteSimRepo,
 		CommandeRepository $commandeRepo,
-		LignesCommandeRepository $lignesCommandeRepo,
-		EntityManagerInterface $entityManager
+        OrderPreparationService $preparation,
 	): Response {
 
 		$user = $this->getUser();
@@ -50,18 +46,11 @@ class CommandeBipController extends AbstractController
 				return $this->redirectToRoute('biper_serial_number', ['clientId' => $clientId]);
 			}
 
-			$commande = $this->getCommande($commandeRepo, $clientId, $carteSim->getType());
-			if (!$commande) {
-				return $this->redirectToRoute('biper_serial_number', ['clientId' => $clientId]);
-			}
-
-			// Mettre à jour la commande
-			$this->updateCommande($commande);
-
-			// Créer une nouvelle ligne de commande
-			$this->createLigneCommande($entityManager, $carteSim, $commande);
-
-			$this->addFlash('success', 'Ligne de commande créée avec succès et carte SIM réservée.');
+            try {
+                $preparation->scanCard($clientId, $carteSim, $user?->getNomResponsable());
+                $this->addFlash('success', 'Carte SIM enregistrée sur la commande.');
+            } catch (\DomainException $error) { $this->addFlash('primary', $error->getMessage()); }
+            return $this->redirectToRoute('biper_serial_number', ['clientId' => $clientId]);
 		}
 
 		// Retourner le rendu du template
@@ -80,65 +69,4 @@ class CommandeBipController extends AbstractController
 		return $carteSim;
 	}
 
-	private function getCommande(CommandeRepository $commandeRepo, string $clientId, $typeCarteSim): ?Commande
-	{
-		// Recherche de la commande en cours
-		$commandeEnCours = $commandeRepo->findOneBy([
-			'code_client' => $clientId,
-			'status' => 'en_cours',
-			'simType' => $typeCarteSim->getNom(),
-		], ['createdAt' => 'ASC']);
-
-		// Si aucune commande en cours, recherche de la commande en attente
-		if (!$commandeEnCours) {
-			$commandeEnAttente = $commandeRepo->findOneBy([
-				'code_client' => $clientId,
-				'status' => 'en_attente',
-				'simType' => $typeCarteSim->getNom(),
-			], ['createdAt' => 'ASC']);
-
-			if ($commandeEnAttente) {
-				return $commandeEnAttente;
-			} else {
-				$this->addFlash('primary', 'Aucune commande trouvée pour ce client.');
-				return null;
-			}
-		}
-
-		return $commandeEnCours;
-	}
-
-	private function updateCommande(Commande $commande): void
-	{
-		$qteval = $commande->getQtevalidee();
-		$commande->setQtevalidee($qteval + 1);
-
-		if ($commande->getQtevalidee() == $commande->getQte()) {
-			$commande->setStatus('validee');
-		} else {
-			$commande->setStatus('en_cours');
-		}
-	}
-
-	private function createLigneCommande(EntityManagerInterface $entityManager, CarteSim $carteSim, Commande $commande): void
-	{
-		$ligneCommande = new LignesCommande();
-		$ligneCommande->setCartesSims($carteSim);
-		$ligneCommande->setSerialNumber($carteSim->getSerialNumber());
-		$ligneCommande->setCommande($commande);
-		$ligneCommande->setNumeroCommande($commande->getNumero());
-		$ligneCommande->setPrixUnitaire($carteSim->getType()->getPrix());
-		$ligneCommande->setTypeSim($carteSim->getType());
-
-		$carteSim->setReserved(true);
-		$carteSim->setPurchasedBy($commande->getUser());
-		$carteSim->setUser($commande->getUser());
-		$carteSim->setCanalVente('Vente via Application');
-		$carteSim->setSoldBy($this->getUser()?->getNomResponsable());
-
-
-		$entityManager->persist($ligneCommande);
-		$entityManager->persist($carteSim);
-		$entityManager->flush();
-	}
 }

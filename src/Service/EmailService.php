@@ -3,7 +3,7 @@
 namespace App\Service;
 
 use App\Entity\User;
-use Psr\Log\LoggerInterface;
+use App\Logging\EmailFailureLogger;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
@@ -14,26 +14,31 @@ class EmailService
 	public function __construct(
 		private MailerInterface $mailer,
 		private Environment $twig,
-		private LoggerInterface $logger,
+		private EmailFailureLogger $emailFailureLogger,
 	) {}
 
 	public function sendQuotaChangeEmail(User $user, string $template, array $context): void
 	{
-		$message = $this->twig->render($template, $context);
+		try {
+			$message = $this->twig->render($template, $context);
 
-		$email = (new Email())
-			->from('service@sym-boost.com')
-			->to($user->getEmail())
-			->subject('Sym boost - Quota info !')
-			->html($message);
+			$email = (new Email())
+				->from('service@sym-boost.com')
+				->to($user->getEmail())
+				->subject('Sym boost - Quota info !')
+				->html($message);
+		} catch (\Throwable $exception) {
+			$this->emailFailureLogger->logFailure('quota_change', $user, $template, $exception, 'preparation');
+			throw $exception;
+		}
 
 		try {
 			$this->mailer->send($email);
-		} catch (TransportExceptionInterface $exception) {
-			$this->logger->warning('La notification de quota n\'a pas pu être envoyée.', [
-				'user_id' => $user->getId(),
-				'exception' => $exception,
-			]);
+		} catch (\Throwable $exception) {
+			$this->emailFailureLogger->logFailure('quota_change', $user, $template, $exception);
+			if (!$exception instanceof TransportExceptionInterface) {
+				throw $exception;
+			}
 		}
 	}
 }

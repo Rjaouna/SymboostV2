@@ -4,7 +4,7 @@
 <div class="sb-delivery-metrics" aria-label="Récapitulatif de la livraison">
     <div><span class="sb-delivery-metric-icon"><i class="bi bi-gift" aria-hidden="true"></i></span><span>Offertes à remettre<strong>{{ gift.remaining }} <small>SIM</small></strong></span></div>
     <div><span class="sb-delivery-metric-icon is-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span>Scannées sur le terrain<strong>{{ sales.cards }} <small>SIM</small></strong></span></div>
-    <div><span class="sb-delivery-metric-icon is-blue"><i class="bi bi-receipt" aria-hidden="true"></i></span><span>Montant enregistré<strong>{{ sales.total|number_format(2, ',', ' ') }} <small>€</small></strong></span></div>
+    <div><span class="sb-delivery-metric-icon is-neutral"><i class="bi bi-receipt" aria-hidden="true"></i></span><span>Montant enregistré<strong>{{ sales.total|number_format(2, ',', ' ') }} <small>€</small></strong></span></div>
 </div>
 
 <section class="sb-delivery-plan" aria-labelledby="delivery-plan-title" data-delivery-gift-remaining="{{ gift.remaining }}">
@@ -20,11 +20,11 @@
 </section>
 
 <section class="sb-delivery-plan" aria-labelledby="delivery-pending-title" data-delivery-order-remaining="{{ orders.remaining }}">
-    <div class="sb-delivery-section-heading"><span class="sb-delivery-section-icon is-blue"><i class="bi bi-bag-check" aria-hidden="true"></i></span><div><span class="sb-delivery-eyebrow">Commandes du client</span><h2 id="delivery-pending-title">En préparation</h2></div><span class="sb-delivery-count">{{ orders.count }}</span></div>
+    <div class="sb-delivery-section-heading"><span class="sb-delivery-section-icon is-neutral"><i class="bi bi-bag-check" aria-hidden="true"></i></span><div><span class="sb-delivery-eyebrow">Commandes du client</span><h2 id="delivery-pending-title">En préparation</h2></div><span class="sb-delivery-count">{{ orders.count }}</span></div>
     {% if orders.items %}
         <div class="sb-delivery-pending-list">
             {% for item in orders.items %}
-                <div class="sb-delivery-pending-item"><span class="sb-delivery-product-icon is-blue"><i class="bi bi-sim" aria-hidden="true"></i></span><div><strong>{{ item.label }}{% if item.gift %} <span class="sb-status sb-status-info">Cadeau jeu</span>{% endif %}</strong><span>{{ item.ordered }} SIM commandées · {{ item.validated }} validées</span></div><div class="sb-delivery-quantity"><strong>{{ item.remaining }}</strong><span>SIM à préparer</span></div></div>
+                <div class="sb-delivery-pending-item"><span class="sb-delivery-product-icon is-neutral"><i class="bi bi-sim" aria-hidden="true"></i></span><div><strong>{{ item.label }}{% if item.gift %} <span class="sb-status sb-status-info">Cadeau jeu</span>{% endif %}</strong><span>{{ item.ordered }} SIM commandées · {{ item.validated }} validées</span></div><div class="sb-delivery-quantity"><strong>{{ item.remaining }}</strong><span>SIM à préparer</span></div></div>
             {% endfor %}
         </div>
         <p class="sb-delivery-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Ces commandes se valident dans le module Commandes. Le scanner de cette livraison enregistre les ventes terrain et les chapelets offerts.</p>

@@ -7,6 +7,9 @@ import './styles/account_workspace.css';
 import './styles/commercial_delivery.css';
 import './styles/order_wizard.css';
 import './styles/async_workspace.css';
+import './styles/portal.css';
+import './styles/admin_navigation.css';
+import './styles/sim_catalog.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
 

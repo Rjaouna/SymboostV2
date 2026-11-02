@@ -19,14 +19,21 @@ final class ApplicationShellTest extends WebTestCase
         $client->request('GET', '/access-denied');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('aside.sb-sidebar');
-        self::assertSelectorExists('.sb-sidebar-brand img.sb-brand-logo[alt="SYM Boost"]');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Opérations');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Stock SIM');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Réseau');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Revendeurs');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Commerciaux');
-        self::assertSelectorNotExists('nav.sb-sidebar-nav details');
+        self::assertSelectorNotExists('aside.sb-sidebar');
+        self::assertSelectorExists('body.sb-portal-admin .sb-portal-brand img[alt="SYM Boost"]');
+        self::assertSelectorCount(5, '.sb-portal-nav details');
+        foreach (['Opérations', 'Stock SIM', 'Réseau', 'Territoires', 'Configuration'] as $section) {
+            self::assertSelectorExists('.sb-portal-nav summary[aria-label="'.$section.'"]');
+        }
+        self::assertSelectorTextContains('#admin-menu-network', 'Revendeurs');
+        self::assertSelectorTextContains('#admin-menu-network', 'Commerciaux');
+        self::assertSelectorTextContains('#admin-menu-settings', 'Formats de chapelets');
+        self::assertSelectorTextContains('#admin-menu-settings', 'Réinitialiser les usages mensuels');
+        self::assertSelectorExists('#admin-menu-operations a[data-sb-panel]');
+        self::assertSelectorCount(5, '#mobileNavigation details');
+        self::assertSelectorExists('#confirmModal form[method="POST"] input[name="_token"]');
+        self::assertSelectorExists('#confirmModal input[name="password"][required]');
+        self::assertSelectorExists('#newUserWithoutCode[data-account-notifications-url-value="/api/users/count/no-code-client"]');
 
         $client->request('GET', '/access-denied');
 
@@ -40,10 +47,26 @@ final class ApplicationShellTest extends WebTestCase
         $client->request('GET', '/access-denied');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('aside.sb-sidebar');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Nouvelle commande');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Mes cartes SIM');
-        self::assertSelectorTextContains('nav.sb-sidebar-nav', 'Mes factures');
+        self::assertSelectorNotExists('aside.sb-sidebar');
+        self::assertSelectorExists('body.sb-portal aside.sb-portal-rail');
+        self::assertSelectorTextContains('nav.sb-portal-nav', 'Nouvelle commande');
+        self::assertSelectorTextContains('nav.sb-portal-nav', 'Mes cartes SIM');
+        self::assertSelectorTextContains('nav.sb-portal-nav', 'Mes factures');
+        self::assertSelectorExists('#mobileNavigation .sb-portal-mobile-link[href="/mes-cadeaux"]');
+        self::assertSelectorNotExists('.sb-admin-navigation');
+        self::assertSelectorNotExists('#confirmModal');
+    }
+
+    public function testCommercialUsesTheRedRailAndKeepsItsOwnNavigation(): void
+    {
+        $client = $this->createAuthenticatedClient('ROLE_COMMERCIAL', 'Commercial');
+        $client->request('GET', '/access-denied');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('aside.sb-sidebar');
+        self::assertSelectorExists('.sb-portal-nav a[aria-label="Servir un client"]');
+        self::assertSelectorExists('.sb-portal-nav a[aria-label="Mes tournées"]');
+        self::assertSelectorNotExists('.sb-portal-nav a[aria-label="Nouvelle commande"]');
+        self::assertSelectorNotExists('.sb-admin-navigation');
     }
 
     public function testCommercialListShowsTourCountsStatusAndCurrentZones(): void
@@ -80,6 +103,10 @@ final class ApplicationShellTest extends WebTestCase
         self::assertSelectorTextContains('.sb-commercial-tours', 'Secteur Nord');
         self::assertSelectorExists('a[href="/tournee/tournee/42"]');
         self::assertSelectorCount(3, '#commercial-status option');
+        self::assertSelectorCount(1, '.sb-portal-nav a[aria-current="page"]');
+        self::assertSelectorTextContains('.sb-portal-nav a[aria-current="page"]', 'Commerciaux');
+        self::assertSelectorExists('.sb-portal-nav summary.is-active[aria-label="Réseau"]');
+        self::assertSelectorExists('#mobileNavigation details[open] a.is-active');
     }
 
     public function testLoginUsesThePublicAuthenticationShell(): void
@@ -95,6 +122,7 @@ final class ApplicationShellTest extends WebTestCase
         self::assertSelectorExists('#inputEmail');
         self::assertSelectorExists('#inputPassword');
         self::assertSelectorNotExists('aside.sb-sidebar');
+        self::assertSelectorNotExists('.sb-portal-rail');
     }
 
     public function testRegistrationFlowStaysPublicForAnAuthenticatedVisitor(): void
@@ -109,6 +137,7 @@ final class ApplicationShellTest extends WebTestCase
         self::assertSelectorNotExists('aside.sb-sidebar');
         self::assertSelectorNotExists('.sb-topbar');
         self::assertSelectorNotExists('.sb-account-notice');
+        self::assertSelectorNotExists('.sb-portal-rail');
     }
 
     private function createAuthenticatedClient(string $role, string $type): KernelBrowser

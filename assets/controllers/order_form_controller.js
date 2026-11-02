@@ -3,7 +3,7 @@ import Swup from 'swup';
 import { announce, disposeUi, fetchHtml, initializeContent, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
-    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewDetails', 'previewEmpty', 'availability', 'success'];
+    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewDetails', 'previewEmpty', 'previewVisuals', 'previewIcon', 'availability', 'success', 'product'];
 
     connect() {
         this.connected = true;
@@ -63,6 +63,24 @@ export default class extends Controller {
     }
 
     selection() {
+        if (this.hasProductTarget) {
+            const lines = this.productTargets.map((row) => ({
+                id: row.dataset.id, name: row.dataset.name, denomination: row.dataset.denomination,
+                remaining: Number(row.dataset.remaining), price: Number(row.dataset.price),
+                quantity: Number(row.querySelector('[data-order-quantity]')?.value || 0),
+                disabled: row.querySelector('[data-order-quantity]')?.disabled,
+                image: row.querySelector('img'),
+            })).filter((line) => !line.disabled && line.quantity !== 0);
+            const used = new Map();
+            const validType = lines.length > 0 && lines.every((line) => line.remaining > 0);
+            const validQuantity = validType && lines.every((line) => {
+                used.set(line.denomination, (used.get(line.denomination) || 0) + line.quantity);
+                return Number.isInteger(line.quantity) && line.quantity > 0 && line.quantity <= 10000 && used.get(line.denomination) <= line.remaining;
+            });
+            return { lines, validType, validQuantity, type: lines.length ? 'cart' : '', name: lines.map((line) => line.name).join(' + '),
+                quantity: lines.reduce((sum, line) => sum + line.quantity, 0), total: lines.reduce((sum, line) => sum + line.quantity * 5 * line.price, 0),
+                remaining: lines.length === 1 ? lines[0].remaining : 0 };
+        }
         const type = this.formTarget.elements.namedItem('simType');
         const selected = type?.selectedOptions?.[0];
         const quantity = Number(this.formTarget.elements.namedItem('quantity')?.value || 0);
@@ -74,28 +92,61 @@ export default class extends Controller {
         };
     }
 
-    update() {
+    update(event) {
         if (!this.hasFormTarget) return;
         const selected = this.selection();
-        const validType = Boolean(selected.type) && selected.remaining > 0;
-        const validQuantity = validType && Number.isInteger(selected.quantity) && selected.quantity > 0 && selected.quantity <= selected.remaining;
+        const validType = selected.validType ?? (Boolean(selected.type) && selected.remaining > 0);
+        const validQuantity = selected.validQuantity ?? (validType && Number.isInteger(selected.quantity) && selected.quantity > 0 && selected.quantity <= selected.remaining);
         const cards = validQuantity ? selected.quantity * 5 : 0;
         const step = Number(this.step.dataset.step);
-        this.previewTypeTarget.textContent = validType ? selected.name : 'Choisissez vos cartes';
+        this.previewTypeTarget.textContent = validType ? selected.name : 'Ajoutez vos cartes';
+        if (this.hasPreviewVisualsTarget) {
+            const pictures = (selected.lines || []).slice(0, 3).map((line) => line.image?.cloneNode(true)).filter(Boolean);
+            this.previewVisualsTarget.replaceChildren(...pictures);
+            this.previewVisualsTarget.hidden = !pictures.length;
+            if (this.hasPreviewIconTarget) this.previewIconTarget.hidden = Boolean(pictures.length);
+        }
         if (this.hasPreviewQuantityTarget) this.previewQuantityTarget.textContent = validQuantity ? String(selected.quantity) : '';
         if (this.hasPreviewCardsTarget) this.previewCardsTarget.textContent = validQuantity ? String(cards) : '';
         if (this.hasPreviewTotalTarget) this.previewTotalTarget.textContent = validQuantity
-            ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(cards * selected.price) : '';
+            ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(selected.total ?? cards * selected.price) : '';
         if (this.hasPreviewDetailsTarget) this.previewDetailsTarget.hidden = !validQuantity;
         if (this.hasPreviewEmptyTarget) this.previewEmptyTarget.hidden = validQuantity;
-        const remaining = step === 3 && validQuantity ? selected.remaining - selected.quantity : selected.remaining;
-        this.availabilityTarget.textContent = validType ? `${remaining} chapelet${remaining > 1 ? 's' : ''}` : 'Choisissez un type de carte';
+        const remaining = step === 2 && validQuantity ? selected.remaining - selected.quantity : selected.remaining;
+        this.availabilityTarget.textContent = selected.lines ? `${selected.lines.length} type${selected.lines.length > 1 ? 's' : ''} de cartes`
+            : (validType ? `${remaining} chapelet${remaining > 1 ? 's' : ''}` : 'Ajoutez vos cartes');
+        this.step.querySelectorAll('[data-order-remaining]').forEach((element) => {
+            const line = selected.lines?.find((line) => line.id === element.dataset.orderRemaining);
+            if (line) element.textContent = `${line.remaining - (step === 2 && validQuantity ? line.quantity : 0)} chapelets`;
+        });
+        if (this.hasProductTarget && step === 1) {
+            this.productTargets.forEach((row) => {
+                const input = row.querySelector('[data-order-quantity]');
+                const quantity = Number(input.value || 0);
+                const valid = Number.isInteger(quantity) && quantity >= 0 && quantity <= Number(input.max);
+                row.classList?.toggle('is-selected', !input.disabled && quantity > 0);
+                const minus = row.querySelector('[data-delta="-1"]');
+                const plus = row.querySelector('[data-delta="1"]');
+                if (minus) minus.disabled = input.disabled || quantity <= 0;
+                if (plus) plus.disabled = input.disabled || quantity >= Number(input.max);
+                const cards = row.querySelector('[data-order-line-cards]');
+                const total = row.querySelector('[data-order-line-total]');
+                if (cards) cards.textContent = `${valid ? quantity * 5 : 0} SIM`;
+                if (total) total.textContent = new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'}).format(valid ? quantity * 5 * Number(row.dataset.price) : 0);
+            });
+            if (event?.type === 'input') this.feedback(validType && !validQuantity ? 'Vérifiez les quantités : nombres entiers et quotas disponibles.' : '', validType && !validQuantity, false);
+        }
         this.submitTarget.disabled = Boolean(this.busy || this.navigating || this.done)
-            || (step === 1 && !validType) || (step === 2 && !validQuantity) || (step === 3 && !this.confirmationTarget.checked);
+            || !validQuantity || (step === 2 && !this.confirmationTarget.checked);
         this.step.querySelectorAll('a[data-order-step]').forEach((link) => {
             const url = new URL(link.href);
-            url.searchParams.set('simType', selected.type);
-            url.searchParams.set('quantity', String(selected.quantity));
+            if (selected.lines) {
+                for (const key of [...url.searchParams.keys()]) if (key.startsWith('types[') || key.startsWith('quantities[')) url.searchParams.delete(key);
+                selected.lines.forEach((line) => { url.searchParams.append('types[]', line.id); url.searchParams.set(`quantities[${line.id}]`, String(line.quantity)); });
+            } else {
+                url.searchParams.set('simType', selected.type);
+                url.searchParams.set('quantity', String(selected.quantity));
+            }
             link.href = url.href;
         });
     }
@@ -104,6 +155,14 @@ export default class extends Controller {
         if (this.busy || this.navigating) return;
         const input = this.formTarget.elements.namedItem('quantity');
         input.value = event.currentTarget.dataset.quantity;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    adjust(event) {
+        if (this.busy || this.navigating) return;
+        const input = event.currentTarget.closest('[data-order-form-target="product"]').querySelector('[data-order-quantity]');
+        if (input.disabled) return;
+        input.value = String(Math.max(0, Math.min(Number(input.max), (Number(input.value) || 0) + Number(event.currentTarget.dataset.delta))));
         input.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
@@ -133,6 +192,10 @@ export default class extends Controller {
         event.preventDefault();
         if (this.busy || this.navigating || this.done || !this.formTarget.reportValidity()) return;
         const form = this.formTarget;
+        if (form.method.toLowerCase() === 'get' && this.hasProductTarget && !this.selection().validQuantity) {
+            this.feedback('Ajoutez des chapelets dans la limite de vos quotas pour continuer.', true);
+            return;
+        }
         const data = new FormData(form);
         if (form.method.toLowerCase() === 'get') {
             const url = new URL(form.action, window.location.href);
@@ -187,11 +250,11 @@ export default class extends Controller {
         return url.href;
     }
 
-    feedback(message, error = false) {
+    feedback(message, error = false, focus = error) {
         if (!this.hasFeedbackTarget) return;
         this.feedbackTarget.textContent = message;
         this.feedbackTarget.classList.toggle('is-error', error);
-        if (error) this.feedbackTarget.focus({ preventScroll: true });
+        if (focus) this.feedbackTarget.focus({ preventScroll: true });
     }
 
     scrollToStep() {

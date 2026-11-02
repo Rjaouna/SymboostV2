@@ -29,12 +29,13 @@
     </head>
 
     {% set uses_public_shell = public_registration_flow|default(false) or public_auth_shell|default(false) %}
-    <body class="{{ app.user and not uses_public_shell ? 'sb-authenticated' : 'sb-guest' }}">
+    {% set uses_portal_shell = app.user and not uses_public_shell %}
+    <body class="{{ app.user and not uses_public_shell ? 'sb-authenticated' : 'sb-guest' }}{{ uses_portal_shell ? ' sb-portal' : '' }}{{ uses_portal_shell and is_granted('ROLE_ADMIN') ? ' sb-portal-admin' : '' }}">
         <a class="sb-skip-link" href="#main-content">Aller au contenu principal</a>
 
         {% if app.user and not uses_public_shell %}
             <div class="sb-app-shell">
-                {{ include('_nav/_nav.html.twig') }}
+                {{ include(is_granted('ROLE_ADMIN') ? '_nav/_admin_portal.html.twig' : '_nav/_portal.html.twig') }}
 
                 <div class="sb-workspace">
                     {% if app.user.codeClient is null %}

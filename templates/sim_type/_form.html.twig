@@ -1,55 +1,14 @@
-{# templates/sim_type/new.html.twig #}
-
 {{ form_start(form) }}
-    <div class="row">
-        <div class="col-md-6">
-            <!-- Champ Nom de la Carte avec Floating Label -->
-            <div class="form-floating sb-field-floating mb-3">
-                {{ form_widget(form.nom, {
-                    'attr': {
-                        'placeholder': 'Nom de la carte'
-                    }
-                }) }}
-                <label for="{{ form.nom.vars.id }}">Nom de la carte</label>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <!-- Champ Code de la Carte avec Floating Label -->
-            <div class="form-floating sb-field-floating mb-3">
-                {{ form_widget(form.code, {
-                    'attr': {
-                        'placeholder': 'Code de la carte (le nom sans espaces)'
-                    }
-                }) }}
-                <label for="{{ form.code.vars.id }}">Code de la carte (le nom sans espaces)</label>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <!-- Champ Prix de la Carte avec Floating Label -->
-            <div class="form-floating sb-field-floating mb-3">
-                {{ form_widget(form.prix, {
-                    'attr': {
-                        'placeholder': 'Prix de la carte'
-                    }
-                }) }}
-                <label for="{{ form.prix.vars.id }}">Prix de la carte</label>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <!-- Champ Quota SIM Offertes avec Floating Label -->
-            <div class="form-floating sb-field-floating mb-3">
-                {{ form_widget(form.quotaSimOffertes, {
-                    'attr': {
-                        'placeholder': 'Nombre maximum de chapelets offerts'
-                    }
-                }) }}
-                <label for="{{ form.quotaSimOffertes.vars.id }}">* Cartes offertes ? veuillez rensigner la qté maximum à offrir</label>
-            </div>
-        </div>
+    {{ form_errors(form) }}
+    <section class="sb-sim-visual-editor" data-controller="image-preview" data-image-preview-current-value="{{ asset(sim_type_visual(sim_type)) }}" data-image-preview-fallback-value="{{ asset(sim_type_default_visual(sim_type)) }}" aria-labelledby="sim-visual-title">
+        <figure><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="Visuel de {{ sim_type.nom|default('la carte SIM') }}" width="180" height="240" data-image-preview-target="preview"><figcaption data-image-preview-target="caption">{{ sim_type.imageFilename ? 'Visuel personnalisé' : 'Visuel SYM Boost' }}</figcaption></figure>
+        <div><h2 id="sim-visual-title" class="sb-section-title">Visuel de la carte</h2><p class="text-body-secondary">Présenté aux revendeurs au moment de leur commande.</p>{{ form_row(form.imageFile) }}{{ form_row(form.removeImage) }}</div>
+    </section>
+    <div class="row g-3 mt-1">
+        <div class="col-md-6">{{ form_row(form.nom, {label: 'Nom de la carte'}) }}</div>
+        <div class="col-md-6">{{ form_row(form.code, {label: 'Code technique'}) }}</div>
+        <div class="col-md-6">{{ form_row(form.prix, {label: 'Prix unitaire (€)'}) }}</div>
+        <div class="col-md-6">{{ form_row(form.quotaSimOffertes, {label: 'Quota de chapelets offerts'}) }}</div>
     </div>
-
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-secondary me-2" href="{{ path('app_sim_type_index') }}" data-sb-cancel>Annuler</a>
-        <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
-    </div>
+    <div class="sb-form-actions"><a class="btn btn-secondary" href="{{ path('app_sim_type_index') }}" data-sb-cancel>Annuler</a><button type="submit" class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button></div>
 {{ form_end(form) }}

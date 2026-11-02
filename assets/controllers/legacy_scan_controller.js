@@ -3,7 +3,7 @@ import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['input', 'feedback', 'lastScan', 'orders', 'client'];
-    static values = { endpoint: String, ordersUrl: String, formats: Array, initialOrders: Array };
+    static values = { endpoint: String, ordersUrl: String, formats: Array, initialOrders: Array, token: String };
 
     connect() {
         this.busy = false;
@@ -44,7 +44,7 @@ export default class extends Controller {
         try {
             const response = await fetch(this.endpointValue, {
                 method: 'POST', credentials: 'same-origin',
-                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(this.hasTokenValue ? { 'X-CSRF-TOKEN': this.tokenValue } : {}) },
                 body: JSON.stringify({ chapeletCode }),
             });
             const payload = await parseJson(response);
@@ -116,6 +116,16 @@ export default class extends Controller {
             article.querySelector('[data-number]').textContent = order.numero;
             article.querySelector('[data-type]').textContent = order.typeCarte;
             article.querySelector('[data-remaining]').textContent = String(Math.max(0, Number(order.qte) - Number(order.qtevalidee)));
+            if (Array.isArray(order.items) && order.items.length > 1) {
+                const lines = document.createElement('div');
+                lines.className = 'sb-order-scan-lines';
+                order.items.forEach((item) => {
+                    const row = document.createElement('p');
+                    row.textContent = `${item.name} : ${item.validated} / ${item.quantity} SIM`;
+                    lines.append(row);
+                });
+                article.append(lines);
+            }
             const status = article.querySelector('[data-status]');
             status.textContent = order.status === 'en_cours' ? 'En cours' : 'En attente';
             status.classList.add(order.status === 'en_cours' ? 'sb-status-info' : 'sb-status-warning');

@@ -1,0 +1,24 @@
+        <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-fullscreen">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="confirmModalLabel">Réinitialiser les usages mensuels</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <form action="{{ path('reset_user_properties') }}" method="POST">
+                        <input type="hidden" name="_token" value="{{ csrf_token('reset_monthly_usage') }}">
+                        <div class="modal-body">
+                            <p>Cette action réinitialise les usages mensuels de tous les utilisateurs et ne peut pas être annulée.</p>
+                            <div class="form-floating sb-field-floating">
+                                <input type="password" class="form-control" id="passwordDom" name="password" autocomplete="current-password" placeholder="Mot de passe" required>
+                                <label for="passwordDom">Mot de passe de confirmation</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-danger" data-loading-label="Réinitialisation...">Réinitialiser</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
