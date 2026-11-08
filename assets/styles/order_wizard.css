@@ -1,6 +1,6 @@
 .sb-order-wizard { width: 100%; max-width: 1280px; margin: 0 auto; }
 .sb-order-wizard .sb-order-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; }
-.sb-order-wizard .sb-surprise-wizard-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; }
+.sb-order-wizard .sb-surprise-wizard-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; }
 .sb-order-wizard .sb-surprise-form-region { padding: 28px; border: 1px solid var(--sb-color-border); border-radius: 16px; background: #fff; box-shadow: var(--sb-shadow-sm); }
 .sb-order-preview { align-self: start; min-width: 0; overflow: hidden; padding: 24px; border: 1px solid var(--sb-color-border); border-top: 3px solid #c7192d; border-radius: 16px; background: #fff; box-shadow: var(--sb-shadow-sm); }
 .sb-order-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
@@ -15,7 +15,7 @@
 .sb-order-preview-quantities > div + div { padding-left: 12px; border-left: 1px solid var(--sb-color-border); }
 .sb-order-preview-quantities dt { margin-bottom: 7px; color: var(--sb-color-text-muted); font-size: .6875rem; font-weight: 500; }
 .sb-order-preview-quantities dd { margin: 0; font-size: 1.375rem; line-height: 1.2; font-weight: 750; }
-.sb-order-price-breakdown { display: grid; gap: 10px; margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--sb-color-border); font-size: .6875rem; }
+.sb-order-price-breakdown { display: grid; gap: 12px; margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--sb-color-border); font-size: .75rem; }
 .sb-order-price-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .sb-order-price-breakdown dt { color: var(--sb-color-text-muted); font-weight: 500; }
 .sb-order-price-breakdown dd { margin: 0; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -76,7 +76,7 @@
 .transition-order { transition: opacity 180ms ease, transform 180ms ease; }
 .transition-order.is-animating { opacity: 0; transform: translateY(8px); }
 @media (max-width: 991.98px) {
-    .sb-order-wizard .sb-surprise-wizard-layout { grid-template-columns: minmax(0, 1fr) 220px; gap: 18px; }
+    .sb-order-wizard .sb-surprise-wizard-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .sb-order-wizard .sb-surprise-form-region, .sb-order-preview { padding: 22px; }
     .sb-order-preview-header { flex-wrap: wrap; }
 }
