@@ -11,6 +11,7 @@ import './styles/portal.css';
 import './styles/reseller_quota.css';
 import './styles/admin_navigation.css';
 import './styles/sim_catalog.css';
+import './styles/maintenance.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
 
@@ -20,7 +21,9 @@ function initializeTooltips() {
     }
 
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((element) => {
-        window.bootstrap.Tooltip.getOrCreateInstance(element);
+        window.bootstrap.Tooltip.getOrCreateInstance(element, {
+            container: element.closest('dialog') || document.body,
+        });
     });
 }
 

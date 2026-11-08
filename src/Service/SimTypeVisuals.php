@@ -47,12 +47,14 @@ final class SimTypeVisuals
         return $filename;
     }
 
-    public function remove(?string $filename): void
+    public function remove(?string $filename): bool
     {
-        if ($filename === null || !preg_match('/^sim-[a-f0-9]{32}\.(png|jpg|webp)$/D', $filename)) { return; }
+        if ($filename === null || !preg_match('/^sim-[a-f0-9]{32}\.(png|jpg|webp)$/D', $filename)) { return true; }
         $path = $this->directory.DIRECTORY_SEPARATOR.$filename;
         if (is_file($path) && !@unlink($path)) {
             $this->logger->warning('Impossible de supprimer un ancien visuel SIM.', ['filename' => $filename]);
+            return false;
         }
+        return true;
     }
 }

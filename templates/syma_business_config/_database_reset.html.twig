@@ -1,59 +1,124 @@
 {% set reset_suffix = reset_context|default('index') == 'edit' ? '-edit' : '' %}
-<section id="sb-database-reset{{ reset_suffix }}" class="sb-danger-zone sb-database-reset mt-4"
+<section id="sb-database-reset{{ reset_suffix }}" class="sb-maintenance-card sb-database-reset mt-4"
          data-controller="database-reset" data-database-reset-url-value="{{ path('app_database_reset') }}"
          data-database-reset-enabled-value="{{ database_reset_available ? 'true' : 'false' }}"
+         data-action="turbo:before-cache@document->database-reset#beforeCache"
          aria-labelledby="database-reset-title{{ reset_suffix }}">
-    <div>
-        <span class="sb-page-eyebrow">Maintenance</span>
-        <strong id="database-reset-title{{ reset_suffix }}">Réinitialiser les données opérationnelles</strong>
-        <span>Supprime les commandes, factures et avoirs, cadeaux attribués, cartes SIM et chapelets. Les utilisateurs, types de cartes, quotas, réglages et séquences de facturation sont conservés.</span>
-        {% if not database_reset_available %}<span><i class="bi bi-lock me-1" aria-hidden="true"></i>La suppression est désactivée sur ce serveur. Vous pouvez consulter son détail.</span>{% endif %}
+    <div class="sb-maintenance-card-copy">
+        <span class="sb-reset-icon" aria-hidden="true"><i class="bi bi-database-gear"></i></span>
+        <div>
+            <span class="sb-reset-eyebrow">Maintenance</span>
+            <h2 id="database-reset-title{{ reset_suffix }}">Réinitialiser les données opérationnelles</h2>
+            <p>Effacez l’activité, le catalogue, les cadeaux et les bonus en conservant les comptes et les profils de quota.</p>
+        </div>
     </div>
-    <button type="button" class="btn btn-danger" data-action="database-reset#open"><i class="bi bi-trash3 me-2" aria-hidden="true"></i>Réinitialiser les données</button>
-    <div class="modal fade" tabindex="-1" aria-labelledby="database-reset-modal-title{{ reset_suffix }}" aria-hidden="true">
-        <div class="modal-dialog modal-fullscreen"><div class="modal-content">
-            <div class="modal-header">
-                <div><span class="sb-page-eyebrow">Maintenance</span><h2 class="modal-title fs-5" id="database-reset-modal-title{{ reset_suffix }}">Réinitialiser les données opérationnelles</h2></div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+    <button type="button" class="btn btn-secondary sb-maintenance-open" data-action="database-reset#open"
+            aria-haspopup="dialog" aria-controls="database-reset-dialog{{ reset_suffix }}">
+        Réinitialiser les données <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+    </button>
+
+    <dialog class="sb-reset-dialog" id="database-reset-dialog{{ reset_suffix }}"
+            data-database-reset-target="dialog" data-action="cancel->database-reset#cancel close->database-reset#restoreFocus"
+            aria-labelledby="database-reset-modal-title{{ reset_suffix }}" aria-describedby="database-reset-description{{ reset_suffix }}">
+        <header class="sb-reset-header">
+            <div class="sb-reset-heading">
+                <span class="sb-reset-icon" aria-hidden="true"><i class="bi bi-database-gear"></i></span>
+                <div>
+                    <span class="sb-reset-eyebrow">Maintenance de l’application</span>
+                    <h2 id="database-reset-modal-title{{ reset_suffix }}">Réinitialiser les données</h2>
+                    <p class="visually-hidden" id="database-reset-description{{ reset_suffix }}">Vérifiez les éléments concernés avant de confirmer.</p>
+                </div>
             </div>
-            <form data-action="submit->database-reset#submit">
-                <div class="modal-body">
-                    <p>L’opération efface les données listées ci-dessous dans une transaction unique. Cette suppression est irréversible.</p>
-                    <ol class="sb-reset-steps">
-                        {% for step in [
-                            {key: 'gift_campaigns', label: 'Mise en pause des campagnes actives et remise à zéro des compteurs de gains'},
-                            {key: 'gift_history', label: 'Historique des cadeaux attribués'},
-                            {key: 'invoice_links', label: 'Liens des avoirs aux factures'},
-                            {key: 'invoice_lines', label: 'Lignes de facture'},
-                            {key: 'invoices', label: 'Factures et avoirs'},
-                            {key: 'requested_items', label: 'Lignes des commandes groupées'},
-                            {key: 'order_lines', label: 'Lignes de commande'},
-                            {key: 'orders', label: 'Commandes'},
-                            {key: 'sim_cards', label: 'Cartes SIM'},
-                            {key: 'pending_sim_cards', label: 'Cartes SIM en attente'},
-                            {key: 'chapelets', label: 'Chapelets'}
-                        ] %}
-                            <li data-database-reset-target="step" data-database-reset-step-key="{{ step.key }}"><span>{{ step.label }}</span><strong data-database-reset-step-result>En attente</strong></li>
-                        {% endfor %}
-                    </ol>
-                    <p class="mb-3">Les comptes utilisateurs, types de cartes, quotas, réglages et séquences de facturation sont conservés.</p>
-                    <p class="mb-3">Les campagnes de cadeaux sont conservées. Les campagnes actives sont mises en pause ; les anciens créneaux ne pourront plus être réclamés.</p>
-                    {% if not database_reset_available %}
-                        <div class="alert alert-warning" role="status">La remise à zéro est désactivée sur ce serveur. Son activation nécessite le paramètre serveur <code>DATABASE_RESET_ENABLED=1</code>.</div>
-                    {% endif %}
-                    <p class="sb-reset-status" data-database-reset-target="status" role="status" aria-live="polite">Les éléments ci-dessus seront traités dans une seule transaction.</p>
-                    <div class="mb-0">
-                        <label class="form-label" for="database-reset-confirmation{{ reset_suffix }}">Pour confirmer, saisissez <strong>VIDER</strong></label>
-                        <input id="database-reset-confirmation{{ reset_suffix }}" class="form-control" type="text" name="confirmation" autocomplete="off" spellcheck="false" required maxlength="5"
-                               data-database-reset-target="confirmation" data-action="input->database-reset#updateConfirmationState"{% if not database_reset_available %} disabled{% endif %}>
+            <button type="button" class="sb-reset-close" data-database-reset-target="closeButton"
+                    data-action="database-reset#close" aria-label="Fermer la réinitialisation"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </header>
+
+        <form class="sb-reset-form" data-action="submit->database-reset#submit">
+            <div class="sb-reset-body" data-database-reset-target="body">
+                <div class="sb-reset-overview">
+                    <section aria-labelledby="database-reset-removed{{ reset_suffix }}">
+                        <div class="sb-reset-section-heading">
+                            <h3 id="database-reset-removed{{ reset_suffix }}">Ce qui sera supprimé</h3>
+                            <span class="sb-reset-tag">Définitivement</span>
+                        </div>
+                        <ul class="sb-reset-categories">
+                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-receipt"></i></span><div><h4>Commandes et documents</h4><p>Commandes, lignes de commande, factures et avoirs.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
+                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-sim"></i></span><div><h4>Catalogue et stock de cartes SIM</h4><p>Tous les types, leurs visuels, tarifs, plafonds, cartes et chapelets.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
+                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-gift"></i></span><div><h4>Cadeaux et campagnes</h4><p>Toutes les campagnes, leurs créneaux, les gains et les statistiques de participation.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
+                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></span><div><h4>Bonus et consommations</h4><p>Historique, soldes de bonus, échanges et compteurs des revendeurs.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
+                        </ul>
+                    </section>
+
+                    <section class="sb-reset-preserved" aria-labelledby="database-reset-kept{{ reset_suffix }}">
+                        <h3 id="database-reset-kept{{ reset_suffix }}"><i class="bi bi-shield-check" aria-hidden="true"></i> Ce qui reste en place</h3>
+                        <ul>
+                            {% for label in ['Comptes utilisateurs', 'Profils de quota et remises', 'Quotas attribués aux comptes', 'Réglages', 'Séquences de facturation'] %}
+                                <li><i class="bi bi-check2" aria-hidden="true"></i>{{ label }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+
+                    <details class="sb-reset-details" data-database-reset-target="details">
+                        <summary>Détail des opérations <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <ol class="sb-reset-steps">
+                            {% for step in [
+                                {key: 'user_balances', label: 'Soldes de bonus et anciens compteurs des comptes'},
+                                {key: 'bonus_history', label: 'Historique des bonus attribués'},
+                                {key: 'gift_history', label: 'Historique des cadeaux attribués'},
+                                {key: 'gift_appearances', label: 'Créneaux des cadeaux surprises'},
+                                {key: 'gift_activity', label: 'Statistiques de participation aux cadeaux'},
+                                {key: 'gift_audiences', label: 'Revendeurs sélectionnés dans les campagnes'},
+                                {key: 'gift_campaigns', label: 'Toutes les campagnes de cadeaux'},
+                                {key: 'invoice_links', label: 'Liens des avoirs aux factures'},
+                                {key: 'invoice_lines', label: 'Lignes de facture'},
+                                {key: 'invoices', label: 'Factures et avoirs'},
+                                {key: 'requested_items', label: 'Lignes des commandes groupées'},
+                                {key: 'order_lines', label: 'Lignes de commande'},
+                                {key: 'orders', label: 'Commandes'},
+                                {key: 'sim_cards', label: 'Cartes SIM'},
+                                {key: 'pending_sim_cards', label: 'Cartes SIM en attente'},
+                                {key: 'chapelets', label: 'Chapelets'},
+                                {key: 'legacy_usage', label: 'Historique des consommations'},
+                                {key: 'type_usage', label: 'Consommations et échanges de bonus par type'},
+                                {key: 'type_prices', label: 'Barèmes tarifaires des cartes'},
+                                {key: 'type_quotas', label: 'Plafonds associés aux types de cartes'},
+                                {key: 'sim_types', label: 'Tous les types de cartes SIM'}
+                            ] %}
+                                <li data-database-reset-target="step" data-database-reset-step-key="{{ step.key }}"><span>{{ step.label }}</span><strong data-database-reset-step-result>En attente</strong></li>
+                            {% endfor %}
+                        </ol>
+                    </details>
+                </div>
+
+                <aside class="sb-reset-confirmation" aria-labelledby="database-reset-confirm-title{{ reset_suffix }}">
+                    <span class="sb-reset-confirm-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+                    <h3 id="database-reset-confirm-title{{ reset_suffix }}">Une action irréversible</h3>
+                    <p>Les données supprimées ne pourront pas être récupérées depuis l’application.</p>
+                    <div class="sb-reset-confirm-field">
+                        <label for="database-reset-confirmation{{ reset_suffix }}">Pour confirmer, saisissez <strong>VIDER</strong></label>
+                        <input id="database-reset-confirmation{{ reset_suffix }}" class="form-control" type="text" name="confirmation"
+                               autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="5"
+                               aria-describedby="database-reset-confirm-help{{ reset_suffix }}"
+                               data-database-reset-target="confirmation" data-action="input->database-reset#updateConfirmationState:stop change->database-reset#updateConfirmationState:stop"{% if not database_reset_available %} disabled{% endif %}>
+                        <small id="database-reset-confirm-help{{ reset_suffix }}">Cette confirmation est nécessaire pour supprimer les données.</small>
                         <input type="hidden" name="_token" value="{{ csrf_token('database_reset') }}">
                     </div>
+                    {% if not database_reset_available %}
+                        <div class="sb-reset-locked" role="status"><i class="bi bi-lock" aria-hidden="true"></i><div><strong>Action désactivée sur ce serveur</strong><p>La consultation reste disponible.</p></div></div>
+                        <details class="sb-reset-server-help"><summary>Comment activer cette action ?</summary><p>L’administrateur de l’hébergement doit activer le paramètre <code>DATABASE_RESET_ENABLED=1</code>.</p></details>
+                    {% endif %}
+                    <p class="sb-reset-status" data-database-reset-target="status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                </aside>
+            </div>
+            <footer class="sb-reset-footer">
+                <span class="sb-reset-footer-note"><i class="bi bi-shield-lock" aria-hidden="true"></i><span data-database-reset-target="footerLabel">Confirmation requise</span></span>
+                <div class="sb-reset-actions">
+                    <button type="button" class="btn btn-secondary" data-database-reset-target="closeButton" data-action="database-reset#close"><span data-database-reset-target="cancelLabel">Annuler</span></button>
+                    <button type="submit" class="btn btn-danger" data-database-reset-target="confirmButton" disabled>
+                        <i class="bi bi-trash3" aria-hidden="true"></i><span data-database-reset-target="buttonLabel">Supprimer les données</span>
+                    </button>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-danger" data-database-reset-target="confirmButton" disabled><i class="bi bi-trash3 me-2" aria-hidden="true"></i>Supprimer les données</button>
-                </div>
-            </form>
-        </div></div>
-    </div>
+            </footer>
+        </form>
+    </dialog>
 </section>

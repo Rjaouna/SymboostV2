@@ -585,6 +585,14 @@ final class AsyncWorkspaceTest extends WebTestCase
             self::assertSelectorTextContains('#main-content [data-action="database-reset#open"]', 'Réinitialiser les données');
             self::assertSelectorExists('#main-content [data-database-reset-enabled-value="true"]');
             self::assertSelectorExists('#main-content input[name="confirmation"][required]');
+            self::assertSelectorCount(1, '#main-content dialog.sb-reset-dialog:not([open])');
+            self::assertSelectorNotExists('#main-content .sb-database-reset .modal');
+            self::assertSelectorCount(4, '#main-content .sb-reset-categories > li');
+            self::assertSelectorCount(21, '#main-content .sb-reset-details:not([open]) [data-database-reset-step-key]');
+            self::assertSelectorTextContains('#main-content .sb-reset-categories', 'Cadeaux et campagnes');
+            self::assertSelectorTextContains('#main-content [data-database-reset-step-key="gift_campaigns"]', 'Toutes les campagnes de cadeaux');
+            self::assertSelectorTextContains('#main-content .sb-reset-categories', 'Bonus et consommations');
+            self::assertSelectorTextContains('#main-content .sb-reset-preserved', 'Profils de quota et remises');
             self::assertSelectorNotExists('#sb-sim-catalog');
             self::assertSelectorNotExists('[aria-label="État des types de cartes SIM"]');
             self::assertSelectorExists('a[href="/syma/business/config/#sb-database-reset"]');

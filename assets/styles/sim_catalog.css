@@ -98,3 +98,6 @@
     .sb-order-wizard .sb-order-product, .sb-order-product-image img { transition: none; }
     .sb-order-wizard .sb-order-product:not(.is-unavailable) .sb-order-product-image img { transform: none; }
 }
+.sb-disabled-row-action { display: inline-flex; cursor: not-allowed; border-radius: var(--sb-radius-sm); }
+.sb-disabled-row-action > button { pointer-events: none; }
+.sb-disabled-row-action:focus-visible { outline: 2px solid var(--sb-color-primary); outline-offset: 3px; }

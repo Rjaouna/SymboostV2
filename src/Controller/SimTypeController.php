@@ -6,6 +6,7 @@ use App\Entity\SimType;
 use App\Form\SimTypeType;
 use App\Repository\SimTypeRepository;
 use App\Service\SimTypeVisuals;
+use App\Service\SimTypeDeletionGuard;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,13 +21,15 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 #[Route('/sim/type')]
 final class SimTypeController extends AbstractController
 {
-    public function __construct(private readonly SimTypeVisuals $visuals) {}
+    public function __construct(private readonly SimTypeVisuals $visuals, private readonly SimTypeDeletionGuard $deletionGuard) {}
 
     #[Route(name: 'app_sim_type_index', methods: ['GET'])]
     public function index(SimTypeRepository $simTypeRepository): Response
     {
+        $types = $simTypeRepository->findAll();
         return $this->render('sim_type/index.html.twig', [
-            'sim_types' => $simTypeRepository->findAll(),
+            'sim_types' => $types,
+            'deletion_reasons' => $this->deletionGuard->reasonsFor($types),
         ]);
     }
 
@@ -68,6 +71,7 @@ final class SimTypeController extends AbstractController
         return $this->render('sim_type/edit.html.twig', [
             'sim_type' => $simType,
             'form' => $form,
+            'deletion_reason' => $this->deletionGuard->reasonFor($simType),
         ], new Response(status: $form->isSubmitted() ? 422 : 200));
     }
 
@@ -84,15 +88,20 @@ final class SimTypeController extends AbstractController
 
         $filename = $simType->getImageFilename();
         try {
-            $entityManager->wrapInTransaction(function () use ($entityManager, $simType): void {
+            $message = $entityManager->wrapInTransaction(function () use ($entityManager, $simType): ?string {
                 $entityManager->lock($simType, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                if ($reason = $this->deletionGuard->reasonFor($simType)) return $reason;
                 $emptyUsages = $entityManager->createQuery('SELECT u FROM App\Entity\UserSimUsage u WHERE u.simType = :type AND u.used = 0 AND u.bonusChapelets = 0 AND u.bonusTtcCents = 0')
                     ->setParameter('type', $simType)->getResult();
                 foreach ($emptyUsages as $usage) $entityManager->remove($usage);
                 $entityManager->remove($simType);
+                return null;
             });
         } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException) {
-            $message = 'Ce type est utilisé dans le stock ou l’historique. Il ne peut pas être supprimé.';
+            // A reference may have been added after the page was displayed or during deletion.
+            $message = 'Impossible de supprimer ce type : il est rattaché au stock ou à un historique.';
+        }
+        if ($message !== null) {
             if ($request->isXmlHttpRequest()) return $this->json(['success' => false, 'message' => $message], Response::HTTP_CONFLICT);
             $this->addFlash('warning', $message);
             return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);

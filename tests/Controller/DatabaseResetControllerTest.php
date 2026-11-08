@@ -4,6 +4,8 @@ namespace App\Tests\Controller;
 
 use App\Controller\DatabaseResetController;
 use App\Service\DatabaseResetPolicy;
+use App\Service\SimOrderAvailability;
+use App\Service\SimTypeVisuals;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -14,6 +16,11 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final class DatabaseResetControllerTest extends TestCase
 {
+    private function visuals(): SimTypeVisuals
+    {
+        return new SimTypeVisuals(sys_get_temp_dir().'/sb-reset-unit-assets', new SimOrderAvailability(), new \Psr\Log\NullLogger());
+    }
+
     public function testResetIsUnavailableInProductionWithoutTheFeatureFlag(): void
     {
         $kernel = $this->createMock(KernelInterface::class);
@@ -28,6 +35,7 @@ final class DatabaseResetControllerTest extends TestCase
             $kernel,
             new DatabaseResetPolicy($kernel),
             $this->createMock(LoggerInterface::class),
+            $this->visuals(),
         );
 
         self::assertSame(403, $response->getStatusCode());
@@ -59,6 +67,7 @@ final class DatabaseResetControllerTest extends TestCase
             $kernel,
             new DatabaseResetPolicy($kernel),
             $this->createMock(LoggerInterface::class),
+            $this->visuals(),
         );
 
         self::assertSame(403, $response->getStatusCode());
@@ -84,7 +93,7 @@ final class DatabaseResetControllerTest extends TestCase
         foreach (['', 'RESET', 'VIDE'] as $confirmation) {
             $response = $controller->resetDatabase(
                 Request::create('/reset-database', Request::METHOD_POST, ['_token' => 'valid', 'confirmation' => $confirmation]),
-                $entityManager, $kernel, new DatabaseResetPolicy($kernel), $this->createMock(LoggerInterface::class),
+                $entityManager, $kernel, new DatabaseResetPolicy($kernel), $this->createMock(LoggerInterface::class), $this->visuals(),
             );
             self::assertSame(422, $response->getStatusCode());
             self::assertStringContainsString('VIDER', json_decode($response->getContent(), true)['message']);

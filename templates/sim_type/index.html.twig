@@ -57,7 +57,7 @@
                                 <div class="sb-row-actions" aria-label="Actions pour {{ sim_type.nom }}">
                                     <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_sim_type_show', {id: sim_type.id}) }}" aria-label="Voir {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>
                                     <a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}" aria-label="Modifier {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                                    {% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('sim_type/_delete_form.html.twig') }}{% endif %}
+                                    {{ include('sim_type/_delete_form.html.twig', {deletion_reason: deletion_reasons[sim_type.id]|default(null)}) }}
                                 </div>
                             </td>
                         </tr>
