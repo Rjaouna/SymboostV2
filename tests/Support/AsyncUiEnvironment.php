@@ -37,6 +37,8 @@ final class AsyncUiEnvironment
         foreach ([5, 10, 15, 20] as $amount) {
             $type = (new SimType())->setNom('Carte Sim '.$amount)->setCode('cartesim'.str_pad((string) $amount, 2, '0', STR_PAD_LEFT))->setPrix('2.47');
             $manager->persist($type);
+            $type->setQuotaLimit($quota, 100);
+            $reseller->usageFor($type, true)->setUsed((int) $reseller->{'getSim'.$amount.'Usage'}());
             $types[] = $type;
         }
         $manager->persist((new Limitation())->setLimite(100)->setPrix(2.47)->setTypeCarte($types[0]));

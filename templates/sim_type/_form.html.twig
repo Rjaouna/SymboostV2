@@ -1,4 +1,4 @@
-{{ form_start(form) }}
+{{ form_start(form, {attr: {'data-controller': 'sim-type-settings'}}) }}
     {{ form_errors(form) }}
     <section class="sb-sim-visual-editor" data-controller="image-preview" data-image-preview-current-value="{{ asset(sim_type_visual(sim_type)) }}" data-image-preview-fallback-value="{{ asset(sim_type_default_visual(sim_type)) }}" aria-labelledby="sim-visual-title">
         <figure><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="Visuel de {{ sim_type.nom|default('la carte SIM') }}" width="180" height="240" data-image-preview-target="preview"><figcaption data-image-preview-target="caption">{{ sim_type.imageFilename ? 'Visuel personnalisé' : 'Visuel SYM Boost' }}</figcaption></figure>
@@ -6,9 +6,10 @@
     </section>
     <div class="row g-3 mt-1">
         <div class="col-md-6">{{ form_row(form.nom, {label: 'Nom de la carte'}) }}</div>
-        <div class="col-md-6">{{ form_row(form.code, {label: 'Code technique'}) }}</div>
         <div class="col-md-6">{{ form_row(form.prix, {label: 'Prix unitaire (€)'}) }}</div>
         <div class="col-md-6">{{ form_row(form.quotaSimOffertes, {label: 'Quota de chapelets offerts'}) }}</div>
+        <div class="col-12">{{ form_row(form.giftOnly) }}</div>
     </div>
+    <fieldset class="sb-panel mt-4" aria-labelledby="sim-quota-limits" data-sim-type-settings-target="quotas"{% if form.giftOnly.vars.checked %} hidden disabled{% endif %}><h2 class="sb-section-title" id="sim-quota-limits">Quotas de commande</h2><p class="text-body-secondary">Nombre de chapelets autorisés pour chaque profil. 1 chapelet = 5 cartes SIM. La valeur 0 désactive ce type pour le profil.</p><div class="row g-3">{% for field in form %}{% if field.vars.name starts with 'limit_' %}<div class="col-md-6 col-xl-4">{{ form_row(field) }}</div>{% endif %}{% endfor %}</div></fieldset>
     <div class="sb-form-actions"><a class="btn btn-secondary" href="{{ path('app_sim_type_index') }}" data-sb-cancel>Annuler</a><button type="submit" class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button></div>
 {{ form_end(form) }}

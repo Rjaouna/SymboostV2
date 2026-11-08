@@ -7,44 +7,39 @@ use App\Entity\User;
 
 class SimOrderAvailability
 {
-    public function getDenomination(SimType $simType): ?int
+    public function __construct(private readonly SimPricing $pricing = new SimPricing()) {}
+
+    /** Artwork compatibility only. Never used to grant or consume quota. */
+    public function getDenomination(SimType $type): ?int
     {
-        foreach ([$simType->getCode(), $simType->getNom()] as $value) {
-            $normalized = strtolower(preg_replace('/[^a-z0-9]/i', '', (string) $value) ?? '');
-
-            if (str_contains($normalized, 'offert')) {
-                return null;
-            }
-
-            if (preg_match('/(20|15|10|05|5)$/', $normalized, $matches)) {
-                return (int) $matches[1];
-            }
+        foreach ([$type->getCode(), $type->getNom()] as $value) {
+            $value = strtolower(preg_replace('/[^a-z0-9]/i', '', (string) $value) ?? '');
+            if (preg_match('/^(?:cartes?sim[e]?|sim)(05|5|10|15|20)$/D', $value, $matches)) return (int) $matches[1];
         }
-
         return null;
     }
 
-    public function getRemainingChapelets(User $user, SimType $simType): int
+    public function isOrderable(SimType $type): bool { return !$type->isGiftOnly(); }
+
+    public function getQuotaBalance(User $user, SimType $type): array
     {
-        $quota = $user->getQuotas();
-        $denomination = $this->getDenomination($simType);
-
-        if (null === $quota || null === $denomination) {
-            return 0;
-        }
-
-        [$allowed, $used] = match ($denomination) {
-            5 => [(int) $quota->getSim5Quota(), (int) $user->getSim5Usage()],
-            10 => [(int) $quota->getSim10Quota(), (int) $user->getSim10Usage()],
-            15 => [(int) $quota->getSim15Quota(), (int) $user->getSim15Usage()],
-            20 => [(int) $quota->getSim20Quota(), (int) $user->getSim20Usage()],
-        };
-
-        return max(0, $allowed - $used);
+        $limit = $type->limitFor($user->getQuotas());
+        $used = $user->usageFor($type)?->getUsed() ?? 0;
+        $allowed = $limit?->getChapelets() ?? 0;
+        return ['configured' => $limit !== null, 'limit' => $allowed, 'used' => max(0, $used), 'bonusAvailable' => max(0, -$used),
+            'remaining' => $this->isOrderable($type) && $allowed > 0 ? max(0, $allowed - $used) : 0];
     }
 
-    public function isOrderable(SimType $simType): bool
+    public function getRemainingChapelets(User $user, SimType $type): int { return $this->getQuotaBalance($user, $type)['remaining']; }
+
+    public function option(User $user, SimType $type): array
     {
-        return null !== $this->getDenomination($simType);
+        $balance = $this->getQuotaBalance($user, $type);
+        $reason = !$this->isOrderable($type) ? 'Réservé aux cadeaux' : (!$balance['configured'] ? 'Quota non attribué pour ce type'
+            : ($balance['limit'] === 0 ? 'Type non autorisé pour votre quota' : ($balance['remaining'] === 0 ? 'Quota épuisé' : '')));
+        try { $price = $this->pricing->forUser($user, $type); }
+        catch (\DomainException) { $price = ['baseUnitPriceCents' => 0, 'unitPriceCents' => 0, 'discountBasisPoints' => 0]; }
+        if ($price['baseUnitPriceCents'] < 1 && $reason === '') $reason = 'Tarif à configurer';
+        return ['type' => $type, 'bucket' => $type->getId(), 'reason' => $reason, 'remaining' => $reason === '' ? $balance['remaining'] : 0] + $price;
     }
 }

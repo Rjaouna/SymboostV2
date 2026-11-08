@@ -10,13 +10,6 @@ use Symfony\Component\Routing\RouterInterface;
 
 class UserQuotaListener
 {
-	private array $quotaOrder = [
-		'first' => 1,
-		'second' => 2,
-		'third' => 3,
-		'fourth' => 4,
-	];
-
 	public function __construct(
 		private EmailService $emailService,
 		private RouterInterface $router,
@@ -61,7 +54,7 @@ class UserQuotaListener
 			return;
 		}
 
-		$template = $this->determineTemplate($oldQuota->getCode(), $newQuota->getCode());
+		$template = 'emails/quotas/quota_changed.html.twig';
 		$context = [
 			'user' => $entity,
 			'oldQuota' => $oldQuota,
@@ -73,19 +66,4 @@ class UserQuotaListener
 		$this->emailService->sendQuotaChangeEmail($entity, $template, $context);
 	}
 
-	private function determineTemplate(?string $oldCode, ?string $newCode): string
-	{
-		// Compare the order based on the defined quota order
-		$oldOrder = $this->quotaOrder[$oldCode] ?? null;
-		$newOrder = $this->quotaOrder[$newCode] ?? null;
-
-		if ($oldOrder === null || $newOrder === null) {
-			// Handle the case where an invalid code is given (optional)
-			return 'emails/quotas/error_template.html.twig'; // Change as necessary
-		}
-
-		return $newOrder > $oldOrder
-			? 'emails/quotas/quota_increased.html.twig'
-			: 'emails/quotas/quota_reduced.html.twig';
-	}
 }

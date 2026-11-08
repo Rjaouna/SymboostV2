@@ -48,6 +48,13 @@ final class ResellerOrderWizard
         $lines = array_values(array_filter($lines, static fn (array $line): bool => $line['quantity'] > 0));
         $ids = array_map(static fn (array $line): int => (int) $line['type']->getId(), $lines);
         $quantity = array_sum(array_column($lines, 'quantity'));
+        $totalCents = array_sum(array_column($lines, 'totalCents'));
+        $baseTotalCents = array_sum(array_map(static fn (array $line): int => $line['quantity'] * 5 * $line['baseUnitPriceCents'], $lines));
+        $discountRates = array_unique(array_column($lines, 'discountBasisPoints'));
+        if ($step === 2 && $valid && isset($drafts[$draft])) {
+            $drafts[$draft]['quote'] = $this->cart->quote($lines);
+            $request->getSession()->set(self::SESSION_KEY, $drafts);
+        }
 
         return [
             'order_options' => $options,
@@ -60,7 +67,10 @@ final class ResellerOrderWizard
             'order_quantities' => $quantities,
             'order_quantity' => $quantity,
             'order_sim_quantity' => $quantity * 5,
-            'order_total' => array_sum(array_column($lines, 'totalCents')) / 100,
+            'order_total' => $totalCents / 100,
+            'order_base_total' => $baseTotalCents / 100,
+            'order_discount' => ($baseTotalCents - $totalCents) / 100,
+            'order_discount_basis_points' => count($discountRates) === 1 ? (int) reset($discountRates) : 0,
         ];
     }
 
@@ -82,6 +92,13 @@ final class ResellerOrderWizard
         $draft = $request->request->getString('_draft');
         $drafts[$draft]['order'] = $orderId;
         $request->getSession()->set(self::SESSION_KEY, $drafts);
+    }
+
+    public function confirmedQuote(Request $request): array
+    {
+        $quote = $this->drafts($request)[$request->request->getString('_draft')]['quote'] ?? null;
+        if (!is_array($quote) || $quote === []) throw new \DomainException('Vérifiez le récapitulatif de votre commande avant de la confirmer.');
+        return $quote;
     }
 
     private function drafts(Request $request): array

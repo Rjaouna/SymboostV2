@@ -88,7 +88,7 @@ function previewEnvironment(step, quantity = '0') {
     env.controller.availabilityTarget = {};
     env.controller.submitTarget = {};
     env.controller.confirmationTarget = {checked: false};
-    for (const name of ['PreviewQuantity', 'PreviewCards', 'PreviewTotal', 'PreviewDetails', 'PreviewEmpty']) {
+    for (const name of ['PreviewQuantity', 'PreviewCards', 'PreviewTotal', 'PreviewTotalLabel', 'PreviewPricing', 'PreviewBaseTotal', 'PreviewDiscount', 'PreviewDiscountLabel', 'PreviewDetails', 'PreviewEmpty']) {
         env.controller[`has${name}Target`] = true;
         const property = `${name[0].toLowerCase()}${name.slice(1)}Target`;
         env.controller[property] = {};
@@ -104,7 +104,10 @@ function cartEnvironment(step, lines) {
     env.controller.productTargets = lines.map((line) => {
         const input = {value: String(line.quantity), max: '10', disabled: Boolean(line.disabled)};
         return {
-            dataset: {id: line.id, name: line.name, denomination: line.denomination, price: '2.47', remaining: line.disabled ? '0' : '10'},
+            dataset: {id: line.id, name: line.name, denomination: line.denomination, price: '2.47', remaining: line.disabled ? '0' : '10',
+                ...(line.baseUnitPriceCents !== undefined ? {baseUnitPriceCents: String(line.baseUnitPriceCents)} : {}),
+                ...(line.unitPriceCents !== undefined ? {unitPriceCents: String(line.unitPriceCents)} : {}),
+                discountBasisPoints: String(line.discountBasisPoints ?? 0)},
             querySelector: selector => selector === '[data-order-quantity]' ? input : null,
         };
     });
@@ -131,11 +134,15 @@ test('multiple products calculate a single estimate and preserve every quantity 
     assert.equal(params.get('_draft'), 'draft');
 });
 
-test('aliases share a quota and invalid quantities hide the estimate', () => {
+test('similar names have independent quotas and an excessive quantity hides the estimate', () => {
     const env = cartEnvironment(1, [
         {id: '1', name: 'SIM 5', denomination: '5', quantity: 6},
         {id: '2', name: 'SIM alternative 5', denomination: '5', quantity: 6},
     ]);
+    env.updatePreview();
+    assert.equal(env.controller.submitTarget.disabled, false);
+    assert.equal(env.controller.previewDetailsTarget.hidden, false);
+    env.controller.productTargets[0].querySelector('[data-order-quantity]').value = '11';
     env.updatePreview();
     assert.equal(env.controller.submitTarget.disabled, true);
     assert.equal(env.controller.previewDetailsTarget.hidden, true);
@@ -207,4 +214,54 @@ test('an empty catalogue selection never requests the confirmation screen', asyn
     await env.controller.submit(env.event);
     assert.equal(env.navigations.length, 0);
     assert.equal(env.requests.length, 0);
+});
+
+test('the preview separates catalogue price, quota savings and net total for a mixed cart', () => {
+    const env = cartEnvironment(1, [
+        {id: '1', name: 'SIM 25', quantity: 2, baseUnitPriceCents: 300, unitPriceCents: 240, discountBasisPoints: 2000},
+        {id: '2', name: 'SIM 35', quantity: 1, baseUnitPriceCents: 700, unitPriceCents: 560, discountBasisPoints: 2000},
+    ]);
+    env.updatePreview();
+    assert.equal(env.controller.previewPricingTarget.hidden, false);
+    assert.match(env.controller.previewBaseTotalTarget.textContent, /65,00/);
+    assert.match(env.controller.previewDiscountTarget.textContent, /−13,00/);
+    assert.match(env.controller.previewTotalTarget.textContent, /52,00/);
+    assert.equal(env.controller.previewDiscountLabelTarget.textContent, 'Remise quota (−20 %)');
+    assert.equal(env.controller.previewTotalLabelTarget.textContent, 'Total TTC après remise');
+    env.controller.productTargets[0].querySelector('[data-order-quantity]').value = '1';
+    env.updatePreview();
+    assert.match(env.controller.previewBaseTotalTarget.textContent, /50,00/);
+    assert.match(env.controller.previewDiscountTarget.textContent, /−10,00/);
+    assert.match(env.controller.previewTotalTarget.textContent, /40,00/);
+    for (const row of env.controller.productTargets) row.querySelector('[data-order-quantity]').value = '0';
+    env.updatePreview();
+    assert.equal(env.controller.previewPricingTarget.hidden, true);
+    assert.equal(env.controller.previewBaseTotalTarget.textContent, '');
+    assert.equal(env.controller.previewDiscountTarget.textContent, '');
+});
+
+test('displayed savings use the rounded net unit price, including a full discount', () => {
+    const env = cartEnvironment(2, [{id: '1', name: 'SIM', quantity: 3, baseUnitPriceCents: 247, unitPriceCents: 198, discountBasisPoints: 2000}]);
+    env.updatePreview();
+    assert.match(env.controller.previewBaseTotalTarget.textContent, /37,05/);
+    assert.match(env.controller.previewDiscountTarget.textContent, /−7,35/);
+    assert.match(env.controller.previewTotalTarget.textContent, /29,70/);
+    env.controller.productTargets[0].dataset.unitPriceCents = '0';
+    env.controller.productTargets[0].dataset.discountBasisPoints = '10000';
+    env.updatePreview();
+    assert.match(env.controller.previewDiscountTarget.textContent, /−37,05/);
+    assert.match(env.controller.previewTotalTarget.textContent, /0,00/);
+    assert.equal(env.controller.previewPricingTarget.hidden, false);
+});
+
+test('an undiscounted or invalid cart never displays a misleading savings block', () => {
+    const env = cartEnvironment(1, [{id: '1', name: 'SIM', quantity: 1}]);
+    env.updatePreview();
+    assert.equal(env.controller.previewPricingTarget.hidden, true);
+    assert.equal(env.controller.previewTotalLabelTarget.textContent, 'Total TTC');
+    env.controller.productTargets[0].dataset.discountBasisPoints = '2000';
+    env.controller.productTargets[0].querySelector('[data-order-quantity]').value = '11';
+    env.updatePreview();
+    assert.equal(env.controller.previewPricingTarget.hidden, true);
+    assert.equal(env.controller.previewTotalTarget.textContent, '');
 });

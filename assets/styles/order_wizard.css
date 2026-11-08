@@ -15,6 +15,11 @@
 .sb-order-preview-quantities > div + div { padding-left: 12px; border-left: 1px solid var(--sb-color-border); }
 .sb-order-preview-quantities dt { margin-bottom: 7px; color: var(--sb-color-text-muted); font-size: .6875rem; font-weight: 500; }
 .sb-order-preview-quantities dd { margin: 0; font-size: 1.375rem; line-height: 1.2; font-weight: 750; }
+.sb-order-price-breakdown { display: grid; gap: 10px; margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--sb-color-border); font-size: .6875rem; }
+.sb-order-price-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sb-order-price-breakdown dt { color: var(--sb-color-text-muted); font-weight: 500; }
+.sb-order-price-breakdown dd { margin: 0; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sb-order-price-saving dt, .sb-order-price-saving dd { color: #a61127; }
 .sb-order-preview-total { margin-bottom: 22px; }
 .sb-order-preview-total > span { display: block; color: var(--sb-color-text-muted); font-size: .6875rem; }
 .sb-order-preview-total strong { display: block; margin: 6px 0; font-size: 1.625rem; font-weight: 750; color: #a61127; overflow-wrap: anywhere; }

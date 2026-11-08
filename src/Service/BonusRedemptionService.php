@@ -2,189 +2,79 @@
 
 namespace App\Service;
 
-use App\Entity\SimType;
-use App\Entity\User;
+use App\Entity\{SimType, User};
 use App\Repository\SimTypeRepository;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
-/**
- * Centralizes the legacy bonus redemption rules so the HTTP layer never trusts
- * a price, a remaining balance, or a SIM type name sent by the browser.
- */
 final class BonusRedemptionService
 {
-    /** @var array<string, array{quota: string, usage: string, bonus: string}> */
-    private const TYPE_FIELDS = [
-        'cartesim05' => ['quota' => 'getSim5Quota', 'usage' => 'getSim5Usage', 'bonus' => 'getSim5Bonus'],
-        'cartesim10' => ['quota' => 'getSim10Quota', 'usage' => 'getSim10Usage', 'bonus' => 'getSim10Bonus'],
-        'cartesim15' => ['quota' => 'getSim15Quota', 'usage' => 'getSim15Usage', 'bonus' => 'getSim15Bonus'],
-        'cartesim20' => ['quota' => 'getSim20Quota', 'usage' => 'getSim20Usage', 'bonus' => 'getSim20Bonus'],
-    ];
+    public function __construct(private readonly EntityManagerInterface $entityManager, private readonly SimTypeRepository $simTypeRepository,
+        private readonly SimOrderAvailability $availability = new SimOrderAvailability(), private readonly SimPricing $pricing = new SimPricing()) {}
 
-    public function __construct(
-        private readonly EntityManagerInterface $entityManager,
-        private readonly SimTypeRepository $simTypeRepository,
-    ) {
-    }
-
-    /**
-     * @return list<array{id: int, name: string, code: string, bundleCostCents: int, quota: ?int, usage: int}>
-     */
     public function getCatalog(User $user): array
     {
         $catalog = [];
-
-        foreach ($this->simTypeRepository->findBy([], ['nom' => 'ASC']) as $simType) {
-            $code = strtolower((string) $simType->getCode());
-
-            if (!isset(self::TYPE_FIELDS[$code])) {
-                continue;
-            }
-
-            $bundleCostCents = $this->getBundleCostCents($simType);
-            if ($bundleCostCents <= 0) {
-                continue;
-            }
-
-            $fields = self::TYPE_FIELDS[$code];
-            $quota = $user->getQuotas();
-            $catalog[] = [
-                'id' => $simType->getId(),
-                'name' => (string) $simType->getNom(),
-                'code' => $code,
-                'bundleCostCents' => $bundleCostCents,
-                'quota' => $quota ? (int) $quota->{$fields['quota']}() : null,
-                'usage' => (int) $user->{$fields['usage']}(),
-            ];
+        foreach ($this->simTypeRepository->findCatalogWithQuotas() as $type) {
+            $balance = $this->availability->getQuotaBalance($user, $type);
+            if ($type->isGiftOnly() || !$balance['configured'] || $balance['limit'] < 1) continue;
+            try { $price = $this->pricing->forUser($user, $type); } catch (\DomainException) { continue; }
+            if ($price['unitPriceCents'] < 1) continue;
+            $catalog[] = ['id' => $type->getId(), 'name' => $type->getNom(), 'code' => $type->getCode(),
+                'bundleCostCents' => $price['unitPriceCents'] * 5, 'baseBundleCostCents' => $price['baseUnitPriceCents'] * 5,
+                'discountPercentage' => $price['discountBasisPoints'] / 100, 'quota' => $balance['limit'], 'usage' => $user->usageFor($type)?->getUsed() ?? 0];
         }
-
         return $catalog;
     }
 
-    /**
-     * @param array<mixed> $items
-     * @return array{balanceCents: int, redeemedBundles: int}
-     */
     public function redeem(User $user, array $items): array
     {
-        $requestedItems = $this->normalizeItems($items);
-        $connection = $this->entityManager->getConnection();
-        $connection->beginTransaction();
-
-        try {
-            $lockedUser = $this->entityManager->find(User::class, $user->getId(), LockMode::PESSIMISTIC_WRITE);
-
-            if (!$lockedUser instanceof User) {
-                throw new \DomainException('Votre compte est introuvable.');
+        $items = $this->normalizeItems($items);
+        return $this->entityManager->wrapInTransaction(function () use ($user, $items): array {
+            $lock = new SimQuotaLock($this->entityManager);
+            $lock->user($user);
+            if ($user->getType() !== 'Revendeur' || !$user->isVerified() || !$user->getCodeClient()) throw new \DomainException('Votre compte revendeur n’est pas activé.');
+            $resolved = [];
+            $cost = 0;
+            foreach ($items as $id => $selection) {
+                $quantity = $selection['quantity'];
+                $type = $this->simTypeRepository->find($id);
+                if (!$type instanceof SimType) throw new \DomainException('Un type de carte sélectionné n’est plus disponible.');
+                $lock->type($type);
+                $balance = $this->availability->getQuotaBalance($user, $type);
+                if ($type->isGiftOnly() || !$balance['configured'] || $balance['limit'] < 1) throw new \DomainException('Ce type de carte n’est pas autorisé pour votre quota.');
+                $price = $this->pricing->forUser($user, $type);
+                if ($price['unitPriceCents'] < 1) throw new \DomainException('Ce tarif ne permet pas un échange de bonus.');
+                if ($selection['expectedCost'] !== null && $selection['expectedCost'] !== $price['unitPriceCents'] * 5) throw new \DomainException('Le tarif a changé. Rouvrez l’espace bonus pour vérifier les nouveaux montants avant de confirmer.');
+                $lineCost = $price['unitPriceCents'] * 5 * $quantity;
+                $cost += $lineCost;
+                $resolved[] = [$type, $quantity, $lineCost];
             }
-
-            $totalCostCents = 0;
-            $resolvedItems = [];
-
-            foreach ($requestedItems as $item) {
-                $simType = $this->simTypeRepository->find($item['typeId']);
-                $code = $simType instanceof SimType ? strtolower((string) $simType->getCode()) : '';
-
-                if (!$simType instanceof SimType || !isset(self::TYPE_FIELDS[$code])) {
-                    throw new \DomainException('Un type de carte sélectionné n’est plus éligible aux bonus.');
-                }
-
-                $bundleCostCents = $this->getBundleCostCents($simType);
-                if ($bundleCostCents <= 0) {
-                    throw new \DomainException('Le prix de ce type de carte doit être configuré avant utilisation des bonus.');
-                }
-
-                $totalCostCents += $bundleCostCents * $item['quantity'];
-                $resolvedItems[] = ['code' => $code, 'quantity' => $item['quantity']];
-            }
-
-            $availableCents = $this->toCents($lockedUser->getTotalBonus());
-            if ($totalCostCents > $availableCents) {
-                throw new \DomainException('Votre solde de bonus ne couvre plus cette sélection.');
-            }
-
-            foreach ($resolvedItems as $item) {
-                $this->applyLegacyRedemption($lockedUser, $item['code'], $item['quantity']);
-            }
-
-            $remainingCents = $availableCents - $totalCostCents;
-            $lockedUser->setTotalBonus(number_format($remainingCents / 100, 2, '.', ''));
-            $this->entityManager->flush();
-            $connection->commit();
-
-            return [
-                'balanceCents' => $remainingCents,
-                'redeemedBundles' => array_sum(array_column($resolvedItems, 'quantity')),
-            ];
-        } catch (\Throwable $exception) {
-            if ($connection->isTransactionActive()) {
-                $connection->rollBack();
-            }
-
-            throw $exception;
-        }
+            $amount = str_replace(',', '.', (string) $user->getTotalBonus());
+            if (!preg_match('/^\d{1,10}(?:\.\d{1,2})?$/D', $amount)) throw new \DomainException('Votre solde de bonus doit être vérifié.');
+            $balance = (int) round((float) $amount * 100);
+            if ($cost > $balance) throw new \DomainException('Votre solde de bonus ne couvre plus cette sélection.');
+            foreach ($resolved as [$type, $quantity, $lineCost]) $user->usageFor($type, true)->redeem($quantity, $lineCost);
+            $user->setTotalBonus(number_format(($balance - $cost) / 100, 2, '.', ''));
+            $this->entityManager->persist($user);
+            return ['balanceCents' => $balance - $cost, 'redeemedBundles' => array_sum(array_column($items, 'quantity'))];
+        });
     }
 
-    /**
-     * @param array<mixed> $items
-     * @return list<array{typeId: int, quantity: int}>
-     */
     private function normalizeItems(array $items): array
     {
         $normalized = [];
-
+        if (count($items) > 100) throw new \DomainException('La sélection de bonus est trop longue.');
         foreach ($items as $item) {
-            if (!is_array($item)) {
-                throw new \DomainException('La sélection de bonus est invalide.');
-            }
-
-            $typeId = filter_var($item['typeId'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            $quantity = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-            if (false === $typeId || false === $quantity) {
-                throw new \DomainException('Chaque chapelet sélectionné doit avoir un type et une quantité valides.');
-            }
-
-            $normalized[$typeId] = [
-                'typeId' => $typeId,
-                'quantity' => ($normalized[$typeId]['quantity'] ?? 0) + $quantity,
-            ];
+            if (!is_array($item)) throw new \DomainException('La sélection de bonus est invalide.');
+            $id = filter_var($item['typeId'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $quantity = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10000]]);
+            $expected = isset($item['expectedBundleCostCents']) ? filter_var($item['expectedBundleCostCents'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) : null;
+            if ($id === false || $quantity === false || $expected === false || ($normalized[$id]['quantity'] ?? 0) + $quantity > 10000) throw new \DomainException('Chaque chapelet doit avoir un type et une quantité valides.');
+            if (isset($normalized[$id]) && $normalized[$id]['expectedCost'] !== $expected) throw new \DomainException('Les tarifs de la sélection sont incohérents.');
+            $normalized[$id] = ['quantity' => ($normalized[$id]['quantity'] ?? 0) + $quantity, 'expectedCost' => $expected];
         }
-
-        if ([] === $normalized) {
-            throw new \DomainException('Sélectionnez au moins un chapelet avant de valider.');
-        }
-
-        return array_values($normalized);
-    }
-
-    private function getBundleCostCents(SimType $simType): int
-    {
-        return $this->toCents($simType->getPrix()) * 5;
-    }
-
-    private function toCents(?string $amount): int
-    {
-        $normalized = str_replace([' ', ','], ['', '.'], trim((string) $amount));
-
-        if ('' === $normalized || !is_numeric($normalized)) {
-            return 0;
-        }
-
-        return (int) round((float) $normalized * 100);
-    }
-
-    private function applyLegacyRedemption(User $user, string $code, int $quantity): void
-    {
-        $fields = self::TYPE_FIELDS[$code];
-        $usageGetter = $fields['usage'];
-        $bonusGetter = $fields['bonus'];
-        $usageSetter = 'set' . substr($usageGetter, 3);
-        $bonusSetter = 'set' . substr($bonusGetter, 3);
-
-        // Bonus chapelets are tracked as negative usage and invoiceable bonus quantities.
-        $user->{$usageSetter}((int) $user->{$usageGetter}() - $quantity);
-        $user->{$bonusSetter}((int) $user->{$bonusGetter}() + $quantity);
+        if ($normalized === []) throw new \DomainException('Sélectionnez au moins un chapelet avant de valider.');
+        ksort($normalized);
+        return $normalized;
     }
 }

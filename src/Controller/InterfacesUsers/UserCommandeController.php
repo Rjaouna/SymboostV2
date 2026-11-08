@@ -55,10 +55,9 @@ final class UserCommandeController extends AbstractController
             return $this->redirectToRoute('app_syma_business');
         }
         $options = [];
-        foreach ($simTypeRepository->findBy([], ['nom' => 'ASC']) as $type) {
-            if ($availability->isOrderable($type)) {
-                $options[] = ['type' => $type, 'denomination' => $availability->getDenomination($type), 'remaining' => $availability->getRemainingChapelets($user, $type)];
-            }
+        foreach ($simTypeRepository->findCatalogWithQuotas() as $type) {
+            if (!$availability->isOrderable($type)) { continue; }
+            $options[] = $availability->option($user, $type);
         }
         if ($request->isMethod('GET')) { return $this->render('interfaces_users/commande/new.html.twig', $wizard->context($request, $options)); }
         $wizardMode = $request->request->getBoolean('_wizard');
@@ -79,7 +78,7 @@ final class UserCommandeController extends AbstractController
                     return $this->orderCreatedResponse($request, $existing);
                 }
             }
-            $order = $orders->create($user, $request->request->all(), $wizardMode ? $request->request->getString('_draft') : null);
+            $order = $orders->create($user, $request->request->all(), $wizardMode ? $request->request->getString('_draft') : null, $wizardMode ? $wizard->confirmedQuote($request) : null);
             if ($wizardMode) { $wizard->complete($request, (int) $order->getId()); }
             return $this->orderCreatedResponse($request, $order);
         } catch (\DomainException $error) { return $reject($error->getMessage()); }

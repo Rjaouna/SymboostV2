@@ -432,6 +432,7 @@ final class UserController extends AbstractController
             'password_reset_form' => $this->canResetPassword($user)
                 ? $this->createPasswordResetForm($user)
                 : null,
+            'password_reset_success' => $request->getSession()->getFlashBag()->get('password_reset_success')[0] ?? null,
         ]);
     }
 
@@ -457,14 +458,19 @@ final class UserController extends AbstractController
             $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
             $entityManager->flush();
 
-            $this->addFlash(
-                'success',
-                sprintf('Le mot de passe de %s a été réinitialisé.', $user->getNomResponsable())
-            );
-
-            return $this->redirectToRoute('app_user_edit', ['id' => $user->getId()]);
+            $message = sprintf('Le mot de passe de %s a été réinitialisé.', $user->getNomResponsable());
+            if ($request->headers->get('X-SB-Async') !== '1') {
+                $this->addFlash('password_reset_success', $message);
+                return $this->redirectToRoute('app_user_edit', ['id' => $user->getId(), '_fragment' => 'sb-password-reset'], Response::HTTP_SEE_OTHER);
+            }
+            return $this->passwordResetResponse($user, $this->createPasswordResetForm($user), $message);
         }
 
+        return $this->passwordResetResponse($user, $passwordResetForm, null, Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    private function passwordResetResponse(User $user, FormInterface $passwordResetForm, ?string $success, int $status = Response::HTTP_OK): Response
+    {
         $userForm = $this->createForm(UserType::class, $user, [
             'action' => $this->generateUrl('app_user_edit', ['id' => $user->getId()]),
             'protect_official_company_data' => true,
@@ -474,7 +480,9 @@ final class UserController extends AbstractController
             'user' => $user,
             'form' => $userForm,
             'password_reset_form' => $passwordResetForm,
-        ]);
+            'password_reset_success' => $success,
+            'password_reset_error' => $success === null ? 'La réinitialisation n’a pas été effectuée. Vérifiez les champs ci-dessous.' : null,
+        ], new Response(status: $status, headers: ['Cache-Control' => 'private, no-store']));
     }
 
     #[Route('/{id}', name: 'app_user_delete', methods: ['POST'])]

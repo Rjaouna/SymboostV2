@@ -1,0 +1,7 @@
+<button type="button" class="sb-quota" data-state="{{ quota.state }}" data-reseller-quota-target="badge" data-action="reseller-quota#open" aria-haspopup="dialog" aria-controls="sb-quota-dialog" aria-expanded="false" title="Consulter le détail de mon quota">
+    <span class="sb-quota-icon" aria-hidden="true"><i class="bi bi-stack"></i></span>
+    <span class="sb-quota-plan"><small>Mon quota</small><strong data-reseller-quota-target="name">{{ quota.name }}</strong></span>
+    <span class="sb-quota-balance"><strong data-reseller-quota-target="remaining">{{ quota.assigned ? quota.totalRemaining|number_format(0, ',', ' ') : '—' }}</strong><small data-reseller-quota-target="unit">{{ quota.assigned ? 'chapelets dispo.' : 'À attribuer' }}</small></span>
+    <i class="bi bi-arrow-up-right sb-quota-chevron" aria-hidden="true"></i>
+</button>
+{% if context == 'header' %}<span class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-reseller-quota-target="announcement"></span>{% endif %}

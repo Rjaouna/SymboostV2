@@ -3,7 +3,7 @@ import Swup from 'swup';
 import { announce, disposeUi, fetchHtml, initializeContent, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
-    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewDetails', 'previewEmpty', 'previewVisuals', 'previewIcon', 'availability', 'success', 'product'];
+    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewTotalLabel', 'previewPricing', 'previewBaseTotal', 'previewDiscount', 'previewDiscountLabel', 'previewDetails', 'previewEmpty', 'previewVisuals', 'previewIcon', 'availability', 'success', 'product'];
 
     connect() {
         this.connected = true;
@@ -65,8 +65,11 @@ export default class extends Controller {
     selection() {
         if (this.hasProductTarget) {
             const lines = this.productTargets.map((row) => ({
-                id: row.dataset.id, name: row.dataset.name, denomination: row.dataset.denomination,
+                id: row.dataset.id, name: row.dataset.name,
                 remaining: Number(row.dataset.remaining), price: Number(row.dataset.price),
+                unitPriceCents: Number(row.dataset.unitPriceCents ?? Math.round(Number(row.dataset.price) * 100)),
+                baseUnitPriceCents: Number(row.dataset.baseUnitPriceCents ?? row.dataset.unitPriceCents ?? Math.round(Number(row.dataset.price) * 100)),
+                discountBasisPoints: Number(row.dataset.discountBasisPoints || 0),
                 quantity: Number(row.querySelector('[data-order-quantity]')?.value || 0),
                 disabled: row.querySelector('[data-order-quantity]')?.disabled,
                 image: row.querySelector('img'),
@@ -74,11 +77,15 @@ export default class extends Controller {
             const used = new Map();
             const validType = lines.length > 0 && lines.every((line) => line.remaining > 0);
             const validQuantity = validType && lines.every((line) => {
-                used.set(line.denomination, (used.get(line.denomination) || 0) + line.quantity);
-                return Number.isInteger(line.quantity) && line.quantity > 0 && line.quantity <= 10000 && used.get(line.denomination) <= line.remaining;
+                used.set(line.id, (used.get(line.id) || 0) + line.quantity);
+                return Number.isInteger(line.quantity) && line.quantity > 0 && line.quantity <= 10000 && used.get(line.id) <= line.remaining;
             });
+            const totalCents = lines.reduce((sum, line) => sum + line.quantity * 5 * line.unitPriceCents, 0);
+            const baseTotalCents = lines.reduce((sum, line) => sum + line.quantity * 5 * line.baseUnitPriceCents, 0);
+            const rates = new Set(lines.map((line) => line.discountBasisPoints));
             return { lines, validType, validQuantity, type: lines.length ? 'cart' : '', name: lines.map((line) => line.name).join(' + '),
-                quantity: lines.reduce((sum, line) => sum + line.quantity, 0), total: lines.reduce((sum, line) => sum + line.quantity * 5 * line.price, 0),
+                quantity: lines.reduce((sum, line) => sum + line.quantity, 0), total: totalCents / 100, baseTotal: baseTotalCents / 100,
+                discount: (baseTotalCents - totalCents) / 100, discountBasisPoints: rates.size === 1 ? lines[0].discountBasisPoints : 0,
                 remaining: lines.length === 1 ? lines[0].remaining : 0 };
         }
         const type = this.formTarget.elements.namedItem('simType');
@@ -110,6 +117,14 @@ export default class extends Controller {
         if (this.hasPreviewCardsTarget) this.previewCardsTarget.textContent = validQuantity ? String(cards) : '';
         if (this.hasPreviewTotalTarget) this.previewTotalTarget.textContent = validQuantity
             ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(selected.total ?? cards * selected.price) : '';
+        const hasDiscount = validQuantity && (selected.discountBasisPoints > 0 || selected.discount > 0);
+        if (this.hasPreviewPricingTarget) this.previewPricingTarget.hidden = !hasDiscount;
+        const money = (amount) => new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'}).format(amount);
+        if (this.hasPreviewBaseTotalTarget) this.previewBaseTotalTarget.textContent = hasDiscount ? money(selected.baseTotal) : '';
+        if (this.hasPreviewDiscountTarget) this.previewDiscountTarget.textContent = hasDiscount ? `−${money(selected.discount)}` : '';
+        if (this.hasPreviewDiscountLabelTarget) this.previewDiscountLabelTarget.textContent = selected.discountBasisPoints > 0
+            ? `Remise quota (−${new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2}).format(selected.discountBasisPoints / 100)} %)` : 'Remise quota';
+        if (this.hasPreviewTotalLabelTarget) this.previewTotalLabelTarget.textContent = hasDiscount ? 'Total TTC après remise' : 'Total TTC';
         if (this.hasPreviewDetailsTarget) this.previewDetailsTarget.hidden = !validQuantity;
         if (this.hasPreviewEmptyTarget) this.previewEmptyTarget.hidden = validQuantity;
         const remaining = step === 2 && validQuantity ? selected.remaining - selected.quantity : selected.remaining;

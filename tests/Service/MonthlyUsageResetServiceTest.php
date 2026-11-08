@@ -120,6 +120,9 @@ final class MonthlyUsageResetServiceTest extends TestCase
             $user = (new User())->setEmail('reseller'.$id.'@example.test')
                 ->setSim5Usage(5)->setSim10Usage(10)->setSim15Usage(15)->setSim20Usage(20);
             (new \ReflectionProperty(User::class, 'id'))->setValue($user, $id);
+            $usage = $user->usageFor((new \App\Entity\SimType())->setNom('Nouveau type '.$id), true);
+            $usage->redeem(1, 1200);
+            $usage->setUsed(17);
             $users[] = $user;
         }
 
@@ -133,6 +136,11 @@ final class MonthlyUsageResetServiceTest extends TestCase
             self::assertSame(0, $user->getSim10Usage());
             self::assertSame(0, $user->getSim15Usage());
             self::assertSame(0, $user->getSim20Usage());
+            foreach ($user->getSimUsages() as $usage) {
+                self::assertSame(0, $usage->getUsed());
+                self::assertSame(1, $usage->getBonusChapelets());
+                self::assertSame(1200, $usage->getBonusTtcCents());
+            }
         }
     }
 }

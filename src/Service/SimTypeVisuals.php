@@ -27,7 +27,7 @@ final class SimTypeVisuals
     public function defaultPath(SimType $type): string
     {
         $code = mb_strtolower((string) $type->getCode().' '.(string) $type->getNom());
-        $variant = str_contains($code, 'offert') ? 'offert' : ($this->availability->getDenomination($type) ?? 'standard');
+        $variant = $type->isGiftOnly() || str_contains($code, 'offert') ? 'offert' : ($this->availability->getDenomination($type) ?? 'standard');
         return 'img/sim-types/sim-'.$variant.'.svg';
     }
 

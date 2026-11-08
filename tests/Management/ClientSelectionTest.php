@@ -112,10 +112,7 @@ final class ClientSelectionTest extends TestCase
         self::assertSame([
             'u.type = :clientType',
             'u.codeClient IS NOT NULL',
-            'u.sim5Usage >= 0',
-            'u.sim10Usage >= 0',
-            'u.sim15Usage >= 0',
-            'u.sim20Usage >= 0',
+            'NOT EXISTS (SELECT su.id FROM App\Entity\UserSimUsage su WHERE su.user = u AND su.used < 0)',
         ], $conditions);
         self::assertSame(['clientType' => 'Revendeur'], $parameters);
         self::assertSame([

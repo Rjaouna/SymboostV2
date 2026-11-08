@@ -25,38 +25,18 @@ final class QuotaController extends AbstractController
 
         return $this->render('quota/index.html.twig', [
             'quotas' => $quotas,
-            'quota_limit_reached' => count($quotas) >= 4,
         ]);
     }
 
     #[Route('/new', name: 'app_quota_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        // Récupérer le nombre actuel de quotas
-        $quotaRepository = $entityManager->getRepository(Quota::class);
-        $currentQuotaCount = $quotaRepository->count([]);
-
-        // Vérifier si le maximum de quotas est atteint
-        if ($currentQuotaCount >= 4) {
-            $this->addFlash('warning', 'Vous ne pouvez pas créer plus de 4 quotas.');
-
-            return $this->redirectToRoute('app_quota_index');
-        }
-
         $quotum = new Quota();
         $form = $this->createForm(QuotaType::class, $quotum);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Déterminer le code en fonction de l'ordre de création
-            $codeMapping = [
-                0 => 'first',
-                1 => 'second',
-                2 => 'third',
-                3 => 'fourth',
-            ];
-
-            $quotum->setCode($codeMapping[$currentQuotaCount]);
+            $quotum->setCode('q'.bin2hex(random_bytes(4)))->setDiscountPercentage($form->get('discountPercentage')->getData());
 
             $entityManager->persist($quotum);
             $entityManager->flush();
@@ -69,7 +49,7 @@ final class QuotaController extends AbstractController
         return $this->render('quota/new.html.twig', [
             'quotum' => $quotum,
             'form' => $form->createView(),
-        ]);
+        ], new Response(status: $form->isSubmitted() ? 422 : 200));
     }
 
 
@@ -88,7 +68,10 @@ final class QuotaController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+            $entityManager->wrapInTransaction(function () use ($entityManager, $quotum, $form): void {
+                $entityManager->lock($quotum, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                $quotum->setDiscountPercentage($form->get('discountPercentage')->getData());
+            });
 
             return $this->redirectToRoute('app_quota_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -96,7 +79,7 @@ final class QuotaController extends AbstractController
         return $this->render('quota/edit.html.twig', [
             'quotum' => $quotum,
             'form' => $form,
-        ]);
+        ], new Response(status: $form->isSubmitted() ? 422 : 200));
     }
 
     #[Route('/{id}', name: 'app_quota_delete', methods: ['POST'])]
@@ -110,6 +93,12 @@ final class QuotaController extends AbstractController
             return $this->redirectToRoute('app_quota_index', [], Response::HTTP_SEE_OTHER);
         }
 
+        if (!$quotum->getUsers()->isEmpty()) {
+            $message = 'Ce quota est attribué à des comptes. Réattribuez-les avant de le supprimer.';
+            if ($request->isXmlHttpRequest()) return $this->json(['success' => false, 'message' => $message], Response::HTTP_CONFLICT);
+            $this->addFlash('warning', $message);
+            return $this->redirectToRoute('app_quota_index', [], Response::HTTP_SEE_OTHER);
+        }
         $entityManager->remove($quotum);
         $entityManager->flush();
 

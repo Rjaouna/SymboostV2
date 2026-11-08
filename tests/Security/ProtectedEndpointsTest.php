@@ -81,6 +81,7 @@ class ProtectedEndpointsTest extends WebTestCase
     public static function protectedEndpointProvider(): iterable
     {
         yield 'users list api' => ['GET', '/api/users'];
+        yield 'current reseller quota' => ['GET', '/api/user/quota'];
         yield 'orders api' => ['GET', '/api/commande'];
         yield 'client orders api' => ['GET', '/api/commandes/CLIENT001'];
         yield 'biper api' => ['POST', '/api/biper/CLIENT001'];

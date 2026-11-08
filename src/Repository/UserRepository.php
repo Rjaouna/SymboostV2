@@ -65,10 +65,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     {
         return $this->createResellerQueryBuilder()
             ->andWhere('u.codeClient IS NOT NULL')
-            ->andWhere('u.sim5Usage >= 0')
-            ->andWhere('u.sim10Usage >= 0')
-            ->andWhere('u.sim15Usage >= 0')
-            ->andWhere('u.sim20Usage >= 0');
+            ->andWhere('NOT EXISTS (SELECT su.id FROM App\Entity\UserSimUsage su WHERE su.user = u AND su.used < 0)');
     }
 
     public function createResellerQueryBuilder(): QueryBuilder

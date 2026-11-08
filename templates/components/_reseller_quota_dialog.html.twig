@@ -1,0 +1,31 @@
+{% set total_limit = 0 %}
+{% set total_used = 0 %}
+{% for row in quota.rows %}
+    {% set total_limit = total_limit + row.limit %}
+    {% set total_used = total_used + row.used %}
+{% endfor %}
+<dialog class="sb-quota-dialog" id="sb-quota-dialog" aria-labelledby="sb-quota-dialog-title" data-reseller-quota-target="dialog" data-action="cancel->reseller-quota#dismiss" data-state="{{ quota.state }}">
+    <header class="sb-quota-dialog-header">
+        <div><span class="sb-quota-dialog-icon" aria-hidden="true"><i class="bi bi-stack"></i></span><h2 id="sb-quota-dialog-title">Mon quota de commande</h2></div>
+        <button type="button" class="btn btn-secondary" data-action="reseller-quota#dismiss" data-reseller-quota-target="close" aria-label="Fermer le détail du quota"><span>Fermer</span><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="sb-quota-dialog-content">
+        <section class="sb-quota-overview" aria-label="Vue d’ensemble du quota">
+            <div class="sb-quota-identity"><span class="sb-quota-eyebrow">Votre quota</span><h3 data-reseller-quota-target="name">{{ quota.name }}</h3><p>Vos disponibilités pour vos prochaines commandes.</p><p class="sb-quota-discount" data-reseller-quota-target="discount">Réduction du profil : {{ quota.discountPercentage|number_format(2, ',', ' ') }} %</p></div>
+            <div class="sb-quota-overview-stats">
+                <div class="sb-quota-available"><span>Chapelets disponibles</span><strong data-reseller-quota-target="remaining">{{ quota.assigned ? quota.totalRemaining|number_format(0, ',', ' ') : '—' }}</strong><small><span data-reseller-quota-target="simRemaining">{{ quota.assigned ? (quota.totalRemaining * 5)|number_format(0, ',', ' ') : '—' }}</span> cartes SIM</small></div>
+                <div><span>Chapelets utilisés</span><strong data-reseller-quota-target="used">{{ total_used|number_format(0, ',', ' ') }}</strong><small>sur <span data-reseller-quota-target="limit">{{ total_limit|number_format(0, ',', ' ') }}</span> attribués</small></div>
+            </div>
+        </section>
+        <section class="sb-quota-breakdown" aria-labelledby="sb-quota-breakdown-title" data-reseller-quota-target="rows"{% if not quota.assigned %} hidden{% endif %}>
+            <div class="sb-quota-section-heading"><h3 id="sb-quota-breakdown-title">Le détail par type de carte</h3><span>Quantités en chapelets</span></div>
+            <div class="sb-quota-cards" data-reseller-quota-target="cards">
+                {% for row in quota.rows %}
+                    {{ include('components/_reseller_quota_card.html.twig') }}
+                {% endfor %}
+            </div>
+        </section>
+        <div class="sb-quota-notice"><i class="bi bi-info-circle" aria-hidden="true"></i><p data-reseller-quota-target="notice">{{ not quota.assigned ? 'Votre distributeur doit vous attribuer un quota pour commander.' : (quota.totalRemaining == 0 ? 'Votre quota est épuisé. Contactez votre distributeur.' : '1 chapelet = 5 cartes SIM. Les cadeaux sont hors quota.') }}</p></div>
+        <template data-reseller-quota-target="cardTemplate">{{ include('components/_reseller_quota_card.html.twig', {row: {id: 0, name: '', image: '', remaining: 0, limit: 0, used: 0, bonusAvailable: 0, reason: ''}}) }}</template>
+    </div>
+</dialog>

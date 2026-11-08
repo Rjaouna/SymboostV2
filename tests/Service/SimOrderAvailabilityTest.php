@@ -20,7 +20,7 @@ class SimOrderAvailabilityTest extends TestCase
         self::assertSame($expected, (new SimOrderAvailability())->getDenomination($simType));
     }
 
-    public function testItCalculatesTheRemainingQuotaForTheResolvedDenomination(): void
+    public function testItCalculatesTheRemainingQuotaForTheActualType(): void
     {
         $quota = (new Quota())
             ->setNom('Premium')
@@ -36,6 +36,8 @@ class SimOrderAvailabilityTest extends TestCase
             ->setNom('im 20')
             ->setCode('sim20')
             ->setPrix('10');
+        $simType->setQuotaLimit($quota, 40);
+        $user->usageFor($simType, true)->setUsed(7);
 
         self::assertSame(33, (new SimOrderAvailability())->getRemainingChapelets($user, $simType));
     }

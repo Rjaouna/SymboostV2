@@ -16,6 +16,7 @@ final class PasswordChangeRequiredSubscriber implements EventSubscriberInterface
     private const ALLOWED_ROUTES = [
         'app_profile' => true,
         'app_profile_change_password' => true,
+        'api_reseller_quota' => true,
         'app_logout' => true,
         'app_forgot_password_request' => true,
         'app_check_email' => true,

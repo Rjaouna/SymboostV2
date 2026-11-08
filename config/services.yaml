@@ -37,6 +37,13 @@ services:
             $logger: '@monolog.logger.email'
             $mailerDsn: '%env(MAILER_DSN)%'
 
+    app.password_check_validator:
+        parent: validator.not_compromised_password
+        autowire: false
+        autoconfigure: false
+        arguments:
+            0: '@password_check.client'
+
     App\Controller\Management\CommandeBipApiController:
         tags: ['controller.service_arguments']
     

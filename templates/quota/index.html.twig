@@ -1,42 +1,12 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Quotas | SYM Boost{% endblock %}
-
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-speedometer2',
-        section_title: 'Quotas revendeurs',
-        section_description: 'Définissez le nombre de chapelets disponibles par offre. Un chapelet contient 5 cartes SIM.',
-        button_text: 'Ajouter un quota',
-        button_link: path('app_quota_new'),
-        button_panel: true,
-        button_style: 'primary',
-        button_icon_class: 'bi bi-plus-lg',
-        button_disabled: quota_limit_reached,
-        button_disabled_reason: 'Le maximum de 4 quotas est atteint. Supprimez un quota existant avant d’en créer un nouveau.'
-    } %}
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-speedometer2', section_title: 'Quotas revendeurs', section_description: 'Profils et réductions. Les quantités se règlent dans chaque type de carte.', button_text: 'Ajouter un quota', button_link: path('app_quota_new'), button_panel: true, button_style: 'primary', button_icon_class: 'bi bi-plus-lg'} %}
     <div data-sb-refresh-region="quota-index">
     {% if quotas is not empty %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle sb-quota-table">
-                <thead><tr><th scope="col">Offre</th><th scope="col" class="text-end"><span>SIM 5</span><small>Chapelets</small></th><th scope="col" class="text-end"><span>SIM 10</span><small>Chapelets</small></th><th scope="col" class="text-end"><span>SIM 15</span><small>Chapelets</small></th><th scope="col" class="text-end"><span>SIM 20</span><small>Chapelets</small></th><th scope="col">Création</th><th scope="col">Mise à jour</th><th scope="col" class="text-end">Actions</th></tr></thead>
-                <tbody>
-                    {% for quotum in quotas %}
-                        <tr>
-                            <td><strong class="sb-quota-offer-name">{{ quotum.nom }}</strong><small class="sb-quota-offer-help">Volume autorisé</small></td>
-                            <td class="text-end"><span class="sb-quota-volume"><strong>{{ quotum.sim5Quota }}</strong><span>chapelets</span><small>{{ quotum.sim5Quota * 5 }} cartes SIM</small></span></td>
-                            <td class="text-end"><span class="sb-quota-volume"><strong>{{ quotum.sim10Quota }}</strong><span>chapelets</span><small>{{ quotum.sim10Quota * 5 }} cartes SIM</small></span></td>
-                            <td class="text-end"><span class="sb-quota-volume"><strong>{{ quotum.sim15Quota }}</strong><span>chapelets</span><small>{{ quotum.sim15Quota * 5 }} cartes SIM</small></span></td>
-                            <td class="text-end"><span class="sb-quota-volume"><strong>{{ quotum.sim20Quota }}</strong><span>chapelets</span><small>{{ quotum.sim20Quota * 5 }} cartes SIM</small></span></td>
-                            <td>{{ quotum.createdAt ? quotum.createdAt|date('d/m/Y H:i') : '—' }}</td><td>{{ quotum.updatedAt ? quotum.updatedAt|date('d/m/Y H:i') : '—' }}</td>
-                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour le quota {{ quotum.nom }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_quota_show', {id: quotum.id}) }}" aria-label="Voir {{ quotum.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_quota_edit', {id: quotum.id}) }}" aria-label="Modifier {{ quotum.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('quota/_delete_form.html.twig') }}{% endif %}</div></td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        {{ include('partials/empty_state.html.twig', {icon: 'bi bi-speedometer2', title: 'Aucun quota configuré', description: 'Ajoutez une offre pour définir les volumes disponibles.', action_label: 'Ajouter un quota', action_url: path('app_quota_new'), action_icon: 'bi bi-plus-lg'}) }}
-    {% endif %}
+        <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Profil</th><th>Réduction</th><th class="text-end">Actions</th></tr></thead><tbody>
+        {% for quotum in quotas %}<tr><td><strong>{{ quotum.nom }}</strong></td><td>{{ quotum.discountPercentage|number_format(2, ',', ' ') }} %</td><td class="text-end"><div class="sb-row-actions"><a data-sb-panel class="btn btn-secondary btn-sm" href="{{ path('app_quota_show', {id: quotum.id}) }}" aria-label="Voir {{ quotum.nom }}"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm" href="{{ path('app_quota_edit', {id: quotum.id}) }}" aria-label="Modifier {{ quotum.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('quota/_delete_form.html.twig') }}{% endif %}</div></td></tr>{% endfor %}
+        </tbody></table></div>
+    {% else %}{{ include('partials/empty_state.html.twig', {icon: 'bi bi-speedometer2', title: 'Aucun quota configuré', description: 'Ajoutez un profil pour vos revendeurs.', action_label: 'Ajouter un quota', action_url: path('app_quota_new'), action_icon: 'bi bi-plus-lg'}) }}{% endif %}
     </div>
 {% endblock %}

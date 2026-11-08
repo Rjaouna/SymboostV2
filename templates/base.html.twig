@@ -30,7 +30,9 @@
 
     {% set uses_public_shell = public_registration_flow|default(false) or public_auth_shell|default(false) %}
     {% set uses_portal_shell = app.user and not uses_public_shell %}
-    <body class="{{ app.user and not uses_public_shell ? 'sb-authenticated' : 'sb-guest' }}{{ uses_portal_shell ? ' sb-portal' : '' }}{{ uses_portal_shell and is_granted('ROLE_ADMIN') ? ' sb-portal-admin' : '' }}">
+    {% set uses_reseller_quota = uses_portal_shell and app.user.type == 'Revendeur' and not is_granted('ROLE_COMMERCIAL') %}
+    {% set quota_summary = uses_reseller_quota ? reseller_quota(app.user) : null %}
+    <body class="{{ app.user and not uses_public_shell ? 'sb-authenticated' : 'sb-guest' }}{{ uses_portal_shell ? ' sb-portal' : '' }}{{ uses_portal_shell and is_granted('ROLE_ADMIN') ? ' sb-portal-admin' : '' }}{{ uses_reseller_quota ? ' sb-portal-reseller' : '' }}"{% if uses_reseller_quota %} data-controller="reseller-quota" data-reseller-quota-url-value="{{ path('api_reseller_quota') }}"{% endif %}>
         <a class="sb-skip-link" href="#main-content">Aller au contenu principal</a>
 
         {% if app.user and not uses_public_shell %}
@@ -77,6 +79,7 @@
 
         {{ include('components/_page_loader.html.twig') }}
         {{ include('components/_async_workspace.html.twig') }}
+        {% if uses_reseller_quota %}{{ include('components/_reseller_quota_dialog.html.twig', {quota: quota_summary}) }}{% endif %}
 
         {% if app.environment == 'prod' %}
             <script>

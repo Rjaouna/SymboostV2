@@ -1,4 +1,15 @@
 framework:
+    http_client:
+        scoped_clients:
+            password_check.client:
+                scope: '^https://api\.pwnedpasswords\.com/'
+                bindto: '0.0.0.0'
+                timeout: 4
+                max_duration: 8
+                retry_failed:
+                    max_retries: 1
+                    delay: 200
+                    max_delay: 500
     validation:
         # Enables validator auto-mapping support.
         # For instance, basic validation constraints will be inferred from Doctrine's metadata.

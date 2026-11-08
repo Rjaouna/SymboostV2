@@ -24,7 +24,7 @@
     }) }}
 
     {% if password_reset_form %}
-        <section id="sb-password-reset" class="sb-form-section mt-4" aria-labelledby="user-password-reset-title">
+        <section id="sb-password-reset" class="sb-form-section mt-4" aria-labelledby="user-password-reset-title"{% if password_reset_success|default(null) %} data-sb-mutation-success{% endif %}>
             <div class="d-flex align-items-start gap-3 mb-4">
                 <span class="text-primary fs-4 lh-1" aria-hidden="true">
                     <i class="bi bi-key"></i>
@@ -41,16 +41,26 @@
                 attr: {
                     class: 'needs-validation',
                     'data-sb-update-region': 'sb-password-reset',
+                    'data-controller': 'password-tools',
                     novalidate: 'novalidate'
                 }
             }) }}
+                {{ form_errors(password_reset_form) }}
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="password-tools#generate"><i class="bi bi-shuffle me-2" aria-hidden="true"></i>Générer un mot de passe</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-password-tools-target="copy" data-action="password-tools#copy" aria-label="Copier le mot de passe" title="Copier le mot de passe" disabled><i class="bi bi-clipboard" aria-hidden="true"></i></button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-password-tools-target="toggle" data-action="password-tools#toggle" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe"><i class="bi bi-eye" data-password-tools-target="visibilityIcon" aria-hidden="true"></i></button>
+                    <span class="small text-body-secondary" data-password-tools-target="status" role="status" aria-live="polite"></span>
+                </div>
                 <div class="row g-3">
                     <div class="col-12 col-lg-6">
                         {{ form_row(password_reset_form.plainPassword.first, {
                             row_attr: {class: 'mb-0'},
                             attr: {
                                 autocomplete: 'new-password',
-                                placeholder: '12 caractères minimum'
+                                placeholder: '12 caractères minimum',
+                                'data-password-tools-target': 'password',
+                                'data-action': 'input->password-tools#changed'
                             }
                         }) }}
                     </div>
@@ -59,12 +69,15 @@
                             row_attr: {class: 'mb-0'},
                             attr: {
                                 autocomplete: 'new-password',
-                                placeholder: 'Saisissez-le à nouveau'
+                                placeholder: 'Saisissez-le à nouveau',
+                                'data-password-tools-target': 'confirmation'
                             }
                         }) }}
                     </div>
                 </div>
 
+                {% set reset_message = password_reset_success|default(password_reset_error|default(null)) %}
+                <p class="alert {{ password_reset_success|default(null) ? 'alert-success' : 'alert-danger' }} mt-3 mb-0" data-sb-form-feedback role="{{ password_reset_error|default(null) ? 'alert' : 'status' }}" aria-live="polite" tabindex="-1"{% if not reset_message %} hidden{% endif %}>{{ reset_message }}</p>
                 <div class="sb-form-actions">
                     <button type="submit" class="btn btn-primary" data-loading-label="Réinitialisation...">
                         <i class="bi bi-key me-2" aria-hidden="true"></i>Réinitialiser le mot de passe

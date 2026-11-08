@@ -50,18 +50,18 @@ final class GroupedResellerOrderTest extends TestCase
     {
         $input = $this->input([0 => 2, 1 => 3, 2 => 0]);
         unset($input['types']);
-        $before = (int) $this->fixture['reseller']->getSim15Usage();
+        $before = $this->fixture['reseller']->usageFor($this->fixture['types'][2])->getUsed();
         $order = $this->orders->create($this->fixture['reseller'], $input);
         self::assertCount(2, $order->getRequestedItems());
         self::assertSame(25, $order->getQte());
         self::assertSame('61.75', $order->getTotal());
-        self::assertSame($before, (int) $this->fixture['reseller']->getSim15Usage());
+        self::assertSame($before, $this->fixture['reseller']->usageFor($this->fixture['types'][2])->getUsed());
     }
 
     public function testOneOrderPersistsEveryLineAndRetriesConsumeQuotaOnlyOnce(): void
     {
         $user = $this->fixture['reseller'];
-        $before = [(int) $user->getSim5Usage(), (int) $user->getSim10Usage()];
+        $before = [$user->usageFor($this->fixture['types'][0])->getUsed(), $user->usageFor($this->fixture['types'][1])->getUsed()];
         $token = str_repeat('a', 32);
         $order = $this->create([0 => 2, 1 => 3], $token);
         self::assertSame($order->getId(), $this->create([0 => 2, 1 => 3], $token)->getId());
@@ -71,7 +71,7 @@ final class GroupedResellerOrderTest extends TestCase
         self::assertSame('61.75', $order->getTotal());
         self::assertSame(51.46, $order->getMontantHt());
         self::assertNull($order->getTypeSim());
-        self::assertSame([$before[0] + 2, $before[1] + 3], [(int) $user->getSim5Usage(), (int) $user->getSim10Usage()]);
+        self::assertSame([$before[0] + 2, $before[1] + 3], [$user->usageFor($this->fixture['types'][0])->getUsed(), $user->usageFor($this->fixture['types'][1])->getUsed()]);
         $id = $order->getId();
         $this->manager->clear();
         $saved = $this->manager->find(Commande::class, $id);
@@ -82,22 +82,25 @@ final class GroupedResellerOrderTest extends TestCase
     public function testAnInvalidSecondLineCreatesNothingAndDoesNotConsumeTheFirstQuota(): void
     {
         $connection = $this->manager->getConnection();
-        $before = $connection->fetchOne('SELECT sim5_usage FROM user WHERE id = ?', [$this->fixture['reseller']->getId()]);
+        $before = $connection->fetchOne('SELECT used FROM user_sim_usage WHERE user_id = ? AND sim_type_id = ?', [$this->fixture['reseller']->getId(), $this->fixture['types'][0]->getId()]);
         try { $this->create([0 => 1, 1 => 1000]); self::fail('The quota must be rechecked.'); }
         catch (\DomainException $error) { self::assertStringContainsString('Quota insuffisant', $error->getMessage()); }
         self::assertSame(2, (int) $connection->fetchOne('SELECT COUNT(*) FROM commande'));
         self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM commande_item'));
-        self::assertSame($before, $connection->fetchOne('SELECT sim5_usage FROM user WHERE id = ?', [$this->fixture['reseller']->getId()]));
+        self::assertSame($before, $connection->fetchOne('SELECT used FROM user_sim_usage WHERE user_id = ? AND sim_type_id = ?', [$this->fixture['reseller']->getId(), $this->fixture['types'][0]->getId()]));
     }
 
-    public function testAliasesCannotConsumeTheSameDenominationQuotaTwice(): void
+    public function testSimilarlyNamedTypesHaveIndependentQuotas(): void
     {
         $alias = (new SimType())->setNom('Carte alternative 5')->setCode('alternative05')->setPrix('2.47');
+        $alias->setQuotaLimit($this->fixture['quota'], 60);
         $this->manager->persist($alias);
         $this->manager->flush();
         $this->fixture['types'][] = $alias;
-        $this->expectException(\DomainException::class);
-        $this->create([0 => 60, 4 => 60]);
+        $order = $this->create([0 => 60, 4 => 60]);
+        self::assertCount(2, $order->getRequestedItems());
+        self::assertSame(67, $this->fixture['reseller']->usageFor($this->fixture['types'][0])->getUsed());
+        self::assertSame(60, $this->fixture['reseller']->usageFor($alias)->getUsed());
     }
 
     /** @dataProvider malformedInputs */

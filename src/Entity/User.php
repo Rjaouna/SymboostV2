@@ -205,6 +205,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
+        $this->simUsages = new ArrayCollection();
         $this->commandes = new ArrayCollection();
         $this->carteSims = new ArrayCollection();
         $this->factures = new ArrayCollection();
@@ -213,6 +214,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    #[ORM\OneToMany(targetEntity: UserSimUsage::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $simUsages;
+
+    public function getSimUsages(): Collection { return $this->simUsages; }
+    public function usageFor(SimType $type, bool $create = false): ?UserSimUsage
+    {
+        foreach ($this->simUsages as $usage) {
+            $candidate = $usage->getSimType();
+            if ($candidate === $type || ($type->getId() !== null && $candidate->getId() === $type->getId())) return $usage;
+        }
+        if (!$create) return null;
+        $usage = new UserSimUsage($this, $type);
+        $this->simUsages->add($usage);
+        return $usage;
     }
 
     public function getEmail(): ?string

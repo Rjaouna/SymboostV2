@@ -83,8 +83,20 @@ final class SimTypeController extends AbstractController
         }
 
         $filename = $simType->getImageFilename();
-        $entityManager->remove($simType);
-        $entityManager->flush();
+        try {
+            $entityManager->wrapInTransaction(function () use ($entityManager, $simType): void {
+                $entityManager->lock($simType, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                $emptyUsages = $entityManager->createQuery('SELECT u FROM App\Entity\UserSimUsage u WHERE u.simType = :type AND u.used = 0 AND u.bonusChapelets = 0 AND u.bonusTtcCents = 0')
+                    ->setParameter('type', $simType)->getResult();
+                foreach ($emptyUsages as $usage) $entityManager->remove($usage);
+                $entityManager->remove($simType);
+            });
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException) {
+            $message = 'Ce type est utilisé dans le stock ou l’historique. Il ne peut pas être supprimé.';
+            if ($request->isXmlHttpRequest()) return $this->json(['success' => false, 'message' => $message], Response::HTTP_CONFLICT);
+            $this->addFlash('warning', $message);
+            return $this->redirectToRoute('app_sim_type_index', [], Response::HTTP_SEE_OTHER);
+        }
         $this->visuals->remove($filename);
 
         if ($request->isXmlHttpRequest()) {
@@ -104,8 +116,15 @@ final class SimTypeController extends AbstractController
             $type->setImageFilename($uploaded);
         } elseif ($form->get('removeImage')->getData()) { $type->setImageFilename(null); }
         try {
-            $manager->persist($type);
-            $manager->flush();
+            $manager->wrapInTransaction(function () use ($form, $type, $manager): void {
+                if ($type->getId() !== null) $manager->lock($type, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                if (!$type->isGiftOnly()) {
+                    foreach ($form as $field) {
+                        if ($quota = $field->getConfig()->getAttribute('quota_profile')) $type->setQuotaLimit($quota, $field->getData());
+                    }
+                }
+                $manager->persist($type);
+            });
         } catch (\Throwable $error) {
             $this->visuals->remove($uploaded);
             throw $error;

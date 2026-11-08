@@ -94,7 +94,7 @@ export default class extends Controller {
                     'X-CSRF-TOKEN': this.csrfTokenValue,
                 },
                 body: JSON.stringify({
-                    items: Array.from(this.items.values()).map(({ id, quantity }) => ({ typeId: id, quantity })),
+                    items: Array.from(this.items.values()).map(({ id, quantity, costCents }) => ({ typeId: id, quantity, expectedBundleCostCents: costCents })),
                 }),
             });
             const payload = await parseJson(response);

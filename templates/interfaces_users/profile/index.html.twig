@@ -36,6 +36,7 @@
         </div>
 
         {{ form_start(password_form, {attr: {class: 'needs-validation', novalidate: 'novalidate'}}) }}
+            {{ form_errors(password_form) }}
             <div class="row g-3">
                 <div class="col-12 col-lg-4">
                     {{ form_row(password_form.currentPassword, {row_attr: {class: 'mb-0'}}) }}

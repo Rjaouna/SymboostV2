@@ -85,6 +85,146 @@ final class AsyncWorkspaceTest extends WebTestCase
         self::assertSame($hash, $this->manager->find(User::class, $user->getId())->getPassword());
     }
 
+    public function testProfilePasswordChangePersistsTheNewPasswordAndKeepsTheSession(): void
+    {
+        $client = new \Symfony\Component\HttpClient\MockHttpClient(new \Symfony\Component\HttpClient\Response\MockResponse(''));
+        $this->enablePasswordCheck($client);
+        $id = $this->fixture['admin']->getId();
+        $crawler = $this->browser->request('GET', '/client/profile');
+        $form = $crawler->filter('form[action="/client/profile/password"]')->form([
+            'profile_password_form[currentPassword]' => 'Ajax-test-local-2026!',
+            'profile_password_form[plainPassword][first]' => 'Profile-change-9V!2026',
+            'profile_password_form[plainPassword][second]' => 'Profile-change-9V!2026',
+        ]);
+
+        $this->browser->submit($form, [], ['HTTP_X_SB_ASYNC' => '1', 'HTTP_ACCEPT' => 'text/html']);
+
+        self::assertResponseRedirects('/client/profile');
+        $this->browser->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sb-flash-success', 'mis à jour');
+        $user = $this->manager->find(User::class, $id);
+        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($user, 'Profile-change-9V!2026'));
+        self::assertSame(1, $client->getRequestsCount());
+    }
+
+    public function testProfilePasswordSecurityServiceFailureReturnsAFieldErrorWithoutChangingTheHash(): void
+    {
+        $unavailableClient = new \Symfony\Component\HttpClient\MockHttpClient(static function (): never {
+            throw new \Symfony\Component\HttpClient\Exception\TransportException('Simulated unavailable password-check service');
+        });
+        $this->enablePasswordCheck($unavailableClient);
+        $id = $this->fixture['admin']->getId();
+        $originalHash = $this->fixture['admin']->getPassword();
+        $crawler = $this->browser->request('GET', '/client/profile');
+        $form = $crawler->filter('form[action="/client/profile/password"]')->form([
+            'profile_password_form[currentPassword]' => 'Ajax-test-local-2026!',
+            'profile_password_form[plainPassword][first]' => 'Profile-change-9V!2026',
+            'profile_password_form[plainPassword][second]' => 'Profile-change-9V!2026',
+        ]);
+
+        $this->browser->submit($form, [], ['HTTP_X_SB_ASYNC' => '1', 'HTTP_ACCEPT' => 'text/html']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('#main-content', 'vérification');
+        self::assertSelectorExists('#profile_password_form_plainPassword_first.is-invalid');
+        self::assertSame($originalHash, $this->manager->find(User::class, $id)->getPassword());
+    }
+
+    private function enablePasswordCheck(\Symfony\Contracts\HttpClient\HttpClientInterface $client): void
+    {
+        static::getContainer()->set(\App\Validator\NotCompromisedPasswordValidator::class, new \App\Validator\NotCompromisedPasswordValidator(
+            new \Symfony\Component\Validator\Constraints\NotCompromisedPasswordValidator($client, 'UTF-8', true),
+            new \Psr\Log\NullLogger(),
+        ));
+    }
+
+    /** @dataProvider resettableAccounts */
+    public function testAdminPasswordResetReturnsAnHtmlConfirmationAndChangesOnlyTheTargetAccount(string $email): void
+    {
+        $target = $this->manager->getRepository(User::class)->findOneBy(['email' => $email]);
+        $adminHash = $this->fixture['admin']->getPassword();
+        $editUrl = '/app/utilisateurs/'.$target->getId().'/edit';
+        $crawler = $this->browser->request('GET', $editUrl);
+        self::assertResponseIsSuccessful();
+        $form = $crawler->filter('#sb-password-reset form')->form([
+            'change_password_form[plainPassword][first]' => 'Isolated-reset-9V!2026',
+            'change_password_form[plainPassword][second]' => 'Isolated-reset-9V!2026',
+        ]);
+
+        $this->browser->submit($form, [], ['HTTP_X_SB_ASYNC' => '1', 'HTTP_ACCEPT' => 'text/html']);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#sb-password-reset form');
+        self::assertSelectorExists('#sb-password-reset[data-sb-mutation-success]');
+        self::assertSelectorTextContains('#sb-password-reset [data-sb-form-feedback][role="status"]', 'réinitialisé');
+        self::assertSelectorExists('#sb-password-reset [data-action="password-tools#generate"]');
+        self::assertSelectorExists('#sb-password-reset [aria-label="Copier le mot de passe"]');
+        self::assertStringNotContainsString('Isolated-reset-9V!2026', $this->browser->getResponse()->getContent());
+        self::assertStringContainsString('no-store', $this->browser->getResponse()->headers->get('Cache-Control'));
+        $target = $this->manager->find(User::class, $target->getId());
+        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Isolated-reset-9V!2026'));
+        self::assertSame($adminHash, $this->manager->find(User::class, $this->fixture['admin']->getId())->getPassword());
+    }
+
+    public function resettableAccounts(): array
+    {
+        return [['client-ajax@example.test'], ['commercial-ajax@example.test']];
+    }
+
+    public function testAdminPasswordResetWithoutJavascriptReturnsToItsBlockAndShowsTheLocalResult(): void
+    {
+        $editUrl = '/app/utilisateurs/'.$this->fixture['reseller']->getId().'/edit';
+        $page = $this->browser->request('GET', $editUrl);
+        $this->browser->submit($page->filter('#sb-password-reset form')->form([
+            'change_password_form[plainPassword][first]' => 'Isolated-reset-9V!2026',
+            'change_password_form[plainPassword][second]' => 'Isolated-reset-9V!2026',
+        ]));
+        self::assertResponseRedirects($editUrl.'#sb-password-reset', 303);
+        $this->browser->followRedirect();
+        self::assertSelectorTextContains('#sb-password-reset [data-sb-form-feedback]', 'réinitialisé');
+        self::assertSelectorNotExists('#sb-password-reset [data-sb-form-feedback][hidden]');
+    }
+
+    public function testAdminPasswordResetRejectsInvalidValuesAndCsrfWithoutChangingThePassword(): void
+    {
+        $targetId = $this->fixture['reseller']->getId();
+        $originalHash = $this->fixture['reseller']->getPassword();
+        foreach (['short', 'mismatch', 'csrf'] as $invalidCase) {
+            $crawler = $this->browser->request('GET', '/app/utilisateurs/'.$targetId.'/edit');
+            $form = $crawler->filter('#sb-password-reset form')->form([
+                'change_password_form[plainPassword][first]' => $invalidCase === 'short' ? 'short' : 'Isolated-reset-9V!2026',
+                'change_password_form[plainPassword][second]' => $invalidCase === 'mismatch' ? 'Different-reset-3W!2026' : ($invalidCase === 'short' ? 'short' : 'Isolated-reset-9V!2026'),
+            ]);
+            if ($invalidCase === 'csrf') $form['change_password_form[_token]'] = 'invalid-token';
+
+            $this->browser->submit($form, [], ['HTTP_X_SB_ASYNC' => '1', 'HTTP_ACCEPT' => 'text/html']);
+
+            self::assertResponseStatusCodeSame(422);
+            self::assertSelectorTextContains('#sb-password-reset [data-sb-form-feedback][role="alert"]', 'n’a pas été effectuée');
+            self::assertSelectorExists('#sb-password-reset .is-invalid, #sb-password-reset .invalid-feedback, #sb-password-reset .alert-danger');
+            self::assertSame($originalHash, $this->manager->find(User::class, $targetId)->getPassword());
+        }
+    }
+
+    public function testAdminPasswordCheckFailureHasALocalErrorAndDoesNotChangeThePassword(): void
+    {
+        $this->enablePasswordCheck(new \Symfony\Component\HttpClient\MockHttpClient(static function (): never {
+            throw new \Symfony\Component\HttpClient\Exception\TransportException('Simulated password-check outage');
+        }));
+        $target = $this->fixture['reseller'];
+        $originalHash = $target->getPassword();
+        $page = $this->browser->request('GET', '/app/utilisateurs/'.$target->getId().'/edit');
+        $this->browser->submit($page->filter('#sb-password-reset form')->form([
+            'change_password_form[plainPassword][first]' => 'Isolated-reset-9V!2026',
+            'change_password_form[plainPassword][second]' => 'Isolated-reset-9V!2026',
+        ]), [], ['HTTP_X_SB_ASYNC' => '1', 'HTTP_ACCEPT' => 'text/html']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('#sb-password-reset [data-sb-form-feedback]', 'n’a pas été effectuée');
+        self::assertSelectorTextContains('#sb-password-reset', 'vérification');
+        self::assertSame($originalHash, $this->manager->find(User::class, $target->getId())->getPassword());
+    }
+
     public function testResellerOrderCreationKeepsCsrfQuotaAndHtmlFallback(): void
     {
         $this->browser->loginUser($this->fixture['reseller']);
@@ -108,7 +248,7 @@ final class AsyncWorkspaceTest extends WebTestCase
         $this->browser->loginUser($this->fixture['reseller']);
         $data = $this->orderConfirmation(2);
         $user = $this->manager->find(User::class, $this->fixture['reseller']->getId());
-        $before = (int) $user->getSim5Usage();
+        $before = $user->usageFor($this->fixture['types'][0])->getUsed();
         $headers = ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_ACCEPT' => 'application/json'];
         $this->browser->request('POST', '/user/commande/new', $data, [], $headers);
         self::assertResponseIsSuccessful();
@@ -120,7 +260,7 @@ final class AsyncWorkspaceTest extends WebTestCase
         self::assertSame($first['orderNumber'], $second['orderNumber']);
         self::assertCount(3, $this->manager->getRepository(Commande::class)->findAll());
         $savedUser = static::getContainer()->get(EntityManagerInterface::class)->find(User::class, $user->getId());
-        self::assertSame($before + 2, (int) $savedUser->getSim5Usage());
+        self::assertSame($before + 2, $savedUser->usageFor($this->fixture['types'][0])->getUsed());
     }
 
     public function testOrderWizardRequiresCsrfConfirmationAndAValidDraft(): void
@@ -141,12 +281,12 @@ final class AsyncWorkspaceTest extends WebTestCase
         $this->browser->loginUser($this->fixture['reseller']);
         $data = $this->orderConfirmation();
         $user = $this->manager->find(User::class, $this->fixture['reseller']->getId());
-        $user->setSim5Usage(100);
+        $user->usageFor($this->fixture['types'][0])->setUsed(100);
         $this->manager->flush();
         $this->browser->request('POST', '/user/commande/new', $data, [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
         self::assertResponseStatusCodeSame(422);
         $error = json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        self::assertStringContainsString('quota', $error['message']);
+        self::assertStringContainsString('quota', mb_strtolower($error['message']));
         self::assertCount(2, $this->manager->getRepository(Commande::class)->findAll());
     }
 
@@ -188,7 +328,8 @@ final class AsyncWorkspaceTest extends WebTestCase
     {
         $this->browser->loginUser($this->fixture['reseller']);
         $user = $this->manager->find(User::class, $this->fixture['reseller']->getId());
-        $user->setSim5Usage(100)->setSim10Usage(100);
+        $user->usageFor($this->fixture['types'][0])->setUsed(100);
+        $user->usageFor($this->fixture['types'][1])->setUsed(100);
         $this->manager->flush();
         $crawler = $this->browser->request('GET', '/user/commande/new');
         $rows = $crawler->filter('[data-order-form-target="product"]');
@@ -362,13 +503,14 @@ final class AsyncWorkspaceTest extends WebTestCase
         try {
             $crawler = $this->browser->request('GET', '/sim/type/new');
             $values = $crawler->filter('#main-content form')->form()->getPhpValues();
-            $values['sim_type'] = array_replace($values['sim_type'], ['nom' => 'Carte spéciale 5', 'code' => 'special05', 'prix' => '4.00', 'quotaSimOffertes' => '0']);
+            $values['sim_type'] = array_replace($values['sim_type'], ['nom' => 'Carte spéciale 5', 'prix' => '4.00', 'quotaSimOffertes' => '0']);
             $source = tempnam(sys_get_temp_dir(), 'sb-sim-');
             file_put_contents($source, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP/IAAAAASUVORK5CYII='));
             $png = file_get_contents($source);
             $this->browser->request('POST', '/sim/type/new', $values, ['sim_type' => ['imageFile' => new UploadedFile($source, 'pochette.png', 'image/png', test: true)]]);
             self::assertResponseRedirects('/sim/type', 303);
-            $type = $this->manager->getRepository(SimType::class)->findOneBy(['code' => 'special05']);
+            $type = $this->manager->getRepository(SimType::class)->findOneBy(['nom' => 'Carte spéciale 5']);
+            self::assertMatchesRegularExpression('/^SIM-[A-F0-9]{32}$/', $type->getCode());
             $filename = $type->getImageFilename();
             self::assertMatchesRegularExpression('/^sim-[a-f0-9]{32}\.png$/', $filename);
             $paths[] = dirname(__DIR__, 2).'/public/uploads/sim-types/'.$filename;
@@ -416,7 +558,7 @@ final class AsyncWorkspaceTest extends WebTestCase
             self::assertNull($type->getImageFilename());
             self::assertFileDoesNotExist($paths[1]);
             $this->browser->request('GET', $url);
-            self::assertSelectorExists('img[data-image-preview-target="preview"][src*="sim-5-"]');
+            self::assertSelectorExists('img[data-image-preview-target="preview"][src*="sim-standard-"]');
         } finally {
             foreach ($paths as $path) { if (is_file($path)) unlink($path); }
             if (isset($source) && is_file($source)) unlink($source);

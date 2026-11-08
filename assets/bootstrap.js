@@ -3,6 +3,7 @@ import ClientMapController from './controllers/client_map_controller.js';
 import DashboardChartsController from './controllers/dashboard_charts_controller.js';
 import OrderFormController from './controllers/order_form_controller.js';
 import ResellerDashboardController from './controllers/reseller_dashboard_controller.js';
+import ResellerQuotaController from './controllers/reseller_quota_controller.js';
 import StockScannerController from './controllers/stock_scanner_controller.js';
 import SensitiveFieldController from './controllers/sensitive_field_controller.js';
 import SensitiveSectionController from './controllers/sensitive_section_controller.js';
@@ -32,6 +33,8 @@ import TourneePositionController from './controllers/tournee_position_controller
 import SimCardFormController from './controllers/sim_card_form_controller.js';
 import LegacyScanController from './controllers/legacy_scan_controller.js';
 import ImagePreviewController from './controllers/image_preview_controller.js';
+import SimTypeSettingsController from './controllers/sim_type_settings_controller.js';
+import PasswordToolsController from './controllers/password_tools_controller.js';
 import AccountNotificationsController from './controllers/account_notifications_controller.js';
 import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
 import PortalNavigationController from './controllers/portal_navigation_controller.js';
@@ -43,6 +46,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('dashboard-charts', DashboardChartsController);
     app.register('order-form', OrderFormController);
     app.register('reseller-dashboard', ResellerDashboardController);
+    app.register('reseller-quota', ResellerQuotaController);
     app.register('stock-scanner', StockScannerController);
     app.register('sensitive-field', SensitiveFieldController);
     app.register('sensitive-section', SensitiveSectionController);
@@ -72,6 +76,8 @@ if (!window.__symBoostStimulusApp) {
     app.register('sim-card-form', SimCardFormController);
     app.register('legacy-scan', LegacyScanController);
     app.register('image-preview', ImagePreviewController);
+    app.register('sim-type-settings', SimTypeSettingsController);
+    app.register('password-tools', PasswordToolsController);
     app.register('account-notifications', AccountNotificationsController);
     app.register('commercial-dashboard', CommercialDashboardController);
     app.register('portal-navigation', PortalNavigationController);

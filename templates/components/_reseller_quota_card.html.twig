@@ -1,0 +1,7 @@
+<article class="sb-quota-card" data-type-id="{{ row.id }}" data-exhausted="{{ row.remaining == 0 ? 'true' : 'false' }}">
+    <div class="sb-quota-card-heading"><img{% if row.image %} src="{{ row.image }}"{% endif %} alt="" width="64" height="90"><div><h4 data-quota-name>{{ row.name }}</h4><span class="sb-quota-card-status" data-quota-status>{{ row.reason ?: 'Disponible' }}</span></div></div>
+    <div class="sb-quota-card-balance"><strong data-quota-remaining>{{ row.remaining|number_format(0, ',', ' ') }}</strong><span>chapelets disponibles</span></div>
+    <meter min="0" max="{{ max(1, row.limit + row.bonusAvailable) }}" value="{{ row.remaining }}" aria-label="{{ row.name }} : chapelets disponibles"></meter>
+    <dl><div><dt>Quota attribué</dt><dd data-quota-limit>{{ row.limit|number_format(0, ',', ' ') }}</dd></div><div><dt>Utilisés</dt><dd data-quota-used>{{ row.used|number_format(0, ',', ' ') }}</dd></div></dl>
+    <small class="sb-quota-extra" data-quota-extra{% if row.bonusAvailable == 0 %} hidden{% endif %}>{{ row.bonusAvailable }} chapelets supplémentaires via vos bonus</small>
+</article>

@@ -197,15 +197,8 @@ export class AsyncWorkspace {
             }
             const success = result.response.ok && !failure && (result.response.redirected || result.page.querySelector('[data-sb-mutation-success]'));
             if (success) window.bootstrap?.Modal.getInstance(form.closest('.modal'))?.hide();
-            if (success && form.dataset.sbUpdateRegion) {
-                const id = form.dataset.sbUpdateRegion;
-                const current = document.getElementById(id);
-                const replacement = result.page.getElementById(id);
-                if (!current || !replacement) throw new Error('L’enregistrement est effectué mais son aperçu est indisponible.');
-                disposeUi(current);
-                current.replaceWith(replacement);
-                initializeContent(replacement);
-                announce(result.page.querySelector('.sb-flash-success')?.textContent.trim() || 'Enregistrement effectué.');
+            if (form.dataset.sbUpdateRegion && (success || failure || result.response.status === 422)) {
+                this.replaceFormRegion(form, result.page, inPanel, success);
             } else if (inPanel && success && [...this.content.querySelectorAll('form[data-sb-dirty]')].some((other) => other !== form)) {
                 form.removeAttribute('data-sb-dirty');
                 announce('Enregistrement effectué. Les autres modifications restent à enregistrer.');
@@ -249,8 +242,29 @@ export class AsyncWorkspace {
         }
     }
 
+    replaceFormRegion(form, page, inPanel, success) {
+        const id = form.dataset.sbUpdateRegion;
+        const current = document.getElementById(id);
+        const replacement = page.getElementById(id);
+        if (!current || !replacement) throw new Error('Le résultat du formulaire est indisponible.');
+        const scroll = inPanel ? {top: this.content.scrollTop, left: this.content.scrollLeft} : {top: window.scrollY, left: window.scrollX};
+        disposeUi(current);
+        current.replaceWith(replacement);
+        initializeContent(replacement);
+        if (!success) replacement.querySelector('form')?.setAttribute('data-sb-dirty', 'true');
+        if (inPanel) {
+            this.dirty = Boolean(this.content.querySelector('form[data-sb-dirty]'));
+            this.content.scrollTop = scroll.top;
+            this.content.scrollLeft = scroll.left;
+        } else window.scrollTo(scroll);
+        const feedback = replacement.querySelector('[data-sb-form-feedback]:not([hidden])');
+        feedback?.focus({preventScroll: true});
+        if (success && !feedback) announce(page.querySelector('.sb-flash-success')?.textContent.trim() || 'Enregistrement effectué.');
+    }
+
     showFormError(form, message) {
-        let feedback = form.querySelector('[data-sb-form-error]');
+        const local = form.querySelector('[data-sb-form-feedback]');
+        let feedback = local || form.querySelector('[data-sb-form-error]');
         if (!feedback) {
             feedback = document.createElement('p');
             feedback.className = 'alert alert-danger';
@@ -259,9 +273,13 @@ export class AsyncWorkspace {
             feedback.tabIndex = -1;
             form.prepend(feedback);
         }
+        feedback.hidden = false;
+        feedback.classList.remove('alert-success');
+        feedback.classList.add('alert', 'alert-danger');
+        feedback.setAttribute('role', 'alert');
         feedback.textContent = message;
         feedback.focus({ preventScroll: true });
-        announce(message, true);
+        if (!local) announce(message, true);
     }
 
     isSessionTransition(page) {

@@ -9,12 +9,42 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Entity(repositoryClass: SimTypeRepository::class)]
+#[ORM\UniqueConstraint(name: 'sim_type_code_unique', columns: ['code'])]
 class SimType
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $giftOnly = false;
+
+    #[ORM\OneToMany(targetEntity: SimTypeQuota::class, mappedBy: 'simType', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $quotaLimits;
+
+    public function isGiftOnly(): bool { return $this->giftOnly; }
+    public function setGiftOnly(bool $value): self { $this->giftOnly = $value; return $this; }
+    public function getQuotaLimits(): Collection { return $this->quotaLimits; }
+    public function limitFor(?Quota $quota): ?SimTypeQuota
+    {
+        if ($quota === null) return null;
+        foreach ($this->quotaLimits as $limit) {
+            $candidate = $limit->getQuota();
+            if ($candidate === $quota || ($quota->getId() !== null && $candidate->getId() === $quota->getId())) return $limit;
+        }
+        return null;
+    }
+    public function setQuotaLimit(Quota $quota, int $chapelets): self
+    {
+        $limit = $this->limitFor($quota);
+        if ($limit === null) {
+            $limit = new SimTypeQuota($quota, $this, $chapelets);
+            $this->quotaLimits->add($limit);
+            $quota->addTypeLimit($limit);
+        } else $limit->setChapelets($chapelets);
+        return $this;
+    }
 
     #[ORM\Column(length: 50)]
     private ?string $nom = null;
@@ -73,6 +103,7 @@ class SimType
     public function __construct()
     {
         $this->carteSims = new ArrayCollection();
+        $this->quotaLimits = new ArrayCollection();
         $this->lignesCommandes = new ArrayCollection();
         $this->pendingSimCards = new ArrayCollection();
         $this->chapelets = new ArrayCollection();
@@ -103,6 +134,7 @@ class SimType
 
     public function setCode(string $code): static
     {
+        if ($this->id !== null && $this->code !== null && $this->code !== $code) throw new \LogicException('Le code interne d’un type existant est immuable.');
         $this->code = $code;
 
         return $this;
@@ -176,6 +208,7 @@ class SimType
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
+        $this->code ??= 'SIM-'.strtoupper(bin2hex(random_bytes(16)));
         $now = new \DateTimeImmutable();
 
         $this->createdAt ??= $now;

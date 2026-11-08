@@ -23,6 +23,7 @@ final class MonthlyUsageResetService
         $users = $this->userRepository->findAll();
 
         foreach ($users as $user) {
+            foreach ($user->getSimUsages() as $usage) $usage->setUsed(0);
             $user->setSim5Usage(0);
             $user->setSim10Usage(0);
             $user->setSim15Usage(0);

@@ -21,13 +21,24 @@ class CommandeItem
     #[ORM\Column]
     private int $unitPriceCents;
 
-    public function __construct(Commande $commande, SimType $type, int $quantity, int $unitPriceCents)
+    #[ORM\Column(nullable: true)]
+    private ?int $baseUnitPriceCents = null;
+    #[ORM\Column(options: ['default' => 0])]
+    private int $discountBasisPoints = 0;
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $typeName = null;
+
+    public function __construct(Commande $commande, SimType $type, int $quantity, int $unitPriceCents, ?int $baseUnitPriceCents = null, int $discountBasisPoints = 0)
     {
         if ($quantity < 1 || $unitPriceCents < 0) { throw new \InvalidArgumentException('Ligne de commande invalide.'); }
         $this->commande = $commande;
         $this->simType = $type;
         $this->quantity = $quantity;
         $this->unitPriceCents = $unitPriceCents;
+        if ($discountBasisPoints < 0 || $discountBasisPoints > 10000 || ($baseUnitPriceCents !== null && $baseUnitPriceCents < $unitPriceCents)) throw new \InvalidArgumentException('Réduction invalide.');
+        $this->baseUnitPriceCents = $baseUnitPriceCents ?? $unitPriceCents;
+        $this->discountBasisPoints = $discountBasisPoints;
+        $this->typeName = $type->getNom();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -38,6 +49,9 @@ class CommandeItem
     public function getValidatedQuantity(): int { return $this->validatedQuantity; }
     public function getRemaining(): int { return $this->quantity - $this->validatedQuantity; }
     public function getUnitPriceCents(): int { return $this->unitPriceCents; }
+    public function getBaseUnitPriceCents(): int { return $this->baseUnitPriceCents ?? $this->unitPriceCents; }
+    public function getDiscountBasisPoints(): int { return $this->discountBasisPoints; }
+    public function getTypeName(): string { return $this->typeName ?? (string) $this->simType->getNom(); }
     public function getTotalCents(): int { return $this->quantity * $this->unitPriceCents; }
     public function getHtCents(): int { return intdiv($this->getTotalCents() * 5 + 3, 6); }
     public function prepare(int $quantity): void

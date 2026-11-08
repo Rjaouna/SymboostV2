@@ -13,6 +13,9 @@ class SimTypeFixturesTest extends TestCase
     {
         $persisted = [];
         $manager = $this->createMock(ObjectManager::class);
+        $quotaRepository = $this->createMock(\Doctrine\Persistence\ObjectRepository::class);
+        $quotaRepository->method('findAll')->willReturn([]);
+        $manager->method('getRepository')->willReturn($quotaRepository);
         $manager
             ->expects(self::exactly(5))
             ->method('persist')

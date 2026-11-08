@@ -77,6 +77,7 @@ final class SimTypeCatalogImporter
                 ->setCreatedAt(new \DateTimeImmutable($definition['createdAt']))
                 ->setUpdatedAt(new \DateTimeImmutable($definition['updatedAt']));
 
+            $simType->setGiftOnly($typeStatus['code'] === 'carteoffert');
             $this->entityManager->persist($simType);
             $created[] = $definition['nom'];
         }

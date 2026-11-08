@@ -121,7 +121,7 @@ class Commande
     public function setClientRequestToken(?string $token): self { $this->clientRequestToken = $token; return $this; }
     public function getProductSummary(): string
     {
-        return $this->requestedItems->isEmpty() ? (string) $this->simType : implode(' + ', $this->requestedItems->map(static fn (CommandeItem $item): string => (string) $item->getSimType()->getNom())->toArray());
+        return $this->requestedItems->isEmpty() ? (string) $this->simType : implode(' + ', $this->requestedItems->map(static fn (CommandeItem $item): string => $item->getTypeName())->toArray());
     }
 
     /** Requested products, including a fallback for orders created before multi-type ordering. */

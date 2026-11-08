@@ -13,6 +13,7 @@
         {% endif %}
     </div>
     <div class="sb-portal-tools">
+        {% if uses_reseller_quota|default(false) %}{{ include('components/_reseller_quota.html.twig', {quota: quota_summary, context: 'header'}) }}{% endif %}
         {% if profile_header_in_topbar %}{{ profile_edit_action(app.user) }}{% endif %}
         <button id="install-button" class="sb-icon-button" type="button" hidden aria-label="Installer l'application"><i class="bi bi-download" aria-hidden="true"></i></button>
         {% if reseller_home_header %}<a href="{{ path('app_facture_client') }}" class="sb-reseller-notification" title="Mes documents" aria-label="Mes documents, {{ unseen_invoices|default(0) }} non consulté(s)"><i class="bi bi-bell" aria-hidden="true"></i>{% if unseen_invoices|default(0) %}<span>{{ unseen_invoices }}</span>{% endif %}</a>{% endif %}

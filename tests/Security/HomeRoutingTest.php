@@ -143,7 +143,7 @@ final class HomeRoutingTest extends WebTestCase
         $simType->method('getPrix')->willReturn('10');
 
         $simTypeRepository = $this->createMock(SimTypeRepository::class);
-        $simTypeRepository->method('findBy')->willReturn([$simType]);
+        $simTypeRepository->method('findCatalogWithQuotas')->willReturn([$simType]);
         static::getContainer()->set(SimTypeRepository::class, $simTypeRepository);
 
         $client->request('GET', '/user/commande/new');

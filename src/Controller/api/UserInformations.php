@@ -4,6 +4,7 @@ namespace App\Controller\api;
 
 use App\Entity\User;
 use App\Entity\SimType;
+use App\Service\ResellerQuotaSummary;
 use App\Repository\CarteSimRepository;
 use App\Repository\UserRepository;
 use App\Repository\SimTypeRepository;
@@ -40,6 +41,18 @@ class UserInformations extends AbstractController
 		$data = $this->serializer->serialize($user, 'json', ['groups' => 'user_info']);
 
 		return new JsonResponse($data, JsonResponse::HTTP_OK, [], true); // true indicates that the response is already JSON
+	}
+
+	#[Route('/api/user/quota', name: 'api_reseller_quota', methods: ['GET'])]
+	#[IsGranted('ROLE_USER')]
+	public function getQuota(ResellerQuotaSummary $summary): JsonResponse
+	{
+		$user = $this->getUser();
+		if (!$user instanceof User || $user->getType() !== 'Revendeur' || $this->isGranted('ROLE_COMMERCIAL')) {
+			throw $this->createAccessDeniedException();
+		}
+
+		return $this->json($summary->forUser($user), 200, ['Cache-Control' => 'private, no-store']);
 	}
 
 	#[Route('/api/users', name: 'api_users_list', methods: ['GET'])]

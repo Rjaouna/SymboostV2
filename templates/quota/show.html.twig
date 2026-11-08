@@ -1,10 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block title %}Quota {{ quotum.nom }} | SYM Boost{% endblock %}
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-speedometer2', section_title: quotum.nom, section_description: 'Répartition des volumes autorisés par type de carte SIM.', button_text: 'Retour aux quotas', button_link: path('app_quota_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
-    <section class="sb-panel" aria-labelledby="quota-details-title">
-        <div class="sb-section-header"><h2 class="sb-section-title" id="quota-details-title">Volumes attribués</h2></div>
-        <dl class="sb-description-list"><dt>SIM 5</dt><dd>{{ quotum.sim5Quota }} chapelet{{ quotum.sim5Quota > 1 ? 's' : '' }}</dd><dt>SIM 10</dt><dd>{{ quotum.sim10Quota }} chapelet{{ quotum.sim10Quota > 1 ? 's' : '' }}</dd><dt>SIM 15</dt><dd>{{ quotum.sim15Quota }} chapelet{{ quotum.sim15Quota > 1 ? 's' : '' }}</dd><dt>SIM 20</dt><dd>{{ quotum.sim20Quota }} chapelet{{ quotum.sim20Quota > 1 ? 's' : '' }}</dd><dt>Date de création</dt><dd>{{ quotum.createdAt ? quotum.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd><dt>Dernière mise à jour</dt><dd>{{ quotum.updatedAt ? quotum.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd></dl>
-    </section>
-    <div class="sb-form-actions"><a data-sb-panel class="btn btn-primary" href="{{ path('app_quota_edit', {id: quotum.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a></div>
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-speedometer2', section_title: quotum.nom, section_description: 'Profil de commande et réduction associée.', button_text: 'Retour aux quotas', button_link: path('app_quota_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    <section class="sb-panel"><dl class="sb-description-list"><dt>Réduction</dt><dd>{{ quotum.discountPercentage|number_format(2, ',', ' ') }} %</dd><dt>Application</dt><dd>Commandes et échanges de bonus à venir</dd></dl><p class="text-body-secondary">Configurez les quantités autorisées depuis les fiches des types de cartes.</p><a class="btn btn-secondary" href="{{ path('app_sim_type_index') }}">Types de cartes</a></section>
+    <div class="sb-form-actions"><a data-sb-panel class="btn btn-primary" href="{{ path('app_quota_edit', {id: quotum.id}) }}">Modifier le profil</a></div>
 {% endblock %}

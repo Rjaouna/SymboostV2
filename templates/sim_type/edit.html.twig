@@ -6,7 +6,7 @@
     {% include 'partials/header_card.html.twig' with {
         icon_class: 'bi bi-pencil-square',
         section_title: 'Modifier un type de carte SIM',
-        section_description: sim_type.nom ~ ' · ' ~ sim_type.code,
+        section_description: sim_type.nom,
         button_text: 'Retour aux types',
         button_link: path('app_sim_type_index'),
         button_style: 'secondary',

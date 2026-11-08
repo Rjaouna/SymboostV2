@@ -21,8 +21,9 @@ class InvoiceService
             if (!$order->getRequestedItems()->isEmpty()) {
                 foreach ($order->getRequestedItems() as $item) {
                     $lineHt = $item->getHtCents();
-                    $line = (new LigneFacture())->setTypeCarteSim(mb_substr((string) $item->getSimType()->getNom(), 0, 20))
-                        ->setDescription($item->getSimType()->getNom().' - '.$order->getNumero())->setQuantite($item->getQuantity())
+                    $discount = $item->getDiscountBasisPoints() > 0 ? ' - Remise '.number_format($item->getDiscountBasisPoints() / 100, 2, ',', '').' %' : '';
+                    $line = (new LigneFacture())->setTypeCarteSim(mb_substr($item->getTypeName(), 0, 20))
+                        ->setDescription($item->getTypeName().' - '.$order->getNumero().$discount)->setQuantite($item->getQuantity())
                         ->setPrixUnitaireHT($lineHt / 100 / $item->getQuantity())->setMontantTotalHT($lineHt / 100);
                     $invoice->addLigneFacture($line);
                     $htCents += $lineHt;
@@ -94,115 +95,46 @@ class InvoiceService
 		$this->generationReadiness = $generationReadiness;
 	}
 
-	// Générer la facture pour un utilisateur spécifique
-	public function generateInvoiceForUser(User $client): bool
-	{
-		if (!$this->generationReadiness->isReady()) {
-			return false;
-		}
+    /** Exchanges are credited once using the value frozen when bonus was spent. */
+    public function generateInvoiceForUser(User $client): bool
+    {
+        if (!$this->generationReadiness->isReady()) return false;
+        return $this->entityManager->wrapInTransaction(function () use ($client): bool {
+            $this->entityManager->refresh($client, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+            if ($client->getSimUsages() instanceof \Doctrine\ORM\PersistentCollection) $client->getSimUsages()->setInitialized(false);
+            $pending = [];
+            foreach ($client->getSimUsages() as $usage) {
+                if ($usage->getId() !== null) $this->entityManager->refresh($usage);
+                if ($usage->getBonusChapelets() > 0) $pending[] = $usage;
+            }
+            if ($pending === []) return true;
+            $invoice = (new Facture())->setClient($client)->setCreatedAt(new \DateTimeImmutable())->setType('AVV')
+                ->setStatutPaiement('Non payé')->setModePaiement('Bonus');
+            $invoice->setFactureOrigine($this->factureRepository->findLatestInvoiceForClientSince($client, new \DateTimeImmutable('first day of this month 00:00:00')));
+            $ht = $ttc = 0;
+            foreach ($pending as $usage) {
+                $quantity = $usage->getBonusChapelets() * 5;
+                $lineTtc = $usage->getBonusTtcCents();
+                $lineHt = intdiv($lineTtc * 5 + 3, 6);
+                $type = $usage->getSimType();
+                $invoice->addLigneFacture((new LigneFacture())->setTypeCarteSim(mb_substr((string) $type->getNom(), 0, 20))
+                    ->setDescription('Échange de bonus - '.$type->getNom())->setQuantite($quantity)
+                    ->setPrixUnitaireHT(-$lineHt / 100 / $quantity)->setMontantTotalHT(-$lineHt / 100));
+                $ht += $lineHt;
+                $ttc += $lineTtc;
+                $usage->clearBonus();
+            }
+            $invoice->setMontantHT(-$ht / 100)->setMontantTVA(-($ttc - $ht) / 100)->setMontantTTC(-$ttc / 100);
+            $this->invoiceNumbering->assignNumber($invoice);
+            $this->entityManager->persist($invoice);
+            return true;
+        });
+    }
 
-		// Récupérer tous les utilisateurs
-		$types = $this->entityManager->getRepository(SimType::class)->findAll();
-		$totalMontant = 0;
-		$prixSimTypes = [];
-		foreach ($types as $simType) {
-			$prixSimTypes[$simType->getCode()] = $simType->getPrix();
-		}
-
-
-		// Les types de cartes et leurs prix
-		$types = [
-			'Sim5' => ['quantity' => $client->getSim5Bonus(), 'price' => $prixSimTypes['cartesim05']],
-			'Sim10' => ['quantity' => $client->getSim10Bonus(), 'price' => $prixSimTypes['cartesim10']],
-			'Sim15' => ['quantity' => $client->getSim15Bonus(), 'price' => $prixSimTypes['cartesim15']],
-			'Sim20' => ['quantity' => $client->getSim20Bonus(), 'price' => $prixSimTypes['cartesim20']],
-		];
-
-		// Vérification : générer l'avoir uniquement s'il y a au moins une quantité non nulle
-		$hasValue = array_reduce($types, fn($carry, $data) => $carry || $data['quantity'] > 0, false);
-
-
-		if (!$hasValue) {
-			// Si toutes les quantités sont nulles ou égales à zéro, on ne génère pas d'avoir
-			return true;
-		}
-
-		// Créer la facture
-		$facture = new Facture();
-		$facture->setClient($client);
-		$facture->setFactureOrigine($this->factureRepository->findLatestInvoiceForClientSince(
-			$client,
-			new \DateTimeImmutable('first day of this month 00:00:00'),
-		));
-
-		// Créer des lignes de facture pour chaque type de carte SIM
-		foreach ($types as $type => $data) {
-			if ($data['quantity'] > 0) {
-				$ligneFacture = new LigneFacture();
-
-				// Assigner le type de carte SIM à la ligne de facture
-				$ligneFacture->setTypeCarteSim($type);
-
-				// Assigner la quantité
-				$ligneFacture->setQuantite($data['quantity'] * 5);
-
-				// Assigner le prix unitaire HT
-				$prixUnitaireHT = $data['price'];
-				$ligneFacture->setPrixUnitaireHT($prixUnitaireHT);
-
-				// Calculer le montant total HT pour cette ligne
-				$montantTotalHT = $prixUnitaireHT * $data['quantity'];
-				$ligneFacture->setMontantTotalHT(($montantTotalHT * ($data['quantity'] * 5)) * -1);
-
-				// Ajouter la ligne de facture à la facture
-				$facture->addLigneFacture($ligneFacture);
-
-				// Ajouter le montant HT de cette ligne au total
-				$totalMontant += $montantTotalHT;
-			}
-		}
-
-		// Calcul du montant de la TVA et du montant TTC
-		$facture->setMontantHT(($totalMontant * 5) * -1);
-		$facture->setMontantTVA(($totalMontant * 0.2 * 5) * -1); // Par exemple, TVA à 20%
-		$facture->setMontantTTC(($totalMontant * 1.2 * 5) * -1); // Montant TTC
-		$facture->setType('AVV');
-		$facture->setStatutPaiement('Non payé');
-		$facture->setModePaiement('Non défini');
-		$this->invoiceNumbering->assignNumber($facture);
-
-		// Sauvegarder la facture dans la base de données
-		$this->entityManager->persist($facture);
-		$this->entityManager->flush();
-
-		return true;
-	}
-
-	// Générer des factures pour tous les utilisateurs
-	public function generateInvoicesForAllUsers(): bool
-	{
-		if (!$this->generationReadiness->isReady()) {
-			return false;
-		}
-
-		// Récupérer tous les utilisateurs
-		$users = $this->entityManager->getRepository(User::class)->findAll();
-
-		foreach ($users as $user) {
-			$this->generateInvoiceForUser($user);  // Appeler la méthode pour générer la facture pour chaque utilisateur
-			// Réinitialiser les bonus de chaque utilisateur
-			$user->setSim5Bonus(null);
-			$user->setSim10Bonus(null);
-			$user->setSim15Bonus(null);
-			$user->setSim20Bonus(null);
-
-			// Persister les modifications de l'utilisateur
-			$this->entityManager->persist($user);
-		}
-		// Sauvegarder toutes les modifications en une seule transaction
-		$this->entityManager->flush();
-
-		return true;
-	}
-
+    public function generateInvoicesForAllUsers(): bool
+    {
+        if (!$this->generationReadiness->isReady()) return false;
+        foreach ($this->entityManager->getRepository(User::class)->findAll() as $user) $this->generateInvoiceForUser($user);
+        return true;
+    }
 }

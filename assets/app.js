@@ -8,6 +8,7 @@ import './styles/commercial_delivery.css';
 import './styles/order_wizard.css';
 import './styles/async_workspace.css';
 import './styles/portal.css';
+import './styles/reseller_quota.css';
 import './styles/admin_navigation.css';
 import './styles/sim_catalog.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';

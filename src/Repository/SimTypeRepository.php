@@ -11,6 +11,11 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class SimTypeRepository extends ServiceEntityRepository
 {
+    /** @return list<SimType> */
+    public function findCatalogWithQuotas(): array
+    {
+        return $this->createQueryBuilder('t')->addSelect('l', 'q')->leftJoin('t.quotaLimits', 'l')->leftJoin('l.quota', 'q')->orderBy('t.nom', 'ASC')->getQuery()->getResult();
+    }
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, SimType::class);

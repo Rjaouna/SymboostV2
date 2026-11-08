@@ -2,7 +2,7 @@
 <section class="sb-order-requested-items mb-4" aria-label="Détail des cartes commandées">
     <h2 class="sb-section-title">Cartes commandées</h2>
     <div class="table-responsive"><table class="table align-middle" data-sb-table="static"><thead><tr><th>Type de carte</th><th>Chapelets</th><th>SIM</th><th>Préparées</th><th class="text-end">Total TTC</th></tr></thead><tbody>
-    {% for item in commande.requestedItems %}<tr><td>{{ item.simType.nom }}</td><td>{{ item.chapelets }}</td><td>{{ item.quantity }}</td><td>{{ item.validatedQuantity }} / {{ item.quantity }}</td><td class="text-end">{{ (item.totalCents / 100)|number_format(2, ',', ' ') }} €</td></tr>{% endfor %}
+    {% for item in commande.requestedItems %}<tr><td>{{ item.typeName }}<small class="d-block text-body-secondary">{% if item.discountBasisPoints > 0 %}<del>{{ (item.baseUnitPriceCents / 100)|number_format(2, ',', ' ') }} €</del> · Réduction {{ (item.discountBasisPoints / 100)|number_format(2, ',', ' ') }} % · {% endif %}{{ (item.unitPriceCents / 100)|number_format(2, ',', ' ') }} € TTC / SIM</small></td><td>{{ item.chapelets }}</td><td>{{ item.quantity }}</td><td>{{ item.validatedQuantity }} / {{ item.quantity }}</td><td class="text-end">{{ (item.totalCents / 100)|number_format(2, ',', ' ') }} €</td></tr>{% endfor %}
     </tbody></table></div>
 </section>
 {% endif %}

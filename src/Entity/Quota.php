@@ -17,25 +17,43 @@ class Quota
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(type: 'decimal', precision: 5, scale: 2, options: ['default' => '0.00'])]
+    private string $discountPercentage = '0.00';
+
+    #[ORM\OneToMany(targetEntity: SimTypeQuota::class, mappedBy: 'quota', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $typeLimits;
+
+    public function getDiscountPercentage(): string { return $this->discountPercentage; }
+    public function getDiscountBasisPoints(): int { return (int) round((float) $this->discountPercentage * 100); }
+    public function setDiscountPercentage(string $value): self
+    {
+        $value = str_replace(',', '.', trim($value));
+        if (!preg_match('/^\d{1,3}(?:\.\d{1,2})?$/D', $value) || (float) $value > 100) throw new \InvalidArgumentException('La réduction doit être comprise entre 0 et 100 %.');
+        $this->discountPercentage = number_format((float) $value, 2, '.', '');
+        return $this;
+    }
+    public function getTypeLimits(): Collection { return $this->typeLimits; }
+    public function addTypeLimit(SimTypeQuota $limit): void { if (!$this->typeLimits->contains($limit)) $this->typeLimits->add($limit); }
+
     #[ORM\Column(length: 50)]
     #[Groups('user_info')]
     private ?string $nom = null;
 
     #[ORM\Column(length: 50)]
     #[Groups('user_info')]
-    private ?string $sim5Quota = null;
+    private ?string $sim5Quota = '0';
 
     #[ORM\Column(length: 50)]
     #[Groups('user_info')]
-    private ?string $sim10Quota = null;
+    private ?string $sim10Quota = '0';
 
     #[ORM\Column(length: 50)]
     #[Groups('user_info')]
-    private ?string $sim15Quota = null;
+    private ?string $sim15Quota = '0';
 
     #[ORM\Column(length: 50)]
     #[Groups('user_info')]
-    private ?string $sim20Quota = null;
+    private ?string $sim20Quota = '0';
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -55,6 +73,7 @@ class Quota
     public function __construct()
     {
         $this->users = new ArrayCollection();
+        $this->typeLimits = new ArrayCollection();
     }
 
     public function getId(): ?int
