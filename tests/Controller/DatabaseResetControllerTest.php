@@ -14,7 +14,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final class DatabaseResetControllerTest extends TestCase
 {
-    public function testResetIsAlwaysUnavailableInProduction(): void
+    public function testResetIsUnavailableInProductionWithoutTheFeatureFlag(): void
     {
         $kernel = $this->createMock(KernelInterface::class);
         $kernel->method('getEnvironment')->willReturn('prod');
@@ -66,5 +66,28 @@ final class DatabaseResetControllerTest extends TestCase
             'success' => false,
             'message' => 'La confirmation a expiré. Rechargez la page avant de réessayer.',
         ], json_decode((string) $response->getContent(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testResetRequiresTheConfirmationWordOnTheServerBeforeOpeningATransaction(): void
+    {
+        $kernel = $this->createMock(KernelInterface::class);
+        $kernel->method('getEnvironment')->willReturn('dev');
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects(self::never())->method('getConnection');
+        $csrfManager = $this->createMock(CsrfTokenManagerInterface::class);
+        $csrfManager->method('isTokenValid')->willReturn(true);
+        $container = new Container();
+        $container->set('security.csrf.token_manager', $csrfManager);
+        $controller = new DatabaseResetController();
+        $controller->setContainer($container);
+
+        foreach (['', 'RESET', 'VIDE'] as $confirmation) {
+            $response = $controller->resetDatabase(
+                Request::create('/reset-database', Request::METHOD_POST, ['_token' => 'valid', 'confirmation' => $confirmation]),
+                $entityManager, $kernel, new DatabaseResetPolicy($kernel), $this->createMock(LoggerInterface::class),
+            );
+            self::assertSame(422, $response->getStatusCode());
+            self::assertStringContainsString('VIDER', json_decode($response->getContent(), true)['message']);
+        }
     }
 }

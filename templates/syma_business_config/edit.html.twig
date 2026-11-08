@@ -18,57 +18,5 @@
         cancel_path: path('app_syma_business_config_index')
     }) }}
 
-    <section id="sb-sim-catalog" class="sb-sim-catalog-section" aria-labelledby="sim-type-import-title">
-        <div class="sb-sim-import-header">
-            <div>
-                <span class="sb-page-eyebrow">Référentiel commercial</span>
-                <h2 class="sb-section-title" id="sim-type-import-title">Catalogue des cartes SIM</h2>
-                <p class="sb-sim-import-description">
-                    Les types existants sont conservés ; seuls les éléments manquants peuvent être importés.
-                </p>
-            </div>
-            <span class="sb-status {{ sim_type_import_status.missing == 0 ? 'sb-status-success' : 'sb-status-warning' }}">
-                {{ sim_type_import_status.present }}/{{ sim_type_import_status.total }} présents
-            </span>
-        </div>
-
-        <div class="sb-sim-type-grid" aria-label="État des types de cartes SIM">
-            {% for sim_type in sim_type_import_status.types %}
-                <article class="sb-sim-type-card {{ sim_type.present ? 'is-present' : 'is-missing' }}">
-                    <div class="sb-sim-type-card-top">
-                        <span class="sb-sim-type-icon" aria-hidden="true">
-                            <i class="bi bi-sim"></i>
-                        </span>
-                        <span class="sb-status {{ sim_type.present ? 'sb-status-success' : 'sb-status-neutral' }}">
-                            {{ sim_type.present ? 'Présent' : 'Manquant' }}
-                        </span>
-                    </div>
-
-                    <div>
-                        <h3 class="sb-sim-type-name">{{ sim_type.nom }}</h3>
-                        <span class="sb-sim-type-code">{{ sim_type.code }}</span>
-                    </div>
-
-                    <div class="sb-sim-type-price">
-                        <strong>{{ sim_type.prix|number_format(2, ',', ' ') }} €</strong>
-                        <span>Prix unitaire</span>
-                    </div>
-                </article>
-            {% endfor %}
-        </div>
-
-        <form method="post"
-              action="{{ path('app_syma_business_config_import_sim_types', {id: syma_business_config.id}) }}"
-              class="sb-sim-import-action" data-sb-update-region="sb-sim-catalog">
-            <input type="hidden" name="_token" value="{{ csrf_token('import_sim_types_' ~ syma_business_config.id) }}">
-            <button type="submit" class="btn btn-primary" {% if sim_type_import_status.missing == 0 %}disabled{% endif %}>
-                <i class="bi bi-download me-2" aria-hidden="true"></i>
-                {% if sim_type_import_status.missing == 0 %}
-                    Catalogue complet
-                {% else %}
-                    Importer {{ sim_type_import_status.missing }} type{{ sim_type_import_status.missing > 1 ? 's' : '' }} manquant{{ sim_type_import_status.missing > 1 ? 's' : '' }}
-                {% endif %}
-            </button>
-        </form>
-    </section>
+    {{ include('syma_business_config/_database_reset.html.twig', {reset_context: 'edit'}) }}
 {% endblock %}

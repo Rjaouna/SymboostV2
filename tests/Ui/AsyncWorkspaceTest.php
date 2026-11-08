@@ -576,6 +576,44 @@ final class AsyncWorkspaceTest extends WebTestCase
         }
     }
 
+    public function testConfigurationShowsResetAccessOnBothPagesAndRemovesTheLegacyCatalog(): void
+    {
+        foreach (['/syma/business/config/', '/syma/business/config/'.$this->fixture['config']->getId().'/edit'] as $path) {
+            $this->browser->request('GET', $path);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorCount(1, '#main-content [data-controller="database-reset"]');
+            self::assertSelectorTextContains('#main-content [data-action="database-reset#open"]', 'Réinitialiser les données');
+            self::assertSelectorExists('#main-content [data-database-reset-enabled-value="true"]');
+            self::assertSelectorExists('#main-content input[name="confirmation"][required]');
+            self::assertSelectorNotExists('#sb-sim-catalog');
+            self::assertSelectorNotExists('[aria-label="État des types de cartes SIM"]');
+            self::assertSelectorExists('a[href="/syma/business/config/#sb-database-reset"]');
+        }
+    }
+
+    public function testResetAccessStaysVisibleWhenTheServerDisablesDeletion(): void
+    {
+        $previous = $_SERVER['DATABASE_RESET_ENABLED'] ?? null;
+        $_SERVER['DATABASE_RESET_ENABLED'] = '0';
+        $kernel = $this->createMock(\Symfony\Component\HttpKernel\KernelInterface::class);
+        $kernel->method('getEnvironment')->willReturn('prod');
+        static::getContainer()->set(\App\Service\DatabaseResetPolicy::class, new \App\Service\DatabaseResetPolicy($kernel));
+        try {
+            foreach (['/syma/business/config/', '/syma/business/config/'.$this->fixture['config']->getId().'/edit'] as $path) {
+                $this->browser->request('GET', $path);
+                self::assertResponseIsSuccessful();
+                self::assertSelectorExists('#main-content [data-database-reset-enabled-value="false"]');
+                self::assertSelectorExists('#main-content [data-action="database-reset#open"]:not([disabled])');
+                self::assertSelectorExists('#main-content input[name="confirmation"][disabled]');
+                self::assertSelectorExists('#main-content [data-database-reset-target="confirmButton"][disabled]');
+                self::assertSelectorTextContains('#main-content .sb-database-reset', 'DATABASE_RESET_ENABLED=1');
+            }
+        } finally {
+            if ($previous === null) unset($_SERVER['DATABASE_RESET_ENABLED']);
+            else $_SERVER['DATABASE_RESET_ENABLED'] = $previous;
+        }
+    }
+
     public function testLegacyScannersAndTourPositionsUseFragmentSafeControllers(): void
     {
         foreach (['/management/list/commande/C12345679', '/management/list/commande/comptoir/2'] as $url) {

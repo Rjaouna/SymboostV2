@@ -37,7 +37,8 @@
         {route: 'app_quota_index', label: 'Quotas', icon: 'bi-speedometer2', active: route starts with 'app_quota_'},
         {route: 'app_bonus_index', label: 'Bonus', icon: 'bi-gift', active: route starts with 'app_bonus_'},
         {route: 'app_limitation_index', label: 'Limitations', icon: 'bi-sliders', active: route starts with 'app_limitation_'},
-        {route: 'app_banner_index', label: 'Bannières', icon: 'bi-image', active: route starts with 'app_banner_'}
+        {route: 'app_banner_index', label: 'Bannières', icon: 'bi-image', active: route starts with 'app_banner_'},
+        {route: 'app_syma_business_config_index', parameters: {_fragment: 'sb-database-reset'}, label: 'Réinitialiser les données', icon: 'bi-database-gear', active: false}
     ]}
 ] %}
 {% set section_label = route == 'app_syma_business' ? 'Tableau de bord' : 'Votre espace de gestion' %}
@@ -49,7 +50,7 @@
 {% if route in ['app_profile', 'app_profile_edit'] %}{% set section_label = 'Mon profil' %}{% endif %}
 
 {% macro item(item) %}
-    <a class="sb-admin-menu-link{{ item.active ? ' is-active' : '' }}" href="{{ path(item.route) }}" {% if item.active %}aria-current="page"{% endif %} {% if item.panel|default(false) %}data-sb-panel{% endif %} data-action="admin-navigation#follow"><i class="bi {{ item.icon }}" aria-hidden="true"></i><span>{{ item.label }}</span>{% if item.active %}<span class="sb-admin-current-dot" aria-hidden="true"></span>{% endif %}</a>
+    <a class="sb-admin-menu-link{{ item.active ? ' is-active' : '' }}" href="{{ path(item.route, item.parameters|default({})) }}" {% if item.active %}aria-current="page"{% endif %} {% if item.panel|default(false) %}data-sb-panel{% endif %} data-action="admin-navigation#follow"><i class="bi {{ item.icon }}" aria-hidden="true"></i><span>{{ item.label }}</span>{% if item.active %}<span class="sb-admin-current-dot" aria-hidden="true"></span>{% endif %}</a>
 {% endmacro %}
 
 <div class="sb-admin-navigation" data-controller="admin-navigation" data-action="click@document->admin-navigation#outside keydown@document->admin-navigation#keydown resize@window->admin-navigation#reposition turbo:before-cache@document->admin-navigation#close">

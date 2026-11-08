@@ -3,7 +3,7 @@ import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['confirmation', 'confirmButton', 'status', 'step'];
-    static values = { url: String };
+    static values = { url: String, enabled: Boolean };
 
     connect() {
         this.modal = this.element.querySelector('.modal');
@@ -19,13 +19,13 @@ export default class extends Controller {
     }
 
     updateConfirmationState() {
-        this.confirmButtonTarget.disabled = this.confirmationTarget.value.trim().toUpperCase() !== 'VIDER';
+        this.confirmButtonTarget.disabled = !this.enabledValue || this.confirmationTarget.value.trim().toUpperCase() !== 'VIDER';
     }
 
     async submit(event) {
         event.preventDefault();
 
-        if (this.confirmButtonTarget.disabled) {
+        if (!this.enabledValue || this.confirmButtonTarget.disabled) {
             return;
         }
 
@@ -58,7 +58,7 @@ export default class extends Controller {
 
     resetPresentation() {
         this.confirmationTarget.value = '';
-        this.confirmationTarget.disabled = false;
+        this.confirmationTarget.disabled = !this.enabledValue;
         this.stepTargets.forEach((step) => {
             step.classList.remove('is-complete');
             step.querySelector('[data-database-reset-step-result]').textContent = 'En attente';
@@ -75,11 +75,13 @@ export default class extends Controller {
         }
 
         step.classList.add('is-complete');
-        step.querySelector('[data-database-reset-step-result]').textContent = `${result.deleted} supprimé${result.deleted > 1 ? 's' : ''}`;
+        step.querySelector('[data-database-reset-step-result]').textContent = result.updated !== undefined
+            ? `${result.updated} élément${result.updated > 1 ? 's' : ''} traité${result.updated > 1 ? 's' : ''}`
+            : `${result.deleted} supprimé${result.deleted > 1 ? 's' : ''}`;
     }
 
     setBusy(isBusy) {
-        this.confirmButtonTarget.disabled = isBusy || this.confirmationTarget.value.trim().toUpperCase() !== 'VIDER';
+        this.confirmButtonTarget.disabled = !this.enabledValue || isBusy || this.confirmationTarget.value.trim().toUpperCase() !== 'VIDER';
         this.confirmButtonTarget.classList.toggle('is-loading', isBusy);
         this.confirmButtonTarget.setAttribute('aria-busy', String(isBusy));
     }

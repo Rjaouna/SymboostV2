@@ -118,7 +118,7 @@ final class SymaBusinessConfigController extends AbstractController
         Request $request,
         SymaBusinessConfig $symaBusinessConfig,
         EntityManagerInterface $entityManager,
-        SimTypeCatalogImporter $simTypeCatalogImporter,
+        DatabaseResetPolicy $databaseResetPolicy,
         InvoiceNumberingService $invoiceNumbering,
     ): Response
     {
@@ -142,7 +142,7 @@ final class SymaBusinessConfigController extends AbstractController
         return $this->render('syma_business_config/edit.html.twig', [
             'syma_business_config' => $symaBusinessConfig,
             'form' => $form,
-            'sim_type_import_status' => $simTypeCatalogImporter->getStatus(),
+            'database_reset_available' => $databaseResetPolicy->isEnabled(),
         ]);
     }
 
