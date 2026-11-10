@@ -70,6 +70,28 @@ final class DynamicSimQuotaTest extends TestCase
         self::assertSame($order->getId(), $this->orders()->create($this->fixture['reseller'], $input, str_repeat('f', 32))->getId());
     }
 
+    public function testAFreeOrderPersistsZeroPricesAndConsumesQuotaOnlyOnce(): void
+    {
+        $type = $this->type('Carte à zéro euro', 2, '0.00');
+        $user = $this->fixture['reseller'];
+        $input = ['quantities' => [$type->getId() => 2]];
+        $token = str_repeat('0', 32);
+        $order = $this->orders()->create($user, $input, $token);
+
+        self::assertSame('0.00', $order->getTotal());
+        self::assertSame(0.0, $order->getMontantHt());
+        self::assertSame(10, $order->getQte());
+        self::assertSame(0, $order->getRequestedItems()->first()->getUnitPriceCents());
+        self::assertSame(0, $order->getRequestedItems()->first()->getBaseUnitPriceCents());
+        self::assertSame($order->getId(), $this->orders()->create($user, $input, $token)->getId());
+        self::assertSame(2, $user->usageFor($type)->getUsed());
+        self::assertSame('0.00', $this->manager->getConnection()->fetchOne('SELECT total FROM commande WHERE id = ?', [$order->getId()]));
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Quota épuisé');
+        $this->orders()->create($user, ['quantities' => [$type->getId() => 1]]);
+    }
+
     public function testUnconfiguredTypesAndGiftTypesCannotBypassTheOrderQuota(): void
     {
         $type = (new SimType())->setNom('Type sans autorisation')->setPrix('3.00');

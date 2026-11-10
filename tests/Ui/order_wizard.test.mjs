@@ -260,6 +260,17 @@ test('the preview separates catalogue price, quota savings and net total for a m
     assert.equal(env.controller.previewDiscountTarget.textContent, '');
 });
 
+test('free catalogue prices can advance and confirm without a positive total', () => {
+    for (const step of [1, 2]) {
+        const env = cartEnvironment(step, [{id: '1', name: 'Carte gratuite', quantity: 2, baseUnitPriceCents: 0, unitPriceCents: 0}]);
+        env.controller.confirmationTarget.checked = true;
+        env.updatePreview();
+        assert.equal(env.controller.submitTarget.disabled, false);
+        assert.match(env.controller.previewTotalTarget.textContent, /0,00/);
+        assert.equal(env.controller.previewCardsTarget.textContent, '10');
+    }
+});
+
 test('displayed savings use the rounded net unit price, including a full discount', () => {
     const env = cartEnvironment(2, [{id: '1', name: 'SIM', quantity: 3, baseUnitPriceCents: 247, unitPriceCents: 198, discountBasisPoints: 2000}]);
     env.updatePreview();

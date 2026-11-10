@@ -38,8 +38,10 @@ class SimOrderAvailability
         $reason = !$this->isOrderable($type) ? 'Réservé aux cadeaux' : (!$balance['configured'] ? 'Quota non attribué pour ce type'
             : ($balance['limit'] === 0 ? 'Type non autorisé pour votre quota' : ($balance['remaining'] === 0 ? 'Quota épuisé' : '')));
         try { $price = $this->pricing->forUser($user, $type); }
-        catch (\DomainException) { $price = ['baseUnitPriceCents' => 0, 'unitPriceCents' => 0, 'discountBasisPoints' => 0]; }
-        if ($price['baseUnitPriceCents'] < 1 && $reason === '') $reason = 'Tarif à configurer';
+        catch (\DomainException) {
+            $price = ['baseUnitPriceCents' => 0, 'unitPriceCents' => 0, 'discountBasisPoints' => 0];
+            if ($reason === '') $reason = 'Tarif à configurer';
+        }
         return ['type' => $type, 'cardsPerBundle' => $type->getCardsPerBundle(), 'bucket' => $type->getId(), 'reason' => $reason, 'remaining' => $reason === '' ? $balance['remaining'] : 0] + $price;
     }
 }

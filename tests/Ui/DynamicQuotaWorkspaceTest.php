@@ -62,6 +62,34 @@ final class DynamicQuotaWorkspaceTest extends WebTestCase
         self::assertSelectorTextContains('#simType .sb-order-cart-item:not(.is-unavailable)', '20,00 %');
     }
 
+    public function testAResellerCanSelectConfirmAndOrderAFreeTypeWithinItsQuota(): void
+    {
+        $quota = $this->manager->find(Quota::class, $this->fixture['quota']->getId());
+        $type = (new SimType())->setNom('Cartes gratuites')->setPrix('0.00')->setQuotaLimit($quota, 3);
+        $this->manager->persist($type);
+        $this->manager->flush();
+        $id = $type->getId();
+        $this->browser->loginUser($this->fixture['reseller']);
+
+        $page = $this->browser->request('GET', '/user/commande/new');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#simType .sb-order-cart-item[data-id="'.$id.'"]:not(.is-unavailable)');
+        self::assertSelectorExists('#quantity-'.$id.':not([disabled])');
+        self::assertSelectorTextContains('#simType [data-id="'.$id.'"]', '0,00 € TTC / SIM');
+        $input = $page->filter('#order-step form')->form()->getPhpValues();
+        $input['quantities'][$id] = '2';
+        $page = $this->browser->request('GET', '/user/commande/new', $input);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#order-step[data-step="2"]');
+        self::assertSelectorTextContains('[data-order-form-target="previewTotal"]', '0,00 €');
+        $confirmation = $page->filter('#order-step form')->form(['confirmed' => '1'])->getPhpValues();
+        $this->browser->request('POST', '/user/commande/new', $confirmation, [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        self::assertResponseIsSuccessful();
+        self::assertTrue(json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR)['success']);
+        self::assertSame(2, (int) $this->manager->getConnection()->fetchOne('SELECT used FROM user_sim_usage WHERE user_id = ? AND sim_type_id = ?', [$this->fixture['reseller']->getId(), $id]));
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT COUNT(*) FROM commande_item WHERE sim_type_id = ? AND unit_price_cents = 0 AND quantity = 10', [$id]));
+    }
+
     public function testAnInvalidPercentageIsAFormErrorAndLeavesTheExistingProfileUntouched(): void
     {
         $page = $this->browser->request('GET', '/quota/'.$this->fixture['quota']->getId().'/edit');
