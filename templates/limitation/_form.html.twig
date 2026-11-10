@@ -1,18 +1,24 @@
 {{ form_start(form) }}
+    {{ form_errors(form) }}
+    <p class="text-body-secondary">Ces tarifs concernent uniquement les ventes en tournée. Ils ne modifient pas les quotas, les commandes en ligne ou les échanges de bonus.</p>
     <div class="form-floating sb-field-floating my-2">
         {{ form_widget(form.typeCarte, { 'attr': { 'class': 'form-control', 'placeholder': 'Sélectionnez un type de carte' } }) }}
         <label for="{{ form.typeCarte.vars.id }}">Type de carte</label>
     </div>
+    {{ form_errors(form.typeCarte) }}
 
     <div class="form-floating sb-field-floating my-2">
         {{ form_widget(form.limite, { 'attr': { 'class': 'form-control', 'placeholder': 'Entrez la limite' } }) }}
-        <label for="{{ form.limite.vars.id }}">Limite (ex : 6, le prix en bas sera appliqué pour les 6 premières cartes vendues pour chaque client)</label>
+        <label for="{{ form.limite.vars.id }}">Seuil cumulé de SIM par client</label>
     </div>
+    {{ form_errors(form.limite) }}
+    <p class="small text-body-secondary">Exemple : seuils 5 puis 10 = cartes 1 à 5 au premier prix, cartes 6 à 10 au second. Il s’agit de cartes SIM, pas de chapelets.</p>
 
     <div class="form-floating sb-field-floating my-2">
         {{ form_widget(form.prix, { 'attr': { 'class': 'form-control', 'placeholder': 'Entrez le prix' } }) }}
-        <label for="{{ form.prix.vars.id }}">Prix (le prix à appliquer pour cette limitation)</label>
+        <label for="{{ form.prix.vars.id }}">Prix unitaire de la SIM (€)</label>
     </div>
+    {{ form_errors(form.prix) }}
     <a class="btn btn-secondary" href="{{ path('app_limitation_index') }}" data-sb-cancel>Annuler</a>
     <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
 

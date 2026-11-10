@@ -61,7 +61,7 @@ final class ChapeletControllerTest extends TestCase
             ->with(['codeChapelet' => 'SBL23213131325'])
             ->willReturn($existingChapelet);
 
-        $response = (new ChapeletController())->scanChapelet(
+        $response = $this->scanner()->scanChapelet(
             $this->jsonRequest([
                 'codeChapelet' => ' sbl23213131325 ',
                 'typeCarteId' => 4,
@@ -100,8 +100,14 @@ final class ChapeletControllerTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::exactly(6))->method('persist');
         $entityManager->expects(self::once())->method('flush');
+        $entityManager->expects(self::once())->method('refresh')->with($simType, \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
+        $entityManager->expects(self::once())->method('wrapInTransaction')->willReturnCallback(static function (callable $operation) use ($entityManager) {
+            $result = $operation();
+            $entityManager->flush();
+            return $result;
+        });
 
-        $response = (new ChapeletController())->scanChapelet(
+        $response = $this->scanner()->scanChapelet(
             $this->jsonRequest([
                 'codeChapelet' => 'SBL12345678901',
                 'typeCarteId' => 4,
@@ -138,6 +144,13 @@ final class ChapeletControllerTest extends TestCase
             ['CONTENT_TYPE' => 'application/json'],
             json_encode($payload, JSON_THROW_ON_ERROR),
         );
+    }
+
+    private function scanner(): ChapeletController
+    {
+        return new class extends ChapeletController {
+            protected function isCsrfTokenValid(string $id, ?string $token): bool { return true; }
+        };
     }
 
     private function validCodeFormatValidator(): ChapeletCodeFormatValidator

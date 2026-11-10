@@ -37,7 +37,7 @@ final class BonusManagementController extends AbstractController
         try {
             $payload = $request->toArray();
             $result = $bonusRedemption->redeem($user, is_array($payload['items'] ?? null) ? $payload['items'] : []);
-        } catch (\JsonException) {
+        } catch (\JsonException|\Symfony\Component\HttpFoundation\Exception\JsonException) {
             return $this->json(['success' => false, 'message' => 'Données de validation invalides.'], Response::HTTP_BAD_REQUEST);
         } catch (\DomainException $exception) {
             return $this->json(['success' => false, 'message' => $exception->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);

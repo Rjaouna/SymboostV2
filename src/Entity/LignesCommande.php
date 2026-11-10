@@ -14,7 +14,7 @@ class LignesCommande
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(cascade: ['persist'])]
     private ?CarteSim $cartesSims = null;
 
     #[ORM\ManyToOne(inversedBy: 'lignesCommandes')]

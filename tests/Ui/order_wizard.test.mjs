@@ -105,6 +105,7 @@ function cartEnvironment(step, lines) {
         const input = {value: String(line.quantity), max: '10', disabled: Boolean(line.disabled)};
         return {
             dataset: {id: line.id, name: line.name, denomination: line.denomination, price: '2.47', remaining: line.disabled ? '0' : '10',
+                cardsPerBundle: String(line.cardsPerBundle ?? 5),
                 ...(line.baseUnitPriceCents !== undefined ? {baseUnitPriceCents: String(line.baseUnitPriceCents)} : {}),
                 ...(line.unitPriceCents !== undefined ? {unitPriceCents: String(line.unitPriceCents)} : {}),
                 discountBasisPoints: String(line.discountBasisPoints ?? 0)},
@@ -132,6 +133,25 @@ test('multiple products calculate a single estimate and preserve every quantity 
     assert.equal(params.get('quantities[2]'), '3');
     assert.equal(params.has('quantities[99]'), false);
     assert.equal(params.get('_draft'), 'draft');
+});
+
+test('mixed formats weight SIM quantities and prices independently of bundle quotas', () => {
+    const env = cartEnvironment(1, [
+        {id: '1', name: 'Syma', quantity: 2, cardsPerBundle: 5, baseUnitPriceCents: 300, unitPriceCents: 240, discountBasisPoints: 2000},
+        {id: '2', name: 'SFR', quantity: 3, cardsPerBundle: 10, baseUnitPriceCents: 200, unitPriceCents: 160, discountBasisPoints: 2000},
+    ]);
+    env.updatePreview();
+    assert.equal(env.controller.previewQuantityTarget.textContent, '5');
+    assert.equal(env.controller.previewCardsTarget.textContent, '40');
+    assert.match(env.controller.previewBaseTotalTarget.textContent, /90,00/);
+    assert.match(env.controller.previewDiscountTarget.textContent, /−18,00/);
+    assert.match(env.controller.previewTotalTarget.textContent, /72,00/);
+    for (const invalid of ['0', '-1', '1.5', '1001', 'bad']) {
+        env.controller.productTargets[1].dataset.cardsPerBundle = invalid;
+        env.updatePreview();
+        assert.equal(env.controller.submitTarget.disabled, true);
+        assert.equal(env.controller.previewDetailsTarget.hidden, true);
+    }
 });
 
 test('similar names have independent quotas and an excessive quantity hides the estimate', () => {

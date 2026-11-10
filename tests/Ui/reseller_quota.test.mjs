@@ -56,6 +56,19 @@ test('one poller updates both badges and the full-screen quota dialog without a 
     assert.match(env.controller.announcementTargets[0].textContent, /Premium, 40 chapelets/);
 });
 
+test('mixed formats use a weighted SIM balance and reject corrupt formats on refresh', async () => {
+    const env = environment();
+    env.controller.connect();
+    const data = snapshot();
+    data.rows[0].cardsPerBundle = 10;
+    await env.reply(0, data);
+    assert.equal(env.controller.simRemainingTargets[0].textContent, '500');
+    assert.match(env.controller.cardsTarget.children[0].children['[data-quota-format]'].textContent, /10 cartes SIM/);
+    env.timers.get('poll')();
+    await env.reply(1, {...data, rows: data.rows.map(row => ({...row, cardsPerBundle: 0}))});
+    assert.equal(env.controller.simRemainingTargets[0].textContent, '500');
+});
+
 test('hidden or offline pages do not poll, returning to the page refreshes immediately', async () => {
     const env = environment();
     env.document.visibilityState = 'hidden';

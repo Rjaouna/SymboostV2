@@ -5,6 +5,7 @@ export default class extends Controller {
     static values = {
         confirmation: String,
         successMessage: String,
+        refreshOnly: Boolean,
     };
 
     async submit(event) {
@@ -35,7 +36,7 @@ export default class extends Controller {
             this.deleted = true;
             const row = this.element.closest('tr');
             if (row) {
-                this.removeAffectedRow();
+                if (!this.refreshOnlyValue) this.removeAffectedRow();
                 try { await window.__symBoostAsyncWorkspace?.refresh(); }
                 catch { this.announce('Action effectuée. Certains compteurs n’ont pas pu être actualisés.', true); }
             } else {
@@ -45,14 +46,14 @@ export default class extends Controller {
                     workspace.dirty = false;
                     await workspace.close();
                     try { await workspace.refresh(workspace.originUrl); }
-                    catch { this.announce('Suppression effectuée. La liste n’a pas pu être actualisée.', true); }
+                    catch { this.announce('Action effectuée. La liste n’a pas pu être actualisée.', true); }
                 } else {
                     const back = document.querySelector('#main-content .sb-page-actions a[href]');
                     if (back) window.Turbo.visit(back.href);
-                    else this.element.closest('.sb-form-actions')?.replaceChildren(document.createTextNode('Cet élément a été supprimé.'));
+                    else this.element.closest('.sb-form-actions')?.replaceChildren(document.createTextNode(this.refreshOnlyValue ? payload.message : 'Cet élément a été supprimé.'));
                 }
             }
-            mutation({ deleted: true });
+            mutation({ deleted: !this.refreshOnlyValue, updated: Boolean(this.refreshOnlyValue) });
             this.announce(payload.message || this.successMessageValue || 'Action effectuée.');
         } catch (error) {
             this.announce(error.message || 'Une erreur est survenue.', true);

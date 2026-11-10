@@ -10,7 +10,6 @@ import SensitiveSectionController from './controllers/sensitive_section_controll
 import AccountStatusController from './controllers/account_status_controller.js';
 import AjaxActionController from './controllers/ajax_action_controller.js';
 import InvoicePaymentController from './controllers/invoice_payment_controller.js';
-import LoadingController from './controllers/loading_controller.js';
 import AuthTransitionController from './controllers/auth_transition_controller.js';
 import DeliveryScannerController from './controllers/delivery_scanner_controller.js';
 import ChapeletCodeFormatListController from './controllers/chapelet_code_format_list_controller.js';
@@ -53,7 +52,6 @@ if (!window.__symBoostStimulusApp) {
     app.register('account-status', AccountStatusController);
     app.register('ajax-action', AjaxActionController);
     app.register('invoice-payment', InvoicePaymentController);
-    app.register('loading', LoadingController);
     app.register('auth-transition', AuthTransitionController);
     app.register('delivery-scanner', DeliveryScannerController);
     app.register('chapelet-code-format-list', ChapeletCodeFormatListController);

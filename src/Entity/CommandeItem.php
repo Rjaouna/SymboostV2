@@ -16,6 +16,8 @@ class CommandeItem
     private SimType $simType;
     #[ORM\Column]
     private int $quantity;
+    #[ORM\Column(options: ['default' => 5])]
+    private int $cardsPerBundle = 5;
     #[ORM\Column]
     private int $validatedQuantity = 0;
     #[ORM\Column]
@@ -34,6 +36,7 @@ class CommandeItem
         $this->commande = $commande;
         $this->simType = $type;
         $this->quantity = $quantity;
+        $this->cardsPerBundle = $type->getCardsPerBundle();
         $this->unitPriceCents = $unitPriceCents;
         if ($discountBasisPoints < 0 || $discountBasisPoints > 10000 || ($baseUnitPriceCents !== null && $baseUnitPriceCents < $unitPriceCents)) throw new \InvalidArgumentException('Réduction invalide.');
         $this->baseUnitPriceCents = $baseUnitPriceCents ?? $unitPriceCents;
@@ -45,7 +48,8 @@ class CommandeItem
     public function getCommande(): Commande { return $this->commande; }
     public function getSimType(): SimType { return $this->simType; }
     public function getQuantity(): int { return $this->quantity; }
-    public function getChapelets(): int { return intdiv($this->quantity, 5); }
+    public function getCardsPerBundle(): int { return $this->cardsPerBundle; }
+    public function getChapelets(): int { return intdiv($this->quantity, $this->cardsPerBundle); }
     public function getValidatedQuantity(): int { return $this->validatedQuantity; }
     public function getRemaining(): int { return $this->quantity - $this->validatedQuantity; }
     public function getUnitPriceCents(): int { return $this->unitPriceCents; }

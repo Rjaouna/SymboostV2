@@ -49,7 +49,7 @@ final class ResellerOrderWizard
         $ids = array_map(static fn (array $line): int => (int) $line['type']->getId(), $lines);
         $quantity = array_sum(array_column($lines, 'quantity'));
         $totalCents = array_sum(array_column($lines, 'totalCents'));
-        $baseTotalCents = array_sum(array_map(static fn (array $line): int => $line['quantity'] * 5 * $line['baseUnitPriceCents'], $lines));
+        $baseTotalCents = array_sum(array_map(static fn (array $line): int => $line['simQuantity'] * $line['baseUnitPriceCents'], $lines));
         $discountRates = array_unique(array_column($lines, 'discountBasisPoints'));
         if ($step === 2 && $valid && isset($drafts[$draft])) {
             $drafts[$draft]['quote'] = $this->cart->quote($lines);
@@ -66,7 +66,7 @@ final class ResellerOrderWizard
             'order_selected_ids' => $ids,
             'order_quantities' => $quantities,
             'order_quantity' => $quantity,
-            'order_sim_quantity' => $quantity * 5,
+            'order_sim_quantity' => array_sum(array_column($lines, 'simQuantity')),
             'order_total' => $totalCents / 100,
             'order_base_total' => $baseTotalCents / 100,
             'order_discount' => ($baseTotalCents - $totalCents) / 100,

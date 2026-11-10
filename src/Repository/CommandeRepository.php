@@ -127,6 +127,11 @@ class CommandeRepository extends ServiceEntityRepository
             $queryBuilder->andWhere('z.id = :zone')->setParameter('zone', $zone);
         }
 
+        if (null !== ($type = $filters['simType'] ?? null)) {
+            $queryBuilder->andWhere('simType.id = :simType OR EXISTS (SELECT item.id FROM App\Entity\CommandeItem item WHERE item.commande = c AND IDENTITY(item.simType) = :simType)')
+                ->setParameter('simType', $type);
+        }
+
         if (null !== ($canal = $filters['canal'] ?? null)) {
             $queryBuilder->andWhere('c.canalVente = :canal')->setParameter('canal', $canal);
         }

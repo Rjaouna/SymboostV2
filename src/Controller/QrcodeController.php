@@ -4,8 +4,8 @@
 namespace App\Controller;
 
 use App\Service\QRCodeService;
+use App\Service\CommercialWorkspace;
 use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -23,7 +23,7 @@ class QrcodeController extends AbstractController
 	}
 
 	#[Route('/generate-qrcode/{id}', name: 'app_generate_qrcode', methods: ['GET'])]
-	public function generateQRCode(int $id, UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+	public function generateQRCode(int $id, UserRepository $userRepository, CommercialWorkspace $workspace): Response
 	{
 		$user = $userRepository->find($id);
 
@@ -40,10 +40,9 @@ class QrcodeController extends AbstractController
 			throw $this->createAccessDeniedException('Vous ne pouvez pas générer ce QR code.');
 		}
 
-		// Met à jour la ville si nécessaire
-		$user->setVille('fr');
-		$entityManager->persist($user);
-		$entityManager->flush();
+		if ($this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN')) {
+			$workspace->assertClientAccess($user);
+		}
 
 
 		// Générer le QR code via le service

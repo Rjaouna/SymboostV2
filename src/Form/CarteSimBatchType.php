@@ -26,19 +26,19 @@ class CarteSimBatchType extends AbstractType
 			->add('firstSerialNumber', TextType::class, [
 				'label' => false,
 				'attr' => [
-					'placeholder' => 'Entrez le premier numéro de série (14 chiffres)',
-					'maxlength' => 14,
+                    'placeholder' => 'Entrez le premier numéro de série (19 chiffres)',
+                    'maxlength' => 19,
 				'pattern' => '[0-9]{19}',
-					'title' => 'Le numéro de série doit contenir exactement 14 chiffres',
+                    'title' => 'Le numéro de série doit contenir exactement 19 chiffres',
 				],
 			])
 			->add('lastSerialNumber', TextType::class, [
 				'label' => false,
 				'attr' => [
-					'placeholder' => 'Entrez le dernier numéro de série (14 chiffres)',
+                    'placeholder' => 'Entrez le dernier numéro de série (19 chiffres)',
 				'maxlength' => 19,
 				'pattern' => '[0-9]{19}',
-					'title' => 'Le numéro de série doit contenir exactement 14 chiffres',
+                    'title' => 'Le numéro de série doit contenir exactement 19 chiffres',
 				],
 			])
 			->add('typeCarteSim', ChoiceType::class, [

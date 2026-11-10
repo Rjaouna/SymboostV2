@@ -17,6 +17,8 @@
         <div class="sb-section-header"><h2 class="sb-section-title" id="sim-type-details-title">Informations du catalogue</h2><span class="sb-status sb-status-success">Actif</span></div>
         <dl class="sb-description-list">
             <dt>Nom</dt><dd>{{ sim_type.nom }}</dd>
+            <dt>Opérateur</dt><dd>{{ sim_type.operator|default('Non renseigné') }}</dd>
+            <dt>Conditionnement</dt><dd>{{ sim_type.cardsPerBundle }} cartes SIM par chapelet</dd>
             <dt>Code technique</dt><dd><span class="sb-code-value">{{ sim_type.code }}</span></dd>
             <dt>Prix unitaire</dt><dd>{{ sim_type.prix|number_format(2, ',', ' ') }} €</dd>
             <dt>Date de création</dt><dd>{{ sim_type.createdAt ? sim_type.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd>

@@ -74,12 +74,13 @@
                             <td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                             <td>{{ commande.updatedAt ? commande.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                             <td class="text-end">
-                                <a class="btn btn-secondary btn-sm sb-row-action"
-                                   href="{{ path('Commande_Ligne_Auto_Validato', {'numeroCommande': commande.numero}) }}"
+                                <form method="post" action="{{ path('Commande_Ligne_Auto_Validato', {'numeroCommande': commande.numero}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('prepare_all_' ~ commande.numero) }}">
+                                <button type="submit" class="btn btn-secondary btn-sm sb-row-action"
                                    title="Validation automatique"
                                    aria-label="Valider automatiquement la commande {{ commande.numero }}">
                                     <i class="bi bi-lightning-charge" aria-hidden="true"></i>
-                                </a>
+                                </button></form>
                             </td>
                         </tr>
                     {% endfor %}

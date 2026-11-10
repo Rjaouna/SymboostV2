@@ -105,12 +105,26 @@ final class MonthlyUsageResetServiceTest extends TestCase
         $this->service($manager, $mailer, $this->users(1), $handler)->reset();
     }
 
+    public function testMonthlyResetDoesNotEraseChapeletsAlreadyBoughtWithBonus(): void
+    {
+        $users = $this->users(1);
+        $usage = $users[0]->getSimUsages()->first();
+        $usage->setUsed(-3);
+        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager->expects(self::once())->method('flush');
+        $this->service($manager, $this->createMock(MailerInterface::class), $users, new TestHandler())->reset();
+        self::assertSame(-3, $usage->getUsed());
+        self::assertSame(1200, $usage->getBonusTtcCents());
+    }
+
     private function service(EntityManagerInterface $manager, MailerInterface $mailer, array $users, TestHandler $handler): MonthlyUsageResetService
     {
         $repository = $this->createMock(UserRepository::class);
         $repository->method('findAll')->willReturn($users);
 
-        return new MonthlyUsageResetService($manager, $repository, $mailer, new EmailFailureLogger(new Logger('email', [$handler])));
+        $urls = $this->createMock(\Symfony\Component\Routing\Generator\UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturn('https://symboost.test/');
+        return new MonthlyUsageResetService($manager, $repository, $mailer, new EmailFailureLogger(new Logger('email', [$handler])), $urls);
     }
 
     private function users(int $count): array

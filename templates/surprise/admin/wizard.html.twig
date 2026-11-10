@@ -26,7 +26,7 @@
                             <div class="mb-4"><label class="form-label" for="gift-name">Nom de la campagne</label><input id="gift-name" class="form-control" name="name" required maxlength="160" value="{{ campaign.name }}" placeholder="Ex. Les surprises d’octobre"></div>
                             <div class="sb-surprise-fields">
                                 <div><label class="form-label" for="gift-type">Type de carte SIM</label><select id="gift-type" class="form-select" name="simType" required><option value="">Choisir un type</option>{% for type in sim_types %}<option value="{{ type.id }}" {{ campaign.simType and campaign.simType.id == type.id ? 'selected' : '' }}>{{ type.nom }}</option>{% endfor %}</select></div>
-                                <div><label class="form-label" for="gift-quantity">Chapelets par gagnant</label><input id="gift-quantity" class="form-control" type="number" name="quantity" min="1" max="10000" required value="{{ campaign.quantity }}"><p class="sb-surprise-form-note">1 chapelet = 5 cartes SIM · Hors quota habituel.</p></div>
+                                <div><label class="form-label" for="gift-quantity">Chapelets par gagnant</label><input id="gift-quantity" class="form-control" type="number" name="quantity" min="1" max="10000" required value="{{ campaign.quantity }}"><p class="sb-surprise-form-note">Le conditionnement est celui du type sélectionné · Hors quota habituel.</p></div>
                             </div>
                         {% elseif step == 2 %}
                             <div class="sb-surprise-fields">

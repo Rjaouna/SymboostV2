@@ -15,7 +15,7 @@ class Usage
     private ?int $id = null;
 
 
-    #[ORM\ManyToOne(cascade: ['persist', 'remove'])]
+    #[ORM\ManyToOne(cascade: ['persist'])]
     private ?User $user = null;
 
     #[ORM\ManyToOne]

@@ -39,6 +39,7 @@ final class DynamicQuotaWorkspaceTest extends WebTestCase
         self::assertSelectorNotExists('[name="sim_type[code]"]');
         $values = $page->filter('#main-content form')->form()->getPhpValues();
         $values['sim_type']['nom'] = 'Forfait Data 25';
+        $values['sim_type']['operator'] = (string) $this->manager->getRepository(\App\Entity\ChapeletCodeFormat::class)->findOneBy([])->getId();
         $values['sim_type']['prix'] = '3.00';
         $values['sim_type']['limit_'.$profile->getId()] = '4';
         $values['sim_type']['limit_'.$this->fixture['quota']->getId()] = '2';
@@ -154,6 +155,7 @@ final class DynamicQuotaWorkspaceTest extends WebTestCase
         self::assertSelectorExists('form[data-controller="sim-type-settings"] fieldset:not([hidden])');
         $values = $page->filter('#main-content form')->form()->getPhpValues();
         $originalLimit = $values['sim_type'][$key];
+        $values['sim_type']['operator'] = (string) $this->manager->getRepository(\App\Entity\ChapeletCodeFormat::class)->findOneBy([])->getId();
         $values['sim_type']['giftOnly'] = '1';
         $values['sim_type'][$key] = 'invalid hidden value';
         $this->browser->request('POST', $path, $values);

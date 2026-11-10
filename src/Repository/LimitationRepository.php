@@ -22,15 +22,23 @@ class LimitationRepository extends ServiceEntityRepository
 	public function findLimitationWithUsage($typeCarte, $usageConsomation)
 	{
 		return $this->createQueryBuilder('l')
-			->where('l.type_carte = :typeCarte')
-			->andWhere('l.limite < :usageConsomation')
+			->where('l.typeCarte = :typeCarte')
+			->andWhere('l.limite > :usageConsomation')
 			->setParameter('typeCarte', $typeCarte)
 			->setParameter('usageConsomation', $usageConsomation)
-			->orderBy('l.id', 'ASC') // Ordre croissant basé sur l'ID pour obtenir la première limite
+			->orderBy('l.limite', 'ASC')->addOrderBy('l.id', 'ASC')
 			->setMaxResults(1) // Limiter les résultats à un seul élément
 			->getQuery()
 			->getOneOrNullResult(); // Renvoie une seule limitation ou null
 	}
+
+    /** @return list<Limitation> */
+    public function findForAdministration(): array
+    {
+        return $this->createQueryBuilder('l')->leftJoin('l.typeCarte', 't')->addSelect('t')
+            ->orderBy('t.nom', 'ASC')->addOrderBy('t.id', 'ASC')->addOrderBy('l.limite', 'ASC')->addOrderBy('l.id', 'ASC')
+            ->getQuery()->getResult();
+    }
 
 
 

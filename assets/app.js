@@ -191,6 +191,12 @@ function initializeAjaxFeedback() {
         window.clearTimeout(dismissTimer);
         dismissTimer = window.setTimeout(() => { feedback.hidden = true; }, event.detail?.isError ? 10000 : 5000);
     });
+
+    document.addEventListener('turbo:fetch-request-error', () => {
+        document.dispatchEvent(new CustomEvent('sb:ajax-feedback', {
+            detail: { message: 'La page n’a pas pu être chargée. Vous pouvez réessayer.', isError: true },
+        }));
+    });
 }
 
 function initializeApplicationUi() {

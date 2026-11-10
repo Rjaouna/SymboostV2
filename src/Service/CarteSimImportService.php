@@ -26,7 +26,7 @@ final class CarteSimImportService
             return new CarteSimImportResult(0, 0, [$rows]);
         }
 
-        [$records, $errors] = $this->validateRows($rows);
+        [$records, $errors] = $this->validateRows($rows, $simType);
 
         if ($records === []) {
             return new CarteSimImportResult(0, 0, $errors ?: ['Le fichier ne contient aucune carte a importer.']);
@@ -74,6 +74,38 @@ final class CarteSimImportService
         $connection->beginTransaction();
 
         try {
+            $this->entityManager->refresh($simType, \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
+            if ($format = $simType->getChapeletCodeFormat()) $this->entityManager->refresh($format, \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
+            $incoming = [];
+            foreach ($records as $record) $incoming[$record['chapeletCode']] = ($incoming[$record['chapeletCode']] ?? 0) + 1;
+            foreach (array_keys($incoming) as $code) {
+                try { $this->codeFormatValidator->validateForType($code, $simType); }
+                catch (\InvalidArgumentException $error) { $this->addError($errors, $error->getMessage()); }
+            }
+            // Existing bundles are locked in a stable order before reading their capacity.
+            uasort($existingChapelets, static fn (Chapelet $a, Chapelet $b): int => $a->getId() <=> $b->getId());
+            foreach ($existingChapelets as $chapelet) $this->entityManager->refresh($chapelet, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+            $occupied = [];
+            if ($existingChapelets !== []) foreach ([PendingSimCards::class, CarteSim::class] as $entity) {
+                $query = $this->entityManager->createQueryBuilder()->select('IDENTITY(c.chapelet) AS bundle', 'COUNT(c.id) AS cards')
+                    ->from($entity, 'c')->where('c.chapelet IN (:bundles)')->setParameter('bundles', array_values($existingChapelets))->groupBy('c.chapelet');
+                if ($entity === PendingSimCards::class) $query->andWhere('c.migrated = false');
+                foreach ($query->getQuery()->getScalarResult() as $row) $occupied[$row['bundle']] = ($occupied[$row['bundle']] ?? 0) + (int) $row['cards'];
+            }
+            foreach ($incoming as $code => $quantity) {
+                $bundle = $existingChapelets[$code] ?? null;
+                $size = $bundle?->getCardsPerBundle() ?? $simType->getCardsPerBundle();
+                if ($bundle !== null && ($bundle->getTypeCartes()?->getId() !== $simType->getId() || $bundle->isReserved())) {
+                    $this->addError($errors, 'Le chapelet '.$code.' est réservé ou associé à un autre type.');
+                }
+                if ($quantity + ($occupied[$bundle?->getId()] ?? 0) > $size) {
+                    $this->addError($errors, sprintf('Le chapelet %s dépasserait son conditionnement de %d cartes SIM.', $code, $size));
+                }
+            }
+            if ($errors !== []) {
+                $connection->rollBack();
+                return new CarteSimImportResult(0, 0, $errors);
+            }
             $createdChapelets = 0;
 
             foreach ($records as $record) {
@@ -135,7 +167,7 @@ final class CarteSimImportService
         $rows = [];
         $lineNumber = 0;
 
-        while (($columns = fgetcsv($handle, 0, $delimiter)) !== false) {
+        while (($columns = fgetcsv($handle, 0, $delimiter, '"', '\\')) !== false) {
             ++$lineNumber;
             $columns = array_map(static fn (?string $value): string => trim((string) $value), $columns);
 
@@ -163,7 +195,7 @@ final class CarteSimImportService
      * @param list<array{line: int, columns: list<string>}> $rows
      * @return array{0: list<array{line: int, serialNumber: string, chapeletCode: string}>, 1: list<string>}
      */
-    private function validateRows(array $rows): array
+    private function validateRows(array $rows, SimType $simType): array
     {
         $records = [];
         $errors = [];
@@ -187,7 +219,7 @@ final class CarteSimImportService
             }
 
             try {
-                $this->codeFormatValidator->validate($chapeletCode);
+                $this->codeFormatValidator->validateForType($chapeletCode, $simType);
             } catch (\InvalidArgumentException $exception) {
                 $this->addError($errors, sprintf('Ligne %d : %s', $line, $exception->getMessage()));
                 continue;

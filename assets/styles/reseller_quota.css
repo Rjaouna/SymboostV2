@@ -114,3 +114,4 @@ body:has(.sb-quota-dialog[open]) { overflow: hidden; }
 }
 @keyframes sb-quota-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .sb-quota { transition: none; } .sb-quota-dialog[open] { animation: none; } }
+.sb-quota-card-balance .sb-quota-format { margin-top: 10px; color: #a41a34; font-size: .6875rem; }

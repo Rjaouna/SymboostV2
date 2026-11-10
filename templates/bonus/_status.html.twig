@@ -1,0 +1,4 @@
+{% if bonu.cancelledAt %}<span class="sb-status sb-status-neutral">Annulé</span>
+{% elseif bonu.used or (bonu.consumedCents ?? 0) > 0 %}<span class="sb-status sb-status-warning">{{ bonu.remainingCents is not null and bonu.remainingCents > 0 ? 'Partiellement utilisé' : 'Utilisé' }}</span>
+{% elseif bonu.consumedCents is null %}<span class="sb-status sb-status-neutral" title="Cette ancienne attribution ne dispose pas d’un suivi individuel de consommation.">Historique non détaillé</span>
+{% else %}<span class="sb-status sb-status-success">Non utilisé</span>{% endif %}

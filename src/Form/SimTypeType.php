@@ -3,6 +3,9 @@
 namespace App\Form;
 
 use App\Entity\SimType;
+use App\Entity\ChapeletCodeFormat;
+use App\Repository\ChapeletCodeFormatRepository;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
@@ -42,6 +45,24 @@ class SimTypeType extends AbstractType
                 'placeholder' => 'Nom de la carte',
             ],
         ])
+            ->add('operator', EntityType::class, [
+                'class' => ChapeletCodeFormat::class, 'choice_label' => static fn (ChapeletCodeFormat $format): string => $format->getNom().($format->isActif() ? '' : ' (inactif)'),
+                'label' => 'Opérateur', 'mapped' => false, 'data' => $options['data']?->getChapeletCodeFormat(),
+                'placeholder' => 'Sélectionner un format de chapelet', 'required' => true,
+                'disabled' => $options['bundle_format_locked'],
+                'query_builder' => static fn (ChapeletCodeFormatRepository $repository) => $repository->createQueryBuilder('f')
+                    ->where('f.actif = true OR f.id = :current')->setParameter('current', $options['data']?->getChapeletCodeFormat()?->getId() ?? 0)
+                    ->orderBy('f.nom', 'ASC')->addOrderBy('f.prefixe', 'ASC'),
+                'constraints' => [new \Symfony\Component\Validator\Constraints\NotNull(message: 'Sélectionnez un opérateur dans les formats de chapelets.')],
+                'help' => $options['bundle_format_locked'] ? 'Ce format est lié à un type déjà utilisé. Créez un nouveau type pour changer d’opérateur.' : 'Liste issue des formats de chapelets. Le format choisi contrôle les codes scannés pour ce type.',
+            ])
+            ->add('cardsPerBundle', IntegerType::class, [
+                'label' => 'Cartes SIM par chapelet', 'disabled' => $options['bundle_size_locked'],
+                'mapped' => false, 'data' => $options['data']?->getCardsPerBundle() ?? 5,
+                'attr' => ['min' => 1, 'max' => 1000],
+                'constraints' => [new \Symfony\Component\Validator\Constraints\NotNull(), new \Symfony\Component\Validator\Constraints\Range(min: 1, max: 1000)],
+                'help' => $options['bundle_size_locked'] ? 'Ce type est déjà utilisé. Créez un nouveau type pour proposer un autre conditionnement.' : 'Exemples : 5 pour Syma Mobile, 10 pour SFR. Les quotas restent exprimés en chapelets.',
+            ])
             ->add('prix', TextType::class, [
                 'label' => false,
                 'constraints' => [new \Symfony\Component\Validator\Constraints\NotBlank(), new \Symfony\Component\Validator\Constraints\Regex('/^\d{1,7}(?:[.,]\d{1,2})?$/D')],
@@ -86,6 +107,10 @@ class SimTypeType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => SimType::class,
+            'bundle_size_locked' => false,
+            'bundle_format_locked' => false,
         ]);
+        $resolver->setAllowedTypes('bundle_size_locked', 'bool');
+        $resolver->setAllowedTypes('bundle_format_locked', 'bool');
     }
 }

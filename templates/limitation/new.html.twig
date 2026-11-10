@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 {% block title %}Nouvelle limitation | SYM Boost{% endblock %}
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-funnel', section_title: 'Ajouter une limitation', section_description: 'Créez un nouveau palier tarifaire pour un type de carte SIM.', button_text: 'Retour aux limitations', button_link: path('app_limitation_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
+    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-funnel', section_title: 'Ajouter un tarif de tournée', section_description: 'Paliers de SIM par client pour les ventes en tournée uniquement.', button_text: 'Retour aux tarifs de tournée', button_link: path('app_limitation_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
     <section class="sb-panel" aria-label="Nouvelle limitation">{{ include('limitation/_form.html.twig') }}</section>
 {% endblock %}

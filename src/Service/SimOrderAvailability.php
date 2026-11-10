@@ -40,6 +40,6 @@ class SimOrderAvailability
         try { $price = $this->pricing->forUser($user, $type); }
         catch (\DomainException) { $price = ['baseUnitPriceCents' => 0, 'unitPriceCents' => 0, 'discountBasisPoints' => 0]; }
         if ($price['baseUnitPriceCents'] < 1 && $reason === '') $reason = 'Tarif à configurer';
-        return ['type' => $type, 'bucket' => $type->getId(), 'reason' => $reason, 'remaining' => $reason === '' ? $balance['remaining'] : 0] + $price;
+        return ['type' => $type, 'cardsPerBundle' => $type->getCardsPerBundle(), 'bucket' => $type->getId(), 'reason' => $reason, 'remaining' => $reason === '' ? $balance['remaining'] : 0] + $price;
     }
 }

@@ -19,31 +19,44 @@ final class CommercialDeliverySummary
         $clientIds = array_values(array_unique(array_map('intval', $clientIds)));
         if ($clientIds === []) return [];
         $summaries = [];
-        $gift = $this->manager->createQueryBuilder()
-            ->select('t.id', 't.nom AS label', 't.quotaSimOffertes AS quota')
-            ->from(SimType::class, 't')->where('t.code = :code')->setParameter('code', 'carteoffert')
-            ->orderBy('t.id', 'ASC')->setMaxResults(1)->getQuery()->getOneOrNullResult();
+        $gifts = $this->manager->createQueryBuilder()
+            ->select('t.id', 't.nom AS label', 't.quotaSimOffertes AS quota', 't.cardsPerBundle AS cardsPerBundle')
+            ->from(SimType::class, 't')->where('t.giftOnly = true AND t.quotaSimOffertes > 0')
+            ->orderBy('t.id', 'ASC')->getQuery()->getArrayResult();
         foreach ($clientIds as $id) {
-            $quota = max(0, (int) ($gift['quota'] ?? 0)) * 5;
+            $items = [];
+            foreach ($gifts as $gift) {
+                $size = (int) $gift['cardsPerBundle'];
+                $quota = (int) $gift['quota'] * $size;
+                $items[(int) $gift['id']] = ['label' => $gift['label'], 'cardsPerBundle' => $size, 'quota' => $quota,
+                    'used' => 0, 'remaining' => $quota, 'remainingChapelets' => (int) $gift['quota']];
+            }
             $summaries[$id] = [
-                'gift' => ['label' => $gift['label'] ?? 'Cartes SIM offertes', 'quota' => $quota, 'used' => 0, 'remaining' => $quota],
+                'gift' => ['label' => count($gifts) === 1 ? $gifts[0]['label'] : 'Cartes SIM offertes',
+                    'cardsPerBundle' => count($gifts) === 1 ? (int) $gifts[0]['cardsPerBundle'] : 0,
+                    'quota' => 0, 'used' => 0, 'remaining' => 0, 'remainingChapelets' => 0, 'items' => $items],
                 'orders' => ['count' => 0, 'remaining' => 0, 'items' => []],
                 'sales' => ['count' => 0, 'cards' => 0, 'total' => 0.0],
             ];
         }
-        if ($gift) {
+        if ($gifts !== []) {
             $usages = $this->manager->createQueryBuilder()
-                ->select('IDENTITY(u.user) AS client', 'SUM(u.consomation) AS used')
-                ->from(Usage::class, 'u')->where('u.user IN (:clients)')->andWhere('u.type = :type')
-                ->setParameter('clients', $clientIds)->setParameter('type', $gift['id'])
-                ->groupBy('u.user')->getQuery()->getArrayResult();
+                ->select('IDENTITY(u.user) AS client', 'IDENTITY(u.type) AS type', 'SUM(u.consomation) AS used')
+                ->from(Usage::class, 'u')->where('u.user IN (:clients)')->andWhere('u.type IN (:types)')
+                ->setParameter('clients', $clientIds)->setParameter('types', array_column($gifts, 'id'))
+                ->groupBy('u.user', 'u.type')->getQuery()->getArrayResult();
             foreach ($usages as $usage) {
-                $summary = &$summaries[$usage['client']]['gift'];
+                $summary = &$summaries[$usage['client']]['gift']['items'][(int) $usage['type']];
                 $summary['used'] = max(0, (int) $usage['used']);
                 $summary['remaining'] = max(0, $summary['quota'] - $summary['used']);
+                $summary['remainingChapelets'] = intdiv($summary['remaining'], $summary['cardsPerBundle']);
                 unset($summary);
             }
         }
+        foreach ($summaries as &$recap) {
+            foreach (['quota', 'used', 'remaining', 'remainingChapelets'] as $key) $recap['gift'][$key] = array_sum(array_column($recap['gift']['items'], $key));
+        }
+        unset($recap);
         $orders = $this->manager->createQueryBuilder()
             ->select('IDENTITY(o.user) AS client', 'o.simType AS label', 'o.gift', 'COUNT(o.id) AS orders',
                 'SUM(o.qte) AS ordered', 'SUM(COALESCE(o.qtevalidee, 0)) AS validated')

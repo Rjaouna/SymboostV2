@@ -31,7 +31,7 @@
                 <strong data-bonus-redemption-target="balance">{{ (balanceCents / 100)|number_format(2, ',', ' ') }} points</strong>
             </div>
             <div class="sb-bonus-balance-copy">
-                <p>Un chapelet correspond à cinq cartes. Le coût est déduit uniquement après validation.</p>
+                <p>Le contenu d’un chapelet dépend du type de carte. Le coût est déduit uniquement après validation.</p>
                 {% if lowestBundleCost is not null and balanceCents < lowestBundleCost %}
                     <span class="sb-bonus-balance-warning"><i class="bi bi-info-circle" aria-hidden="true"></i>Solde insuffisant: le premier chapelet est à {{ (lowestBundleCost / 100)|number_format(2, ',', ' ') }} points.</span>
                 {% endif %}
@@ -71,7 +71,7 @@
                                     <tr>
                                         <td>
                                             <strong>{{ item.name }}</strong>
-                                            <small class="sb-table-subtext">Chapelet de 5 cartes SIM</small>
+                                            <small class="sb-table-subtext">Chapelet de {{ item.cardsPerBundle }} cartes SIM</small>
                                         </td>
                                         <td>{% if item.discountPercentage > 0 %}<del class="text-body-secondary">{{ (item.baseBundleCostCents / 100)|number_format(2, ',', ' ') }}</del> <span class="sb-price-discount">−{{ item.discountPercentage|number_format(2, ',', ' ') }} %</span><br>{% endif %}{{ (item.bundleCostCents / 100)|number_format(2, ',', ' ') }} points</td>
                                         <td>{{ item.quota is null ? 'Aucun quota disponible' : item.quota ~ ' chapelets' }}</td>

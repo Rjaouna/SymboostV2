@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\ChapeletCodeFormat;
+use App\Entity\SimType;
 use App\Repository\ChapeletCodeFormatRepository;
 
 class ChapeletCodeFormatValidator
@@ -16,6 +17,21 @@ class ChapeletCodeFormatValidator
         return strtoupper((string) preg_replace('/\s+/', '', trim($code)));
     }
 
+    public function matches(ChapeletCodeFormat $format, string $code): bool
+    {
+        return preg_match(sprintf('/^%s[0-9]{%d}$/D', preg_quote((string) $format->getPrefixe(), '/'), (int) $format->getNombreChiffres()), $this->normalize($code)) === 1;
+    }
+
+    /** New stock must match the selected operator; old unlinked types keep their existing validation. */
+    public function validateForType(string $code, SimType $type): ChapeletCodeFormat
+    {
+        $format = $type->getChapeletCodeFormat();
+        if ($format === null) return $this->validate($code);
+        if (!$format->isActif()) throw new \InvalidArgumentException('Le format '.$format->getNom().' est inactif. Réactivez-le avant de créer du stock pour ce type.');
+        if (!$this->matches($format, $code)) throw new \InvalidArgumentException(sprintf('Ce code ne correspond pas à l’opérateur %s. Format attendu : %s.', $format->getNom(), $format->getExpectedFormatLabel()));
+        return $format;
+    }
+
     /**
      * @throws \InvalidArgumentException When no active format accepts the code.
      */
@@ -25,11 +41,7 @@ class ChapeletCodeFormatValidator
         $activeFormats = $this->formats->findActiveFormats();
 
         foreach ($activeFormats as $format) {
-            $prefix = (string) $format->getPrefixe();
-            $digits = (int) $format->getNombreChiffres();
-            $pattern = sprintf('/^%s\\d{%d}$/', preg_quote($prefix, '/'), $digits);
-
-            if (preg_match($pattern, $normalizedCode) === 1) {
+            if ($this->matches($format, $normalizedCode)) {
                 return $format;
             }
         }

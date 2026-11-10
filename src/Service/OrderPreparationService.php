@@ -17,12 +17,17 @@ final class OrderPreparationService
     public function scanChapelet(string $client, Chapelet $chapelet, ?string $actor): array
     {
         return $this->manager->wrapInTransaction(function () use ($client, $chapelet, $actor): array {
-            $order = $this->nextOrder($client, $chapelet->getTypeCartes(), 5);
+            $order = $this->nextOrder($client, $chapelet->getTypeCartes(), $chapelet->getCardsPerBundle());
             $this->manager->refresh($chapelet, LockMode::PESSIMISTIC_WRITE);
             if ($chapelet->isReserved()) { throw new \DomainException('Le chapelet est déjà réservé.'); }
             $cards = $this->manager->createQueryBuilder()->select('s')->from(CarteSim::class, 's')->where('s.chapelet = :chapelet')
                 ->setParameter('chapelet', $chapelet)->orderBy('s.id', 'ASC')->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getResult();
-            if (count($cards) !== 5) { throw new \DomainException('Le chapelet doit contenir exactement cinq cartes SIM.'); }
+            if (count($cards) !== $chapelet->getCardsPerBundle()) { throw new \DomainException(sprintf('Le chapelet doit contenir exactement %d cartes SIM.', $chapelet->getCardsPerBundle())); }
+            foreach ($order->getPreparationLines() as $line) {
+                if ($line['type']->getId() === $chapelet->getTypeCartes()->getId() && $line['cardsPerBundle'] !== $chapelet->getCardsPerBundle()) {
+                    throw new \DomainException('Le conditionnement de ce chapelet ne correspond pas à celui de la commande.');
+                }
+            }
             $this->attach($order, $chapelet->getTypeCartes(), $cards, $actor);
             $chapelet->setReserved(true)->setSoldBy($actor);
             return ['order' => $order, 'cards' => $cards];
@@ -47,7 +52,7 @@ final class OrderPreparationService
                 if ($line['remaining'] < 1) { continue; }
                 $cards = $this->manager->createQueryBuilder()->select('s')->from(CarteSim::class, 's')->where('s.type = :type AND s.reserved = false')
                     ->setParameter('type', $line['type'])->orderBy('s.id', 'ASC')->setMaxResults($line['remaining'])->getQuery()
-                    ->setLockMode(LockMode::PESSIMISTIC_WRITE)->getResult();
+                    ->getResult();
                 if (count($cards) < $line['remaining']) { throw new \DomainException('Stock insuffisant pour '.$line['type']->getNom().'. Aucune préparation supplémentaire n’a été enregistrée.'); }
                 $this->attach($order, $line['type'], $cards, $actor);
             }
@@ -74,11 +79,18 @@ final class OrderPreparationService
 
     private function attach(Commande $order, SimType $type, array $cards, ?string $actor): void
     {
+        $bundles = [];
+        foreach ($cards as $card) if ($bundle = $card->getChapelet()) $bundles[$bundle->getId()] = $bundle;
+        ksort($bundles);
+        foreach ($bundles as $bundle) {
+            $this->manager->refresh($bundle, LockMode::PESSIMISTIC_WRITE);
+            if ($bundle->isReserved()) throw new \DomainException('Un chapelet sélectionné est déjà réservé.');
+        }
         $price = null;
         foreach ($order->getPreparationLines() as $line) { if ($line['type']->getId() === $type->getId()) { $price = $line['unitPrice']; break; } }
         foreach ($cards as $card) {
             $this->manager->refresh($card, LockMode::PESSIMISTIC_WRITE);
-            if ($card->isReserved() || $card->getType()->getId() !== $type->getId()) { throw new \DomainException('Une carte de ce chapelet est déjà réservée ou de type incorrect.'); }
+            if ($card->isReserved() || $card->getPurchasedBy() !== null || $card->getType()->getId() !== $type->getId()) { throw new \DomainException('Une carte de ce chapelet est déjà réservée ou de type incorrect.'); }
         }
         $order->recordPrepared($type, count($cards));
         foreach ($cards as $card) {
@@ -87,6 +99,13 @@ final class OrderPreparationService
             $order->addLignesCommande($line);
             $card->setReserved(true)->setPurchasedBy($order->getUser())->setUser($order->getUser())->setCanalVente('Vente via Application')->setSoldBy($actor);
             $this->manager->persist($line);
+        }
+        $ids = array_map(static fn (CarteSim $card): int => $card->getId(), $cards);
+        foreach ($bundles as $bundle) {
+            $remaining = (int) $this->manager->createQueryBuilder()->select('COUNT(c.id)')->from(CarteSim::class, 'c')
+                ->where('c.chapelet = :bundle AND c.reserved = false AND c.id NOT IN (:ids)')
+                ->setParameter('bundle', $bundle)->setParameter('ids', $ids)->getQuery()->getSingleScalarResult();
+            if ($remaining === 0) $bundle->setReserved(true)->setSoldBy($actor);
         }
     }
 }

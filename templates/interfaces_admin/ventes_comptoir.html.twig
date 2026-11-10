@@ -5,6 +5,7 @@
 {% block body %}
     <div data-controller="legacy-scan"
          data-legacy-scan-endpoint-value="{{ path('api_comptoir', {clientId: clientId}) }}"
+         data-legacy-scan-token-value="{{ csrf_token('counter_sale_' ~ clientId) }}"
          data-legacy-scan-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}">
     <header class="sb-page-header">
         <div class="sb-page-heading">

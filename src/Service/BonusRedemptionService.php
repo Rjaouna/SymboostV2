@@ -9,7 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 final class BonusRedemptionService
 {
     public function __construct(private readonly EntityManagerInterface $entityManager, private readonly SimTypeRepository $simTypeRepository,
-        private readonly SimOrderAvailability $availability = new SimOrderAvailability(), private readonly SimPricing $pricing = new SimPricing()) {}
+        private readonly SimOrderAvailability $availability = new SimOrderAvailability(), private readonly SimPricing $pricing = new SimPricing(), private readonly ?BonusLedger $ledger = null) {}
 
     public function getCatalog(User $user): array
     {
@@ -20,7 +20,8 @@ final class BonusRedemptionService
             try { $price = $this->pricing->forUser($user, $type); } catch (\DomainException) { continue; }
             if ($price['unitPriceCents'] < 1) continue;
             $catalog[] = ['id' => $type->getId(), 'name' => $type->getNom(), 'code' => $type->getCode(),
-                'bundleCostCents' => $price['unitPriceCents'] * 5, 'baseBundleCostCents' => $price['baseUnitPriceCents'] * 5,
+                'cardsPerBundle' => $type->getCardsPerBundle(), 'operator' => $type->getOperator(),
+                'bundleCostCents' => $price['unitPriceCents'] * $type->getCardsPerBundle(), 'baseBundleCostCents' => $price['baseUnitPriceCents'] * $type->getCardsPerBundle(),
                 'discountPercentage' => $price['discountBasisPoints'] / 100, 'quota' => $balance['limit'], 'usage' => $user->usageFor($type)?->getUsed() ?? 0];
         }
         return $catalog;
@@ -44,19 +45,15 @@ final class BonusRedemptionService
                 if ($type->isGiftOnly() || !$balance['configured'] || $balance['limit'] < 1) throw new \DomainException('Ce type de carte n’est pas autorisé pour votre quota.');
                 $price = $this->pricing->forUser($user, $type);
                 if ($price['unitPriceCents'] < 1) throw new \DomainException('Ce tarif ne permet pas un échange de bonus.');
-                if ($selection['expectedCost'] !== null && $selection['expectedCost'] !== $price['unitPriceCents'] * 5) throw new \DomainException('Le tarif a changé. Rouvrez l’espace bonus pour vérifier les nouveaux montants avant de confirmer.');
-                $lineCost = $price['unitPriceCents'] * 5 * $quantity;
+                if ($selection['expectedCost'] !== null && $selection['expectedCost'] !== $price['unitPriceCents'] * $type->getCardsPerBundle()) throw new \DomainException('Le tarif a changé. Rouvrez l’espace bonus pour vérifier les nouveaux montants avant de confirmer.');
+                $lineCost = $price['unitPriceCents'] * $type->getCardsPerBundle() * $quantity;
                 $cost += $lineCost;
                 $resolved[] = [$type, $quantity, $lineCost];
             }
-            $amount = str_replace(',', '.', (string) $user->getTotalBonus());
-            if (!preg_match('/^\d{1,10}(?:\.\d{1,2})?$/D', $amount)) throw new \DomainException('Votre solde de bonus doit être vérifié.');
-            $balance = (int) round((float) $amount * 100);
-            if ($cost > $balance) throw new \DomainException('Votre solde de bonus ne couvre plus cette sélection.');
+            $balance = ($this->ledger ?? new BonusLedger($this->entityManager))->spend($user, $cost);
             foreach ($resolved as [$type, $quantity, $lineCost]) $user->usageFor($type, true)->redeem($quantity, $lineCost);
-            $user->setTotalBonus(number_format(($balance - $cost) / 100, 2, '.', ''));
             $this->entityManager->persist($user);
-            return ['balanceCents' => $balance - $cost, 'redeemedBundles' => array_sum(array_column($items, 'quantity'))];
+            return ['balanceCents' => $balance, 'redeemedBundles' => array_sum(array_column($items, 'quantity'))];
         });
     }
 

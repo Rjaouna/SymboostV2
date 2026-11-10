@@ -25,7 +25,7 @@ class GeolocController extends AbstractController
     }
 
 
-    #[Route('/geoloc/save', name: 'geoloc_save')]
+    #[Route('/geoloc/save', name: 'geoloc_save', methods: ['POST'])]
     public function save(Request $request): JsonResponse
     {
         // Vérifier si l'utilisateur est authentifié
@@ -60,12 +60,12 @@ class GeolocController extends AbstractController
         }
 
         // Récupérer les coordonnées
-        $latitude = isset($data['latitude']) ? floatval($data['latitude']) : null;
-        $longitude = isset($data['longitude']) ? floatval($data['longitude']) : null;
+        $latitude = is_scalar($data['latitude'] ?? null) ? filter_var($data['latitude'], FILTER_VALIDATE_FLOAT) : false;
+        $longitude = is_scalar($data['longitude'] ?? null) ? filter_var($data['longitude'], FILTER_VALIDATE_FLOAT) : false;
 
         // Valider les coordonnées
-        if ($latitude === null || $longitude === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Coordonnées manquantes.'], Response::HTTP_BAD_REQUEST);
+        if ($latitude === false || $longitude === false || !is_finite($latitude) || !is_finite($longitude)) {
+            return new JsonResponse(['success' => false, 'message' => 'Coordonnées invalides.'], Response::HTTP_BAD_REQUEST);
         }
 
         if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {

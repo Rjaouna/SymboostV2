@@ -5,6 +5,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\UniqueConstraint(name: 'limitation_type_threshold_unique', columns: ['type_carte_id', 'limite'])]
 #[ORM\Table(name: '`limitation`')]  // Mettez à jour le nom de la table
 class Limitation
 {

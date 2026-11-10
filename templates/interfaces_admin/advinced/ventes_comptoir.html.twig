@@ -23,7 +23,7 @@
         <aside class="sb-delivery-scan-column" aria-label="Enregistrement des chapelets">
             <section class="sb-scan-workspace sb-delivery-scanner" aria-labelledby="delivery-scan-title">
                 <div class="sb-scan-workspace-heading"><span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span><div><span class="sb-delivery-eyebrow">Enregistrement en direct</span><h2 class="sb-section-title" id="delivery-scan-title">Scanner un chapelet</h2><p class="sb-section-description">Présentez le code du chapelet au lecteur.</p></div></div>
-                <div class="sb-delivery-scan-hint"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Un scan, un chapelet.<strong>5 cartes SIM enregistrées.</strong></span></div>
+                <div class="sb-delivery-scan-hint"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Un scan, un chapelet.<strong>Toutes les cartes du chapelet sont enregistrées.</strong></span></div>
                 <div class="sb-scan-feedback" data-delivery-scanner-target="feedback" role="status" aria-live="polite">Prêt à scanner.</div>
                 <form data-action="submit->delivery-scanner#submit"><div class="form-floating sb-field-floating"><input class="form-control form-control-lg" type="text" id="chapeletCode" name="chapeletCode" required placeholder="Code chapelet" autocomplete="off" data-delivery-scanner-target="input" data-action="input->delivery-scanner#scanWhenReady" data-autofocus-desktop><label for="chapeletCode">Code chapelet</label></div></form>
                 <p class="sb-delivery-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Le récapitulatif et les ventes s’actualisent après chaque scan. Vérifiez le résultat avant de scanner à nouveau.</p>

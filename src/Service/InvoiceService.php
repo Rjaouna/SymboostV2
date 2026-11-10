@@ -12,6 +12,38 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class InvoiceService
 {
+    /** Serialize monthly generation with bonus exchanges and other generators per account. */
+    public function generateSalesInvoicesForMonth(\DateTimeImmutable $month): int
+    {
+        if (!$this->generationReadiness->isReady()) throw new \DomainException('La configuration de facturation est incomplète.');
+        $start = $month->modify('first day of this month')->setTime(0, 0);
+        $end = $start->modify('+1 month');
+        $generated = 0;
+        foreach ($this->entityManager->createQueryBuilder()->select('u')->from(User::class, 'u')->orderBy('u.id', 'ASC')->getQuery()->getResult() as $client) {
+            $generated += $this->entityManager->wrapInTransaction(function () use ($client, $start, $end): int {
+                $this->entityManager->refresh($client, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                $orders = $this->entityManager->createQueryBuilder()->select('o')->from(Commande::class, 'o')
+                    ->where('o.user = :client AND o.createdAt >= :start AND o.createdAt < :end')
+                    ->andWhere('(o.factured = false OR o.factured IS NULL) AND o.gift = false AND o.status = :status')
+                    ->andWhere('o.canalVente IN (:channels)')->setParameter('client', $client)
+                    ->setParameter('start', $start)->setParameter('end', $end)->setParameter('status', 'validee')
+                    ->setParameter('channels', [Commande::CANAL_CLIENT, Commande::CANAL_TERRAIN])
+                    ->orderBy('o.id', 'ASC')->getQuery()->setLockMode(\Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE)->getResult();
+                foreach ($orders as $order) $this->entityManager->refresh($order);
+                if ($orders !== []) {
+                    $invoice = (new Facture())->setClient($client)->setType('FAC')->setStatutPaiement('Non payé')->setModePaiement('Non défini');
+                    $this->addSalesOrders($invoice, $orders);
+                    $this->invoiceNumbering->assignNumber($invoice);
+                    $this->entityManager->persist($invoice);
+                    foreach ($orders as $order) $order->setFactured(true);
+                }
+                if (!$this->generateInvoiceForUser($client)) throw new \DomainException('La génération de l’avoir de bonus a échoué.');
+                return $orders === [] ? 0 : 1;
+            });
+        }
+        return $generated;
+    }
+
     /** Reuse the monthly invoice, preserving legacy orders and snapshotting new product lines. */
     public function addSalesOrders(Facture $invoice, array $orders): void
     {
@@ -33,16 +65,18 @@ class InvoiceService
                 $type = $order->getTypeSim();
                 if ($type === null) { throw new \DomainException('Une commande ne contient aucun type de SIM facturable.'); }
                 $key = $type->getId() ?? spl_object_id($type);
-                $legacy[$key] ??= ['type' => $type, 'quantity' => 0];
+                $legacy[$key] ??= ['type' => $type, 'quantity' => 0, 'amount' => 0];
                 $legacy[$key]['quantity'] += $order->getQte();
                 $amount = (int) round((float) $order->getTotal() * 100);
+                $legacy[$key]['amount'] += $amount;
                 $legacyHtCents += $amount;
             }
         }
         foreach ($legacy as $item) {
-            $price = (float) str_replace(',', '.', (string) $item['type']->getPrix());
+            if ($item['quantity'] < 1) throw new \DomainException('Une commande contient une quantité non facturable.');
+            $price = $item['amount'] / 100 / $item['quantity'];
             $invoice->addLigneFacture((new LigneFacture())->setTypeCarteSim(mb_substr((string) $item['type']->getNom(), 0, 20))
-                ->setQuantite($item['quantity'])->setPrixUnitaireHT($price)->setMontantTotalHT($price * $item['quantity']));
+                ->setQuantite($item['quantity'])->setPrixUnitaireHT($price)->setMontantTotalHT($item['amount'] / 100));
         }
         $htCents += $legacyHtCents;
         $vatCents += (int) round($legacyHtCents * .2);
@@ -113,7 +147,7 @@ class InvoiceService
             $invoice->setFactureOrigine($this->factureRepository->findLatestInvoiceForClientSince($client, new \DateTimeImmutable('first day of this month 00:00:00')));
             $ht = $ttc = 0;
             foreach ($pending as $usage) {
-                $quantity = $usage->getBonusChapelets() * 5;
+                $quantity = $usage->getBonusChapelets() * $usage->getCardsPerBundle();
                 $lineTtc = $usage->getBonusTtcCents();
                 $lineHt = intdiv($lineTtc * 5 + 3, 6);
                 $type = $usage->getSimType();

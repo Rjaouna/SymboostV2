@@ -10,11 +10,11 @@ Cet audit couvre le chargement des pages Symfony, les appels AJAX, les tableaux 
 
 ### Navigation et perception de vitesse
 
-- Un chargeur global est affiche pendant les navigations Turbo qui depassent 140 ms. Les navigations rapides restent instantanees visuellement.
-- Le chargeur est accessible (`aria-live`), se ferme apres le rendu Turbo et respecte `prefers-reduced-motion`.
+- Mise a jour du 2026-11-10 : le voile global floute, son animation et son controleur Stimulus sont retires. La barre de progression native de Turbo, deja presente, suffit a signaler une navigation lente et apparait apres 500 ms. Ce delai ne retarde ni la requete ni le rendu ; les navigations rapides n'affichent aucun indicateur global.
+- La page reste lisible pendant la requete. Turbo gere l'etat `aria-busy` et le cycle de vie de la barre ; sa transition respecte `prefers-reduced-motion`. Le retour accessible en cas d'erreur reseau est conserve dans l'initialiseur global des messages AJAX.
 - Les initialiseurs JavaScript globaux sont maintenant relances sur `turbo:load` et proteges contre les doubles ecouteurs. Les messages flash, boutons de soumission et retours AJAX ne sont donc plus enregistres plusieurs fois lors de la navigation interne.
 
-Fichiers : `assets/controllers/loading_controller.js`, `templates/components/_page_loader.html.twig`, `assets/bootstrap.js`, `assets/app.js`, `assets/styles/app.css`, `templates/base.html.twig`.
+Fichiers : `assets/bootstrap.js`, `assets/app.js`, `assets/styles/app.css`, `templates/base.html.twig`. Suppressions : `assets/controllers/loading_controller.js`, `templates/components/_page_loader.html.twig`.
 
 ### Requetes de tableau de bord
 

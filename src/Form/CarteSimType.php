@@ -6,6 +6,7 @@ namespace App\Form;
 use App\Entity\User;
 use App\Entity\SimType;
 use App\Entity\CarteSim;
+use App\Entity\Chapelet;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -56,6 +57,10 @@ class CarteSimType extends AbstractType
                 'id' => 'purchased_by_select', // Ajoutez un ID pour le JavaScript
                 'data-sim-card-form-target' => 'client',
             ],
+            ])
+            ->add('chapelet', EntityType::class, [
+                'class' => Chapelet::class, 'choice_label' => 'codeChapelet', 'placeholder' => 'Choisissez un chapelet existant',
+                'constraints' => [new Assert\NotNull()],
             ])
             ->add('type', EntityType::class, [
                 'class' => SimType::class,

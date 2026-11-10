@@ -70,6 +70,7 @@ export default class extends Controller {
                 unitPriceCents: Number(row.dataset.unitPriceCents ?? Math.round(Number(row.dataset.price) * 100)),
                 baseUnitPriceCents: Number(row.dataset.baseUnitPriceCents ?? row.dataset.unitPriceCents ?? Math.round(Number(row.dataset.price) * 100)),
                 discountBasisPoints: Number(row.dataset.discountBasisPoints || 0),
+                cardsPerBundle: Number(row.dataset.cardsPerBundle || 5),
                 quantity: Number(row.querySelector('[data-order-quantity]')?.value || 0),
                 disabled: row.querySelector('[data-order-quantity]')?.disabled,
                 image: row.querySelector('img'),
@@ -78,13 +79,15 @@ export default class extends Controller {
             const validType = lines.length > 0 && lines.every((line) => line.remaining > 0);
             const validQuantity = validType && lines.every((line) => {
                 used.set(line.id, (used.get(line.id) || 0) + line.quantity);
-                return Number.isInteger(line.quantity) && line.quantity > 0 && line.quantity <= 10000 && used.get(line.id) <= line.remaining;
+                return Number.isInteger(line.quantity) && line.quantity > 0 && line.quantity <= 10000 && used.get(line.id) <= line.remaining
+                    && Number.isInteger(line.cardsPerBundle) && line.cardsPerBundle >= 1 && line.cardsPerBundle <= 1000;
             });
-            const totalCents = lines.reduce((sum, line) => sum + line.quantity * 5 * line.unitPriceCents, 0);
-            const baseTotalCents = lines.reduce((sum, line) => sum + line.quantity * 5 * line.baseUnitPriceCents, 0);
+            const totalCents = lines.reduce((sum, line) => sum + line.quantity * line.cardsPerBundle * line.unitPriceCents, 0);
+            const baseTotalCents = lines.reduce((sum, line) => sum + line.quantity * line.cardsPerBundle * line.baseUnitPriceCents, 0);
             const rates = new Set(lines.map((line) => line.discountBasisPoints));
             return { lines, validType, validQuantity, type: lines.length ? 'cart' : '', name: lines.map((line) => line.name).join(' + '),
-                quantity: lines.reduce((sum, line) => sum + line.quantity, 0), total: totalCents / 100, baseTotal: baseTotalCents / 100,
+                quantity: lines.reduce((sum, line) => sum + line.quantity, 0), simQuantity: lines.reduce((sum, line) => sum + line.quantity * line.cardsPerBundle, 0),
+                total: totalCents / 100, baseTotal: baseTotalCents / 100,
                 discount: (baseTotalCents - totalCents) / 100, discountBasisPoints: rates.size === 1 ? lines[0].discountBasisPoints : 0,
                 remaining: lines.length === 1 ? lines[0].remaining : 0 };
         }
@@ -93,6 +96,7 @@ export default class extends Controller {
         const quantity = Number(this.formTarget.elements.namedItem('quantity')?.value || 0);
         return {
             type: type?.value || '', quantity,
+            cardsPerBundle: Number(selected?.dataset.cardsPerBundle ?? this.step.dataset.cardsPerBundle ?? 5),
             name: selected?.dataset.name || this.step.dataset.typeName,
             price: Number(selected?.dataset.price ?? this.step.dataset.price),
             remaining: Number(selected?.dataset.remaining ?? this.step.dataset.remaining),
@@ -104,7 +108,7 @@ export default class extends Controller {
         const selected = this.selection();
         const validType = selected.validType ?? (Boolean(selected.type) && selected.remaining > 0);
         const validQuantity = selected.validQuantity ?? (validType && Number.isInteger(selected.quantity) && selected.quantity > 0 && selected.quantity <= selected.remaining);
-        const cards = validQuantity ? selected.quantity * 5 : 0;
+        const cards = validQuantity ? (selected.simQuantity ?? selected.quantity * selected.cardsPerBundle) : 0;
         const step = Number(this.step.dataset.step);
         this.previewTypeTarget.textContent = validType ? selected.name : 'Ajoutez vos cartes';
         if (this.hasPreviewVisualsTarget) {
@@ -146,8 +150,9 @@ export default class extends Controller {
                 if (plus) plus.disabled = input.disabled || quantity >= Number(input.max);
                 const cards = row.querySelector('[data-order-line-cards]');
                 const total = row.querySelector('[data-order-line-total]');
-                if (cards) cards.textContent = `${valid ? quantity * 5 : 0} SIM`;
-                if (total) total.textContent = new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'}).format(valid ? quantity * 5 * Number(row.dataset.price) : 0);
+                const size = Number(row.dataset.cardsPerBundle || 5);
+                if (cards) cards.textContent = `${valid ? quantity * size : 0} SIM`;
+                if (total) total.textContent = new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'}).format(valid ? quantity * size * Number(row.dataset.price) : 0);
             });
             if (event?.type === 'input') this.feedback(validType && !validQuantity ? 'Vérifiez les quantités : nombres entiers et quotas disponibles.' : '', validType && !validQuantity, false);
         }

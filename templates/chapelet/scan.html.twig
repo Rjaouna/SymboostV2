@@ -30,6 +30,7 @@
         <div class="sb-workspace-grid sb-stock-scanner-grid"
              data-controller="stock-scanner"
              data-stock-scanner-endpoint-value="{{ path('api_scan_chapelet') }}"
+             data-stock-scanner-token-value="{{ csrf_token('scan_stock') }}"
              data-stock-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}"
              data-stock-scanner-selected-type-id-value="{{ defaultSimType.id }}">
             <section class="sb-scan-workspace" aria-labelledby="stock-scan-title">
@@ -118,7 +119,7 @@
                                         <strong>{{ chapelet.typeCartes.nom|default('Type non renseigné') }}</strong>
                                         <small>{{ chapelet.typeCartes.code|default('—') }}</small>
                                     </td>
-                                    <td><span class="sb-status sb-status-success">5 cartes</span></td>
+                                    <td><span class="sb-status sb-status-success">{{ chapelet.cardsPerBundle }} cartes</span></td>
                                     <td><time datetime="{{ chapelet.createdAt ? chapelet.createdAt|date('c') : '' }}">{{ chapelet.createdAt ? chapelet.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</time></td>
                                 </tr>
                             {% else %}

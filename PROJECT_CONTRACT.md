@@ -132,7 +132,7 @@ Toute colonne d'actions de tableau utilise le groupe commun `sb-row-actions`, al
 
 ### Contrat de performance et de chargement
 
-La navigation applicative utilise Turbo lorsque le parcours reste dans l'application. Toute navigation Turbo affiche le chargeur global uniquement au-dela d'un court delai, afin de signaler les ecrans reels sans provoquer de clignotement sur les reponses rapides. Les contenus riches peuvent employer un squelette local, mais jamais une page blanche ni un tableau vide sans etat de chargement explicite.
+La navigation applicative utilise Turbo lorsque le parcours reste dans l'application. La barre de progression native de Turbo signale les navigations qui depassent 500 ms, sans voile plein ecran ni flou. Ce seuil concerne uniquement l'indicateur : la requete et le rendu demarrent sans attente ajoutee. Les contenus riches peuvent employer un squelette local, mais jamais une page blanche ni un tableau vide sans etat de chargement explicite.
 
 Chaque endpoint de tableau de bord, badge, compteur ou graphique retourne la plus petite donnee utile : `COUNT`, `GROUP BY`, projection ciblee ou pagination. Il est interdit d'hydrater une liste complete d'entites Doctrine pour calculer un compteur, une repartition ou une statistique. Les relations affichees en liste sont chargees de maniere explicite afin d'eviter les requetes N+1.
 

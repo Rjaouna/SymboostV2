@@ -10,6 +10,8 @@ use App\Repository\CarteSimRepository;
 use App\Repository\SimTypeRepository;
 use App\Service\ChapeletCodeFormatValidator;
 use App\Service\ChapeletScanDetailsPresenter;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -55,6 +57,9 @@ class ChapeletController extends AbstractController
 		ChapeletCodeFormatValidator $codeFormatValidator,
 		ChapeletScanDetailsPresenter $scanDetailsPresenter,
 	): JsonResponse {
+		if (!$this->isCsrfTokenValid('scan_stock', $request->headers->get('X-CSRF-TOKEN'))) {
+			return new JsonResponse(['error' => 'Le formulaire a expiré. Rouvrez le scanner.'], Response::HTTP_FORBIDDEN);
+		}
 		$data = json_decode($request->getContent(), true);
 		$rawCodeChapelet = is_array($data) ? ($data['codeChapelet'] ?? null) : null;
 		$codeChapelet = is_scalar($rawCodeChapelet) ? $codeFormatValidator->normalize((string) $rawCodeChapelet) : '';
@@ -92,35 +97,31 @@ class ChapeletController extends AbstractController
 			return new JsonResponse(['error' => 'Le type de carte est requis.'], JsonResponse::HTTP_BAD_REQUEST);
 		}
 
-		// Créer un nouveau chapelet
-		$chapelet = new Chapelet();
-		$chapelet->setCodeChapelet($codeChapelet);
-		$chapelet->setReserved(false);
-		$chapelet->setTypeCartes($simType);
-
-		$entityManager->persist($chapelet);
-
-		// Générer 5 cartes associées
-		$cartesSim = [];
-		for ($i = 0; $i < 5; $i++) {
-			$uniqueSerialNumber = $this->generateUniqueSerialNumber($carteSimRepository);
-
-			if (!$uniqueSerialNumber) {
-				return new JsonResponse(['error' => 'Impossible de générer un numéro de série unique.'], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
-			}
-
-			$carteSim = new CarteSim();
-			$carteSim->setSerialNumber($uniqueSerialNumber);
-			$carteSim->setReserved(false);
-			$carteSim->setType($simType);
-			$carteSim->setChapelet($chapelet);
-
-			$entityManager->persist($carteSim);
-			$cartesSim[] = $carteSim;
+		try {
+			[$chapelet, $cartesSim] = $entityManager->wrapInTransaction(function () use ($entityManager, $simType, $codeChapelet, $carteSimRepository, $codeFormatValidator): array {
+				// Serialize stock creation with edits to the type's conditioning.
+				$entityManager->refresh($simType, LockMode::PESSIMISTIC_READ);
+				if ($format = $simType->getChapeletCodeFormat()) $entityManager->refresh($format, LockMode::PESSIMISTIC_READ);
+				$codeFormatValidator->validateForType($codeChapelet, $simType);
+				$chapelet = (new Chapelet())->setCodeChapelet($codeChapelet)->setReserved(false)->setTypeCartes($simType);
+				$entityManager->persist($chapelet);
+				$cartesSim = [];
+				for ($i = 0; $i < $chapelet->getCardsPerBundle(); $i++) {
+					$uniqueSerialNumber = $this->generateUniqueSerialNumber($carteSimRepository);
+					if (!$uniqueSerialNumber) {
+						throw new \RuntimeException('Impossible de générer un numéro de série unique.');
+					}
+					$carteSim = (new CarteSim())->setSerialNumber($uniqueSerialNumber)->setReserved(false)->setType($simType)->setChapelet($chapelet);
+					$entityManager->persist($carteSim);
+					$cartesSim[] = $carteSim;
+				}
+				return [$chapelet, $cartesSim];
+			});
+		} catch (\InvalidArgumentException $error) {
+			return new JsonResponse(['error' => $error->getMessage()], Response::HTTP_BAD_REQUEST);
+		} catch (UniqueConstraintViolationException) {
+			return new JsonResponse(['error' => 'Ce code existe déjà. Vérifiez le dernier scan avant de réessayer.'], JsonResponse::HTTP_CONFLICT);
 		}
-
-		// Enregistrer les entités dans la base de données
-		$entityManager->flush();
 
 		// Retourner une réponse JSON
 		return new JsonResponse([

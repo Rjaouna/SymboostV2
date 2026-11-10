@@ -20,11 +20,13 @@ final class ResellerQuotaSummary
             $balance = $this->availability->getQuotaBalance($user, $type);
             $option = $this->availability->option($user, $type);
             $balance['remaining'] = $option['remaining'];
-            $rows[] = ['id' => $type->getId(), 'name' => $type->getNom(), 'image' => $this->assets->getUrl($this->visuals->path($type)), 'reason' => $option['reason']] + $balance;
+            $rows[] = ['id' => $type->getId(), 'name' => $type->getNom(), 'operator' => $type->getOperator(), 'cardsPerBundle' => $type->getCardsPerBundle(),
+                'image' => $this->assets->getUrl($this->visuals->path($type)), 'reason' => $option['reason']] + $balance;
         }
         $remaining = array_sum(array_column($rows, 'remaining'));
         return ['assigned' => $quota !== null, 'name' => $quota?->getNom() ?: 'Non attribué',
             'discountPercentage' => $quota?->getDiscountPercentage() ?? '0.00',
-            'state' => $quota === null ? 'unassigned' : ($remaining === 0 ? 'exhausted' : 'available'), 'totalRemaining' => $remaining, 'rows' => $rows];
+            'state' => $quota === null ? 'unassigned' : ($remaining === 0 ? 'exhausted' : 'available'), 'totalRemaining' => $remaining,
+            'totalSimRemaining' => array_sum(array_map(static fn (array $row): int => $row['remaining'] * $row['cardsPerBundle'], $rows)), 'rows' => $rows];
     }
 }

@@ -74,6 +74,7 @@ export default class extends Controller {
             || !Array.isArray(snapshot.rows) || new Set(snapshot.rows.map(row => row.id)).size !== snapshot.rows.length
             || !snapshot.rows.every((row) => integer(row.id) && row.id > 0 && typeof row.name === 'string' && typeof row.reason === 'string'
                 && typeof row.image === 'string' && /^\/(?!\/)/.test(row.image)
+                && (row.cardsPerBundle === undefined || integer(row.cardsPerBundle) && row.cardsPerBundle >= 1 && row.cardsPerBundle <= 1000)
                 && ['limit', 'used', 'remaining', 'bonusAvailable'].every((key) => integer(row[key])))) {
             throw new Error('Réponse de quota invalide.');
         }
@@ -83,7 +84,8 @@ export default class extends Controller {
         const changed = this.previous !== null && this.previous !== signature;
         this.nameTargets.forEach((target) => { target.textContent = snapshot.name; });
         this.remainingTargets.forEach((target) => { target.textContent = snapshot.assigned ? format(snapshot.totalRemaining) : '—'; });
-        this.simRemainingTargets.forEach((target) => { target.textContent = snapshot.assigned ? format(snapshot.totalRemaining * 5) : '—'; });
+        const simRemaining = snapshot.rows.reduce((sum, row) => sum + row.remaining * (row.cardsPerBundle ?? 5), 0);
+        this.simRemainingTargets.forEach((target) => { target.textContent = snapshot.assigned ? format(simRemaining) : '—'; });
         this.usedTargets.forEach((target) => { target.textContent = format(snapshot.rows.reduce((sum, row) => sum + row.used, 0)); });
         this.limitTargets.forEach((target) => { target.textContent = format(snapshot.rows.reduce((sum, row) => sum + row.limit, 0)); });
         this.unitTargets.forEach((target) => { target.textContent = snapshot.assigned ? 'chapelets dispo.' : 'À attribuer'; });
@@ -98,6 +100,8 @@ export default class extends Controller {
             target.querySelector('[data-quota-limit]').textContent = format(row.limit);
             target.querySelector('[data-quota-used]').textContent = format(row.used);
             target.querySelector('[data-quota-status]').textContent = row.reason || 'Disponible';
+            const bundleFormat = target.querySelector('[data-quota-format]');
+            if (bundleFormat) bundleFormat.textContent = `1 chapelet = ${format(row.cardsPerBundle ?? 5)} cartes SIM`;
             target.dataset.exhausted = String(row.remaining === 0);
             const meter = target.querySelector('meter');
             meter.max = Math.max(1, row.limit + row.bonusAvailable);
@@ -112,7 +116,7 @@ export default class extends Controller {
         this.noticeTargets.forEach((target) => {
             target.textContent = !snapshot.assigned ? 'Votre distributeur doit vous attribuer un quota pour commander.'
                 : snapshot.totalRemaining === 0 ? 'Votre quota est épuisé. Contactez votre distributeur.'
-                : '1 chapelet = 5 cartes SIM. Les cadeaux sont hors quota.';
+                : 'Le nombre de cartes par chapelet dépend du type. Les cadeaux sont hors quota.';
         });
         this.badgeTargets.forEach((badge) => {
             badge.dataset.state = snapshot.state;

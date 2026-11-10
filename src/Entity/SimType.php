@@ -17,6 +17,35 @@ class SimType
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(length: 80, nullable: true)]
+    private ?string $operator = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
+    private ?ChapeletCodeFormat $chapeletCodeFormat = null;
+
+    public function getChapeletCodeFormat(): ?ChapeletCodeFormat { return $this->chapeletCodeFormat; }
+    public function setChapeletCodeFormat(?ChapeletCodeFormat $format): self { $this->chapeletCodeFormat = $format; return $this; }
+
+    #[ORM\Column(options: ['default' => 5])]
+    private int $cardsPerBundle = 5;
+
+    public function getOperator(): ?string { return $this->chapeletCodeFormat?->getNom() ?? $this->operator; }
+    public function setOperator(?string $value): self
+    {
+        $value = $value === null ? null : trim($value);
+        if ($value !== null && mb_strlen($value) > 80) throw new \InvalidArgumentException('Le nom de l’opérateur est trop long.');
+        $this->operator = $value === '' ? null : $value;
+        return $this;
+    }
+    public function getCardsPerBundle(): int { return $this->cardsPerBundle; }
+    public function setCardsPerBundle(int $value): self
+    {
+        if ($value < 1 || $value > 1000) throw new \InvalidArgumentException('Un chapelet doit contenir entre 1 et 1 000 cartes SIM.');
+        $this->cardsPerBundle = $value;
+        return $this;
+    }
+
     #[ORM\Column(options: ['default' => false])]
     private bool $giftOnly = false;
 

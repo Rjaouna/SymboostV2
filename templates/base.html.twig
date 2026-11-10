@@ -77,7 +77,6 @@
             {% endif %}
         {% endif %}
 
-        {{ include('components/_page_loader.html.twig') }}
         {{ include('components/_async_workspace.html.twig') }}
         {% if uses_reseller_quota %}{{ include('components/_reseller_quota_dialog.html.twig', {quota: quota_summary}) }}{% endif %}
 

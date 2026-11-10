@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\SimType;
+use App\Entity\Chapelet;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -36,6 +37,10 @@ class SerialNumberFormType extends AbstractType
 				'choice_label' => 'nom', // Supposant que 'nom' est le nom du type
 				'placeholder' => 'Choisissez le type des cartes', // Texte à afficher comme premier choix
 				'label' => false, // Pour ne pas afficher de label
+			])
+			->add('chapelet', EntityType::class, [
+				'class' => Chapelet::class, 'choice_label' => 'codeChapelet', 'placeholder' => 'Choisissez le chapelet à compléter',
+				'constraints' => [new \Symfony\Component\Validator\Constraints\NotNull()],
 			]);
 	}
 

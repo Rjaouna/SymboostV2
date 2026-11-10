@@ -26,9 +26,9 @@
                         <div class="sb-order-cart-help sb-order-bundle-guide" role="note" aria-label="Conditionnement des cartes SIM">
                             <span class="sb-order-bundle-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
                             <div>
-                                <span class="sb-order-bundle-label">Vos quantités en chapelets</span>
-                                <p class="sb-order-bundle-formula"><strong>1 chapelet</strong><span>=</span><strong>5 cartes SIM</strong></p>
-                                <p class="sb-order-bundle-hint">Indiquez les quantités souhaitées en chapelets.</p>
+                                <span class="sb-order-bundle-label">Format de commande</span>
+                                <p class="sb-order-bundle-formula"><strong>Commandez en chapelets</strong></p>
+                                <p class="sb-order-bundle-hint">Le nombre de cartes par chapelet est indiqué pour chaque type.</p>
                             </div>
                         </div>
                         <div id="simType" class="sb-order-products" aria-label="Catalogue des cartes SIM">
@@ -37,14 +37,14 @@
                             {% set quantity = order_quantities[id] %}
                             {% set unavailable = option.remaining < 1 %}
                             {% if unavailable and (loop.first or order_options[loop.index0 - 1].remaining > 0) %}<h3 class="sb-order-unavailable-title">Types indisponibles</h3>{% endif %}
-                            <div class="sb-order-product sb-order-cart-item{{ unavailable ? ' is-unavailable' : '' }}{{ quantity > 0 ? ' is-selected' : '' }}" data-order-form-target="product" data-id="{{ id }}" data-name="{{ option.type.nom }}" data-price="{{ option.unitPriceCents / 100 }}" data-unit-price-cents="{{ option.unitPriceCents }}" data-base-unit-price-cents="{{ option.baseUnitPriceCents }}" data-discount-basis-points="{{ option.discountBasisPoints }}" data-remaining="{{ option.remaining }}" {% if unavailable %}aria-disabled="true"{% endif %}>
+                            <div class="sb-order-product sb-order-cart-item{{ unavailable ? ' is-unavailable' : '' }}{{ quantity > 0 ? ' is-selected' : '' }}" data-order-form-target="product" data-id="{{ id }}" data-name="{{ option.type.nom }}" data-price="{{ option.unitPriceCents / 100 }}" data-cards-per-bundle="{{ option.type.cardsPerBundle }}" data-unit-price-cents="{{ option.unitPriceCents }}" data-base-unit-price-cents="{{ option.baseUnitPriceCents }}" data-discount-basis-points="{{ option.discountBasisPoints }}" data-remaining="{{ option.remaining }}" {% if unavailable %}aria-disabled="true"{% endif %}>
                                 <span class="sb-order-product-image"><img src="{{ asset(sim_type_visual(option.type)) }}" alt="" width="104" height="142" loading="lazy"></span>
-                                <div class="sb-order-product-copy"><label for="quantity-{{ id }}">{{ option.type.nom }}</label><small>{% if option.discountBasisPoints > 0 %}<del>{{ (option.baseUnitPriceCents / 100)|number_format(2, ',', ' ') }} €</del> <span class="sb-price-discount">−{{ (option.discountBasisPoints / 100)|number_format(2, ',', ' ') }} %</span> {% endif %}<strong>{{ (option.unitPriceCents / 100)|number_format(2, ',', ' ') }} € TTC / SIM</strong></small><span class="sb-order-product-quota" id="quota-{{ id }}">{{ unavailable ? option.reason : option.remaining ~ ' chapelets disponibles' }}</span></div>
+                                <div class="sb-order-product-copy"><label for="quantity-{{ id }}">{{ option.type.nom }}</label>{% if option.type.operator %}<small>{{ option.type.operator }}</small>{% endif %}<span class="sb-order-product-format">1 chapelet = <strong>{{ option.type.cardsPerBundle }} cartes SIM</strong></span><small>{% if option.discountBasisPoints > 0 %}<del>{{ (option.baseUnitPriceCents / 100)|number_format(2, ',', ' ') }} €</del> <span class="sb-price-discount">−{{ (option.discountBasisPoints / 100)|number_format(2, ',', ' ') }} %</span> {% endif %}<strong>{{ (option.unitPriceCents / 100)|number_format(2, ',', ' ') }} € TTC / SIM</strong></small><span class="sb-order-product-quota" id="quota-{{ id }}">{{ unavailable ? option.reason : option.remaining ~ ' chapelets disponibles' }}</span></div>
                                 <div class="sb-order-product-controls"><span>Chapelets</span><div class="sb-order-stepper">
                                     <button class="btn btn-secondary" type="button" data-delta="-1" data-action="order-form#adjust" aria-label="Retirer un chapelet de {{ option.type.nom }}" {{ unavailable or quantity == 0 ? 'disabled' : '' }}><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
                                     <input id="quantity-{{ id }}" class="form-control" type="number" name="quantities[{{ id }}]" min="0" max="{{ min(10000, option.remaining) }}" step="1" inputmode="numeric" value="{{ quantity }}" aria-describedby="quota-{{ id }}" data-order-quantity data-action="input->order-form#update" {{ unavailable ? 'disabled' : '' }}>
                                     <button class="btn btn-secondary" type="button" data-delta="1" data-action="order-form#adjust" aria-label="Ajouter un chapelet de {{ option.type.nom }}" {{ unavailable or quantity >= option.remaining ? 'disabled' : '' }}><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
-                                </div><div class="sb-order-line-estimate"><small data-order-line-cards>{{ quantity * 5 }} SIM</small><strong data-order-line-total>{{ (quantity * 5 * option.unitPriceCents / 100)|number_format(2, ',', ' ') }} €</strong></div></div>
+                                </div><div class="sb-order-line-estimate"><small data-order-line-cards>{{ quantity * option.type.cardsPerBundle }} SIM</small><strong data-order-line-total>{{ (quantity * option.type.cardsPerBundle * option.unitPriceCents / 100)|number_format(2, ',', ' ') }} €</strong></div></div>
                             </div>
                         {% endfor %}
                         </div>
@@ -52,10 +52,10 @@
                         <input type="hidden" name="_wizard" value="1"><input type="hidden" name="_token" value="{{ csrf_token('create_sim_order') }}">
                         <div class="sb-order-cart-recap">
                         {% for line in order_lines %}
-                            <div class="sb-order-recap-product" data-order-form-target="product" data-id="{{ line.type.id }}" data-name="{{ line.type.nom }}" data-price="{{ line.unitPriceCents / 100 }}" data-unit-price-cents="{{ line.unitPriceCents }}" data-base-unit-price-cents="{{ line.baseUnitPriceCents }}" data-discount-basis-points="{{ line.discountBasisPoints }}" data-remaining="{{ line.remaining }}">
+                            <div class="sb-order-recap-product" data-order-form-target="product" data-id="{{ line.type.id }}" data-name="{{ line.type.nom }}" data-price="{{ line.unitPriceCents / 100 }}" data-cards-per-bundle="{{ line.cardsPerBundle }}" data-unit-price-cents="{{ line.unitPriceCents }}" data-base-unit-price-cents="{{ line.baseUnitPriceCents }}" data-discount-basis-points="{{ line.discountBasisPoints }}" data-remaining="{{ line.remaining }}">
                                 <input type="hidden" name="types[]" value="{{ line.type.id }}"><input type="hidden" name="quantities[{{ line.type.id }}]" value="{{ line.quantity }}" data-order-quantity>
                                 <img class="sb-order-recap-image" src="{{ asset(sim_type_visual(line.type)) }}" alt="" width="64" height="88">
-                                <span><strong>{{ line.type.nom }}</strong><small>{{ line.quantity }} chapelet{{ line.quantity > 1 ? 's' : '' }} · {{ line.quantity * 5 }} SIM{% if line.discountBasisPoints > 0 %} · Réduction {{ (line.discountBasisPoints / 100)|number_format(2, ',', ' ') }} %{% endif %}</small></span><strong>{{ (line.totalCents / 100)|number_format(2, ',', ' ') }} €</strong>
+                                <span><strong>{{ line.type.nom }}</strong><small>{{ line.quantity }} chapelet{{ line.quantity > 1 ? 's' : '' }} · {{ line.simQuantity }} SIM{% if line.discountBasisPoints > 0 %} · Réduction {{ (line.discountBasisPoints / 100)|number_format(2, ',', ' ') }} %{% endif %}</small></span><strong>{{ (line.totalCents / 100)|number_format(2, ',', ' ') }} €</strong>
                             </div>
                         {% endfor %}
                         <footer><span>Total TTC</span><strong>{{ order_total|number_format(2, ',', ' ') }} €</strong></footer>

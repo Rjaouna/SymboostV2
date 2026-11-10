@@ -19,6 +19,7 @@ export default class extends Controller {
 
     static values = {
         endpoint: String,
+        token: String,
         codeFormats: Array,
         selectedTypeId: String,
     };
@@ -106,6 +107,7 @@ export default class extends Controller {
                 headers: {
                     Accept: 'application/json',
                     'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': this.tokenValue,
                 },
                 body: JSON.stringify({
                     codeChapelet,
@@ -177,7 +179,7 @@ export default class extends Controller {
         const cardsCell = document.createElement('td');
         const cards = document.createElement('span');
         cards.className = 'sb-status sb-status-success';
-        cards.textContent = `${chapelet.cardCount || 5} cartes`;
+        cards.textContent = `${chapelet.cardCount ?? '—'} cartes`;
         cardsCell.append(cards);
 
         const dateCell = document.createElement('td');

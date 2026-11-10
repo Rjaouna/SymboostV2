@@ -61,7 +61,7 @@ final class ResellerQuotaTest extends WebTestCase
         $this->browser->request('GET', '/api/user/quota?user='.$this->fixture['admin']->getId());
         self::assertResponseIsSuccessful();
         $data = json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame(['assigned', 'name', 'discountPercentage', 'state', 'totalRemaining', 'rows'], array_keys($data));
+        self::assertSame(['assigned', 'name', 'discountPercentage', 'state', 'totalRemaining', 'totalSimRemaining', 'rows'], array_keys($data));
         self::assertSame('Quota démonstration', $data['name']);
         self::assertSame(400, $data['totalRemaining']);
         $first = array_values(array_filter($data['rows'], fn ($row) => $row['id'] === $this->fixture['types'][0]->getId()))[0];

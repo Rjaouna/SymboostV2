@@ -11,7 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(columns: ['status', 'starts_at', 'ends_at'], name: 'surprise_campaign_period')]
 class SurpriseCampaign
 {
-    public const SIMS_PER_CHAPELET = 5;
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     private ?int $id = null;
     #[ORM\Column(length: 160)]
@@ -22,6 +21,8 @@ class SurpriseCampaign
     private ?SimType $simType = null;
     #[ORM\Column]
     private int $quantity = 1;
+    #[ORM\Column(options: ['default' => 5])]
+    private int $cardsPerBundle = 5;
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $startsAt = null;
     #[ORM\Column(nullable: true)]
@@ -80,9 +81,15 @@ class SurpriseCampaign
     public function getStatus(): string { return $this->status; }
     public function setStatus(string $value): self { $this->status = $value; return $this; }
     public function getSimType(): ?SimType { return $this->simType; }
-    public function setSimType(?SimType $value): self { $this->simType = $value; return $this; }
+    public function setSimType(?SimType $value): self
+    {
+        if ($value !== null && ($this->simType === null || $this->simType !== $value && ($this->simType->getId() === null || $this->simType->getId() !== $value->getId()))) $this->cardsPerBundle = $value->getCardsPerBundle();
+        $this->simType = $value;
+        return $this;
+    }
+    public function getCardsPerBundle(): int { return $this->cardsPerBundle; }
     public function getQuantity(): int { return $this->quantity; }
-    public function getSimQuantity(): int { return $this->quantity * self::SIMS_PER_CHAPELET; }
+    public function getSimQuantity(): int { return $this->quantity * $this->cardsPerBundle; }
     public function setQuantity(int $value): self { $this->quantity = $value; return $this; }
     public function getStartsAt(): ?\DateTimeImmutable { return $this->startsAt; }
     public function setStartsAt(?\DateTimeImmutable $value): self { $this->startsAt = $value; return $this; }

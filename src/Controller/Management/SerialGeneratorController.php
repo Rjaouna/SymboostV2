@@ -15,7 +15,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class SerialGeneratorController extends AbstractController
 {
 	#[Route('/management/generate-serial-numbers', name: 'generate_serial_numbers')]
-	public function generateSerialNumbers(Request $request, EntityManagerInterface $entityManager): Response
+	public function generateSerialNumbers(Request $request, EntityManagerInterface $entityManager, \App\Service\StockCardEditor $stock): Response
 	{
 		$form = $this->createForm(SerialNumberFormType::class);
 		$form->handleRequest($request);
@@ -32,27 +32,37 @@ class SerialGeneratorController extends AbstractController
 			$suffix = $data['suffix'];
 			$simType = $data['simType']; // Récupération du type sélectionné
 
+			if ($start < 0 || $end < $start || $end - $start >= 1000) {
+				$form->addError(new \Symfony\Component\Form\FormError('Indiquez une plage croissante de 1 à 1 000 cartes maximum.'));
+				return $this->render('serial_generator/index.html.twig', ['form' => $form, 'serialNumbers' => [], 'importedSerialNumbers' => [], 'notImportedSerialNumbers' => [], 'count' => 0], new Response(status: 422));
+			}
 			$serialNumbers = $this->generateSerialNumbersList($prefix, $start, $end, $suffix);
+			$cards = [];
 
 			foreach ($serialNumbers as $serialNumber) {
 				// Vérifier si le numéro de série existe déjà dans la base de données
 				$existingCarteSim = $entityManager->getRepository(CarteSim::class)->findOneBy(['serialNumber' => $serialNumber]);
 				if ($existingCarteSim !== null) { // Si le numéro de série existe
 					$notImportedSerialNumbers[] = $serialNumber; // Ajouter à la liste des numéros non importés
-					$this->addFlash('primary', "Carte SIM existe : $serialNumber</br>");
+					$this->addFlash('primary', "Carte SIM existe : $serialNumber");
 				} else {
 					// Créer une nouvelle carte SIM seulement si elle n'existe pas
 					$carteSim = new CarteSim();
 					$carteSim->setSerialNumber($serialNumber);
 					$carteSim->setType($simType); // Définition du type de carte SIM
 					$carteSim->setReserved(false);
-					$entityManager->persist($carteSim);
+					$carteSim->setChapelet($form->get('chapelet')->getData());
+					$cards[] = $carteSim;
 					$count++;
 					$importedSerialNumbers[] = $serialNumber; // Ajouter à la liste des numéros importés
 				}
 			}
 
-			$entityManager->flush();
+			try { if ($cards !== []) $stock->store($cards); }
+			catch (\DomainException $error) {
+				$form->addError(new \Symfony\Component\Form\FormError($error->getMessage()));
+				$importedSerialNumbers = []; $count = 0;
+			}
 		}
 
 		return $this->render('serial_generator/index.html.twig', [

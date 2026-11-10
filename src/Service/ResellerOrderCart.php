@@ -7,7 +7,7 @@ final class ResellerOrderCart
     public function quote(array $lines): array
     {
         $quote = [];
-        foreach ($lines as $line) $quote[$line['type']->getId()] = [$line['quantity'], $line['baseUnitPriceCents'], $line['unitPriceCents'], $line['discountBasisPoints']];
+        foreach ($lines as $line) $quote[$line['type']->getId()] = [$line['quantity'], $line['baseUnitPriceCents'], $line['unitPriceCents'], $line['discountBasisPoints'], $line['cardsPerBundle']];
         ksort($quote);
         return $quote;
     }
@@ -48,9 +48,12 @@ final class ResellerOrderCart
             if (!preg_match('/^\d{1,7}(?:\.\d{1,2})?$/D', $price)) { throw new \DomainException('Le tarif de '.$option['type']->getNom().' doit être vérifié par votre distributeur.'); }
             $base = $option['baseUnitPriceCents'] ?? (int) round((float) $price * 100);
             $cents = $option['unitPriceCents'] ?? $base;
-            $lines[(int) $id] = $option + ['quantity' => $quantity, 'baseUnitPriceCents' => $base, 'discountBasisPoints' => 0, 'unitPriceCents' => $cents, 'totalCents' => $quantity * 5 * $cents];
+            $size = $option['type']->getCardsPerBundle();
+            $lines[(int) $id] = $option + ['quantity' => $quantity, 'cardsPerBundle' => $size, 'simQuantity' => $quantity * $size,
+                'baseUnitPriceCents' => $base, 'discountBasisPoints' => 0, 'unitPriceCents' => $cents, 'totalCents' => $quantity * $size * $cents];
         }
         if ($lines === []) { throw new \DomainException('Ajoutez au moins un chapelet pour continuer.'); }
+        if (array_sum(array_column($lines, 'totalCents')) > 9007199254740991) throw new \DomainException('Le montant de cette commande dépasse le maximum autorisé.');
         ksort($lines);
         return array_values($lines);
     }

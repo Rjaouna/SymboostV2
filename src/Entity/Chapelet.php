@@ -16,6 +16,11 @@ class Chapelet
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(options: ['default' => 5])]
+    private int $cardsPerBundle = 5;
+
+    public function getCardsPerBundle(): int { return $this->cardsPerBundle; }
+
     #[ORM\Column(length: 64, unique: true)]
     private ?string $codeChapelet = null;
 
@@ -191,6 +196,7 @@ class Chapelet
 
     public function setTypeCartes(?SimType $typeCartes): static
     {
+        if ($this->id === null && $typeCartes !== null) $this->cardsPerBundle = $typeCartes->getCardsPerBundle();
         $this->typeCartes = $typeCartes;
 
         return $this;

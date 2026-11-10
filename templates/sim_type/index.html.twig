@@ -41,15 +41,15 @@
                 <tbody>
                     {% for sim_type in sim_types %}
                         <tr>
-                            <td><div class="sb-sim-catalog-name"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="" width="52" height="72" loading="lazy"><strong>{{ sim_type.nom }}</strong></div></td>
+                            <td><div class="sb-sim-catalog-name"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="" width="52" height="72" loading="lazy"><div><strong>{{ sim_type.nom }}</strong>{% if sim_type.operator %}<small class="sb-table-subtext">{{ sim_type.operator }}</small>{% endif %}</div></div></td>
                             <td><span class="sb-code-value">{{ sim_type.code }}</span></td>
                             <td class="text-end">
                                 <strong class="sb-price-value">{{ sim_type.prix|number_format(2, ',', ' ') }} €</strong>
                                 <small class="sb-table-subtext">Prix unitaire</small>
                             </td>
                             <td class="text-end">
-                                <strong class="sb-price-value">{{ (sim_type.prix * 5)|number_format(2, ',', ' ') }} €</strong>
-                                <small class="sb-table-subtext">5 cartes</small>
+                                <strong class="sb-price-value">{{ (sim_type.prix * sim_type.cardsPerBundle)|number_format(2, ',', ' ') }} €</strong>
+                                <small class="sb-table-subtext">{{ sim_type.cardsPerBundle }} cartes</small>
                             </td>
                             <td>{{ sim_type.createdAt ? sim_type.createdAt|date('d/m/Y H:i') : '—' }}</td>
                             <td>{{ sim_type.updatedAt ? sim_type.updatedAt|date('d/m/Y H:i') : '—' }}</td>

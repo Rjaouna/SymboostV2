@@ -17,7 +17,7 @@
                      role="{{ label in ['danger', 'error'] ? 'alert' : 'status' }}"
                      data-auto-dismiss="true">
                     <i class="bi {{ flash_icons[label]|default('bi-info-circle') }} sb-flash-icon" aria-hidden="true"></i>
-                    <div>{{ message|raw }}</div>
+                    <div>{{ message }}</div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
                 </div>
             {% endfor %}

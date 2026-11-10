@@ -19,12 +19,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/configuration/formats-chapelets')]
 final class ChapeletCodeFormatController extends AbstractController
 {
+    public function __construct(private readonly ChapeletCodeFormatRepository $formats) {}
+
     #[Route('', name: 'app_chapelet_code_format_index', methods: ['GET'])]
     public function index(ChapeletCodeFormatRepository $repository): Response
     {
-        return $this->render('chapelet_code_format/index.html.twig', [
-            'formats' => $repository->findBy([], ['prefixe' => 'ASC']),
-        ]);
+        $formats = $repository->findBy([], ['prefixe' => 'ASC']);
+        return $this->render('chapelet_code_format/index.html.twig', ['formats' => $formats, 'deletion_reasons' => $repository->deletionReasonsFor($formats)]);
     }
 
     #[Route('/new', name: 'app_chapelet_code_format_new', methods: ['GET', 'POST'])]
@@ -113,19 +114,28 @@ final class ChapeletCodeFormatController extends AbstractController
     public function delete(Request $request, ChapeletCodeFormat $format, ChapeletCodeFormatRepository $repository, EntityManagerInterface $entityManager): Response
     {
         if (!$this->isCsrfTokenValid('delete_chapelet_code_format_' . $format->getId(), $request->getPayload()->getString('_token'))) {
+            if ($request->isXmlHttpRequest()) return $this->json(['success' => false, 'message' => 'Le jeton de sécurité a expiré.'], Response::HTTP_FORBIDDEN);
             $this->addFlash('danger', 'La demande de suppression a expiré.');
 
             return $this->redirectToRoute('app_chapelet_code_format_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        if ($repository->isPrefixUsed((string) $format->getPrefixe())) {
-            $this->addFlash('warning', 'Ce format a déjà été utilisé. Désactivez-le plutôt que de le supprimer.');
-
+        try {
+            $reason = $entityManager->wrapInTransaction(function () use ($format, $repository, $entityManager): ?string {
+                $entityManager->refresh($format, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                if ($reason = $repository->deletionReason($format)) return $reason;
+                $entityManager->remove($format);
+                return null;
+            });
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException) {
+            $reason = 'Ce format vient d’être rattaché à un type de carte. Il ne peut pas être supprimé.';
+        }
+        if ($reason !== null) {
+            if ($request->isXmlHttpRequest()) return $this->json(['success' => false, 'message' => $reason], Response::HTTP_CONFLICT);
+            $this->addFlash('warning', $reason);
             return $this->redirectToRoute('app_chapelet_code_format_index', [], Response::HTTP_SEE_OTHER);
         }
-
-        $entityManager->remove($format);
-        $entityManager->flush();
+        if ($request->isXmlHttpRequest()) return $this->json(['success' => true, 'message' => 'Le format a été supprimé.']);
         $this->addFlash('success', 'Le format a été supprimé.');
 
         return $this->redirectToRoute('app_chapelet_code_format_index', [], Response::HTTP_SEE_OTHER);
@@ -148,7 +158,7 @@ final class ChapeletCodeFormatController extends AbstractController
         return [
             'message' => sprintf('Le format %s a été %s.', $format->getNom(), $action === 'created' ? 'ajouté' : 'mis à jour'),
             'formatId' => $format->getId(),
-            'rowHtml' => $this->renderView('chapelet_code_format/_row.html.twig', ['format' => $format]),
+            'rowHtml' => $this->renderView('chapelet_code_format/_row.html.twig', ['format' => $format, 'deletion_reason' => $this->formats->deletionReason($format)]),
         ];
     }
 }

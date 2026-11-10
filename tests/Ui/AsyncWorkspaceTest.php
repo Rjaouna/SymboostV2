@@ -504,6 +504,7 @@ final class AsyncWorkspaceTest extends WebTestCase
             $crawler = $this->browser->request('GET', '/sim/type/new');
             $values = $crawler->filter('#main-content form')->form()->getPhpValues();
             $values['sim_type'] = array_replace($values['sim_type'], ['nom' => 'Carte spéciale 5', 'prix' => '4.00', 'quotaSimOffertes' => '0']);
+            $values['sim_type']['operator'] = (string) $this->manager->getRepository(\App\Entity\ChapeletCodeFormat::class)->findOneBy([])->getId();
             $source = tempnam(sys_get_temp_dir(), 'sb-sim-');
             file_put_contents($source, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP/IAAAAASUVORK5CYII='));
             $png = file_get_contents($source);

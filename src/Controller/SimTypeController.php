@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 #[Route('/sim/type')]
 final class SimTypeController extends AbstractController
 {
-    public function __construct(private readonly SimTypeVisuals $visuals, private readonly SimTypeDeletionGuard $deletionGuard) {}
+    public function __construct(private readonly SimTypeVisuals $visuals, private readonly SimTypeDeletionGuard $deletionGuard, private readonly \App\Service\SimTypeFormatAssignment $formats) {}
 
     #[Route(name: 'app_sim_type_index', methods: ['GET'])]
     public function index(SimTypeRepository $simTypeRepository): Response
@@ -61,7 +61,8 @@ final class SimTypeController extends AbstractController
     #[Route('/{id}/edit', name: 'app_sim_type_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, SimType $simType, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(SimTypeType::class, $simType);
+        $reason = $this->deletionGuard->reasonFor($simType);
+        $form = $this->createForm(SimTypeType::class, $simType, ['bundle_size_locked' => $reason !== null, 'bundle_format_locked' => $reason !== null && $simType->getChapeletCodeFormat() !== null]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && $this->save($form, $simType, $entityManager)) {
@@ -117,6 +118,10 @@ final class SimTypeController extends AbstractController
 
     private function save(FormInterface $form, SimType $type, EntityManagerInterface $manager): bool
     {
+        // Only transfer these values after form validation; invalid ranges must
+        // produce field errors, rather than throwing from the entity setter.
+        $type->setPrix(str_replace(',', '.', trim((string) $type->getPrix())));
+        if (!$form->get('cardsPerBundle')->isDisabled()) $type->setCardsPerBundle($form->get('cardsPerBundle')->getData());
         $previous = $type->getImageFilename();
         $uploaded = null;
         if ($file = $form->get('imageFile')->getData()) {
@@ -125,18 +130,36 @@ final class SimTypeController extends AbstractController
             $type->setImageFilename($uploaded);
         } elseif ($form->get('removeImage')->getData()) { $type->setImageFilename(null); }
         try {
-            $manager->wrapInTransaction(function () use ($form, $type, $manager): void {
+            $error = $manager->wrapInTransaction(function () use ($form, $type, $manager): ?array {
                 if ($type->getId() !== null) $manager->lock($type, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                $originalSize = $manager->getUnitOfWork()->getOriginalEntityData($type)['cardsPerBundle'] ?? $type->getCardsPerBundle();
+                if ($originalSize !== $type->getCardsPerBundle() && $this->deletionGuard->reasonFor($type) !== null) {
+                    // A stock/order may have been added since the form was loaded.
+                    // Refresh discards all pending edits before wrapInTransaction flushes.
+                    $manager->refresh($type, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                    return ['cardsPerBundle', 'Ce type est maintenant utilisé. Son conditionnement ne peut plus être modifié.'];
+                }
+                try { $this->formats->assign($type, $form->get('operator')->getData()); }
+                catch (\DomainException $error) {
+                    if ($type->getId() !== null) $manager->refresh($type);
+                    return ['operator', $error->getMessage()];
+                }
                 if (!$type->isGiftOnly()) {
                     foreach ($form as $field) {
                         if ($quota = $field->getConfig()->getAttribute('quota_profile')) $type->setQuotaLimit($quota, $field->getData());
                     }
                 }
                 $manager->persist($type);
+                return null;
             });
         } catch (\Throwable $error) {
             $this->visuals->remove($uploaded);
             throw $error;
+        }
+        if ($error !== null) {
+            $this->visuals->remove($uploaded);
+            $form->get($error[0])->addError(new FormError($error[1]));
+            return false;
         }
         if ($previous !== $type->getImageFilename()) { $this->visuals->remove($previous); }
         return true;

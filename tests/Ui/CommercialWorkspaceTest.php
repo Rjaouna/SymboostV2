@@ -207,7 +207,7 @@ final class CommercialWorkspaceTest extends WebTestCase
 
     public function testDeliveryRecapsBatchRemainingQuantitiesWithoutMixingOrdersAndScans(): void
     {
-        $gift = (new SimType())->setNom('Cartes offertes')->setCode('carteoffert')->setPrix('0')->setQuotaSimOffertes(3);
+        $gift = (new SimType())->setNom('Cartes offertes')->setCode('carteoffert')->setGiftOnly(true)->setPrix('0')->setQuotaSimOffertes(3);
         $usage = (new Usage())->setUser($this->fixture['reseller'])->setType($gift)->setConsomation(5);
         $this->manager->persist($gift);
         $this->manager->persist($usage);
@@ -244,7 +244,7 @@ final class CommercialWorkspaceTest extends WebTestCase
 
     public function testGiftScanRefreshesTheRecapAndKeepsOnlineOrdersSeparate(): void
     {
-        $gift = (new SimType())->setNom('Cartes offertes')->setCode('carteoffert')->setPrix('0')->setQuotaSimOffertes(3);
+        $gift = (new SimType())->setNom('Cartes offertes')->setCode('carteoffert')->setGiftOnly(true)->setPrix('0')->setQuotaSimOffertes(3);
         $usage = (new Usage())->setUser($this->fixture['reseller'])->setType($gift)->setConsomation(5);
         $this->manager->persist($gift);
         $this->manager->persist($usage);

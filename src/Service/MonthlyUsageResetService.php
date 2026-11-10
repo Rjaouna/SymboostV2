@@ -7,6 +7,7 @@ use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class MonthlyUsageResetService
 {
@@ -15,6 +16,7 @@ final class MonthlyUsageResetService
         private readonly UserRepository $userRepository,
         private readonly MailerInterface $mailer,
         private readonly EmailFailureLogger $emailFailureLogger,
+        private readonly UrlGeneratorInterface $urls,
     ) {
     }
 
@@ -23,7 +25,8 @@ final class MonthlyUsageResetService
         $users = $this->userRepository->findAll();
 
         foreach ($users as $user) {
-            foreach ($user->getSimUsages() as $usage) $usage->setUsed(0);
+            // A negative balance represents additional chapelets already bought with bonus.
+            foreach ($user->getSimUsages() as $usage) $usage->setUsed(min(0, $usage->getUsed()));
             $user->setSim5Usage(0);
             $user->setSim10Usage(0);
             $user->setSim15Usage(0);
@@ -46,7 +49,7 @@ final class MonthlyUsageResetService
                     ->htmlTemplate('emails/usages/usage_reset.html.twig')
                     ->context([
                         'user' => $user,
-                        'clientDashboardUrl' => 'https://yourapp.com/client-dashboard',
+                        'clientDashboardUrl' => $this->urls->generate('app_syma_business', [], UrlGeneratorInterface::ABSOLUTE_URL),
                     ]);
 
                 $stage = 'send';

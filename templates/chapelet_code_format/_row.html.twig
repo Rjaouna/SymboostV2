@@ -18,10 +18,15 @@
                 </button>
             </form>
             <a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_chapelet_code_format_edit', {id: format.id}) }}" data-action="click->chapelet-code-format-list#open" data-modal-title="Modifier le format de chapelet" aria-label="Modifier {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            {% set deletion_reason = deletion_reason|default(deletion_reasons[format.id]|default(null)) %}
+            {% if deletion_reason %}
+                <span class="sb-disabled-row-action" tabindex="0" title="{{ deletion_reason }}" aria-label="{{ deletion_reason }}"><button type="button" class="btn btn-secondary btn-sm sb-row-action" disabled aria-label="Suppression indisponible pour {{ format.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></button></span>
+            {% else %}
             <form method="post" action="{{ path('app_chapelet_code_format_delete', {id: format.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce format ?">
                 <input type="hidden" name="_token" value="{{ csrf_token('delete_chapelet_code_format_' ~ format.id) }}">
                 <button type="submit" class="btn btn-danger btn-sm sb-row-action" aria-label="Supprimer {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </form>
+            {% endif %}
         </div>
     </td>
 </tr>

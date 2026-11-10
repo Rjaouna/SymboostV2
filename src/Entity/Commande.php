@@ -23,6 +23,16 @@ class Commande
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(options: ['default' => 5])]
+    private int $cardsPerBundle = 5;
+
+    public function getCardsPerBundle(): int { return $this->cardsPerBundle; }
+    public function getChapelets(): int
+    {
+        return $this->requestedItems->isEmpty() ? intdiv((int) $this->qte, $this->cardsPerBundle)
+            : array_sum($this->requestedItems->map(static fn (CommandeItem $item): int => $item->getChapelets())->toArray());
+    }
+
     #[ORM\Column(length: 14)]
     #[Groups('user_info')]
     private ?string $numero = null;
@@ -129,11 +139,11 @@ class Commande
     {
         if (!$this->requestedItems->isEmpty()) {
             return array_values($this->requestedItems->map(static fn (CommandeItem $item): array => [
-                'type' => $item->getSimType(), 'quantity' => $item->getQuantity(), 'validated' => $item->getValidatedQuantity(),
+                'type' => $item->getSimType(), 'cardsPerBundle' => $item->getCardsPerBundle(), 'quantity' => $item->getQuantity(), 'validated' => $item->getValidatedQuantity(),
                 'remaining' => $item->getRemaining(), 'unitPrice' => number_format($item->getUnitPriceCents() / 100, 2, '.', ''),
             ])->toArray());
         }
-        return $this->TypeSim === null ? [] : [['type' => $this->TypeSim, 'quantity' => (int) $this->qte,
+        return $this->TypeSim === null ? [] : [['type' => $this->TypeSim, 'cardsPerBundle' => $this->cardsPerBundle, 'quantity' => (int) $this->qte,
             'validated' => (int) $this->qtevalidee, 'remaining' => max(0, (int) $this->qte - (int) $this->qtevalidee), 'unitPrice' => $this->TypeSim->getPrix()]];
     }
 
@@ -352,6 +362,7 @@ class Commande
 
     public function setTypeSim(?SimType $TypeSim): static
     {
+        if ($this->id === null && $TypeSim !== null) $this->cardsPerBundle = $TypeSim->getCardsPerBundle();
         $this->TypeSim = $TypeSim;
 
         return $this;

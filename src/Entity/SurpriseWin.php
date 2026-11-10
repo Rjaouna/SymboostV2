@@ -25,6 +25,8 @@ class SurpriseWin
     private Facture $creditNote;
     #[ORM\Column]
     private int $quantity;
+    #[ORM\Column(options: ['default' => 5])]
+    private int $cardsPerBundle = 5;
     #[ORM\Column(length: 255)]
     private string $giftName;
     #[ORM\Column]
@@ -39,6 +41,7 @@ class SurpriseWin
         $this->invoice = $invoice;
         $this->creditNote = $creditNote;
         $this->quantity = (int) $commande->getQte();
+        $this->cardsPerBundle = $appearance->getCampaign()->getCardsPerBundle();
         $this->giftName = (string) $commande->getSimType();
         $this->createdAt = $now;
     }
@@ -51,7 +54,8 @@ class SurpriseWin
     public function getInvoice(): Facture { return $this->invoice; }
     public function getCreditNote(): Facture { return $this->creditNote; }
     public function getQuantity(): int { return $this->quantity; }
-    public function getChapelets(): int { return intdiv($this->quantity, SurpriseCampaign::SIMS_PER_CHAPELET); }
+    public function getCardsPerBundle(): int { return $this->cardsPerBundle; }
+    public function getChapelets(): int { return intdiv($this->quantity, $this->cardsPerBundle); }
     public function getGiftName(): string { return $this->giftName; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 }

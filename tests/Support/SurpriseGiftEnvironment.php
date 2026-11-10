@@ -53,14 +53,23 @@ final class SurpriseGiftEnvironment
 
     public static function service(EntityManager $manager, ClockInterface $clock): SurpriseGiftService
     {
-        $registry = new class($manager) extends AbstractManagerRegistry {
+        return new SurpriseGiftService($manager, new SurpriseScheduleService(), new OrderNumberingService($manager->getConnection()), self::invoices($manager), $clock);
+    }
+
+    public static function invoices(EntityManager $manager): InvoiceService
+    {
+        $registry = self::registry($manager);
+        return new InvoiceService($manager, new InvoiceGenerationReadiness(new SimTypeRepository($registry)), new FactureRepository($registry), new InvoiceNumberingService($manager->getConnection(), new SymaBusinessConfigRepository($registry)));
+    }
+
+    public static function registry(EntityManager $manager): AbstractManagerRegistry
+    {
+        return new class($manager) extends AbstractManagerRegistry {
             public function __construct(private readonly EntityManager $manager) { parent::__construct('test', ['default' => 'connection'], ['default' => 'manager'], 'default', 'default', 'Doctrine\Persistence\Proxy'); }
             protected function getService(string $name): object { return $name === 'manager' ? $this->manager : $this->manager->getConnection(); }
             protected function resetService(string $name): void {}
             public function getAliasNamespace(string $alias): string { return 'App\Entity'; }
         };
-        $invoices = new InvoiceService($manager, new InvoiceGenerationReadiness(new SimTypeRepository($registry)), new FactureRepository($registry), new InvoiceNumberingService($manager->getConnection(), new SymaBusinessConfigRepository($registry)));
-        return new SurpriseGiftService($manager, new SurpriseScheduleService(), new OrderNumberingService($manager->getConnection()), $invoices, $clock);
     }
 
     public static function reseller(EntityManager $manager, string $email): User

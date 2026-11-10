@@ -35,10 +35,10 @@ final class ResellerOrderService
             $total = array_sum(array_column($lines, 'totalCents'));
             $order = (new Commande())->setNumero($this->numbering->nextNumber())->setUser($user)->setCodeClient($user->getCodeClient())
                 ->setClientRequestToken($token)->setCanalVente(Commande::CANAL_CLIENT)->setStatus('en_attente')->setQtevalidee(0)
-                ->setQte(array_sum(array_column($lines, 'quantity')) * 5)->setTotal(number_format($total / 100, 2, '.', ''))->setMontantHt(round($total / 120, 2))
+                ->setQte(array_sum(array_column($lines, 'simQuantity')))->setTotal(number_format($total / 100, 2, '.', ''))->setMontantHt(round($total / 120, 2))
                 ->setTypeSim(count($lines) === 1 ? $lines[0]['type'] : null)->setSimType(count($lines) === 1 ? $lines[0]['type']->getNom() : 'Commande groupée ('.count($lines).' types)');
             foreach ($lines as $line) {
-                $order->addRequestedItem(new CommandeItem($order, $line['type'], $line['quantity'] * 5, $line['unitPriceCents'], $line['baseUnitPriceCents'], $line['discountBasisPoints']));
+                $order->addRequestedItem(new CommandeItem($order, $line['type'], $line['simQuantity'], $line['unitPriceCents'], $line['baseUnitPriceCents'], $line['discountBasisPoints']));
                 $this->usage->updateSimUsage($user, $line['type'], $line['quantity']);
             }
             $order->setMontantHt(array_sum($order->getRequestedItems()->map(static fn (CommandeItem $item): int => $item->getHtCents())->toArray()) / 100);

@@ -140,9 +140,7 @@ final class CarteSimController extends AbstractController
 
         $prefix = strtoupper(trim((string) $request->query->get('prefix', '')));
         $availability = $this->readAvailability($request);
-        $carteSims = $prefix !== ''
-            ? $carteSimRepository->findStockByChapeletPrefix($prefix, $simType, $availability)
-            : $carteSimRepository->findBy(['type' => $simType], ['updatedAt' => 'DESC']);
+        $carteSims = $carteSimRepository->findStockByChapeletPrefix($prefix, $simType, $availability);
 
         return $this->render('carte_sim/by_type.html.twig', [
             'sim_type' => $simType,
@@ -207,15 +205,18 @@ final class CarteSimController extends AbstractController
     }
 
     #[Route('/new', name: 'app_carte_sim_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, \App\Service\StockCardEditor $stock): Response
     {
         $carteSim = new CarteSim();
         $form = $this->createForm(CarteSimType::class, $carteSim);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($carteSim);
-            $entityManager->flush();
+            try { $stock->store([$carteSim]); }
+            catch (\DomainException $error) {
+                $form->addError(new \Symfony\Component\Form\FormError($error->getMessage()));
+                return $this->render('carte_sim/new.html.twig', ['carte_sim' => $carteSim, 'form' => $form], new Response(status: 422));
+            }
 
             return $this->redirectToRoute('app_carte_sim_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -273,7 +274,8 @@ final class CarteSimController extends AbstractController
         int $id,
         Request $request,
         CarteSimRepository $carteSimRepository,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        \App\Service\StockCardEditor $stock,
     ): Response
     {
         $carteSim = $carteSimRepository->find($id);
@@ -288,7 +290,11 @@ final class CarteSimController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+            try { $stock->store([$carteSim]); }
+            catch (\DomainException $error) {
+                $form->addError(new \Symfony\Component\Form\FormError($error->getMessage()));
+                return $this->render('carte_sim/edit.html.twig', ['carte_sim' => $carteSim, 'form' => $form], new Response(status: 422));
+            }
 
             return $this->redirectToRoute('app_carte_sim_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -304,7 +310,8 @@ final class CarteSimController extends AbstractController
         int $id,
         Request $request,
         CarteSimRepository $carteSimRepository,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        \App\Service\StockCardEditor $stock,
     ): Response
     {
         $carteSim = $carteSimRepository->find($id);
@@ -327,8 +334,12 @@ final class CarteSimController extends AbstractController
             return $this->redirectToRoute('app_carte_sim_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        $entityManager->remove($carteSim);
-        $entityManager->flush();
+        try { $stock->remove($carteSim); }
+        catch (\DomainException $error) {
+            if ($request->isXmlHttpRequest()) return $this->json(['success' => false, 'message' => $error->getMessage()], Response::HTTP_CONFLICT);
+            $this->addFlash('warning', $error->getMessage());
+            return $this->redirectToRoute('app_carte_sim_index', [], Response::HTTP_SEE_OTHER);
+        }
 
         if ($request->isXmlHttpRequest()) {
             return $this->json(['success' => true, 'message' => 'La carte SIM a été supprimée.']);

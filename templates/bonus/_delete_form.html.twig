@@ -1,4 +1,9 @@
-<form method="post" action="{{ path('app_bonus_delete', {'id': bonu.id}) }}" class="d-inline" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement ce bonus ?">
+{% set compact = compact|default(false) %}
+{% if bonu.canBeCancelled %}
+<form method="post" action="{{ path('app_bonus_delete', {'id': bonu.id}) }}" class="d-inline" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-refresh-only-value="true" data-ajax-action-confirmation-value="Annuler ce bonus et retirer {{ bonu.valeur|number_format(2, ',', ' ') }} € du solde du revendeur ? L’historique sera conservé.">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ bonu.id) }}">
-    <button class="btn btn-danger btn-sm" type="submit"><i class="bi bi-trash me-2" aria-hidden="true"></i>Supprimer</button>
+    <button class="btn {{ compact ? 'btn-secondary sb-row-action' : 'btn-danger' }} btn-sm" type="submit" aria-label="Annuler le bonus" title="Annuler ce bonus inutilisé"><i class="bi bi-x-circle{{ compact ? '' : ' me-2' }}" aria-hidden="true"></i>{% if not compact %}Annuler le bonus{% endif %}</button>
 </form>
+{% else %}
+<span class="sb-disabled-row-action" tabindex="0" title="{{ bonu.cancellationReason }}" aria-label="{{ bonu.cancellationReason }}"><button class="btn btn-secondary btn-sm{{ compact ? ' sb-row-action' : '' }}" type="button" disabled aria-label="Annulation indisponible"><i class="bi bi-x-circle{{ compact ? '' : ' me-2' }}" aria-hidden="true"></i>{% if not compact %}Annulation indisponible{% endif %}</button></span>
+{% endif %}
