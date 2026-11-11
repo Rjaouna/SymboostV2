@@ -236,6 +236,15 @@ export default class extends Controller {
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             const result = await parseJson(response);
             if (!response.ok || !result.success) throw new Error(result.message || 'La commande n’a pas pu être enregistrée.');
+            if (result.checkoutUrl) {
+                const target = new URL(result.checkoutUrl, window.location.href);
+                if (!(target.origin === window.location.origin || (target.protocol === 'https:' && target.hostname === 'checkout.stripe.com'))) throw new Error('Le lien de paiement est invalide.');
+                this.done = true;
+                if (!this.connected) return;
+                if (workspace) workspace.dirty = false;
+                window.location.assign(target.href);
+                return;
+            }
             this.done = true;
             if (!this.connected) return;
             const detail = this.safeUrl(result.orderUrl);

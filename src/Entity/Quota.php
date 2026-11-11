@@ -83,12 +83,12 @@ class Quota
 
     public function getNom(): ?string
     {
-        return $this->nom;
+        return $this->nom === null ? null : self::canonicalName($this->nom);
     }
 
     public function setNom(string $nom): static
     {
-        $this->nom = $nom;
+        $this->nom = self::canonicalName($nom);
 
         return $this;
     }
@@ -96,6 +96,23 @@ class Quota
     public function getSim5Quota(): ?string
     {
         return $this->sim5Quota;
+    }
+
+    public function getDisplayOrder(): int
+    {
+        $position = array_search($this->getNom(), ['Starter', 'Advanced', 'Premium', 'Supreme'], true);
+        return $position === false ? 4 : $position;
+    }
+
+    private static function canonicalName(string $name): string
+    {
+        return match (mb_strtolower(trim($name))) {
+            'starter', 'débutant', 'debutant' => 'Starter',
+            'advanced', 'avancé', 'avance' => 'Advanced',
+            'premium' => 'Premium',
+            'supreme', 'suprême' => 'Supreme',
+            default => $name,
+        };
     }
 
     public function setSim5Quota(string $sim5Quota): static

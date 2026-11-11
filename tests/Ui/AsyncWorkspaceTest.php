@@ -28,6 +28,7 @@ final class AsyncWorkspaceTest extends WebTestCase
         $this->browser = static::createClient();
         $this->browser->disableReboot();
         $this->browser->catchExceptions(false);
+        static::getContainer()->set(\App\Service\StripeCheckoutGateway::class, new \App\Tests\Support\StripeTestGateway(true));
         $this->manager = static::getContainer()->get(EntityManagerInterface::class);
         // Fail closed if a developer accidentally supplies a real database URL.
         self::assertSame('pdo_sqlite', $this->manager->getConnection()->getParams()['driver']);
@@ -382,7 +383,7 @@ final class AsyncWorkspaceTest extends WebTestCase
         return $crawler->filter('#order-step form')->form(['confirmed' => '1'])->getPhpValues();
     }
 
-    public function testMonthlyInvoicingIncludesAllGroupedProductsOnceAtTheConfirmedTotal(): void
+    public function testPaidCheckoutIsAlreadyInvoicedAndMonthlyGenerationSkipsIt(): void
     {
         $this->browser->loginUser($this->fixture['reseller']);
         $data = $this->orderConfirmation(2, [0 => 2, 1 => 3]);
@@ -396,9 +397,10 @@ final class AsyncWorkspaceTest extends WebTestCase
         $token = $crawler->filter('[data-invoice-workspace-generate-csrf-token-value]')->attr('data-invoice-workspace-generate-csrf-token-value');
         $this->browser->request('POST', '/generate-invoices-fac', [], [], ['HTTP_X_CSRF_TOKEN' => $token]);
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('1 facture', json_decode($this->browser->getResponse()->getContent(), true)['message']);
+        self::assertStringContainsString('0 facture', json_decode($this->browser->getResponse()->getContent(), true)['message']);
         $invoice = $this->manager->getRepository(Facture::class)->findOneBy([], ['id' => 'DESC']);
         self::assertSame(61.75, $invoice->getMontantTTC());
+        self::assertSame('Payé', $invoice->getStatutPaiement());
         self::assertCount(2, $invoice->getLigneFactures());
         self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT factured FROM commande WHERE id = ?', [$order->getId()]));
         $this->browser->request('POST', '/generate-invoices-fac', [], [], ['HTTP_X_CSRF_TOKEN' => $token]);
@@ -589,7 +591,7 @@ final class AsyncWorkspaceTest extends WebTestCase
             self::assertSelectorCount(1, '#main-content dialog.sb-reset-dialog:not([open])');
             self::assertSelectorNotExists('#main-content .sb-database-reset .modal');
             self::assertSelectorCount(4, '#main-content .sb-reset-categories > li');
-            self::assertSelectorCount(21, '#main-content .sb-reset-details:not([open]) [data-database-reset-step-key]');
+            self::assertSelectorCount(23, '#main-content .sb-reset-details:not([open]) [data-database-reset-step-key]');
             self::assertSelectorTextContains('#main-content .sb-reset-categories', 'Cadeaux et campagnes');
             self::assertSelectorTextContains('#main-content [data-database-reset-step-key="gift_campaigns"]', 'Toutes les campagnes de cadeaux');
             self::assertSelectorTextContains('#main-content .sb-reset-categories', 'Bonus et consommations');

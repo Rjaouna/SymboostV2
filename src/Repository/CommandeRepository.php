@@ -15,6 +15,32 @@ class CommandeRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Commande::class);
     }
+
+    /** Open delivery groups, using two projections rather than a query per client. */
+    public function findOpenDeliveryGroups(): array
+    {
+        $orders = $this->createQueryBuilder('c')
+            ->select('c.id, c.numero, c.qte, c.status, c.simType, u.id AS userId, u.nomSociete, u.nomResponsable, u.codeClient, u.ville')
+            ->join('c.user', 'u')->where('c.status IN (:statuses)')->setParameter('statuses', ['en_attente', 'en_cours'])
+            ->orderBy('c.createdAt', 'ASC')->addOrderBy('c.id', 'ASC')->getQuery()->getArrayResult();
+        if ($orders === []) return [];
+        $items = $this->getEntityManager()->createQueryBuilder()->select('IDENTITY(i.commande) AS orderId, COALESCE(i.typeName, t.nom) AS name')
+            ->from(\App\Entity\CommandeItem::class, 'i')->join('i.simType', 't')->where('i.commande IN (:ids)')
+            ->setParameter('ids', array_column($orders, 'id'))->orderBy('i.id', 'ASC')->getQuery()->getArrayResult();
+        $names = [];
+        foreach ($items as $item) $names[$item['orderId']][] = $item['name'];
+        $groups = [];
+        foreach ($orders as $order) {
+            $id = $order['userId'];
+            $groups[$id] ??= ['user' => ['id' => $id, 'nomSociete' => $order['nomSociete'], 'nomResponsable' => $order['nomResponsable'],
+                'codeClient' => $order['codeClient'], 'ville' => $order['ville']], 'commandes' => [], 'cards' => 0, 'inProgress' => false];
+            $order['details'] = isset($names[$order['id']]) ? implode(' + ', $names[$order['id']]) : ($order['simType'] ?: 'Cartes SIM');
+            $groups[$id]['commandes'][] = $order;
+            $groups[$id]['cards'] += $order['qte'];
+            $groups[$id]['inProgress'] = $groups[$id]['inProgress'] || $order['status'] === 'en_cours';
+        }
+        return array_values($groups);
+    }
     public function findCommandesByClientAndMonth($clientId, $startDate, $endDate)
     {
         return $this->createQueryBuilder('c')
@@ -195,18 +221,18 @@ class CommandeRepository extends ServiceEntityRepository
      *
      * @return list<array{id: int, user: string, code_client: string, typeCarte: string, numero: string, qte: int, qtevalidee: int|null, status: string, date: string}>
      */
-    public function findOpenScanSummariesByClientCode(string $clientCode): array
+    public function findOpenScanSummariesByClientCode(string $clientCode, array $orderIds = []): array
     {
-        $orders = $this->createQueryBuilder('c')
+        $query = $this->createQueryBuilder('c')
             ->select('c.id, u.nomResponsable AS user, c.code_client, c.simType AS typeCarte, c.numero, c.qte, c.qtevalidee, c.status, c.createdAt AS date')
             ->innerJoin('c.user', 'u')
             ->andWhere('c.code_client = :clientCode')
             ->andWhere('c.status IN (:statuses)')
             ->setParameter('clientCode', $clientCode)
             ->setParameter('statuses', ['en_cours', 'en_attente'])
-            ->orderBy('c.createdAt', 'ASC')
-            ->getQuery()
-            ->getArrayResult();
+            ->orderBy('c.createdAt', 'ASC');
+        if ($orderIds !== []) $query->andWhere('c.id IN (:orderIds)')->setParameter('orderIds', $orderIds);
+        $orders = $query->getQuery()->getArrayResult();
         if ($orders === []) { return []; }
         $items = $this->getEntityManager()->createQueryBuilder()->select('IDENTITY(i.commande) AS orderId, t.nom AS name, i.quantity, i.validatedQuantity AS validated')
             ->from(\App\Entity\CommandeItem::class, 'i')->join('i.simType', 't')->where('i.commande IN (:ids)')

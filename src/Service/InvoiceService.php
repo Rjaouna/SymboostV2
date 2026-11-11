@@ -50,6 +50,7 @@ class InvoiceService
         $htCents = $vatCents = $legacyHtCents = 0;
         $legacy = [];
         foreach ($orders as $order) {
+            $invoice->addOrder($order);
             if (!$order->getRequestedItems()->isEmpty()) {
                 foreach ($order->getRequestedItems() as $item) {
                     $lineHt = $item->getHtCents();
@@ -100,7 +101,7 @@ class InvoiceService
                 ->setMontantHT($sign * $htCents / 100)->setMontantTVA($sign * ($ttcCents - $htCents) / 100)
                 ->setMontantTTC($sign * $ttcCents / 100)->setModePaiement('Avoir cadeau')
                 ->setStatutPaiement($sign === 1 ? 'Payé' : 'Imputé');
-            if ($sign === 1) { $document->setPaiementAt($issuedAt); }
+            if ($sign === 1) { $document->setPaiementAt($issuedAt); $document->addOrder($commande); }
             $line = (new LigneFacture())->setTypeCarteSim(mb_substr((string) $commande->getSimType(), 0, 20))
                 ->setDescription('CADEAU - '.(string) $commande->getSimType().' - '.$commande->getNumero())
                 ->setQuantite($quantity)->setPrixUnitaireHT($sign * $htCents / 100 / $quantity)

@@ -26,7 +26,7 @@ final class SimTypeController extends AbstractController
     #[Route(name: 'app_sim_type_index', methods: ['GET'])]
     public function index(SimTypeRepository $simTypeRepository): Response
     {
-        $types = $simTypeRepository->findAll();
+        $types = $simTypeRepository->findCatalogWithQuotas();
         return $this->render('sim_type/index.html.twig', [
             'sim_types' => $types,
             'deletion_reasons' => $this->deletionGuard->reasonsFor($types),
@@ -55,6 +55,7 @@ final class SimTypeController extends AbstractController
     {
         return $this->render('sim_type/show.html.twig', [
             'sim_type' => $simType,
+            'deletion_reason' => $this->deletionGuard->reasonFor($simType),
         ]);
     }
 

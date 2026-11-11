@@ -9,6 +9,7 @@ export default class extends Controller {
         'typeInfo',
         'selectedTypeName',
         'lastPrefix',
+        'scanInfo',
         'typeModal',
         'submit',
         'history',
@@ -38,7 +39,7 @@ export default class extends Controller {
         }
 
         if (code.length === 0) {
-            this.showFeedback('Prêt à scanner.');
+            this.showFeedback('');
             return;
         }
 
@@ -78,6 +79,18 @@ export default class extends Controller {
 
     focusInput() {
         window.setTimeout(() => this.inputTarget.focus(), 0);
+    }
+
+    closeScanInfo(event) {
+        if (!this.hasScanInfoTarget || !this.scanInfoTarget.open) return;
+        if (event.type === 'click' && this.scanInfoTarget.contains(event.target)) return;
+
+        this.scanInfoTarget.open = false;
+        if (event.type === 'keydown') {
+            event.preventDefault();
+            event.stopPropagation();
+            this.scanInfoTarget.querySelector('summary').focus();
+        }
     }
 
     async processCode() {

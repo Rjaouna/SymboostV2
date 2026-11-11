@@ -31,6 +31,11 @@ final class SecurityHeadersSubscriber implements EventSubscriberInterface
         // The browser still requires the user's location permission.
         $headers->set('Permissions-Policy', 'camera=(), geolocation=(self), microphone=(), payment=(), usb=()');
         $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        // Embedded payment frames and wallet popups are allowed only on the active payment page.
+        if ($request->attributes->getBoolean('_stripe_embedded')) {
+            $headers->set('Permissions-Policy', 'camera=(), geolocation=(self), microphone=(), payment=(self "https://js.stripe.com" "https://checkout.stripe.com"), usb=()');
+            $headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        }
 
         if (str_starts_with($request->getPathInfo(), '/register')) {
             $headers->set('Cache-Control', 'no-store, private');

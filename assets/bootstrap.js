@@ -38,6 +38,8 @@ import AccountNotificationsController from './controllers/account_notifications_
 import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
 import PortalNavigationController from './controllers/portal_navigation_controller.js';
 import AdminNavigationController from './controllers/admin_navigation_controller.js';
+import DeliveryListController from './controllers/delivery_list_controller.js';
+import StripeCheckoutController from './controllers/stripe_checkout_controller.js';
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
@@ -80,5 +82,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('commercial-dashboard', CommercialDashboardController);
     app.register('portal-navigation', PortalNavigationController);
     app.register('admin-navigation', AdminNavigationController);
+    app.register('delivery-list', DeliveryListController);
+    app.register('stripe-checkout', StripeCheckoutController);
     window.__symBoostStimulusApp = app;
 }

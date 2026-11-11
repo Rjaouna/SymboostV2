@@ -14,10 +14,10 @@ final class OrderPreparationService
 {
     public function __construct(private readonly EntityManagerInterface $manager) {}
 
-    public function scanChapelet(string $client, Chapelet $chapelet, ?string $actor): array
+    public function scanChapelet(string $client, Chapelet $chapelet, ?string $actor, array $orderIds = []): array
     {
-        return $this->manager->wrapInTransaction(function () use ($client, $chapelet, $actor): array {
-            $order = $this->nextOrder($client, $chapelet->getTypeCartes(), $chapelet->getCardsPerBundle());
+        return $this->manager->wrapInTransaction(function () use ($client, $chapelet, $actor, $orderIds): array {
+            $order = $this->nextOrder($client, $chapelet->getTypeCartes(), $chapelet->getCardsPerBundle(), $orderIds);
             $this->manager->refresh($chapelet, LockMode::PESSIMISTIC_WRITE);
             if ($chapelet->isReserved()) { throw new \DomainException('Le chapelet est déjà réservé.'); }
             $cards = $this->manager->createQueryBuilder()->select('s')->from(CarteSim::class, 's')->where('s.chapelet = :chapelet')
@@ -59,13 +59,15 @@ final class OrderPreparationService
         });
     }
 
-    private function nextOrder(string $client, SimType $type, int $quantity): Commande
+    private function nextOrder(string $client, SimType $type, int $quantity, array $orderIds = []): Commande
     {
-        $order = $this->manager->createQueryBuilder()->select('c')->from(Commande::class, 'c')->leftJoin('c.requestedItems', 'i')
+        $query = $this->manager->createQueryBuilder()->select('c')->from(Commande::class, 'c')->leftJoin('c.requestedItems', 'i')
             ->where('c.code_client = :client AND c.status IN (:statuses)')
             ->andWhere('((i.simType = :type AND i.quantity - i.validatedQuantity >= :quantity) OR (c.requestedItems IS EMPTY AND c.TypeSim = :type AND c.qte - COALESCE(c.qtevalidee, 0) >= :quantity))')
             ->setParameter('client', $client)->setParameter('statuses', ['en_attente', 'en_cours'])->setParameter('type', $type)->setParameter('quantity', $quantity)
-            ->orderBy('c.createdAt', 'ASC')->addOrderBy('c.id', 'ASC')->setMaxResults(1)->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getOneOrNullResult();
+            ->orderBy('c.createdAt', 'ASC')->addOrderBy('c.id', 'ASC')->setMaxResults(1);
+        if ($orderIds !== []) $query->andWhere('c.id IN (:orderIds)')->setParameter('orderIds', $orderIds);
+        $order = $query->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getOneOrNullResult();
         if ($order === null) { throw new \DomainException('Aucune commande ouverte n’attend cette quantité de '.$type->getNom().'.'); }
         $this->refresh($order);
         return $order;

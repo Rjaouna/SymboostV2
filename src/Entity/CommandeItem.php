@@ -30,18 +30,18 @@ class CommandeItem
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $typeName = null;
 
-    public function __construct(Commande $commande, SimType $type, int $quantity, int $unitPriceCents, ?int $baseUnitPriceCents = null, int $discountBasisPoints = 0)
+    public function __construct(Commande $commande, SimType $type, int $quantity, int $unitPriceCents, ?int $baseUnitPriceCents = null, int $discountBasisPoints = 0, ?int $cardsPerBundle = null, ?string $typeName = null)
     {
         if ($quantity < 1 || $unitPriceCents < 0) { throw new \InvalidArgumentException('Ligne de commande invalide.'); }
         $this->commande = $commande;
         $this->simType = $type;
         $this->quantity = $quantity;
-        $this->cardsPerBundle = $type->getCardsPerBundle();
+        $this->cardsPerBundle = $cardsPerBundle ?? $type->getCardsPerBundle();
         $this->unitPriceCents = $unitPriceCents;
         if ($discountBasisPoints < 0 || $discountBasisPoints > 10000 || ($baseUnitPriceCents !== null && $baseUnitPriceCents < $unitPriceCents)) throw new \InvalidArgumentException('Réduction invalide.');
         $this->baseUnitPriceCents = $baseUnitPriceCents ?? $unitPriceCents;
         $this->discountBasisPoints = $discountBasisPoints;
-        $this->typeName = $type->getNom();
+        $this->typeName = $typeName ?? $type->getNom();
     }
 
     public function getId(): ?int { return $this->id; }

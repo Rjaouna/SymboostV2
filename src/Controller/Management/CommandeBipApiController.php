@@ -9,6 +9,7 @@ use App\Service\ChapeletCodeFormatValidator;
 use App\Service\ChapeletScanDetailsPresenter;
 use App\Service\CommercialWorkspace;
 use App\Service\CommercialDeliverySummary;
+use App\Service\OrderScanSelection;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,19 +22,23 @@ class CommandeBipApiController extends AbstractController
 {
 	#[IsGranted('ROLE_ADMIN')]
 	#[Route('/management/list/commande/{clientId}', name: 'biper_commande')]
-	public function showBiperCommande(string $clientId, CommandeRepository $commandeRepo): Response
+	public function showBiperCommande(string $clientId, CommandeRepository $commandeRepo, Request $request): Response
 	{
+		$ids = OrderScanSelection::ids($request->query->all('orders'));
+		$orders = $commandeRepo->findOpenScanSummariesByClientCode($clientId, $ids);
+		if ($ids !== [] && count($orders) !== count($ids)) throw $this->createNotFoundException('Une commande sélectionnée n’est plus disponible pour ce client.');
 		return $this->render('interfaces_admin/commandes_validation_api.html.twig', [
 			'clientId' => $clientId,
-			'initial_commandes' => $commandeRepo->findOpenScanSummariesByClientCode($clientId),
+			'initial_commandes' => $orders,
+			'selected_order_ids' => $ids,
 		]);
 	}
 
 	#[IsGranted('ROLE_ADMIN')]
 	#[Route('/api/commandes/{clientId}', name: 'api_commandes_client', methods: ['GET'])]
-	public function getCommandesClient(string $clientId, CommandeRepository $commandeRepo): JsonResponse
+	public function getCommandesClient(string $clientId, CommandeRepository $commandeRepo, Request $request): JsonResponse
 	{
-		return new JsonResponse($commandeRepo->findOpenScanSummariesByClientCode($clientId));
+		return new JsonResponse($commandeRepo->findOpenScanSummariesByClientCode($clientId, OrderScanSelection::ids($request->query->all('orders'))));
 	}
 
 	#[IsGranted('ROLE_COMMERCIAL')]
@@ -97,12 +102,13 @@ class CommandeBipApiController extends AbstractController
     {
         if (!$this->isCsrfTokenValid('prepare_order_'.$clientId, $request->headers->get('X-CSRF-TOKEN'))) { return $this->json(['error' => 'Le formulaire a expiré. Rouvrez le poste de scan.'], 403); }
         $data = json_decode($request->getContent(), true);
+        $orderIds = OrderScanSelection::ids($data['orderIds'] ?? []);
         $code = isset($data['chapeletCode']) && is_scalar($data['chapeletCode']) ? $codeFormatValidator->normalize((string) $data['chapeletCode']) : null;
         if (!$code) { return $this->json(['error' => 'Le code chapelet est requis.'], 400); }
         $chapelet = $chapeletRepo->findOneBy(['codeChapelet' => $code]);
         if (!$chapelet) { return $this->json(['error' => 'Le chapelet est introuvable.'], 404); }
         try {
-            $result = $preparation->scanChapelet($clientId, $chapelet, $this->getUser()?->getNomResponsable());
+            $result = $preparation->scanChapelet($clientId, $chapelet, $this->getUser()?->getNomResponsable(), $orderIds);
             return $this->json(['success' => 'Chapelet enregistré sur la commande '.$result['order']->getNumero().'.', 'lastScan' => $scanDetailsPresenter->present($chapelet, $result['cards'])]);
         } catch (\DomainException $error) { return $this->json(['error' => $error->getMessage()], 409); }
     }

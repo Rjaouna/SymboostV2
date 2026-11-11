@@ -3,7 +3,7 @@ import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['input', 'feedback', 'lastScan', 'orders', 'client'];
-    static values = { endpoint: String, ordersUrl: String, formats: Array, initialOrders: Array, token: String };
+    static values = { endpoint: String, ordersUrl: String, formats: Array, initialOrders: Array, token: String, orderIds: Array };
 
     connect() {
         this.busy = false;
@@ -45,7 +45,7 @@ export default class extends Controller {
             const response = await fetch(this.endpointValue, {
                 method: 'POST', credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(this.hasTokenValue ? { 'X-CSRF-TOKEN': this.tokenValue } : {}) },
-                body: JSON.stringify({ chapeletCode }),
+                body: JSON.stringify({ chapeletCode, ...(this.hasOrderIdsValue && this.orderIdsValue.length ? { orderIds: this.orderIdsValue } : {}) }),
             });
             const payload = await parseJson(response);
             if (!response.ok || !payload.success) throw new Error(payload.error || payload.message || 'Le scan n’a pas pu être enregistré.');

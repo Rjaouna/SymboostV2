@@ -1,33 +1,41 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}{{ sim_type.nom }} | SYM Boost{% endblock %}
-
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-sim',
-        section_title: sim_type.nom,
-        section_description: 'Détail du type de carte SIM.',
-        button_text: 'Retour aux types',
-        button_link: path('app_sim_type_index'),
-        button_style: 'secondary',
-        button_icon_class: 'bi bi-arrow-left'
-    } %}
-    <section class="sb-panel" aria-labelledby="sim-type-details-title">
-        <img class="sb-sim-detail-visual" src="{{ asset(sim_type_visual(sim_type)) }}" alt="Visuel de {{ sim_type.nom }}" width="150" height="200">
-        <div class="sb-section-header"><h2 class="sb-section-title" id="sim-type-details-title">Informations du catalogue</h2><span class="sb-status sb-status-success">Actif</span></div>
-        <dl class="sb-description-list">
-            <dt>Nom</dt><dd>{{ sim_type.nom }}</dd>
-            <dt>Opérateur</dt><dd>{{ sim_type.operator|default('Non renseigné') }}</dd>
-            <dt>Conditionnement</dt><dd>{{ sim_type.cardsPerBundle }} cartes SIM par chapelet</dd>
-            <dt>Code technique</dt><dd><span class="sb-code-value">{{ sim_type.code }}</span></dd>
-            <dt>Prix unitaire</dt><dd>{{ sim_type.prix|number_format(2, ',', ' ') }} €</dd>
-            <dt>Date de création</dt><dd>{{ sim_type.createdAt ? sim_type.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd>
-            <dt>Dernière mise à jour</dt><dd>{{ sim_type.updatedAt ? sim_type.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd>
-        </dl>
+<article class="sb-sim-detail">
+    <header class="sb-sim-detail-header">
+        <div><span class="sb-page-eyebrow">Catalogue · Type de carte SIM</span><h1 class="sb-page-title">{{ sim_type.nom }}</h1><p>{{ sim_type.operator|default('Opérateur non renseigné') }}</p></div>
+        <div class="sb-form-actions"><a class="btn btn-secondary" href="{{ path('app_sim_type_index') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux types</a><a data-sb-panel class="btn btn-primary" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a></div>
+    </header>
+
+    <section class="sb-sim-detail-hero" aria-label="Présentation de la carte">
+        <figure class="sb-sim-detail-picture"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="Visuel de {{ sim_type.nom }}" width="156" height="208"></figure>
+        <div class="sb-sim-detail-summary">
+            <span class="sb-sim-detail-kind{{ sim_type.giftOnly ? ' is-gift' : '' }}"><i class="bi {{ sim_type.giftOnly ? 'bi-gift-fill' : 'bi-bag-check' }}" aria-hidden="true"></i>{{ sim_type.giftOnly ? 'Réservé aux cadeaux' : 'Catalogue de commande' }}</span>
+            <h2>{{ sim_type.operator|default('Carte SIM') }}</h2>
+            <p>Conditionnement par chapelet de <strong>{{ sim_type.cardsPerBundle }} cartes SIM</strong>.</p>
+            <dl class="sb-sim-detail-prices">
+                <div><dt>Prix par carte</dt><dd>{{ sim_type.prix|number_format(2, ',', ' ') }} <span>€ TTC</span></dd></div>
+                <div><dt>Prix du chapelet</dt><dd>{{ (sim_type.prix * sim_type.cardsPerBundle)|number_format(2, ',', ' ') }} <span>€ TTC</span></dd></div>
+                <div><dt>Cartes par chapelet</dt><dd>{{ sim_type.cardsPerBundle }} <span>SIM</span></dd></div>
+            </dl>
+        </div>
     </section>
-    <section class="sb-panel mt-4"><h2 class="sb-section-title">Quotas de commande</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Profil</th><th>Chapelets autorisés</th><th>Réduction</th></tr></thead><tbody>{% for limit in sim_type.quotaLimits %}<tr><td>{{ limit.quota.nom }}</td><td>{{ limit.chapelets }}</td><td>{{ limit.quota.discountPercentage|number_format(2, ',', ' ') }} %</td></tr>{% else %}<tr><td colspan="3">Aucun plafond configuré pour ce type.</td></tr>{% endfor %}</tbody></table></div></section>
-    <div class="sb-form-actions">
-        {% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('sim_type/_delete_form.html.twig') }}{% endif %}
-        <a data-sb-panel class="btn btn-primary" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>
-    </div>
+
+    <section class="sb-sim-detail-section" aria-labelledby="sim-type-quotas-title">
+        <div class="sb-sim-detail-section-heading"><div><h2 id="sim-type-quotas-title">Quotas de commande</h2><p>Plafonds autorisés par profil, exprimés en chapelets.</p></div><span class="sb-sim-detail-unit">1 chapelet = {{ sim_type.cardsPerBundle }} SIM</span></div>
+        {% if sim_type.giftOnly %}
+            <div class="sb-sim-detail-gift-note"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Une carte dédiée aux cadeaux</strong><p>Ce type n’apparaît pas dans les commandes des revendeurs. Les quotas de commande ne s’appliquent pas.</p>{% if sim_type.quotaSimOffertes %}<span>Plafond de cadeaux : {{ sim_type.quotaSimOffertes }} chapelets.</span>{% endif %}</div></div>
+        {% else %}
+            <div class="sb-sim-detail-quotas">{% for limit in sim_type.orderedQuotaLimits %}
+                <div class="sb-sim-quota-card{{ limit.chapelets == 0 ? ' is-disabled' : '' }}" data-quota-profile="{{ limit.quota.nom }}"><span class="sb-sim-quota-card-name">{{ limit.quota.nom }}</span><p><strong>{{ limit.chapelets|number_format(0, ',', ' ') }}</strong> chapelets</p><span>{{ (limit.chapelets * sim_type.cardsPerBundle)|number_format(0, ',', ' ') }} cartes SIM</span><footer>{{ limit.chapelets == 0 ? 'Commande désactivée' : 'Remise du profil : ' ~ limit.quota.discountPercentage|number_format(2, ',', ' ') ~ ' %' }}</footer></div>
+            {% else %}<div class="sb-sim-detail-empty"><i class="bi bi-speedometer2" aria-hidden="true"></i><div><strong>Aucun quota de commande configuré</strong><p>Attribuez un plafond à un profil pour rendre ce type disponible à ses revendeurs.</p></div></div>{% endfor %}</div>
+        {% endif %}
+    </section>
+
+    <section class="sb-sim-detail-section sb-sim-detail-meta" aria-labelledby="sim-type-reference-title">
+        <h2 id="sim-type-reference-title">Référence et historique</h2>
+        <dl><div class="sb-sim-detail-reference"><dt>Code technique</dt><dd><code>{{ sim_type.code }}</code></dd></div><div><dt>Date de création</dt><dd>{{ sim_type.createdAt ? sim_type.createdAt|date('d/m/Y à H:i') : 'Non renseignée' }}</dd></div><div><dt>Dernière mise à jour</dt><dd>{{ sim_type.updatedAt ? sim_type.updatedAt|date('d/m/Y à H:i') : 'Non renseignée' }}</dd></div></dl>
+    </section>
+    {% if is_granted('ROLE_SUPER_ADMIN') %}<footer class="sb-sim-detail-footer">{{ include('sim_type/_delete_form.html.twig', {deletion_reason: deletion_reason|default(null)}) }}</footer>{% endif %}
+</article>
 {% endblock %}

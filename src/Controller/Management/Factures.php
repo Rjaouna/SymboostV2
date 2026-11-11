@@ -25,6 +25,7 @@ class Factures extends AbstractController
 		EntityManagerInterface $entityManager,
 		InvoiceGenerationReadiness $invoiceGenerationReadiness,
 		SymaBusinessConfigRepository $symaBusinessConfigRepository,
+		private readonly \App\Service\InvoiceFulfilment $fulfilment,
 	)
 	{
 		$this->factureRepository = $factureRepository;
@@ -53,6 +54,7 @@ class Factures extends AbstractController
 			'html' => $this->renderView('interfaces_admin/factures/_table.html.twig', [
 				'factures' => $context['factures'],
 				'is_admin_view' => true,
+				'invoice_fulfilment' => $context['invoice_fulfilment'],
 			]),
 			'summary' => $context['invoice_summary'],
 		]);
@@ -276,7 +278,7 @@ class Factures extends AbstractController
 				$summary['outstanding'] += $facture->getMontantRestantTtc();
 			}
 		}
-		return ['factures' => $factures, 'invoice_summary' => $summary];
+		return ['factures' => $factures, 'invoice_summary' => $summary, 'invoice_fulfilment' => $this->fulfilment->summaries($factures)];
 	}
 
 	

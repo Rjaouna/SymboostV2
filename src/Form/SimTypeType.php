@@ -81,7 +81,7 @@ class SimTypeType extends AbstractType
             'label' => 'Réservé aux cadeaux', 'required' => false,
             'attr' => ['data-sim-type-settings-target' => 'giftOnly', 'data-action' => 'change->sim-type-settings#update'],
         ]);
-        foreach ($this->quotas->findBy([], ['nom' => 'ASC']) as $quota) {
+        foreach ($this->quotas->findInDisplayOrder() as $quota) {
             $key = 'limit_'.$quota->getId();
             $builder->add($key, IntegerType::class, ['mapped' => false, 'label' => $quota->getNom(),
                 'data' => $options['data']?->limitFor($quota)?->getChapelets() ?? 0,

@@ -130,6 +130,22 @@ Chaque tableau de donnees metier utilise le composant DataTable commun `sb-data-
 
 Toute colonne d'actions de tableau utilise le groupe commun `sb-row-actions`, aligne a droite. Chaque action iconique utilise `sb-row-action` avec une zone cliquable carree stable de `40 x 40px`, une icone centree, un libelle accessible et une infobulle. Les boutons d'une meme ligne restent sur un axe unique, avec le meme espacement et sans decalage entre les lignes.
 
+### Commandes revendeur et paiement Stripe
+
+Le revendeur confirme une commande payante uniquement apres confirmation serveur du paiement Stripe. Le quota est reserve pendant le paiement puis consomme une seule fois ; le stock informatique ne bloque jamais la commande ni le paiement. Les prix, remises, noms et formats de chapelets sont figes au depart du paiement. Une commande a 0 EUR est confirmee directement, avec consommation normale du quota. Chaque commande issue de ce parcours produit une facture reglee et est exclue de la facturation mensuelle. Les reprises et notifications repetees ne creent aucun doublon. Une reservation est liberee uniquement apres verification de l'expiration/annulation chez Stripe, ou verification distante qu'aucune session n'a ete creee apres un echec reseau.
+
+### Suivi des cartes facturees
+
+Le formulaire des nouveaux paiements Stripe est integre dans l'espace revendeur et
+limite aux cartes bancaires, avec Link desactive. Les nouveaux profils de creation
+sont figes pour eviter tout changement de parametres d'idempotence sur une reprise.
+Le mode d'affichage est fige avec la tentative pour ne pas modifier une requete
+idempotente deja envoyee. Les anciennes sessions hebergees restent utilisables.
+Le client secret est fourni uniquement au proprietaire, par POST avec CSRF et sans
+cache ; la confirmation de commande et de facture reste exclusivement cote serveur.
+
+Les colonnes de pointage et de livraison des factures sont reservees a l'administration. Le pointage et le paiement ne prouvent pas une livraison : la remise physique exige une confirmation explicite admin, cumulative et bornee aux cartes pointees. Les compteurs reposent sur un rattachement explicite facture-commande et deux projections SQL pour toute la liste. Les anciennes factures sans rattachement fiable restent non renseignees ; aucune correspondance n'est deduite des dates ou des montants. Ce suivi ne modifie jamais les montants et l'etat de paiement. Voir `docs/invoice-fulfilment.md`.
+
 ### Contrat de performance et de chargement
 
 La navigation applicative utilise Turbo lorsque le parcours reste dans l'application. La barre de progression native de Turbo signale les navigations qui depassent 500 ms, sans voile plein ecran ni flou. Ce seuil concerne uniquement l'indicateur : la requete et le rendu demarrent sans attente ajoutee. Les contenus riches peuvent employer un squelette local, mais jamais une page blanche ni un tableau vide sans etat de chargement explicite.

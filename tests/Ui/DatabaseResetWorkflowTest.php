@@ -191,6 +191,41 @@ final class DatabaseResetWorkflowTest extends WebTestCase
         self::assertSame([], $this->manager->getConnection()->fetchAllAssociative('PRAGMA foreign_key_check'));
     }
 
+    private function stripeCheckout(bool $paid): \App\Entity\OrderCheckout
+    {
+        static::getContainer()->set(\App\Service\StripeCheckoutGateway::class, new \App\Tests\Support\StripeTestGateway($paid));
+        $user = $this->manager->find(\App\Entity\User::class, $this->fixture['reseller']->getId());
+        $quota = $user->getQuotas();
+        $type = (new \App\Entity\SimType())->setNom('Test Stripe')->setPrix('2.00')->setQuotaLimit($quota, 3);
+        $this->manager->persist($type);
+        $this->manager->flush();
+        $input = ['quantities' => [$type->getId() => 1]];
+        $cart = new \App\Service\ResellerOrderCart();
+        $option = static::getContainer()->get(\App\Service\SimOrderAvailability::class)->option($user, $type);
+        $quote = $cart->quote($cart->select($input, [$option]));
+        return static::getContainer()->get(\App\Service\OrderCheckoutService::class)->start($user, $input, str_repeat('c', 32), $quote);
+    }
+
+    public function testResetPreservesPendingStripePaymentsAndTheirQuotas(): void
+    {
+        $checkout = $this->stripeCheckout(false);
+        $before = $this->mutableData();
+        $result = $this->reset();
+        self::assertResponseStatusCodeSame(409);
+        self::assertFalse($result['success']);
+        self::assertSame($before, $this->mutableData());
+        self::assertSame('pending', $checkout->getStatus());
+    }
+
+    public function testClosedSandboxPaymentsCanBeResetWithForeignKeysEnabled(): void
+    {
+        $this->stripeCheckout(true);
+        $result = $this->reset();
+        self::assertTrue($result['success']);
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT COUNT(*) FROM order_checkout'));
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT COUNT(*) FROM order_checkout_item'));
+    }
+
     /** @dataProvider failures */
     public function testAFailureRollsBackCampaignsGiftsAndEveryEarlierDeletion(string $table, string $step, string $label): void
     {

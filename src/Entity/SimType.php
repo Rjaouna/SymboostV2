@@ -55,6 +55,14 @@ class SimType
     public function isGiftOnly(): bool { return $this->giftOnly; }
     public function setGiftOnly(bool $value): self { $this->giftOnly = $value; return $this; }
     public function getQuotaLimits(): Collection { return $this->quotaLimits; }
+    /** @return list<SimTypeQuota> */
+    public function getOrderedQuotaLimits(): array
+    {
+        $limits = $this->quotaLimits->toArray();
+        usort($limits, static fn (SimTypeQuota $a, SimTypeQuota $b): int => [$a->getQuota()->getDisplayOrder(), mb_strtolower($a->getQuota()->getNom())]
+            <=> [$b->getQuota()->getDisplayOrder(), mb_strtolower($b->getQuota()->getNom())]);
+        return $limits;
+    }
     public function limitFor(?Quota $quota): ?SimTypeQuota
     {
         if ($quota === null) return null;

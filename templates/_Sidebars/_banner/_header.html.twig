@@ -1,14 +1,30 @@
 {% set banner_items = banners is defined ? banners : symboost_banners() %}
 
-{% if banner_items is not empty %}
-  <section id="bannerCarousel" class="sb-banner-strip carousel slide{% if app.user and is_granted('ROLE_COMMERCIAL') %} d-none{% endif %}" data-bs-ride="carousel" data-bs-interval="5000" aria-label="Informations et actualités">
+{% if banner_items is not empty and not is_granted('ROLE_COMMERCIAL') %}
+  {% set banner_pages = banner_items|batch(3) %}
+  <div class="sb-banner-slot">
+  <section id="bannerCarousel" class="sb-banner-strip carousel slide" aria-labelledby="banner-title" aria-roledescription="carrousel"{% if banner_pages|length > 1 %} data-bs-ride="carousel" data-bs-interval="5000"{% endif %}>
+    <header class="sb-banner-heading">
+      <div class="sb-banner-heading-copy">
+        <span class="sb-banner-heading-icon" aria-hidden="true"><i class="bi bi-megaphone"></i></span>
+        <div><span class="sb-banner-eyebrow">Le fil du réseau</span><h2 id="banner-title">À la une</h2><p>Offres, nouveautés et services pour votre activité.</p></div>
+      </div>
+      {% if banner_pages|length > 1 %}
+        <div class="sb-banner-navigation" aria-label="Parcourir les actualités">
+          <button class="sb-banner-arrow" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev" aria-label="Bannières précédentes"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+          <button class="sb-banner-arrow" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next" aria-label="Bannières suivantes"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      {% else %}
+        <span class="sb-banner-signature"><span aria-hidden="true"></span>Sélection SYM Boost</span>
+      {% endif %}
+    </header>
     <div class="carousel-inner">
-      {% for banner_batch in banner_items|batch(3) %}
-        <div class="carousel-item{% if loop.first %} active{% endif %}">
+      {% for banner_batch in banner_pages %}
+        <div class="carousel-item{% if loop.first %} active{% endif %}" role="group" aria-roledescription="diapositive" aria-label="{{ loop.index }} sur {{ banner_pages|length }}">
           <div class="sb-banner-grid">
             {% for banner in banner_batch %}
               <figure class="sb-banner-item">
-                <img src="{{ asset('uploads/banners/' ~ banner.image) }}" alt="{{ banner.nom }}" loading="lazy">
+                <img src="{{ asset('uploads/banners/' ~ banner.image) }}" alt="{{ banner.nom }}" loading="lazy" decoding="async" width="800" height="300">
               </figure>
             {% endfor %}
           </div>
@@ -16,7 +32,13 @@
       {% endfor %}
     </div>
 
-    <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev" aria-label="Bannières précédentes"></button>
-    <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next" aria-label="Bannières suivantes"></button>
+    {% if banner_pages|length > 1 %}
+      <div class="sb-banner-pagination carousel-indicators">
+        {% for banner_batch in banner_pages %}
+          <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ loop.index0 }}"{% if loop.first %} class="active" aria-current="true"{% endif %} aria-label="Afficher la série {{ loop.index }}"></button>
+        {% endfor %}
+      </div>
+    {% endif %}
   </section>
+  </div>
 {% endif %}

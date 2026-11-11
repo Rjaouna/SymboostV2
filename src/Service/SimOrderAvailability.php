@@ -7,7 +7,7 @@ use App\Entity\User;
 
 class SimOrderAvailability
 {
-    public function __construct(private readonly SimPricing $pricing = new SimPricing()) {}
+    public function __construct(private readonly SimPricing $pricing = new SimPricing(), private readonly ?CheckoutQuotaReservations $reservations = null) {}
 
     /** Artwork compatibility only. Never used to grant or consume quota. */
     public function getDenomination(SimType $type): ?int
@@ -20,14 +20,16 @@ class SimOrderAvailability
     }
 
     public function isOrderable(SimType $type): bool { return !$type->isGiftOnly(); }
+    public function resetReservations(User $user): void { $this->reservations?->clear($user); }
 
     public function getQuotaBalance(User $user, SimType $type): array
     {
         $limit = $type->limitFor($user->getQuotas());
         $used = $user->usageFor($type)?->getUsed() ?? 0;
         $allowed = $limit?->getChapelets() ?? 0;
+        $reserved = (int) ($this->reservations?->forUser($user)[$type->getId()] ?? 0);
         return ['configured' => $limit !== null, 'limit' => $allowed, 'used' => max(0, $used), 'bonusAvailable' => max(0, -$used),
-            'remaining' => $this->isOrderable($type) && $allowed > 0 ? max(0, $allowed - $used) : 0];
+            'remaining' => $this->isOrderable($type) && $allowed > 0 ? max(0, $allowed - $used - $reserved) : 0];
     }
 
     public function getRemainingChapelets(User $user, SimType $type): int { return $this->getQuotaBalance($user, $type)['remaining']; }

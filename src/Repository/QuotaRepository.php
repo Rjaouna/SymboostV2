@@ -16,6 +16,15 @@ class QuotaRepository extends ServiceEntityRepository
         parent::__construct($registry, Quota::class);
     }
 
+    /** @return list<Quota> */
+    public function findInDisplayOrder(): array
+    {
+        $quotas = $this->findBy([], ['nom' => 'ASC']);
+        usort($quotas, static fn (Quota $a, Quota $b): int => [$a->getDisplayOrder(), mb_strtolower($a->getNom()), $a->getId()]
+            <=> [$b->getDisplayOrder(), mb_strtolower($b->getNom()), $b->getId()]);
+        return $quotas;
+    }
+
     //    /**
     //     * @return Quota[] Returns an array of Quota objects
     //     */
