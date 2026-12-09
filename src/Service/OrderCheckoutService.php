@@ -76,7 +76,8 @@ final class OrderCheckoutService
             return $this->apply($checkout, $this->stripe->create($checkout));
         } catch (\Stripe\Exception\ApiErrorException $exception) {
             $this->logger->error('Stripe Checkout unavailable', ['checkout' => $checkout->getId(), 'stripe_code' => $exception->getStripeCode(),
-                'error_class' => $exception::class, 'http_status' => $exception->getHttpStatus(), 'request_id' => $exception->getRequestId()]);
+                'error_class' => $exception::class, 'http_status' => $exception->getHttpStatus(), 'request_id' => $exception->getRequestId()]
+                + $this->networkFailureDetails($exception));
             // A definitive rejection is different from a timeout: first recover any
             // session created by the original request, then close only a missing one.
             if ($exception->getHttpStatus() === 400 && $exception->getStripeCode() !== 'idempotency_key_in_use'
@@ -88,6 +89,16 @@ final class OrderCheckoutService
             }
             throw new \DomainException('Le paiement n’a pas pu être démarré. Réessayez depuis cette commande ; votre réservation est conservée.');
         }
+    }
+
+    private function networkFailureDetails(\Stripe\Exception\ApiErrorException $exception): array
+    {
+        if (!$exception instanceof \Stripe\Exception\ApiConnectionException) return [];
+        // Keep cURL's actual failure without putting credentials or client secrets in logs.
+        $message = preg_replace('/(?:(?:sk|pk|rk)_(?:test|live)_|whsec_|cs_(?:test|live)_|(?:pi|seti)_[A-Za-z0-9]+_secret_)[A-Za-z0-9_]+/', '[REDACTED]', $exception->getMessage());
+        $message = preg_replace('#(https?://)[^\s/@]+:[^\s/@]+@#i', '$1[REDACTED]@', $message);
+        preg_match('/Network error \[errno ([0-9]+)\]/', $message, $matches);
+        return ['network_errno' => isset($matches[1]) ? (int) $matches[1] : null, 'transport_error' => substr($message, 0, 2000)];
     }
 
     public function synchronize(OrderCheckout $checkout): OrderCheckout

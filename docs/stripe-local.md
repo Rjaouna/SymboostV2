@@ -47,6 +47,21 @@ changement de compte, ne pas réutiliser cette tentative avec les nouvelles clé
 et ne pas libérer son quota sans vérification distante avec les anciennes clés.
 Les nouvelles commandes utilisent la paire désormais configurée.
 
+Une `ApiConnectionException` à la création ou à la reprise conserve le quota et
+la même tentative. Le journal `Stripe Checkout unavailable` contient désormais
+`network_errno` et `transport_error` : le numéro et le message cURL réels sont
+conservés, les clés Stripe, les client secrets et les identifiants de proxy sont
+masqués. Le détail reste dans les logs serveur, sans être montré au revendeur.
+Sur l'hébergement, après un essai sur la même tentative, lire la dernière entrée :
+
+```bash
+grep -F '"transport_error"' var/log/prod.log | tail -n 1
+```
+
+Un test SSH réussi ne suffit pas à valider le PHP web : leurs configurations et
+droits d'accès aux certificats peuvent différer. Le détail cURL doit déterminer
+le correctif d'hébergement ; la vérification TLS reste activée.
+
 ## Notifications locales
 
 Installer la [Stripe CLI](https://docs.stripe.com/stripe-cli), puis :

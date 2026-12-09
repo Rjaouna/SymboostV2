@@ -9,7 +9,7 @@ use App\Tests\Support\{AsyncUiEnvironment, StripeTestGateway, SurpriseGiftEnviro
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerInterface;
 
 final class OrderCheckoutServiceTest extends TestCase
 {
@@ -21,6 +21,7 @@ final class OrderCheckoutServiceTest extends TestCase
     private SimType $type;
     private array $input;
     private array $quote;
+    private LoggerInterface $logger;
     protected function setUp(): void
     {
         $this->manager = SurpriseGiftEnvironment::manager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
@@ -35,7 +36,8 @@ final class OrderCheckoutServiceTest extends TestCase
         $this->availability = new SimOrderAvailability(reservations: new CheckoutQuotaReservations($this->manager->getConnection()));
         $orders = new ResellerOrderService($this->manager, $cart, $this->availability, new SimUsageUpdater($this->manager, $this->availability), new OrderNumberingService($this->manager->getConnection()));
         $numbering = new InvoiceNumberingService($this->manager->getConnection(), new SymaBusinessConfigRepository(SurpriseGiftEnvironment::registry($this->manager)));
-        $this->payments = new OrderCheckoutService($this->manager, $this->stripe, $this->availability, $cart, $orders, SurpriseGiftEnvironment::invoices($this->manager), $numbering, new NullLogger());
+        $this->logger = $this->createMock(LoggerInterface::class);
+        $this->payments = new OrderCheckoutService($this->manager, $this->stripe, $this->availability, $cart, $orders, SurpriseGiftEnvironment::invoices($this->manager), $numbering, $this->logger);
         $this->input = ['quantities' => [$this->type->getId() => 2]];
         $this->quote = $cart->quote($cart->select($this->input, [$this->availability->option($this->fixture['reseller'], $this->type)]));
     }
@@ -424,6 +426,43 @@ final class OrderCheckoutServiceTest extends TestCase
         catch (\Stripe\Exception\ApiConnectionException) {}
         self::assertSame('pending', $checkout->getStatus());
         self::assertSame(1, $this->availability->getRemainingChapelets($this->fixture['reseller'], $this->type));
+    }
+
+    /** @dataProvider networkFailures */
+    public function testNetworkDiagnosticsPreserveTheCurlCauseAndReservationWithoutLoggingSecrets(int $errno, string $reason): void
+    {
+        $secrets = ['sk_test_offlineSecret', 'pk_test_offlinePublic', 'rk_test_offlineRestricted',
+            'whsec_offlineWebhook', 'cs_test_offline_secret_offline', 'pi_offline_secret_offline', 'seti_offline_secret_offline'];
+        $this->stripe->creationError = \Stripe\Exception\ApiConnectionException::factory(
+            "Could not connect to Stripe.\n\n(Network error [errno {$errno}]: {$reason})\n".implode(' ', $secrets).' https://proxyuser:proxypassword@proxy.example.test'
+        );
+        $this->logger->expects(self::once())->method('error')->with('Stripe Checkout unavailable', self::callback(function (array $context) use ($errno, $reason, $secrets): bool {
+            self::assertSame($errno, $context['network_errno']);
+            self::assertStringContainsString($reason, $context['transport_error']);
+            self::assertSame(\Stripe\Exception\ApiConnectionException::class, $context['error_class']);
+            foreach ([...$secrets, 'proxyuser', 'proxypassword'] as $secret) self::assertStringNotContainsString($secret, $context['transport_error']);
+            return true;
+        }));
+        $orders = $this->rowCount('commande');
+        $invoices = $this->rowCount('facture');
+        try { $this->start(); self::fail('Uncertain payment accepted'); }
+        catch (\DomainException $exception) { self::assertStringNotContainsString($reason, $exception->getMessage()); }
+        $checkout = $this->manager->getRepository(OrderCheckout::class)->findOneBy([]);
+        self::assertSame('pending', $checkout->getStatus());
+        self::assertNull($checkout->getSessionId());
+        self::assertSame(1, $this->availability->getRemainingChapelets($this->fixture['reseller'], $this->type));
+        self::assertSame($orders, $this->rowCount('commande'));
+        self::assertSame($invoices, $this->rowCount('facture'));
+    }
+
+    public static function networkFailures(): array
+    {
+        return [
+            [6, 'Could not resolve host: api.stripe.com'],
+            [28, 'Connection timed out after 30000 milliseconds'],
+            [60, 'SSL certificate problem: unable to get local issuer certificate'],
+            [77, 'error setting certificate file: /vendor/stripe/ca-certificates.crt'],
+        ];
     }
 
     public function testConcurrentStripeRequestCannotBeTreatedAsADefinitiveRejection(): void
