@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Validator\NotCompromisedPassword;
+use App\Security\PasswordPolicy;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
@@ -35,14 +36,15 @@ final class ProfilePasswordFormType extends AbstractType
                 ],
                 'first_options' => [
                     'label' => 'Nouveau mot de passe',
+                    'help' => $options['require_strong_password'] ? PasswordPolicy::STRONG_HELP : PasswordPolicy::SIMPLE_HELP,
                     'constraints' => [
                         new NotBlank(['message' => 'Veuillez saisir un nouveau mot de passe.']),
                         new Length([
-                            'min' => 12,
+                            'min' => PasswordPolicy::MIN_LENGTH,
                             'minMessage' => 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
                             'max' => 4096,
                         ]),
-                        new PasswordStrength(['message' => 'Le mot de passe doit être plus robuste.']),
+                        ...($options['require_strong_password'] ? [new PasswordStrength(['message' => 'Le mot de passe doit être plus robuste.'])] : []),
                         new NotCompromisedPassword(['message' => 'Ce mot de passe a été compromis. Veuillez en choisir un autre.']),
                     ],
                 ],
@@ -53,6 +55,7 @@ final class ProfilePasswordFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([]);
+        $resolver->setDefaults(['require_strong_password' => true]);
+        $resolver->setAllowedTypes('require_strong_password', 'bool');
     }
 }

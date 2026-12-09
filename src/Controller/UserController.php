@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Commercial;
 use App\Entity\User;
 use App\Form\ChangePasswordFormType;
+use App\Security\PasswordPolicy;
 use App\Form\UserType;
 use App\Form\CommercialType;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -555,6 +556,7 @@ final class UserController extends AbstractController
             'action' => $this->generateUrl('app_user_reset_password', ['id' => $user->getId()]),
             'method' => 'POST',
             'csrf_token_id' => 'reset-password-'.$user->getId(),
+            'require_strong_password' => PasswordPolicy::requiresStrength($user),
         ]);
     }
 }
