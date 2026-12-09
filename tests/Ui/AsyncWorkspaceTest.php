@@ -339,7 +339,7 @@ final class AsyncWorkspaceTest extends WebTestCase
         self::assertSelectorCount(2, '.sb-order-product.is-unavailable input[disabled][value="0"]');
         self::assertSelectorCount(4, '.sb-order-product.is-unavailable button[disabled]');
         self::assertSelectorExists('.sb-order-product.is-unavailable .sb-order-product-image img');
-        self::assertSelectorTextContains('.sb-order-unavailable-title', 'Types indisponibles');
+        self::assertSelectorTextContains('.sb-order-unavailable > summary', 'Voir les cartes indisponibles');
     }
 
     public function testGroupedOrderUsesOneNumberAndRetainsEveryProductInHistory(): void

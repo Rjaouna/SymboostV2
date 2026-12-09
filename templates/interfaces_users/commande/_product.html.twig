@@ -1,0 +1,16 @@
+{% set id = option.type.id %}
+<div class="sb-order-product sb-order-cart-item{{ unavailable ? ' is-unavailable' : '' }}{{ quantity > 0 ? ' is-selected' : '' }}" data-order-form-target="product" data-id="{{ id }}" data-name="{{ option.type.nom }}" data-price="{{ option.unitPriceCents / 100 }}" data-cards-per-bundle="{{ option.type.cardsPerBundle }}" data-unit-price-cents="{{ option.unitPriceCents }}" data-base-unit-price-cents="{{ option.baseUnitPriceCents }}" data-discount-basis-points="{{ option.discountBasisPoints }}" data-remaining="{{ option.remaining }}" {% if unavailable %}aria-disabled="true"{% endif %}>
+    <span class="sb-order-product-image">{% include 'interfaces_users/commande/_card_image.html.twig' with {type: option.type, width: 84, height: 112} only %}</span>
+    <div class="sb-order-product-copy">
+        <label for="quantity-{{ id }}">{{ option.type.nom }}</label>
+        {% if option.type.operator %}<small>{{ option.type.operator }}</small>{% endif %}
+        {% if show_bundle_size %}<small class="sb-order-product-format">{{ option.type.cardsPerBundle }} cartes SIM par chapelet</small>{% endif %}
+        <span class="sb-order-product-quota{{ unavailable ? '' : ' visually-hidden' }}" id="quota-{{ id }}">{{ unavailable ? option.reason : option.remaining ~ ' chapelets disponibles' }}</span>
+    </div>
+    <div class="sb-order-product-price"><strong>{{ (option.unitPriceCents * option.type.cardsPerBundle / 100)|number_format(2, ',', ' ') }} € TTC</strong><span>par chapelet</span></div>
+    <div class="sb-order-product-controls"><span>Chapelets</span><div class="sb-order-stepper">
+        <button class="btn btn-secondary" type="button" data-delta="-1" data-action="order-form#adjust" aria-label="Retirer un chapelet de {{ option.type.nom }}" {{ unavailable or quantity == 0 ? 'disabled' : '' }}><i class="bi bi-dash" aria-hidden="true"></i></button>
+        <input id="quantity-{{ id }}" class="form-control" type="number" name="quantities[{{ id }}]" min="0" max="{{ min(10000, option.remaining) }}" step="1" inputmode="numeric" value="{{ quantity }}" aria-describedby="quota-{{ id }}" data-order-quantity data-action="input->order-form#update" {{ unavailable ? 'disabled' : '' }}>
+        <button class="btn btn-secondary" type="button" data-delta="1" data-action="order-form#adjust" aria-label="Ajouter un chapelet de {{ option.type.nom }}" {{ unavailable or quantity >= option.remaining ? 'disabled' : '' }}><i class="bi bi-plus" aria-hidden="true"></i></button>
+    </div></div>
+</div>

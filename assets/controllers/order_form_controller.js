@@ -3,7 +3,7 @@ import Swup from 'swup';
 import { announce, disposeUi, fetchHtml, initializeContent, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
-    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewTotalLabel', 'previewPricing', 'previewBaseTotal', 'previewDiscount', 'previewDiscountLabel', 'previewDetails', 'previewEmpty', 'previewVisuals', 'previewIcon', 'availability', 'success', 'product'];
+    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewTotalLabel', 'previewPricing', 'previewBaseTotal', 'previewDiscount', 'previewDiscountLabel', 'previewDetails', 'previewEmpty', 'previewVisuals', 'previewIcon', 'availability', 'success', 'product', 'previewSubtotal', 'quotaSelection', 'previewBundleLabel'];
 
     connect() {
         this.connected = true;
@@ -124,6 +124,13 @@ export default class extends Controller {
         const hasDiscount = validQuantity && (selected.discountBasisPoints > 0 || selected.discount > 0);
         if (this.hasPreviewPricingTarget) this.previewPricingTarget.hidden = !hasDiscount;
         const money = (amount) => new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'}).format(amount);
+        // Presentation only: use the existing totals and selection without changing validation.
+        if (this.hasPreviewSubtotalTarget) {
+            this.previewSubtotalTarget.textContent = money(validQuantity ? selected.baseTotal : 0);
+            if (!validQuantity) this.previewTotalTarget.textContent = money(0);
+        }
+        if (this.hasQuotaSelectionTarget) this.quotaSelectionTarget.textContent = `${validQuantity ? selected.quantity : 0} chapelet${validQuantity && selected.quantity === 1 ? '' : 's'}`;
+        if (this.hasPreviewBundleLabelTarget) this.previewBundleLabelTarget.textContent = selected.quantity === 1 ? 'chapelet' : 'chapelets';
         if (this.hasPreviewBaseTotalTarget) this.previewBaseTotalTarget.textContent = hasDiscount ? money(selected.baseTotal) : '';
         if (this.hasPreviewDiscountTarget) this.previewDiscountTarget.textContent = hasDiscount ? `−${money(selected.discount)}` : '';
         if (this.hasPreviewDiscountLabelTarget) this.previewDiscountLabelTarget.textContent = selected.discountBasisPoints > 0
