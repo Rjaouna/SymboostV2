@@ -25,6 +25,7 @@
                 <div><dt>Numéro</dt><dd>{{ facture.numeroFacture }}</dd></div>
                 <div><dt>Date</dt><dd>{{ facture.createdAt|date('d/m/Y') }}</dd></div>
                 <div><dt>Statut</dt><dd><span class="sb-status {{ is_credit_note or is_settled_by_credit ? 'sb-status-info' : (is_paid ? 'sb-status-success' : 'sb-status-warning') }}">{% if is_credit_note %}Avoir émis{% elseif is_settled_by_credit %}Soldée par avoir{% else %}{{ facture.statutPaiement }}{% endif %}</span></dd></div>
+                {% if not is_credit_note %}<div><dt>Mode de paiement</dt><dd>{% include 'interfaces_admin/factures/_payment_method.html.twig' %}</dd></div>{% endif %}
             </dl>
         </section>
     </header>

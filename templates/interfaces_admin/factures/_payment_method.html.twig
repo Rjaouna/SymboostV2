@@ -1,0 +1,8 @@
+{%- set payment_method = facture.modePaiement|default('')|trim -%}
+{%- if facture.soldeeParAvoir -%}
+    Compensation par avoir
+{%- elseif payment_method and payment_method != 'Non défini' -%}
+    {{ payment_method }}
+{%- else -%}
+    Non renseigné
+{%- endif -%}

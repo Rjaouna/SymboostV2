@@ -82,6 +82,7 @@
                     <table class="document-row">
                         <tr><td class="document-label">Numéro</td><td class="document-value">{{ facture.numeroFacture }}</td></tr>
                         <tr><td class="document-label">Date</td><td class="document-value">{{ facture.createdAt|date('d/m/Y') }}</td></tr>
+                        {% if not is_credit_note %}<tr><td class="document-label">Mode de paiement</td><td class="document-value">{% include 'interfaces_admin/factures/_payment_method.html.twig' %}</td></tr>{% endif %}
                         <tr><td class="document-label">Page</td><td class="document-value">1</td></tr>
                     </table>
                 </td>
