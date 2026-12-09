@@ -5,7 +5,7 @@
     <link rel="stylesheet" href="{{ asset('styles/checkout.css') }}">
 {% endblock %}
 {% block body %}
-<section class="sb-section sb-checkout-page" data-turbo="false">
+<section class="sb-section sb-checkout-page{{ checkout.status not in ['paid', 'expired'] ? ' sb-checkout-redesign' : '' }}" data-turbo="false">
     <header class="sb-page-header sb-checkout-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Votre commande · Paiement sécurisé</span>
@@ -14,9 +14,9 @@
         </div>
         {% if checkout.status == 'pending' %}
             <ol class="sb-checkout-steps" aria-label="Étapes de la commande">
-                <li class="is-done"><span><i class="bi bi-check-lg" aria-hidden="true"></i></span>Commande</li>
-                <li class="is-current" aria-current="step"><span>2</span>Paiement</li>
-                <li><span>3</span>Confirmation</li>
+                <li class="is-done"><span><i class="bi bi-check-lg" aria-hidden="true"></i></span>1. Commande</li>
+                <li class="is-current" aria-current="step">2. Paiement</li>
+                <li>3. Confirmation</li>
             </ol>
         {% endif %}
     </header>
@@ -41,13 +41,8 @@
                     <button class="btn btn-primary" type="submit"><i class="bi bi-lock me-2" aria-hidden="true"></i>{{ checkout.cardOnly ? (checkout.customerEmail ? (checkout.usesElements ? 'Réessayer le paiement' : 'Afficher le formulaire simplifié') : 'Afficher le formulaire prérempli') : 'Afficher le paiement par carte' }}</button>
                 </form>
             </section>
+            {% include 'checkout/_actions.html.twig' %}
         {% endif %}
-        <div class="sb-checkout-help">
-            <div>
-                <a class="btn btn-secondary" href="{{ path('reseller_checkout_status', {id: checkout.id}) }}"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Vérifier le paiement</a>
-                <form method="post" data-sb-async="false" action="{{ path('reseller_checkout_cancel', {id: checkout.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('cancel_checkout_' ~ checkout.id) }}"><button class="btn btn-secondary" type="submit">Annuler cette tentative</button></form>
-            </div>
-        </div>
     {% endif %}
 </section>
 {% endblock %}
