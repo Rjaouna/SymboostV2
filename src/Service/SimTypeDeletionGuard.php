@@ -25,6 +25,7 @@ final class SimTypeDeletionGuard
         [PendingSimCards::class, 'type', 'des cartes SIM en attente'],
         [Commande::class, 'TypeSim', 'des commandes'],
         [CommandeItem::class, 'simType', 'des commandes'],
+        [\App\Entity\OrderCheckoutItem::class, 'simType', 'des paiements ou réservations de commande'],
         [LignesCommande::class, 'typeSim', 'des lignes de commande'],
         [SurpriseCampaign::class, 'simType', 'des campagnes de cadeaux'],
         [Usage::class, 'type', 'des consommations'],

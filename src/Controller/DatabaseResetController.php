@@ -21,6 +21,8 @@ use App\Entity\SurpriseWin;
 use App\Entity\Usage;
 use App\Entity\User;
 use App\Entity\UserSimUsage;
+use App\Entity\OrderCheckout;
+use App\Entity\OrderCheckoutItem;
 use App\Service\DatabaseResetPolicy;
 use App\Service\SimTypeVisuals;
 use Doctrine\ORM\EntityManagerInterface;
@@ -45,6 +47,8 @@ final class DatabaseResetController extends AbstractController
     private function resetSteps(): array
     {
         return [
+            ['key' => 'checkout_items', 'label' => 'Lignes des paiements de test clôturés', 'entity' => OrderCheckoutItem::class],
+            ['key' => 'checkouts', 'label' => 'Paiements de test clôturés', 'entity' => OrderCheckout::class],
             ['key' => 'user_balances', 'label' => 'Soldes de bonus et anciens compteurs des comptes', 'operation' => 'user_balances'],
             ['key' => 'bonus_history', 'label' => 'Historique des bonus attribués', 'entity' => Bonus::class],
             ['key' => 'gift_history', 'label' => 'Historique des cadeaux attribués', 'entity' => SurpriseWin::class],
@@ -117,6 +121,9 @@ final class DatabaseResetController extends AbstractController
             $currentStep = ['key' => 'user_balances', 'label' => 'Verrouillage des comptes'];
             $entityManager->createQueryBuilder()->update(User::class, 'u')
                 ->set('u.totalBonus', 'u.totalBonus')->getQuery()->execute();
+            if ((int) $connection->fetchOne("SELECT COUNT(*) FROM order_checkout WHERE status = 'pending' OR live_mode = 1") > 0) {
+                throw new \DomainException('La remise à zéro est bloquée par des paiements en cours ou réels. Clôturez les paiements de test avant de réessayer.');
+            }
             $currentStep = ['key' => 'sim_types', 'label' => 'Verrouillage des types de cartes'];
             $entityManager->createQueryBuilder()->update(SimType::class, 't')
                 ->set('t.prix', 't.prix')->getQuery()->execute();
@@ -152,9 +159,9 @@ final class DatabaseResetController extends AbstractController
 
             return $this->json([
                 'success' => false,
-                'message' => sprintf('La remise à zéro a échoué à l’étape « %s ». Aucune donnée n’a été supprimée.', $currentStep['label']),
+                'message' => $exception instanceof \DomainException ? $exception->getMessage() : sprintf('La remise à zéro a échoué à l’étape « %s ». Aucune donnée n’a été supprimée.', $currentStep['label']),
                 'failedStep' => $currentStep['key'],
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+            ], $exception instanceof \DomainException ? Response::HTTP_CONFLICT : Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
         // Post-commit reporting must not claim that a committed reset was rolled back.

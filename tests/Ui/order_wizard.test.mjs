@@ -11,9 +11,9 @@ function environment(method = 'post', reply = 'success') {
     const source = readFileSync(new URL('../../assets/controllers/order_form_controller.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace('export default class', 'globalThis.OrderController = class');
     const context = vm.createContext({ Controller: class {}, URL, URLSearchParams,
-        window: { location: { href: 'https://symboost.test/', origin: 'https://symboost.test' } },
+        window: { location: { href: 'https://symboost.test/', origin: 'https://symboost.test', assign: (url) => navigations.push(url) } },
         FormData: class { constructor(form) { this.values = form.values; } get(key) { return this.values[key]; } *[Symbol.iterator]() { yield* Object.entries(this.values); } },
-        fetch: async (url, options) => { requests.push({ url, options }); if (reply === 'network') throw new TypeError('Connection interrupted'); return { ok: reply === 'success', payload: { success: reply === 'success', message: 'Quota modifié.' } }; },
+        fetch: async (url, options) => { requests.push({ url, options }); if (reply === 'network') throw new TypeError('Connection interrupted'); return { ok: reply === 'success' || typeof reply === 'object', payload: typeof reply === 'object' ? reply : { success: reply === 'success', message: 'Quota modifié.' } }; },
         parseJson: (response) => response.payload,
     });
     vm.runInContext(source, context);
@@ -36,6 +36,34 @@ test('intermediate order steps navigate with GET and never create an order', asy
     assert.equal(url.searchParams.get('step'), '2');
     assert.equal(url.searchParams.get('_draft'), 'same-draft');
     assert.equal(url.searchParams.has('_token'), false);
+});
+
+test('a legacy hosted checkout redirects to Stripe once and keeps the same draft', async () => {
+    const env = environment('post', {success: true, checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_offline'});
+    env.controller.connected = true;
+    await Promise.all([env.controller.submit(env.event), env.controller.submit(env.event)]);
+    assert.equal(env.requests.length, 1);
+    assert.deepEqual(env.navigations, ['https://checkout.stripe.com/c/pay/cs_test_offline']);
+    assert.equal(env.requests[0].options.body.get('_draft'), 'same-draft');
+});
+
+test('a new embedded checkout opens its local payment page once', async () => {
+    const env = environment('post', {success: true, checkoutUrl: '/paiement/offline'});
+    env.controller.connected = true;
+    await Promise.all([env.controller.submit(env.event), env.controller.submit(env.event)]);
+    assert.equal(env.requests.length, 1);
+    assert.deepEqual(env.navigations, ['https://symboost.test/paiement/offline']);
+});
+
+test('an untrusted checkout redirect preserves the form and reports an error', async () => {
+    const env = environment('post', {success: true, checkoutUrl: 'https://checkout.stripe.com.attacker.test/pay'});
+    env.controller.connected = true;
+    let message;
+    env.controller.feedback = (text) => { message = text; };
+    await env.controller.submit(env.event);
+    assert.equal(env.navigations.length, 0);
+    assert.match(message, /invalide/);
+    assert.equal(env.controller.busy, false);
 });
 
 test('double final submission sends one confirmed request with CSRF and draft identity', async () => {

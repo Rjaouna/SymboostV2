@@ -24,6 +24,7 @@ final class VariableBundleWorkflowTest extends WebTestCase
         $this->browser = static::createClient();
         $this->browser->disableReboot();
         $this->browser->catchExceptions(false);
+        static::getContainer()->set(\App\Service\StripeCheckoutGateway::class, new \App\Tests\Support\StripeTestGateway(true));
         $this->manager = static::getContainer()->get(EntityManagerInterface::class);
         $connection = $this->manager->getConnection();
         self::assertSame('pdo_sqlite', $connection->getParams()['driver']);

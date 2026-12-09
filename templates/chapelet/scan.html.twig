@@ -34,7 +34,16 @@
              data-stock-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}"
              data-stock-scanner-selected-type-id-value="{{ defaultSimType.id }}">
             <section class="sb-scan-workspace" aria-labelledby="stock-scan-title">
-                <div class="sb-scan-workspace-heading">
+                {% set latestChapelet = recentChapelets|first %}
+                {% set latestPrefix = 'Aucun scan' %}
+                {% if latestChapelet %}
+                    {% for format in chapelet_code_formats() %}
+                        {% if latestChapelet.codeChapelet starts with format.prefix %}
+                            {% set latestPrefix = format.prefix %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                <div class="sb-scan-workspace-heading sb-stock-scan-heading">
                     <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
                     <div>
                         <h2 class="sb-section-title" id="stock-scan-title">Scanner un chapelet</h2>
@@ -49,29 +58,28 @@
                             </button>
                         </div>
                     </div>
+                    <details class="sb-scan-info" data-stock-scanner-target="scanInfo" data-action="click@window->stock-scanner#closeScanInfo keydown.esc->stock-scanner#closeScanInfo">
+                        <summary class="sb-scan-info-trigger" aria-label="Informations du scan" title="Informations du scan">
+                            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                        </summary>
+                        <div class="sb-scan-info-panel">
+                            <h3>Informations du scan</h3>
+                            <dl class="sb-scan-context">
+                                <div>
+                                    <dt>Type SIM sélectionné</dt>
+                                    <dd data-stock-scanner-target="selectedTypeName">{{ defaultSimType.nom }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Préfixe du dernier scan</dt>
+                                    <dd><span class="sb-code-value" data-stock-scanner-target="lastPrefix">{{ latestPrefix }}</span></dd>
+                                </div>
+                            </dl>
+                            <p>Les prochains chapelets seront ajoutés au type sélectionné. Utilisez « Modifier le type » pour en changer.</p>
+                        </div>
+                    </details>
                 </div>
 
-                {% set latestChapelet = recentChapelets|first %}
-                {% set latestPrefix = 'Aucun scan' %}
-                {% if latestChapelet %}
-                    {% for format in chapelet_code_formats() %}
-                        {% if latestChapelet.codeChapelet starts with format.prefix %}
-                            {% set latestPrefix = format.prefix %}
-                        {% endif %}
-                    {% endfor %}
-                {% endif %}
-                <dl class="sb-scan-context" aria-label="Contexte du scan en cours">
-                    <div>
-                        <dt>Type SIM sélectionné</dt>
-                        <dd data-stock-scanner-target="selectedTypeName">{{ defaultSimType.nom }}</dd>
-                    </div>
-                    <div>
-                        <dt>Préfixe du dernier scan</dt>
-                        <dd><span class="sb-code-value" data-stock-scanner-target="lastPrefix">{{ latestPrefix }}</span></dd>
-                    </div>
-                </dl>
-
-                <div class="sb-scan-feedback" id="responseMessage" role="status" aria-live="polite" data-stock-scanner-target="feedback">Prêt à scanner.</div>
+                <div class="sb-scan-feedback" id="responseMessage" role="status" aria-live="polite" data-stock-scanner-target="feedback"></div>
 
                 <form id="biperForm" novalidate data-action="submit->stock-scanner#submit">
                     <div class="form-floating sb-field-floating mb-3 position-relative">

@@ -49,6 +49,21 @@ class Facture
     #[ORM\OneToMany(targetEntity: LigneFacture::class, mappedBy: 'facture', cascade: ['persist'])]
     private Collection $ligneFactures;
 
+    /** @var Collection<int, InvoiceOrderLink> */
+    #[ORM\OneToMany(mappedBy: 'invoice', targetEntity: InvoiceOrderLink::class, cascade: ['persist'])]
+    private Collection $orderLinks;
+
+    public function getOrderLinks(): Collection { return $this->orderLinks; }
+    public function addOrder(Commande $order): void
+    {
+        if ($this->client !== null && $order->getUser() !== null && $this->client !== $order->getUser()
+            && ($this->client->getId() === null || $this->client->getId() !== $order->getUser()->getId())) throw new \DomainException('Cette commande appartient à un autre client.');
+        foreach ($this->orderLinks as $link) {
+            if ($link->getOrder() === $order || ($order->getId() !== null && $link->getOrder()->getId() === $order->getId())) return;
+        }
+        $this->orderLinks->add(new InvoiceOrderLink($this, $order));
+    }
+
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'avoirs')]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?self $factureOrigine = null;
@@ -74,6 +89,7 @@ class Facture
     public function __construct()
     {
         $this->ligneFactures = new ArrayCollection();
+        $this->orderLinks = new ArrayCollection();
         $this->avoirs = new ArrayCollection();
     }
 

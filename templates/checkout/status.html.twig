@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ checkout.status == 'paid' ? 'Commande confirmée' : 'Votre paiement' }} · SYM Boost{% endblock %}
+{% block stylesheets %}
+    <meta name="turbo-cache-control" content="no-cache">
+    <link rel="stylesheet" href="{{ asset('styles/checkout.css') }}">
+{% endblock %}
+{% block body %}
+<section class="sb-section sb-checkout-page{{ checkout.status not in ['paid', 'expired'] ? ' sb-checkout-redesign' : '' }}" data-turbo="false">
+    <header class="sb-page-header sb-checkout-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow">Votre commande · Paiement sécurisé</span>
+            <h1 class="sb-page-title">{{ checkout.status == 'paid' ? 'Votre commande est confirmée' : (checkout.status == 'expired' ? 'Paiement annulé ou expiré' : 'Finaliser votre paiement') }}</h1>
+            {% if checkout.status == 'pending' %}<p class="sb-checkout-intro">Encore une étape, et votre commande est prête à être préparée.</p>{% endif %}
+        </div>
+        {% if checkout.status == 'pending' %}
+            <ol class="sb-checkout-steps" aria-label="Étapes de la commande">
+                <li class="is-done"><span><i class="bi bi-check-lg" aria-hidden="true"></i></span>1. Commande</li>
+                <li class="is-current" aria-current="step">2. Paiement</li>
+                <li>3. Confirmation</li>
+            </ol>
+        {% endif %}
+    </header>
+    {% if payment_error %}<div class="alert alert-warning" role="status">{{ payment_error }}</div>{% endif %}
+    {% if checkout.status == 'paid' %}
+        <div class="alert alert-success" role="status">{{ checkout.amountCents == 0 ? 'Votre commande gratuite est enregistrée.' : 'Votre paiement a été confirmé.' }} La commande {{ checkout.order.numero }} est en attente de préparation.</div>
+        <p>Montant : <strong>{{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} € TTC</strong></p>
+        <div class="sb-form-actions"><a class="btn btn-primary" href="{{ path('lignes_commande_show', {numeroCommande: checkout.order.numero}) }}">Voir ma commande</a><a class="btn btn-secondary" href="{{ path('facture_client_detail', {id: checkout.invoice.id}) }}">Voir ma facture réglée</a></div>
+    {% elseif checkout.status == 'expired' %}
+        <p>Cette tentative n’a pas confirmé de commande. Votre quota réservé a été libéré.</p>
+        <a class="btn btn-primary" href="{{ path('user_app_commande_new', {quantities: checkout.quantities}) }}">Recomposer ma commande</a>
+    {% else %}
+        {% if checkout.usesElements and checkout.sessionId and checkout.customerEmail %}
+            {{ include('checkout/_card.html.twig') }}
+        {% else %}
+            <section class="sb-checkout-start">
+                <span class="sb-checkout-start-icon" aria-hidden="true"><i class="bi bi-credit-card-2-front"></i></span>
+                <h2>Paiement par carte bancaire</h2>
+                <p>Votre commande de <strong>{{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} € TTC</strong> vous attend. Affichez le formulaire sécurisé pour poursuivre.</p>
+                <form method="post" data-sb-async="false" action="{{ path('reseller_checkout_resume', {id: checkout.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('resume_checkout_' ~ checkout.id) }}">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-lock me-2" aria-hidden="true"></i>{{ checkout.cardOnly ? (checkout.customerEmail ? (checkout.usesElements ? 'Réessayer le paiement' : 'Afficher le formulaire simplifié') : 'Afficher le formulaire prérempli') : 'Afficher le paiement par carte' }}</button>
+                </form>
+            </section>
+            {% include 'checkout/_actions.html.twig' %}
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

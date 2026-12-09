@@ -56,9 +56,7 @@
                         {% block body %}{% endblock %}
                     </main>
 
-                    <div class="sb-main pt-0" aria-label="Informations et actualités">
-                        {{ include('_Sidebars/_banner/_header.html.twig') }}
-                    </div>
+                    {% if not hide_network_news|default(false) %}{{ include('_Sidebars/_banner/_header.html.twig') }}{% endif %}
 
                     <footer class="sb-footer">
                         &copy; {{ 'now'|date('Y') }} SYM Boost. Tous droits réservés.

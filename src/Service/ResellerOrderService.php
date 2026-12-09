@@ -6,6 +6,7 @@ use App\Entity\Commande;
 use App\Entity\CommandeItem;
 use App\Entity\SimType;
 use App\Entity\User;
+use App\Entity\OrderCheckout;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class ResellerOrderService
@@ -19,6 +20,7 @@ final class ResellerOrderService
         return $this->manager->wrapInTransaction(function () use ($user, $input, $token, $expectedQuote): Commande {
             $lock = new SimQuotaLock($this->manager);
             $lock->user($user);
+            $this->availability->resetReservations($user);
             if ($user->getType() !== 'Revendeur' || !$user->isVerified() || !$user->getCodeClient()) { throw new \DomainException('Votre compte revendeur n’est pas activé.'); }
             if ($token !== null) {
                 $existing = $this->manager->createQueryBuilder()->select('c')->from(Commande::class, 'c')->where('c.user = :user AND c.clientRequestToken = :token')
@@ -32,18 +34,30 @@ final class ResellerOrderService
             }
             $lines = $this->cart->select($input, $options);
             if ($expectedQuote !== null && $this->cart->quote($lines) !== $expectedQuote) throw new \DomainException('Les tarifs ou la réduction ont changé. Vérifiez à nouveau le récapitulatif avant de confirmer.');
+            return $this->record($user, $lines, $token);
+        });
+    }
+
+    /** Payment service holds the user lock; record the paid quote, even if the catalogue has since changed. */
+    public function confirmCheckout(OrderCheckout $checkout): Commande
+    {
+        return $this->record($checkout->getUser(), $checkout->getItems()->map(static fn ($item): array => $item->line())->toArray(), $checkout->getId());
+    }
+
+    private function record(User $user, array $lines, ?string $token): Commande
+    {
             $total = array_sum(array_column($lines, 'totalCents'));
             $order = (new Commande())->setNumero($this->numbering->nextNumber())->setUser($user)->setCodeClient($user->getCodeClient())
                 ->setClientRequestToken($token)->setCanalVente(Commande::CANAL_CLIENT)->setStatus('en_attente')->setQtevalidee(0)
                 ->setQte(array_sum(array_column($lines, 'simQuantity')))->setTotal(number_format($total / 100, 2, '.', ''))->setMontantHt(round($total / 120, 2))
-                ->setTypeSim(count($lines) === 1 ? $lines[0]['type'] : null)->setSimType(count($lines) === 1 ? $lines[0]['type']->getNom() : 'Commande groupée ('.count($lines).' types)');
+                ->setTypeSim(count($lines) === 1 ? $lines[0]['type'] : null)->setSimType(count($lines) === 1 ? ($lines[0]['name'] ?? $lines[0]['type']->getNom()) : 'Commande groupée ('.count($lines).' types)');
             foreach ($lines as $line) {
-                $order->addRequestedItem(new CommandeItem($order, $line['type'], $line['simQuantity'], $line['unitPriceCents'], $line['baseUnitPriceCents'], $line['discountBasisPoints']));
-                $this->usage->updateSimUsage($user, $line['type'], $line['quantity']);
+                $order->addRequestedItem(new CommandeItem($order, $line['type'], $line['simQuantity'], $line['unitPriceCents'], $line['baseUnitPriceCents'], $line['discountBasisPoints'], $line['cardsPerBundle'], $line['name'] ?? null));
+                // Eligibility was checked before the reservation. Fulfil a paid quote using its frozen quantities.
+                $user->usageFor($line['type'], true)->consume($line['quantity']);
             }
             $order->setMontantHt(array_sum($order->getRequestedItems()->map(static fn (CommandeItem $item): int => $item->getHtCents())->toArray()) / 100);
             $this->manager->persist($order);
             return $order;
-        });
     }
 }

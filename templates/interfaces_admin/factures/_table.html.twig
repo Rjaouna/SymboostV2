@@ -20,6 +20,7 @@
                         <th class="text-end">Montant TTC</th>
                         <th class="text-end">Montant à payer</th>
                         <th>Paiement</th>
+                        {% if is_admin_view %}<th data-priority="3">Cartes pointées</th><th data-priority="4">Cartes livrées</th>{% endif %}
                         <th class="text-end"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
@@ -94,6 +95,22 @@
                                 {% if is_credit_note %}Avoir émis{% elseif is_settled_by_credit %}Soldée par avoir{% else %}{{ facture.statutPaiement }}{% if is_paid and facture.modePaiement %} · {{ facture.modePaiement }}{% endif %}{% endif %}
                             </span>
                         </td>
+                        {% if is_admin_view %}
+                            {% set tracking = invoice_fulfilment[facture.id]|default(null) %}
+                            <td data-invoice-pointed data-order="{{ tracking and tracking.linked and tracking.pointedKnown ? tracking.pointed : -1 }}">
+                                {% if is_credit_note %}<span class="text-muted">—</span>
+                                {% elseif tracking and tracking.linked and tracking.pointedKnown %}
+                                    <span class="sb-invoice-tracking {{ tracking.pointed == tracking.total ? 'is-complete' : (tracking.pointed > 0 ? 'is-partial' : '') }}" style="--sb-progress: {{ (tracking.pointed / tracking.total * 100)|round }}%"><i class="bi bi-upc-scan" aria-hidden="true"></i><span><strong>{{ tracking.pointed }} <small>/ {{ tracking.total }}</small></strong><small>{{ tracking.pointed == tracking.total ? 'Pointage terminé' : (tracking.pointed > 0 ? 'Pointage partiel' : 'À pointer') }}</small></span></span>
+                                {% else %}<span class="sb-invoice-tracking-unknown" title="Cette facture n’est pas encore reliée à des commandes identifiables.">Non renseigné</span>{% endif %}
+                            </td>
+                            <td data-invoice-delivered data-order="{{ tracking and tracking.linked and tracking.deliveryKnown ? tracking.delivered : -1 }}">
+                                {% if is_credit_note %}<span class="text-muted">—</span>
+                                {% elseif tracking and tracking.linked %}
+                                    <span class="sb-invoice-delivery-cell"><span class="sb-invoice-tracking {{ tracking.deliveryKnown and tracking.delivered == tracking.total ? 'is-complete' : (tracking.delivered > 0 ? 'is-partial' : '') }}" {% if tracking.deliveryKnown %}style="--sb-progress: {{ (tracking.delivered / tracking.total * 100)|round }}%"{% endif %}><i class="bi bi-truck" aria-hidden="true"></i><span>{% if tracking.deliveryKnown %}<strong>{{ tracking.delivered }} <small>/ {{ tracking.total }}</small></strong><small>{{ tracking.delivered == tracking.total ? 'Livraison confirmée' : (tracking.delivered > 0 ? 'Livraison partielle' : 'À livrer') }}</small>{% else %}<strong class="sb-invoice-tracking-unknown">Non renseigné</strong><small>À confirmer</small>{% endif %}</span></span>
+                                    {% if tracking.pointedKnown and tracking.pointed > 0 and (not tracking.deliveryKnown or tracking.delivered < tracking.total) %}<a class="sb-row-action" data-sb-panel href="{{ path('admin_invoice_delivery', {id: facture.id}) }}" title="Confirmer une livraison" aria-label="Confirmer la livraison de {{ facture.numeroFacture }}"><i class="bi bi-truck" aria-hidden="true"></i></a>{% endif %}</span>
+                                {% else %}<span class="sb-invoice-tracking-unknown" title="Aucune confirmation de livraison n’est rattachée à cette facture.">Non renseigné</span>{% endif %}
+                            </td>
+                        {% endif %}
                         <td class="text-end">
                             <span class="sb-row-actions">
                                 <a href="{{ path(is_admin_view ? 'facture_detail' : 'facture_client_detail', {'id': facture.id}) }}"

@@ -15,13 +15,7 @@
     } %}
     <div data-sb-refresh-region="sim_type-index">
 
-    <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">
-        <i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i>
-        <div>
-            <strong>Catalogue en production</strong>
-            <p class="mb-0">Évitez de modifier un type déjà utilisé dans des ventes afin de préserver l’historique commercial.</p>
-        </div>
-    </div>
+
 
     {% if sim_types is not empty %}
         <div class="sb-table-shell">
@@ -33,16 +27,16 @@
                         <th scope="col">Code</th>
                         <th scope="col" class="text-end">Prix par carte</th>
                         <th scope="col" class="text-end">Prix du chapelet</th>
-                        <th scope="col">Création</th>
-                        <th scope="col">Dernière mise à jour</th>
+                        <th scope="col">Quotas de commande</th>
+                        <th scope="col" class="text-center">Cadeau</th>
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for sim_type in sim_types %}
-                        <tr>
+                        <tr data-sim-type-id="{{ sim_type.id }}">
                             <td><div class="sb-sim-catalog-name"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="" width="52" height="72" loading="lazy"><div><strong>{{ sim_type.nom }}</strong>{% if sim_type.operator %}<small class="sb-table-subtext">{{ sim_type.operator }}</small>{% endif %}</div></div></td>
-                            <td><span class="sb-code-value">{{ sim_type.code }}</span></td>
+                            <td><span class="sb-code-value sb-sim-catalog-code" title="{{ sim_type.code }}">{{ sim_type.code }}</span></td>
                             <td class="text-end">
                                 <strong class="sb-price-value">{{ sim_type.prix|number_format(2, ',', ' ') }} €</strong>
                                 <small class="sb-table-subtext">Prix unitaire</small>
@@ -51,8 +45,11 @@
                                 <strong class="sb-price-value">{{ (sim_type.prix * sim_type.cardsPerBundle)|number_format(2, ',', ' ') }} €</strong>
                                 <small class="sb-table-subtext">{{ sim_type.cardsPerBundle }} cartes</small>
                             </td>
-                            <td>{{ sim_type.createdAt ? sim_type.createdAt|date('d/m/Y H:i') : '—' }}</td>
-                            <td>{{ sim_type.updatedAt ? sim_type.updatedAt|date('d/m/Y H:i') : '—' }}</td>
+                            <td>
+                                {% if sim_type.giftOnly %}<span class="sb-table-subtext">Hors quota de commande</span>
+                                {% else %}<div class="sb-sim-quota-chips">{% for limit in sim_type.orderedQuotaLimits %}<span class="sb-sim-quota-chip{{ limit.chapelets == 0 ? ' is-disabled' : '' }}" title="{{ limit.chapelets }} chapelets pour {{ limit.quota.nom }}"><span>{{ limit.quota.nom }}</span><strong>{{ limit.chapelets|number_format(0, ',', ' ') }}</strong></span>{% else %}<span class="sb-table-subtext">Aucun quota attribué</span>{% endfor %}</div>{% endif %}
+                            </td>
+                            <td class="text-center" data-order="{{ sim_type.giftOnly ? 1 : 0 }}">{% if sim_type.giftOnly %}<span class="sb-sim-gift-badge" role="img" aria-label="Réservé aux cadeaux" data-bs-toggle="tooltip" data-bs-title="Réservé aux cadeaux"><i class="bi bi-gift-fill" aria-hidden="true"></i></span>{% else %}<span class="text-body-secondary" aria-label="Type de commande classique">—</span>{% endif %}</td>
                             <td class="text-end">
                                 <div class="sb-row-actions" aria-label="Actions pour {{ sim_type.nom }}">
                                     <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_sim_type_show', {id: sim_type.id}) }}" aria-label="Voir {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>

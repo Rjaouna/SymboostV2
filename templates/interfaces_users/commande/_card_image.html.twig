@@ -1,0 +1,7 @@
+{% set visual = sim_type_visual(type) %}
+{# Catalogue uploads take priority over the illustrations from the approved design. #}
+{% if not type.imageFilename %}
+    {% if type.nom matches '/syma.*200[[:space:]]*g/i' %}{% set visual = 'img/sim-types/syma-200-go.svg' %}
+    {% elseif type.nom matches '/syma.*300[[:space:]]*g/i' %}{% set visual = 'img/sim-types/syma-300-go.svg' %}{% endif %}
+{% endif %}
+<img src="{{ asset(visual) }}" class="{{ image_class|default('') }}" alt="" width="{{ width }}" height="{{ height }}" loading="lazy">

@@ -143,10 +143,11 @@ final class CommandeController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_commande_show', methods: ['GET'])]
-    public function show(Commande $commande): Response
+    public function show(Commande $commande, EntityManagerInterface $manager): Response
     {
         return $this->render('commande/show.html.twig', [
             'commande' => $commande,
+            'delivery_link' => $manager->getRepository(\App\Entity\InvoiceOrderLink::class)->findOneBy(['order' => $commande]),
         ]);
     }
 

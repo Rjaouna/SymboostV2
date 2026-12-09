@@ -6,14 +6,15 @@
     <div data-controller="legacy-scan"
          data-legacy-scan-endpoint-value="{{ path('api_biper', {clientId: clientId}) }}"
          data-legacy-scan-token-value="{{ csrf_token('prepare_order_' ~ clientId) }}"
+         data-legacy-scan-order-ids-value="{{ selected_order_ids|default([])|json_encode|e('html_attr') }}"
          data-legacy-scan-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}"
-         data-legacy-scan-orders-url-value="{{ path('api_commandes_client', {clientId: clientId}) }}"
+         data-legacy-scan-orders-url-value="{{ path('api_commandes_client', {clientId: clientId, orders: selected_order_ids|default([])}) }}"
          data-legacy-scan-initial-orders-value="{{ initial_commandes|json_encode|e('html_attr') }}">
     <header class="sb-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Pointage</span>
             <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Scanner un chapelet</h1>
-            <p class="sb-page-description">Le scan valide automatiquement les cartes sur les commandes ouvertes du client.</p>
+            <p class="sb-page-description">{{ selected_order_ids|default([]) is not empty ? 'Le scan pointe uniquement les commandes sélectionnées pour ce client.' : 'Le scan valide automatiquement les cartes sur les commandes ouvertes du client.' }}</p>
         </div>
         <div class="sb-page-actions">
             <a class="btn btn-secondary" href="{{ path('users_with_orders') }}" data-sb-cancel>

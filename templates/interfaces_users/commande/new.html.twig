@@ -1,52 +1,50 @@
 {% extends 'base.html.twig' %}
 {% block title %}Nouvelle commande{% endblock %}
 {% block body %}
-<section class="sb-order-wizard" data-controller="order-form" data-turbo="false">
+<section class="sb-order-wizard sb-order-client-design" data-controller="order-form" data-turbo="false">
     <div id="order-step" class="transition-order" data-step="{{ wizard_step }}">
-        <header class="sb-page-header">
-            <div class="sb-page-heading"><span class="sb-page-eyebrow">Votre commande · Étape {{ wizard_step }} sur 2</span><h1 class="sb-page-title">Nouvelle commande</h1><p class="sb-page-description">Vos cartes SIM, une seule commande.</p></div>
-            <a class="btn btn-secondary" href="{{ path('app_syma_business') }}" data-turbo="true" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Quitter</a>
+        {% if checkout_pending|default([]) is not empty %}<div class="alert alert-info" role="status"><p>Vous avez un paiement en attente. Le quota correspondant est réservé jusqu’à sa confirmation ou son annulation.</p>{% for checkout in checkout_pending %}<a class="btn btn-secondary" href="{{ path('reseller_checkout_status', {id: checkout.id}) }}" data-turbo="false">Reprendre ou annuler · {{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</a> {% endfor %}</div>{% endif %}
+        <header class="sb-page-header sb-order-page-heading">
+            <h1 class="sb-page-title">Nouvelle commande</h1>
+            <a class="sb-order-close" href="{{ path('app_syma_business') }}" data-turbo="true" data-sb-cancel aria-label="Quitter la commande"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
         </header>
-        <nav class="sb-surprise-steps sb-order-steps" aria-label="Étapes de la commande">
+        <nav class="sb-order-steps" aria-label="Étapes de la commande">
             {% for number, label in {1: 'Cartes et quantités', 2: 'Confirmation'} %}
-                {% if number < wizard_step %}<a href="{{ path('user_app_commande_new', wizard_params|merge({step: number})) }}" class="is-complete" data-action="click->order-form#go" data-order-step><span><i class="bi bi-check-lg" aria-hidden="true"></i></span>{{ label }}</a>
-                {% else %}<span class="{{ number == wizard_step ? 'is-current' : '' }}" {% if number == wizard_step %}aria-current="step"{% endif %}><span>{{ number }}</span>{{ label }}</span>{% endif %}
+                {% if number < wizard_step %}<a href="{{ path('user_app_commande_new', wizard_params|merge({step: number})) }}" class="is-complete" data-action="click->order-form#go" data-order-step><span>{{ number }}.</span> {{ label }}</a>
+                {% else %}<span class="{{ number == wizard_step ? 'is-current' : '' }}" {% if number == wizard_step %}aria-current="step"{% endif %}><span>{{ number }}.</span> {{ label }}</span>{% endif %}
             {% endfor %}
         </nav>
-        <div class="sb-surprise-progress" role="progressbar" aria-label="Progression de la commande" aria-valuemin="0" aria-valuemax="2" aria-valuenow="{{ wizard_step }}"><span style="width: {{ wizard_step / 2 * 100 }}%"></span></div>
+        {% set available_options = order_options|filter(option => option.remaining > 0) %}
+        {% set unavailable_options = order_options|filter(option => option.remaining < 1) %}
+        {% set quota_capacity = available_options|reduce((total, option) => total + option.remaining, 0) %}
+        {% set bundle_sizes = [] %}
+        {% for option in available_options %}{% if option.type.cardsPerBundle not in bundle_sizes %}{% set bundle_sizes = bundle_sizes|merge([option.type.cardsPerBundle]) %}{% endif %}{% endfor %}
+        <div class="sb-order-quota-banner" role="status" aria-live="polite" aria-atomic="true">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <p><strong>Quota {{ app.user.quotas.nom|default('personnalisé') }} :</strong> <span data-order-form-target="quotaSelection">{{ order_quantity }} chapelet{{ order_quantity != 1 ? 's' : '' }}</span> sur {{ quota_capacity }} sélectionnés</p>
+        </div>
         {% if order_options is empty %}
             <div class="alert alert-warning" role="alert">Aucun type de carte SIM ne peut être commandé. Contactez votre distributeur.</div>
         {% else %}
-        <div class="sb-surprise-wizard-layout">
-            <div class="sb-surprise-form-region">
-                <div class="sb-surprise-step-heading"><span class="sb-surprise-step-icon"><i class="bi {{ {1: 'bi-sim', 2: 'bi-check2-circle'}[wizard_step] }}" aria-hidden="true"></i></span><h2 class="sb-surprise-step-title" tabindex="-1">{{ {1: 'Composer ma commande', 2: 'Vérifier et confirmer'}[wizard_step] }}</h2></div>
-                <form action="{{ path('user_app_commande_new') }}" method="{{ wizard_step == 2 ? 'post' : 'get' }}" data-order-form-target="form" data-action="submit->order-form#submit">
-                    <input type="hidden" name="_draft" value="{{ wizard_params._draft }}"><input type="hidden" name="step" value="2">
+        <form action="{{ path('user_app_commande_new') }}" method="{{ wizard_step == 2 ? 'post' : 'get' }}" class="sb-order-design-form" data-order-form-target="form" data-action="submit->order-form#submit">
+            <input type="hidden" name="_draft" value="{{ wizard_params._draft }}"><input type="hidden" name="step" value="2">
+            <div class="sb-surprise-wizard-layout">
+                <div class="sb-surprise-form-region">
+                    <header class="sb-order-catalog-heading">
+                        <h2 class="sb-surprise-step-title" tabindex="-1">{{ wizard_step == 1 ? 'Cartes SIM' : 'Vérifier et confirmer' }}</h2>
+                        {% if wizard_step == 1 %}<p>{{ bundle_sizes|length == 1 ? '1 chapelet contient ' ~ bundle_sizes[0] ~ ' cartes SIM' : 'Le nombre de cartes SIM est précisé pour chaque type.' }}</p>{% endif %}
+                    </header>
                     {% if wizard_step == 1 %}
-                        <div class="sb-order-cart-help sb-order-bundle-guide" role="note" aria-label="Conditionnement des cartes SIM">
-                            <span class="sb-order-bundle-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
-                            <div>
-                                <span class="sb-order-bundle-label">Format de commande</span>
-                                <p class="sb-order-bundle-formula"><strong>Commandez en chapelets</strong></p>
-                                <p class="sb-order-bundle-hint">Le nombre de cartes par chapelet est indiqué pour chaque type.</p>
-                            </div>
-                        </div>
                         <div id="simType" class="sb-order-products" aria-label="Catalogue des cartes SIM">
-                        {% for option in order_options %}
-                            {% set id = option.type.id %}
-                            {% set quantity = order_quantities[id] %}
-                            {% set unavailable = option.remaining < 1 %}
-                            {% if unavailable and (loop.first or order_options[loop.index0 - 1].remaining > 0) %}<h3 class="sb-order-unavailable-title">Types indisponibles</h3>{% endif %}
-                            <div class="sb-order-product sb-order-cart-item{{ unavailable ? ' is-unavailable' : '' }}{{ quantity > 0 ? ' is-selected' : '' }}" data-order-form-target="product" data-id="{{ id }}" data-name="{{ option.type.nom }}" data-price="{{ option.unitPriceCents / 100 }}" data-cards-per-bundle="{{ option.type.cardsPerBundle }}" data-unit-price-cents="{{ option.unitPriceCents }}" data-base-unit-price-cents="{{ option.baseUnitPriceCents }}" data-discount-basis-points="{{ option.discountBasisPoints }}" data-remaining="{{ option.remaining }}" {% if unavailable %}aria-disabled="true"{% endif %}>
-                                <span class="sb-order-product-image"><img src="{{ asset(sim_type_visual(option.type)) }}" alt="" width="104" height="142" loading="lazy"></span>
-                                <div class="sb-order-product-copy"><label for="quantity-{{ id }}">{{ option.type.nom }}</label>{% if option.type.operator %}<small>{{ option.type.operator }}</small>{% endif %}<span class="sb-order-product-format">1 chapelet = <strong>{{ option.type.cardsPerBundle }} cartes SIM</strong></span><small>{% if option.discountBasisPoints > 0 %}<del>{{ (option.baseUnitPriceCents / 100)|number_format(2, ',', ' ') }} €</del> <span class="sb-price-discount">−{{ (option.discountBasisPoints / 100)|number_format(2, ',', ' ') }} %</span> {% endif %}<strong>{{ (option.unitPriceCents / 100)|number_format(2, ',', ' ') }} € TTC / SIM</strong></small><span class="sb-order-product-quota" id="quota-{{ id }}">{{ unavailable ? option.reason : option.remaining ~ ' chapelets disponibles' }}</span></div>
-                                <div class="sb-order-product-controls"><span>Chapelets</span><div class="sb-order-stepper">
-                                    <button class="btn btn-secondary" type="button" data-delta="-1" data-action="order-form#adjust" aria-label="Retirer un chapelet de {{ option.type.nom }}" {{ unavailable or quantity == 0 ? 'disabled' : '' }}><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
-                                    <input id="quantity-{{ id }}" class="form-control" type="number" name="quantities[{{ id }}]" min="0" max="{{ min(10000, option.remaining) }}" step="1" inputmode="numeric" value="{{ quantity }}" aria-describedby="quota-{{ id }}" data-order-quantity data-action="input->order-form#update" {{ unavailable ? 'disabled' : '' }}>
-                                    <button class="btn btn-secondary" type="button" data-delta="1" data-action="order-form#adjust" aria-label="Ajouter un chapelet de {{ option.type.nom }}" {{ unavailable or quantity >= option.remaining ? 'disabled' : '' }}><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
-                                </div><div class="sb-order-line-estimate"><small data-order-line-cards>{{ quantity * option.type.cardsPerBundle }} SIM</small><strong data-order-line-total>{{ (quantity * option.type.cardsPerBundle * option.unitPriceCents / 100)|number_format(2, ',', ' ') }} €</strong></div></div>
-                            </div>
-                        {% endfor %}
+                            {% for option in available_options %}{% include 'interfaces_users/commande/_product.html.twig' with {option: option, quantity: order_quantities[option.type.id], unavailable: false, show_bundle_size: bundle_sizes|length != 1} %}{% endfor %}
+                            {% if unavailable_options is not empty %}
+                                <details class="sb-order-unavailable" {{ available_options is empty ? 'open' : '' }}>
+                                    <summary class="sb-order-unavailable-title"><i class="bi bi-chevron-down" aria-hidden="true"></i>Voir les cartes indisponibles</summary>
+                                    <div class="sb-order-unavailable-products">
+                                        {% for option in unavailable_options %}{% include 'interfaces_users/commande/_product.html.twig' with {option: option, quantity: order_quantities[option.type.id], unavailable: true, show_bundle_size: true} %}{% endfor %}
+                                    </div>
+                                </details>
+                            {% endif %}
                         </div>
                     {% else %}
                         <input type="hidden" name="_wizard" value="1"><input type="hidden" name="_token" value="{{ csrf_token('create_sim_order') }}">
@@ -54,38 +52,40 @@
                         {% for line in order_lines %}
                             <div class="sb-order-recap-product" data-order-form-target="product" data-id="{{ line.type.id }}" data-name="{{ line.type.nom }}" data-price="{{ line.unitPriceCents / 100 }}" data-cards-per-bundle="{{ line.cardsPerBundle }}" data-unit-price-cents="{{ line.unitPriceCents }}" data-base-unit-price-cents="{{ line.baseUnitPriceCents }}" data-discount-basis-points="{{ line.discountBasisPoints }}" data-remaining="{{ line.remaining }}">
                                 <input type="hidden" name="types[]" value="{{ line.type.id }}"><input type="hidden" name="quantities[{{ line.type.id }}]" value="{{ line.quantity }}" data-order-quantity>
-                                <img class="sb-order-recap-image" src="{{ asset(sim_type_visual(line.type)) }}" alt="" width="64" height="88">
+                                {% include 'interfaces_users/commande/_card_image.html.twig' with {type: line.type, width: 64, height: 88, image_class: 'sb-order-recap-image'} only %}
                                 <span><strong>{{ line.type.nom }}</strong><small>{{ line.quantity }} chapelet{{ line.quantity > 1 ? 's' : '' }} · {{ line.simQuantity }} SIM{% if line.discountBasisPoints > 0 %} · Réduction {{ (line.discountBasisPoints / 100)|number_format(2, ',', ' ') }} %{% endif %}</small></span><strong>{{ (line.totalCents / 100)|number_format(2, ',', ' ') }} €</strong>
                             </div>
                         {% endfor %}
-                        <footer><span>Total TTC</span><strong>{{ order_total|number_format(2, ',', ' ') }} €</strong></footer>
                         </div>
                         <div class="sb-order-recap-edit"><a href="{{ path('user_app_commande_new', wizard_params|merge({step: 1})) }}" data-action="click->order-form#go" data-order-step><i class="bi bi-pencil" aria-hidden="true"></i>Modifier mon panier</a></div>
-                        <label class="form-check mt-4"><input class="form-check-input" type="checkbox" name="confirmed" value="1" required data-order-form-target="confirmation" data-action="change->order-form#update"><span class="form-check-label">Je confirme les types de SIM, les quantités et le montant de ma commande.</span></label>
+                        <label class="form-check sb-order-confirmation">
+                            <input class="form-check-input" type="checkbox" name="confirmed" value="1" required aria-labelledby="order-confirmation-label" aria-describedby="order-confirmation-help" data-order-form-target="confirmation" data-action="change->order-form#update">
+                            <span class="sb-order-confirmation-copy">
+                                <strong>Validation de votre commande</strong>
+                                <span class="form-check-label" id="order-confirmation-label">Je confirme les types de SIM, les quantités et le montant de ma commande.</span>
+                                <small id="order-confirmation-help"><span class="sb-order-consent-pending">Cochez cette case pour activer « {{ order_total > 0 ? 'Payer et commander' : 'Confirmer la commande gratuite' }} ».</span><span class="sb-order-consent-accepted">Votre validation est prise en compte. Vous pouvez confirmer votre commande.</span></small>
+                            </span>
+                        </label>
                     {% endif %}
                     <div class="sb-surprise-feedback {{ wizard_error ? 'is-error' : '' }}" role="status" aria-live="polite" tabindex="-1" data-order-form-target="feedback">{{ wizard_error }}</div>
-                    <footer class="sb-surprise-wizard-actions">
-                        {% if wizard_step > 1 %}<a class="btn btn-secondary" href="{{ path('user_app_commande_new', wizard_params|merge({step: wizard_step - 1})) }}" data-action="click->order-form#go" data-order-step><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Précédent</a>{% else %}<span></span>{% endif %}
-                        <button class="btn btn-primary" type="submit" data-order-form-target="submit">{% if wizard_step == 2 %}<i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la commande{% else %}Vérifier ma commande<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>{% endif %}</button>
-                    </footer>
-                </form>
-            </div>
-            <aside class="sb-order-preview" aria-label="Récapitulatif de la commande">
-                <header class="sb-order-preview-header"><span>Votre commande</span><span>Étape {{ wizard_step }} / 2</span></header>
-                <div class="sb-order-preview-product"><span class="sb-order-preview-visuals" data-order-form-target="previewVisuals" aria-hidden="true" {{ order_lines is empty ? 'hidden' : '' }}>{% for line in order_lines|slice(0, 3) %}<img src="{{ asset(sim_type_visual(line.type)) }}" alt="" width="44" height="60">{% endfor %}</span><span class="sb-order-preview-icon" data-order-form-target="previewIcon" {{ order_lines is not empty ? 'hidden' : '' }}><i class="bi bi-sim" aria-hidden="true"></i></span><div><span>Cartes sélectionnées</span><h2 data-order-form-target="previewType">{{ order_lines is empty ? 'Ajoutez vos cartes' : order_lines|map(line => line.type.nom)|join(' + ') }}</h2></div></div>
-                <div class="sb-order-preview-empty" data-order-form-target="previewEmpty" {{ order_valid ? 'hidden' : '' }}>Ajoutez des chapelets pour voir le montant de votre commande.</div>
-                <div data-order-form-target="previewDetails" {{ not order_valid ? 'hidden' : '' }}>
-                    <dl class="sb-order-preview-quantities"><div><dt>Chapelets</dt><dd data-order-form-target="previewQuantity">{{ order_quantity }}</dd></div><div><dt>Cartes SIM</dt><dd data-order-form-target="previewCards">{{ order_sim_quantity }}</dd></div></dl>
-                    <dl class="sb-order-price-breakdown" data-order-form-target="previewPricing" {{ order_discount_basis_points == 0 and order_discount == 0 ? 'hidden' : '' }}>
-                        <div><dt>Total avant remise TTC</dt><dd><s data-order-form-target="previewBaseTotal">{{ order_base_total|number_format(2, ',', ' ') }} €</s></dd></div>
-                        <div class="sb-order-price-saving"><dt data-order-form-target="previewDiscountLabel">Remise quota{% if order_discount_basis_points > 0 %} (−{{ (order_discount_basis_points / 100)|number_format(2, ',', ' ') }} %){% endif %}</dt><dd data-order-form-target="previewDiscount">−{{ order_discount|number_format(2, ',', ' ') }} €</dd></div>
-                    </dl>
-                    <div class="sb-order-preview-total"><span data-order-form-target="previewTotalLabel">{{ order_discount_basis_points > 0 or order_discount > 0 ? 'Total TTC après remise' : 'Total TTC' }}</span><strong data-order-form-target="previewTotal">{{ order_total|number_format(2, ',', ' ') }} €</strong></div>
+                    {% if wizard_step > 1 %}<a class="sb-order-previous" href="{{ path('user_app_commande_new', wizard_params|merge({step: wizard_step - 1})) }}" data-action="click->order-form#go" data-order-step><i class="bi bi-arrow-left" aria-hidden="true"></i>Précédent</a>{% endif %}
                 </div>
-                {% if wizard_step == 2 %}<dl class="sb-order-quota-list">{% for line in order_lines %}<div><dt>{{ line.type.nom }}</dt><dd data-order-remaining="{{ line.type.id }}">{{ line.remaining - line.quantity }} chapelets</dd></div>{% endfor %}</dl>{% endif %}
-                <div class="sb-order-preview-stock"><i class="bi bi-box-seam" aria-hidden="true"></i><div><span>{{ wizard_step == 2 ? 'Quota restant par type' : 'Votre sélection' }}</span><strong data-order-form-target="availability">{{ order_lines|length }} type(s) de cartes</strong></div></div>
-            </aside>
-        </div>
+                <aside class="sb-order-preview" aria-label="Récapitulatif de la commande">
+                    <header class="sb-order-preview-header"><h2>Récapitulatif</h2></header>
+                    <p class="sb-order-summary-selection" data-order-form-target="previewDetails" {{ not order_valid ? 'hidden' : '' }}><span data-order-form-target="previewQuantity">{{ order_quantity }}</span> <span data-order-form-target="previewBundleLabel">chapelet{{ order_quantity != 1 ? 's' : '' }}</span> · <span data-order-form-target="previewCards">{{ order_sim_quantity }}</span> cartes SIM</p>
+                    <p class="sb-order-preview-empty" data-order-form-target="previewEmpty" {{ order_valid ? 'hidden' : '' }}>Ajoutez des chapelets pour composer votre commande.</p>
+                    <p class="visually-hidden" data-order-form-target="previewType">{{ order_lines|map(line => line.type.nom)|join(' + ') }}</p>
+                    <dl class="sb-order-price-breakdown">
+                        <div><dt>Sous-total TTC</dt><dd data-order-form-target="previewSubtotal">{{ order_base_total|number_format(2, ',', ' ') }} €</dd></div>
+                        <div data-order-form-target="previewPricing" {{ order_discount_basis_points == 0 and order_discount == 0 ? 'hidden' : '' }}><dt data-order-form-target="previewDiscountLabel">Remise quota{% if order_discount_basis_points > 0 %} (−{{ (order_discount_basis_points / 100)|number_format(2, ',', ' ') }} %){% endif %}</dt><dd data-order-form-target="previewDiscount">−{{ order_discount|number_format(2, ',', ' ') }} €</dd></div>
+                    </dl>
+                    <div class="sb-order-preview-total"><span>Total TTC</span><strong data-order-form-target="previewTotal">{{ order_total|number_format(2, ',', ' ') }} €</strong></div>
+                    <button class="btn btn-primary sb-order-continue" type="submit" data-order-form-target="submit">{% if wizard_step == 2 %}<span>{{ order_total > 0 ? 'Payer et commander' : 'Confirmer la commande gratuite' }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% else %}<span>Continuer vers la confirmation</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% endif %}</button>
+                    <div class="sb-order-preview-stock visually-hidden"><span>{{ wizard_step == 2 ? 'Quota restant par type' : 'Votre sélection' }}</span><strong data-order-form-target="availability">{{ order_lines|length }} type(s) de cartes</strong></div>
+                    {% if wizard_step == 2 %}<dl class="sb-order-quota-list">{% for line in order_lines %}<div><dt>{{ line.type.nom }}</dt><dd data-order-remaining="{{ line.type.id }}">{{ line.remaining - line.quantity }} chapelets</dd></div>{% endfor %}</dl>{% endif %}
+                </aside>
+            </div>
+        </form>
         {% endif %}
     </div>
     <template data-order-form-target="success">

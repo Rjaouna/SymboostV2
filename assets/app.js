@@ -12,6 +12,8 @@ import './styles/reseller_quota.css';
 import './styles/admin_navigation.css';
 import './styles/sim_catalog.css';
 import './styles/maintenance.css';
+import './styles/delivery_orders.css';
+import './styles/order_detail.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
 
@@ -139,7 +141,7 @@ function initializeDataTables() {
             table.tBodies[0].replaceChildren();
         }
         $(table).DataTable({
-            responsive: typeof $.fn.dataTable.Responsive !== 'undefined',
+            responsive: table.dataset.sbResponsive !== 'false' && typeof $.fn.dataTable.Responsive !== 'undefined',
             autoWidth: false,
             pageLength: 25,
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
@@ -149,6 +151,7 @@ function initializeDataTables() {
                 : [],
             language: {
                 search: 'Rechercher :',
+                searchPlaceholder: table.dataset.sbSearchPlaceholder || '',
                 lengthMenu: 'Afficher _MENU_ lignes',
                 info: '_START_ à _END_ sur _TOTAL_ lignes',
                 infoEmpty: 'Aucune ligne à afficher',

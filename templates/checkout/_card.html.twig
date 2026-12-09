@@ -1,0 +1,40 @@
+<div class="sb-checkout-layout">
+    <aside class="sb-checkout-sidebar" aria-label="Récapitulatif de commande">
+        <section class="sb-checkout-summary">
+            {% set bundle_total = checkout.items|reduce((total, item) => total + item.quantity, 0) %}
+            {% set sim_total = checkout.items|reduce((total, item) => total + item.quantity * item.cardsPerBundle, 0) %}
+            {% set base_total = checkout.items|reduce((total, item) => total + item.line.baseUnitPriceCents * item.quantity * item.cardsPerBundle, 0) %}
+            <header class="sb-checkout-summary-heading"><h2>Récapitulatif</h2><p>{{ bundle_total }} chapelet{{ bundle_total != 1 ? 's' : '' }} · {{ sim_total }} cartes SIM</p></header>
+            <ul class="sb-checkout-products">
+                {% for item in checkout.items %}
+                    {% set line = item.line %}
+                    <li>
+                        <span class="sb-checkout-product-visual">{% include 'interfaces_users/commande/_card_image.html.twig' with {type: item.simType, width: 58, height: 78} only %}</span>
+                        <div><strong>{{ item.typeName }}</strong><span>{{ item.quantity }} chapelet{{ item.quantity > 1 ? 's' : '' }} · {{ item.quantity * item.cardsPerBundle }} cartes SIM</span><small>{{ (line.totalCents / 100)|number_format(2, ',', ' ') }} € TTC</small></div>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if base_total > checkout.amountCents %}<dl class="sb-checkout-price-breakdown"><div><dt>Sous-total TTC</dt><dd>{{ (base_total / 100)|number_format(2, ',', ' ') }} €</dd></div><div><dt>Remise quota</dt><dd>−{{ ((base_total - checkout.amountCents) / 100)|number_format(2, ',', ' ') }} €</dd></div></dl>{% endif %}
+            <div class="sb-checkout-summary-total"><span>Total TTC</span><strong>{{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</strong></div>
+            <p class="sb-checkout-summary-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Votre quota est réservé pendant le paiement.</p>
+        <div class="sb-checkout-next">
+            <h3>Après le paiement</h3>
+            <div><span aria-hidden="true"><i class="bi bi-box-seam"></i></span><p><strong>Votre commande en préparation</strong><small>Dès la confirmation de votre règlement.</small></p></div>
+            <div><span aria-hidden="true"><i class="bi bi-receipt"></i></span><p><strong>Votre facture disponible</strong><small>Retrouvez-la dans votre espace revendeur.</small></p></div>
+        </div>
+        </section>
+    </aside>
+    <section class="sb-checkout-payment" aria-labelledby="card-payment-title">
+        <header class="sb-checkout-payment-heading"><span aria-hidden="true"><i class="bi bi-credit-card-2-front"></i></span><div><h2 id="card-payment-title">Paiement par carte</h2><p>Renseignez les informations de votre carte bancaire.</p></div><i class="bi bi-lock sb-checkout-payment-lock" aria-label="Formulaire sécurisé"></i></header>
+        <form class="sb-checkout-embed sb-checkout-compact" data-controller="stripe-checkout" data-action="submit->stripe-checkout#pay" data-sb-async="false" data-stripe-checkout-session-url-value="{{ path('reseller_checkout_session', {id: checkout.id}) }}" data-stripe-checkout-return-url-value="{{ path('reseller_checkout_status', {id: checkout.id}) }}" data-stripe-checkout-token-value="{{ csrf_token('embedded_checkout_' ~ checkout.id) }}">
+            <div class="sb-checkout-loader" data-stripe-checkout-target="loading" role="status"><span class="spinner-border" aria-hidden="true"></span><span data-stripe-checkout-target="message">Chargement du formulaire sécurisé…</span></div>
+            <div class="sb-checkout-mount" data-stripe-checkout-target="mount" hidden></div>
+            <div class="sb-checkout-payment-error" data-stripe-checkout-target="paymentError" role="alert" hidden></div>
+            <button class="btn btn-primary sb-checkout-pay" type="submit" data-stripe-checkout-target="pay" disabled hidden><i class="bi bi-lock me-2" aria-hidden="true"></i><span data-stripe-checkout-target="payLabel">Payer {{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</span></button>
+            <div class="sb-checkout-error" data-stripe-checkout-target="error" role="alert" hidden><i class="bi bi-wifi-off" aria-hidden="true"></i><p>Le formulaire de paiement n’a pas pu être chargé. Votre réservation est conservée.</p><button class="btn btn-secondary" type="button" data-stripe-checkout-target="retry" data-action="stripe-checkout#start">Réessayer le chargement</button></div>
+            <noscript><div class="sb-checkout-error">Activez JavaScript pour afficher le formulaire sécurisé Stripe. Vous pouvez vérifier ou annuler cette tentative ci-dessous.</div></noscript>
+        </form>
+        {% include 'checkout/_actions.html.twig' %}
+        <footer class="sb-checkout-payment-footer"><p><i class="bi bi-shield-check" aria-hidden="true"></i>Paiement sécurisé par <strong>Stripe</strong></p><p>Vos coordonnées bancaires sont transmises directement à Stripe.</p></footer>
+    </section>
+</div>

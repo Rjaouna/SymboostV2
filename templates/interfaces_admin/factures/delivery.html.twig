@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block title %}Livraison · {{ facture.numeroFacture }}{% endblock %}
+{% block body %}
+<section class="sb-invoice-delivery-form">
+    <header class="sb-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow">Suivi administrateur · {{ facture.numeroFacture }}</span><h1 class="sb-page-title">Confirmer une livraison</h1><p class="sb-page-description">Renseignez le total des cartes réellement remises au client pour chaque commande.</p></div><a class="btn btn-secondary" data-sb-cancel href="{{ path('app_facture_list') }}">Retour aux factures</a></header>
+    {% if delivery_error %}<div class="alert alert-danger" role="alert">{{ delivery_error }}</div>{% endif %}
+    {% if links is empty %}<div class="alert alert-info">Cette facture n’est pas reliée à des commandes identifiables. Son historique de livraison reste non renseigné.</div>
+    {% else %}
+    <form method="post" action="{{ path('admin_invoice_delivery', {id: facture.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('invoice_delivery_' ~ facture.id) }}">
+        <div class="sb-invoice-delivery-lines">
+        {% for link in links %}
+            <article class="sb-invoice-delivery-line">
+                <div><span class="sb-page-eyebrow">{{ link.order.numero }}</span><h2>{{ link.order.productSummary }}</h2><p>{{ link.order.qtevalidee|default(0) }} cartes pointées sur {{ link.quantity }} commandées</p>{% if link.confirmedAt %}<small>Dernière confirmation : {{ link.confirmedAt|date('d/m/Y à H:i') }} · {{ link.confirmedBy }}</small>{% endif %}</div>
+                <div class="form-floating sb-field-floating"><input class="form-control" type="number" id="delivered-{{ link.id }}" name="delivered[{{ link.id }}]" value="{{ link.deliveredQuantity|default(0) }}" min="{{ link.deliveredQuantity|default(0) }}" max="{{ min(link.quantity, link.order.qtevalidee|default(0)) }}" step="1" required placeholder="Cartes livrées au total"><label for="delivered-{{ link.id }}">Cartes livrées au total</label></div>
+            </article>
+        {% endfor %}
+        </div>
+        <label class="form-check my-4"><input class="form-check-input" type="checkbox" name="confirmed" value="1" required><span class="form-check-label">Je confirme que ces quantités correspondent aux cartes effectivement remises au client.</span></label>
+        <div class="sb-form-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Confirmer la livraison</button></div>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}
