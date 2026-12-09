@@ -140,13 +140,13 @@ final class AsyncWorkspaceTest extends WebTestCase
         self::assertSelectorTextContains('#profile_password_form_plainPassword_first_help', 'Aucun symbole');
         $this->browser->submit($page->filter('form[action="/client/profile/password"]')->form([
             'profile_password_form[currentPassword]' => 'Ajax-test-local-2026!',
-            'profile_password_form[plainPassword][first]' => 'Ridouane2026',
-            'profile_password_form[plainPassword][second]' => 'Ridouane2026',
+            'profile_password_form[plainPassword][first]' => 'Rido26',
+            'profile_password_form[plainPassword][second]' => 'Rido26',
         ]));
         self::assertResponseRedirects('/client/profile');
         $this->manager->clear();
         $target = $this->manager->find(User::class, $this->fixture['reseller']->getId());
-        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Ridouane2026'));
+        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Rido26'));
     }
 
     public function testActivationLinkUsesTheResellerPolicyAndConsumesItsToken(): void
@@ -164,14 +164,14 @@ final class AsyncWorkspaceTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#change_password_form_plainPassword_first_help', 'Aucun symbole');
         $this->browser->submit($page->filter('form[name="change_password_form"]')->form([
-            'change_password_form[plainPassword][first]' => 'Ridouane2026',
-            'change_password_form[plainPassword][second]' => 'Ridouane2026',
+            'change_password_form[plainPassword][first]' => 'Rido26',
+            'change_password_form[plainPassword][second]' => 'Rido26',
         ]));
         self::assertResponseRedirects('/login');
         $this->manager->clear();
         $target = $this->manager->find(User::class, $targetId);
         self::assertFalse($target->mustChangePassword());
-        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Ridouane2026'));
+        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Rido26'));
     }
 
     private function enablePasswordCheck(\Symfony\Contracts\HttpClient\HttpClientInterface $client): void
@@ -212,7 +212,7 @@ final class AsyncWorkspaceTest extends WebTestCase
 
     public function resettableAccounts(): array
     {
-        return [['client-ajax@example.test', 'Ridouane2026'], ['commercial-ajax@example.test', 'Isolated-reset-9V!2026']];
+        return [['client-ajax@example.test', 'Rido26'], ['commercial-ajax@example.test', 'Isolated-reset-9V!2026']];
     }
 
     public function testAdminPasswordResetWithoutJavascriptReturnsToItsBlockAndShowsTheLocalResult(): void

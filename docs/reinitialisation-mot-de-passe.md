@@ -12,7 +12,7 @@ La nouvelle entrée d’erreur applicative contient le type d’échec et le sta
 
 ## Règles simplifiées pour les revendeurs
 
-À la demande du métier, les revendeurs peuvent choisir un mot de passe d’au moins 12 caractères sans obligation de symbole, de majuscule ou de minuscule. Le score de robustesse Symfony n’est plus imposé à ces comptes. Cette règle s’applique à l’activation ou à la réinitialisation par lien reçu par e-mail, au changement depuis le profil et à la réinitialisation par un administrateur.
+À la demande du métier, les revendeurs peuvent choisir un mot de passe d’au moins 6 caractères sans obligation de symbole, de majuscule ou de minuscule. Le score de robustesse Symfony n’est plus imposé à ces comptes. Cette règle s’applique à l’activation ou à la réinitialisation par lien reçu par e-mail, au changement depuis le profil et à la réinitialisation par un administrateur. Les comptes privilégiés et les commerciaux conservent leur minimum de 12 caractères.
 
 Le contrôle des mots de passe compromis, la longueur maximale, la confirmation, le hash et les protections des formulaires restent actifs. Les comptes administrateurs, y compris ceux dont le type serait « Revendeur », ainsi que les commerciaux conservent le contrôle de robustesse. Les mots de passe déjà enregistrés ne sont pas modifiés et le générateur aléatoire reste disponible.
 

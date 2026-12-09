@@ -36,11 +36,12 @@ final class ProfilePasswordFormType extends AbstractType
                 ],
                 'first_options' => [
                     'label' => 'Nouveau mot de passe',
+                    'attr' => ['autocomplete' => 'new-password', 'minlength' => $options['require_strong_password'] ? PasswordPolicy::STRONG_MIN_LENGTH : PasswordPolicy::SIMPLE_MIN_LENGTH],
                     'help' => $options['require_strong_password'] ? PasswordPolicy::STRONG_HELP : PasswordPolicy::SIMPLE_HELP,
                     'constraints' => [
                         new NotBlank(['message' => 'Veuillez saisir un nouveau mot de passe.']),
                         new Length([
-                            'min' => PasswordPolicy::MIN_LENGTH,
+                            'min' => $options['require_strong_password'] ? PasswordPolicy::STRONG_MIN_LENGTH : PasswordPolicy::SIMPLE_MIN_LENGTH,
                             'minMessage' => 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
                             'max' => 4096,
                         ]),

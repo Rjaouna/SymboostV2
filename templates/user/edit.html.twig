@@ -58,7 +58,7 @@
                             row_attr: {class: 'mb-0'},
                             attr: {
                                 autocomplete: 'new-password',
-                                placeholder: '12 caractères minimum',
+                                placeholder: password_reset_form.plainPassword.first.vars.attr.minlength ~ ' caractères minimum',
                                 'data-password-tools-target': 'password',
                                 'data-action': 'input->password-tools#changed'
                             }

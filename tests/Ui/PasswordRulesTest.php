@@ -42,7 +42,7 @@ final class PasswordRulesTest extends KernelTestCase
     {
         $validator = $this->validator();
         $constraints = $this->constraints($type, ['require_strong_password' => false]);
-        foreach (['Ridouane2026', 'ridouane2026a', 'RIDOUANE2026A'] as $password) {
+        foreach (['Rido26', 'abc123', 'ABC123', 'Ridouane2026', 'ridouane2026a', 'RIDOUANE2026A'] as $password) {
             self::assertCount(0, $validator->validate($password, $constraints));
         }
         foreach (['', 'short', str_repeat('a', 4097)] as $password) {
@@ -55,6 +55,8 @@ final class PasswordRulesTest extends KernelTestCase
     {
         $validator = $this->validator();
         self::assertGreaterThan(0, count($validator->validate('Ridouane2026', $this->constraints($type))));
+        $violations = $validator->validate('A9!bC2@dE3#', $this->constraints($type));
+        self::assertContains(\Symfony\Component\Validator\Constraints\Length::TOO_SHORT_ERROR, array_map(static fn ($error) => $error->getCode(), iterator_to_array($violations)));
     }
 
     /** @dataProvider forms */
