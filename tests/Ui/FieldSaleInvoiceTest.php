@@ -49,7 +49,7 @@ final class FieldSaleInvoiceTest extends WebTestCase
             ->setSimType('Carte Sim 5')->setTypeSim($this->manager->find(\App\Entity\SimType::class, $this->fixture['type']->getId()))->setQte(5)->setQtevalidee(5)
             ->setTotal($total)->setMontantHt($total)->setStatus('validee')->setCreatedAt(new \DateTimeImmutable())
             ->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($this->seller->getNomResponsable())
-            ->setFieldSeller($this->manager->find(User::class, $this->seller->getId()));
+            ->setFieldSeller($this->manager->find(User::class, $this->seller->getId()))->setFieldTour($client->getTournee());
         $this->manager->persist($sale);
         $this->manager->flush();
         return $sale;
@@ -85,6 +85,17 @@ final class FieldSaleInvoiceTest extends WebTestCase
         $result = $this->issue($data);
         self::assertResponseIsSuccessful();
         self::assertTrue($result['completed']);
+        self::assertTrue($result['visitCompleted']);
+        $client = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        self::assertNull($client->getTournee());
+        self::assertTrue($client->isDelivered());
+        self::assertNotNull($client->getLastVisite());
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT completed FROM tournee WHERE id = ?', [$result['tourId']]));
+        $dashboard = static::getContainer()->get(\App\Service\CommercialWorkspace::class)->dashboard($this->seller);
+        self::assertSame(0, $dashboard['clients']);
+        self::assertSame(0, $dashboard['active']);
+        self::assertSame(1, $dashboard['completed']);
+        self::assertSame([], $dashboard['next_clients']);
         self::assertSame(1482, $result['totalCents']);
         self::assertSame('Payé', $result['paymentStatus']);
         self::assertSame('Espèces', $result['paymentMethod']);
@@ -136,7 +147,7 @@ final class FieldSaleInvoiceTest extends WebTestCase
         self::assertResponseStatusCodeSame(409);
         $data['operationId'] = '22222222-2222-4222-8222-222222222222';
         $this->issue($data);
-        self::assertResponseStatusCodeSame(409);
+        self::assertResponseStatusCodeSame(403);
         self::assertSame(3, $this->manager->getRepository(Facture::class)->count([]));
         self::assertSame('Espèces', $this->manager->find(Facture::class, $first['invoiceId'])->getModePaiement());
     }
@@ -148,6 +159,8 @@ final class FieldSaleInvoiceTest extends WebTestCase
         $later = $this->sale('FIELD-LATER');
         $result = $this->issue($data);
         self::assertResponseIsSuccessful();
+        self::assertFalse($result['visitCompleted']);
+        self::assertNotNull($this->manager->find(User::class, $this->fixture['reseller']->getId())->getTournee());
         self::assertFalse($later->isFactured());
         $invoice = $this->manager->find(Facture::class, $result['invoiceId']);
         self::assertCount(1, $invoice->getOrderLinks());
@@ -168,6 +181,8 @@ final class FieldSaleInvoiceTest extends WebTestCase
         $invoice = $this->manager->find(Facture::class, $result['invoiceId']);
         self::assertSame('Non payé', $invoice->getStatutPaiement());
         self::assertNull($invoice->getPaiementAt());
+        self::assertTrue($result['visitCompleted']);
+        $this->newVisit();
         $zero = $this->sale('FIELD-FREE', 0);
         $data = $this->data([$zero->getId()]);
         $data['operationId'] = '33333333-3333-4333-8333-333333333333';
@@ -176,6 +191,7 @@ final class FieldSaleInvoiceTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(0, $result['totalCents']);
         self::assertSame('Payé', $result['paymentStatus']);
+        self::assertTrue($result['visitCompleted']);
     }
 
     public function testAChangedSaleCannotBeIssuedWithAnOldPreview(): void
@@ -235,6 +251,95 @@ final class FieldSaleInvoiceTest extends WebTestCase
         self::assertSame(2, $this->manager->getRepository(Facture::class)->count([]));
         self::assertSame(0, $this->manager->getRepository(FieldSaleInvoice::class)->count([]));
         self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT factured FROM commande WHERE id = ?', [$sale->getId()]));
+        self::assertNotNull($this->manager->find(User::class, $this->fixture['reseller']->getId())->getTournee());
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT completed FROM tournee LIMIT 1'));
+    }
+
+    private function newVisit(): \App\Entity\Tournee
+    {
+        $previous = $this->manager->getRepository(\App\Entity\Tournee::class)->findOneBy([]);
+        $tour = (new \App\Entity\Tournee())->setZone($previous->getZone())->setCommercial($previous->getCommercial())->setStatus('pending');
+        $client = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        $client->setTournee($tour)->setDelivered(false);
+        $this->manager->persist($tour);
+        $this->manager->flush();
+        return $tour;
+    }
+
+    public function testReplayingOldReceiptCannotFinishANewVisit(): void
+    {
+        $data = $this->data([$this->sale()->getId()]);
+        $first = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        $tour = $this->newVisit();
+        self::assertSame($first, $this->issue($data));
+        self::assertSame($tour->getId(), (int) $this->manager->getConnection()->fetchOne('SELECT tournee_id FROM user WHERE id = ?', [$this->fixture['reseller']->getId()]));
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT completed FROM tournee WHERE id = ?', [$tour->getId()]));
+    }
+
+    public function testReassignmentInvalidatesPreviewAndDoesNotInvoiceOldTourSales(): void
+    {
+        $data = $this->data([$this->sale()->getId()]);
+        $this->newVisit();
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(0, $this->manager->getRepository(FieldSaleInvoice::class)->count([]));
+    }
+
+    public function testAnotherClientKeepsTourOpenUntilTheirVisitIsFinished(): void
+    {
+        $client = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        $tour = $client->getTournee();
+        $other = SurpriseGiftEnvironment::reseller($this->manager, 'next-visit@example.test')->setTournee($tour)->setDelivered(false);
+        $this->manager->flush();
+        $result = $this->issue($this->data([$this->sale()->getId()]));
+        self::assertResponseIsSuccessful();
+        self::assertTrue($result['visitCompleted']);
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT completed FROM tournee WHERE id = ?', [$tour->getId()]));
+        static::getContainer()->get(\App\Service\CommercialVisitCompletion::class)->finish($this->manager->find(User::class, $other->getId()), $this->manager->find(\App\Entity\Tournee::class, $tour->getId()));
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT completed FROM tournee WHERE id = ?', [$tour->getId()]));
+    }
+
+    public function testManualVisitCompletionCannotHideUnbilledSales(): void
+    {
+        $this->sale();
+        $client = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        try {
+            static::getContainer()->get(\App\Service\CommercialVisitCompletion::class)->finish($client, $client->getTournee());
+            self::fail('Unbilled sales must keep the visit open.');
+        } catch (\DomainException $error) { self::assertStringContainsString('facturer', $error->getMessage()); }
+        self::assertNotNull($client->getTournee());
+        self::assertFalse($client->isDelivered());
+    }
+
+    public function testTheLastRemainingSaleFinishesAPartiallyInvoicedVisit(): void
+    {
+        $data = $this->data([$this->sale()->getId()]);
+        $later = $this->sale('LATE-SCAN');
+        self::assertFalse($this->issue($data)['visitCompleted']);
+        self::assertResponseIsSuccessful();
+        $last = $this->data([$later->getId()]);
+        $last['operationId'] = '44444444-4444-4444-8444-444444444444';
+        self::assertTrue($this->issue($last)['visitCompleted']);
+        self::assertResponseIsSuccessful();
+        self::assertNull($this->manager->getConnection()->fetchOne('SELECT tournee_id FROM user WHERE id = ?', [$this->fixture['reseller']->getId()]));
+        // The first receipt keeps its original outcome, rather than describing a later visit.
+        self::assertFalse($this->issue($data)['visitCompleted']);
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testFailureWhileSavingVisitRollsBackInvoiceNumberSalesAndReceipt(): void
+    {
+        $data = $this->data([$this->sale()->getId()]);
+        $db = $this->manager->getConnection();
+        $db->executeStatement("CREATE TRIGGER reject_visit BEFORE UPDATE OF delivered ON user WHEN NEW.delivered = 1 BEGIN SELECT RAISE(ABORT, 'audit failure'); END");
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(503);
+        self::assertSame(2, (int) $db->fetchOne('SELECT COUNT(*) FROM facture'));
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM field_sale_invoice'));
+        self::assertSame(0, (int) $db->fetchOne('SELECT factured FROM commande WHERE numero = ?', ['FIELD-001']));
+        self::assertNotNull($db->fetchOne('SELECT tournee_id FROM user WHERE id = ?', [$this->fixture['reseller']->getId()]));
+        self::assertSame(0, (int) $db->fetchOne('SELECT completed FROM tournee LIMIT 1'));
     }
 
     public function testTwoCommercialsWithTheSameNameCannotInvoiceEachOthersSales(): void

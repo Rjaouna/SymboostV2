@@ -20,6 +20,10 @@ class FieldSaleInvoice
     private string $requestHash;
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
+    #[ORM\Column(nullable: true)]
+    private ?int $tourId = null;
+    #[ORM\Column(options: ['default' => false])]
+    private bool $visitCompleted = false;
 
     public function __construct(string $id, User $client, User $seller, Facture $invoice, string $requestHash)
     {
@@ -36,4 +40,7 @@ class FieldSaleInvoice
     public function getSeller(): User { return $this->seller; }
     public function getInvoice(): Facture { return $this->invoice; }
     public function getRequestHash(): string { return $this->requestHash; }
+    public function recordVisit(int $tourId, bool $completed): void { $this->tourId = $tourId; $this->visitCompleted = $completed; }
+    public function getTourId(): ?int { return $this->tourId; }
+    public function isVisitCompleted(): bool { return $this->visitCompleted; }
 }

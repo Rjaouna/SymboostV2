@@ -97,6 +97,8 @@ final class TourGiftQuotaTest extends WebTestCase
         $quote = json_decode($this->browser->getResponse()->getContent(), true)['quote'];
         self::assertSame(12000, $quote['totalCents']);
         self::assertCount(2, $quote['lines']);
+        // A later scan is outside the frozen selection, keeping this visit open.
+        self::assertNull($this->scan($this->bundle())['gift']);
         $data = ['operationId' => '11111111-1111-4111-8111-111111111111', 'orderIds' => $ids, 'fingerprint' => $quote['fingerprint'],
             'deliveryConfirmed' => true, 'paymentMethod' => 'Espèces', 'paymentReceived' => true];
         $this->browser->request('POST', '/advinced/api/commandes/'.$this->clientId.'/valider-livraison', [], [], $this->headers, json_encode($data));
@@ -208,6 +210,8 @@ final class TourGiftQuotaTest extends WebTestCase
         self::assertNotNull($this->scan($this->bundle())['gift']);
         self::assertResponseIsSuccessful();
         self::assertSame('0.00', $this->manager->getConnection()->fetchOne('SELECT total FROM commande WHERE field_gift = 1'));
+        self::assertSame($this->tourId, (int) $this->manager->getConnection()->fetchOne('SELECT tournee_id FROM user WHERE id = ?', [$this->clientId]));
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT completed FROM tournee WHERE id = ?', [$this->tourId]));
         $next = $this->bundle();
         $this->scan($next);
         self::assertResponseStatusCodeSame(400);

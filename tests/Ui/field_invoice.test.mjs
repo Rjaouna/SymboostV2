@@ -7,7 +7,7 @@ import { parseJson } from '../../assets/lib/async_ui.js';
 
 const quote = { client: 'Boutique test', code: 'C001', orderIds: [3], quantity: 5, lines: [], htCents: 1235, vatCents: 247, totalCents: 1482, fingerprint: 'a'.repeat(64) };
 const attempt = () => ({ quote: { ...quote }, body: { operationId: randomUUID(), orderIds: [3], fingerprint: quote.fingerprint, deliveryConfirmed: true, paymentMethod: 'Espèces', paymentReceived: true } });
-const result = (id) => ({ completed: true, operationId: id, invoiceId: 7, invoiceUrl: '/commercial/factures/7' });
+const result = (id) => ({ completed: true, visitCompleted: true, tourId: 1, operationId: id, invoiceId: 7, invoiceUrl: '/commercial/factures/7' });
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
 function environment({ transport, saved, storageFailure = false, autoConnect = true } = {}) {
@@ -91,6 +91,7 @@ test('final validation persists its reference before a CSRF protected write', as
     assert.equal(env.calls.length, 3);
     assert.equal(env.mutations.length, 1);
     assert.equal(env.events.some((event) => event.type === 'field-invoice:completed'), true);
+    assert.equal(env.events.find((event) => event.type === 'field-invoice:completed').detail.visitCompleted, true);
     assert.deepEqual(env.navigations, ['/commercial/factures/7']);
     assert.equal(env.storage.size, 0);
 });

@@ -24,8 +24,9 @@ Le récapitulatif est vérifié à l’ouverture puis immédiatement avant le PO
 L’empreinte est recalculée côté serveur sous verrou : tout changement de montant,
 de quantité ou de sélection exige une nouvelle confirmation.
 
-La création verrouille le client puis les ventes, dans le même ordre que les
-scans et la facturation mensuelle. Facture, numérotation, lignes, rattachements,
+La création prend un mutex de visite par tournée, puis verrouille le client et
+les ventes. Ce mutex est distinct de la ligne tournée consultée par les scanners,
+pour préserver leur ordre client → type → stock. Facture, numérotation, lignes, rattachements,
 confirmation de livraison, état facturé et reçu idempotent participent à une
 transaction unique. Les ventes facturées ne sont plus éligibles au traitement
 mensuel. La contrainte unique `invoice_order_link.order_id` empêche également
@@ -70,6 +71,28 @@ références différentes sur les mêmes ventes, et compétition avec la génér
 mensuelle. Ces tests créent exclusivement une base temporaire
 `symboost_audit_test_*`, puis la suppriment après vérification ; ils ne modifient
 aucune vente de la base applicative.
+
+## Fin de visite
+
+La facture, le retrait du client de sa tournée, la date de visite et l’état livré
+sont enregistrés dans la même transaction. Le dernier client termine la tournée,
+y compris avec un règlement à encaisser ou une facture gratuite. Atteindre le
+quota cadeau ne termine plus la visite pendant le scan.
+
+Si une vente supplémentaire reste à facturer, la facture porte uniquement sur
+la sélection confirmée et la visite reste ouverte. La dernière facture termine
+alors la visite. Le reçu conserve `tourId` et `visitCompleted` : rejouer une
+ancienne validation ne retire jamais un client d’une nouvelle tournée.
+
+Le tableau de bord et les listes s’actualisent en lecture après succès. Le
+scanner terminé cesse de consulter une ressource dont l’accès vient d’être fermé.
+Pour une visite déjà facturée avant ce correctif, le formulaire de fin de visite
+de la tournée est aussi accessible au commercial affecté. Il refuse de masquer
+des ventes terrain encore non facturées. Aucun rattrapage historique automatique
+n’est effectué à partir des dates ou montants des factures.
+
+Migration additive : `Version20261210200000`. Voir le rapport
+[`audits/2026-12-10-parcours-terrain.md`](audits/2026-12-10-parcours-terrain.md).
 
 ## Vérification du 10 décembre 2026
 

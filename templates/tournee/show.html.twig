@@ -69,12 +69,12 @@
         {% endif %}
     </section>
 
-    {% if is_granted('ROLE_ADMIN') and not tournee.isCompleted() %}
+    {% if (is_granted('ROLE_ADMIN') or is_granted('ROLE_COMMERCIAL')) and not tournee.isCompleted() %}
         <section class="sb-panel mt-4" aria-labelledby="tour-delivery-title">
             <div class="sb-section-header">
                 <div><h2 class="sb-section-title" id="tour-delivery-title">Enregistrer une livraison</h2><p class="sb-section-description">Sélectionnez le prochain client à servir.</p></div>
             </div>
-            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" data-sb-stay data-sb-confirm="Enregistrer ce client comme livré ?">
+            <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" data-sb-stay data-sb-confirm="Confirmer la remise des cartes et terminer la visite ? Les ventes terrain doivent déjà être facturées.">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
                 <div class="form-floating sb-field-floating">
                     <select class="form-select" id="client_id" name="client_id" required>

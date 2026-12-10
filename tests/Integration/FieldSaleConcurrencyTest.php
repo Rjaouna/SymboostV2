@@ -30,17 +30,38 @@ final class FieldSaleConcurrencyTest extends TestCase
             $fixture = AsyncUiEnvironment::seed($manager);
             $seller = $manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where('u.email = :email')->setParameter('email', 'commercial-ajax@example.test')->getQuery()->getSingleResult();
             $order = $manager->createQueryBuilder()->select('o')->from(Commande::class, 'o')->where('o.numero = :number')->setParameter('number', 'AJAX-ORDER-1')->getQuery()->getSingleResult();
-            $order->setStatus('validee')->setQtevalidee(5)->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($seller->getNomResponsable())->setFieldSeller($seller);
+            $order->setStatus('validee')->setQtevalidee(5)->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($seller->getNomResponsable())->setFieldSeller($seller)->setFieldTour($fixture['reseller']->getTournee());
             $manager->flush();
             $data = ['operationId' => '11111111-1111-4111-8111-111111111111', 'orderIds' => [$order->getId()],
                 'fingerprint' => FieldSaleEnvironment::service($manager, $seller)->quote($fixture['reseller'], $seller, [$order->getId()])['fingerprint'],
                 'deliveryConfirmed' => true, 'paymentMethod' => 'Espèces', 'paymentReceived' => true];
+            $clients = [$fixture['reseller']];
+            $orders = [$order];
+            if ($race === 'last-clients') {
+                for ($i = 1; $i < 3; ++$i) {
+                    $client = SurpriseGiftEnvironment::reseller($manager, 'concurrent-visit-'.$i.'@example.test')
+                        ->setTournee($fixture['reseller']->getTournee())->setDelivered(false);
+                    $sale = (new Commande())->setNumero('CONCURRENT-VISIT-'.$i)->setUser($client)->setCodeClient($client->getCodeClient())
+                        ->setSimType($order->getSimType())->setTypeSim($order->getTypeSim())->setQte(5)->setQtevalidee(5)
+                        ->setTotal(12.35)->setMontantHt(12.35)->setStatus('validee')->setCreatedAt(new \DateTimeImmutable())
+                        ->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($seller->getNomResponsable())->setFieldSeller($seller)->setFieldTour($client->getTournee());
+                    $manager->persist($sale);
+                    $clients[] = $client;
+                    $orders[] = $sale;
+                }
+                $manager->flush();
+            }
             $start = microtime(true) + 1;
             for ($index = 0; $index < 3; ++$index) {
                 $mode = $race === 'monthly' && $index === 0 ? 'monthly' : 'field';
-                if ($race === 'different-keys') $data['operationId'] = str_repeat((string) ($index + 1), 8).'-1111-4111-8111-111111111111';
+                if (in_array($race, ['different-keys', 'last-clients'], true)) $data['operationId'] = str_repeat((string) ($index + 1), 8).'-1111-4111-8111-111111111111';
+                $client = $clients[$race === 'last-clients' ? $index : 0];
+                if ($race === 'last-clients') {
+                    $data['orderIds'] = [$orders[$index]->getId()];
+                    $data['fingerprint'] = FieldSaleEnvironment::service($manager, $seller)->quote($client, $seller, $data['orderIds'])['fingerprint'];
+                }
                 $worker = new Process([PHP_BINARY, '-d', 'xdebug.mode=off', dirname(__DIR__).'/Fixtures/field_invoice_worker.php',
-                    $mode, (string) $fixture['reseller']->getId(), (string) $seller->getId(), (string) $start], dirname(__DIR__, 2),
+                    $mode, (string) $client->getId(), (string) $seller->getId(), (string) $start], dirname(__DIR__, 2),
                     ['AUDIT_WORKER_DB' => base64_encode(json_encode($parameters, JSON_THROW_ON_ERROR)), 'FIELD_INVOICE_DATA' => json_encode($data, JSON_THROW_ON_ERROR)]);
                 $worker->setTimeout(30);
                 $worker->start();
@@ -53,13 +74,19 @@ final class FieldSaleConcurrencyTest extends TestCase
                 $results[] = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
             }
             $db = $manager->getConnection();
-            self::assertSame(3, (int) $db->fetchOne('SELECT COUNT(*) FROM facture'));
+            self::assertSame($race === 'last-clients' ? 5 : 3, (int) $db->fetchOne('SELECT COUNT(*) FROM facture'));
             self::assertSame(1, (int) $db->fetchOne('SELECT factured FROM commande WHERE id = ?', [$order->getId()]));
             self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM invoice_order_link WHERE order_id = ?', [$order->getId()]));
             if ($race === 'same-key') {
                 self::assertCount(3, array_column($results, 'invoice'));
                 self::assertCount(1, array_unique(array_column($results, 'invoice')));
             } elseif ($race === 'different-keys') self::assertCount(1, array_column($results, 'invoice'));
+            elseif ($race === 'last-clients') {
+                self::assertCount(3, array_column($results, 'invoice'));
+                self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM user WHERE tournee_id = ?', [$fixture['reseller']->getTournee()->getId()]));
+                self::assertSame(1, (int) $db->fetchOne('SELECT completed FROM tournee WHERE id = ?', [$fixture['reseller']->getTournee()->getId()]));
+                self::assertSame(3, (int) $db->fetchOne('SELECT COUNT(*) FROM field_sale_invoice WHERE visit_completed = 1'));
+            }
         } finally {
             foreach ($workers as $worker) if ($worker->isRunning()) $worker->stop();
             $manager->getConnection()->close();
@@ -69,5 +96,5 @@ final class FieldSaleConcurrencyTest extends TestCase
         }
     }
 
-    public static function races(): iterable { yield ['same-key']; yield ['different-keys']; yield ['monthly']; }
+    public static function races(): iterable { yield ['same-key']; yield ['different-keys']; yield ['monthly']; yield ['last-clients']; }
 }

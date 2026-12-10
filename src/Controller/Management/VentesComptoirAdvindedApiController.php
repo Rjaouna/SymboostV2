@@ -113,7 +113,6 @@ class VentesComptoirAdvindedApiController extends AbstractController
         OrderNumberingService $orderNumbering,
         CommercialWorkspace $workspace,
         BundleReservation $reservation,
-        CommercialDeliverySummary $summaries,
         \App\Service\FieldSalePricing $tourPricing,
     ): JsonResponse {
         if (!$this->isCsrfTokenValid('commercial_delivery_'.$clientId, $request->headers->get('X-CSRF-TOKEN'))) {
@@ -151,12 +150,13 @@ class VentesComptoirAdvindedApiController extends AbstractController
 
         $notification = null;
         try {
-            $result = $reservation->run($client, $chapelet, function (array $cartesSim) use ($client, $chapelet, $workspace, $usageRepository, $orderNumbering, $entityManager, $scanDetailsPresenter, $summaries, $tourPricing, &$notification): JsonResponse {
+            $result = $reservation->run($client, $chapelet, function (array $cartesSim) use ($client, $chapelet, $workspace, $usageRepository, $orderNumbering, $entityManager, $scanDetailsPresenter, $tourPricing, &$notification): JsonResponse {
                 // Recheck assignments after acquiring the account lock.
                 $tournee = $workspace->assertClientAccess($client);
                 if (!$tournee) throw new \DomainException('Aucune tournée associée au client.');
+                if ($client->getTournee()?->getId() !== $tournee->getId()) throw new \DomainException('Cette visite est terminée. Les ventes restantes peuvent uniquement être facturées.');
                 $entityManager->refresh($tournee, \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
-                if ($tournee->getStatus() === 'closed') throw new \DomainException('Cette tournée est clôturée. Rouvrez la liste des clients.');
+                if ($tournee->getStatus() === 'closed' || $tournee->isCompleted()) throw new \DomainException('Cette tournée est terminée ou clôturée. Rouvrez la liste des clients.');
                 $workspace->assertClientAccess($client);
                 $usages = $usageRepository->findBy(['user' => $client, 'type' => $chapelet->getTypeCartes()], ['id' => 'ASC']);
                 $currentUsage = 0;
@@ -170,12 +170,6 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $quote = $tourPricing->quote($client, $tournee, $chapelet->getTypeCartes(), $currentUsage, $additionalUsage);
                 if ($chapelet->getTypeCartes()->isGiftOnly()) {
                     if ($quote['remainingChapelets'] === 0) {
-                        if ($summaries->forClient($client, $this->getUser())['gift']['remaining'] === count($cartesSim)) {
-                            $client->setDelivered(true)->setLastVisite(new \DateTimeImmutable())->setTournee(null);
-                            $allDelivered = true;
-                            foreach ($tournee->getClients() as $other) if ($other !== $client && !$other->isDelivered()) $allDelivered = false;
-                            if ($allDelivered) $tournee->setCompleted(true);
-                        }
                         // Only prepare the notification here. Sending happens after commit.
                         $notification = (new Email())->from('service@sym-boost.com')->to('promobile59810@gmail.com')
                             ->subject('Quota de Chapelets Atteint')

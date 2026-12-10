@@ -16,13 +16,14 @@ final class FieldSaleInvoicing
         private readonly CommercialWorkspace $workspace,
         private readonly InvoiceService $invoices,
         private readonly InvoiceNumberingService $numbering,
+        private readonly CommercialVisitCompletion $visits,
     ) {}
 
     public function quote(User $client, User $seller, mixed $ids): array
     {
-        $this->workspace->assertClientAccess($client);
+        $tour = $this->workspace->assertClientAccess($client);
         $orders = $this->orders($client, $seller, $this->ids($ids));
-        return $this->summary($client, $orders);
+        return $this->summary($client, $orders, $tour?->getId());
     }
 
     /** Client lock is shared with scanning and monthly generation. Everything commits together. */
@@ -40,17 +41,24 @@ final class FieldSaleInvoicing
         }
         $hash = hash('sha256', json_encode([$ids, $fingerprint, $method, $received], JSON_THROW_ON_ERROR));
 
-        return $this->manager->getConnection()->transactional(function () use ($id, $client, $seller, $ids, $fingerprint, $method, $received, $hash): FieldSaleInvoice {
+        $existing = $this->receipt($id, $client, $seller);
+        if ($existing) return $this->sameReceipt($existing, $hash);
+        $tour = $this->workspace->assertClientAccess($client);
+        if (!$tour) throw new \DomainException('Aucune tournée associée au client.');
+
+        return $this->manager->getConnection()->transactional(function () use ($id, $client, $seller, $ids, $fingerprint, $method, $received, $hash, $tour): FieldSaleInvoice {
+            $this->visits->lock($tour);
             $this->manager->refresh($client, LockMode::PESSIMISTIC_WRITE);
             // Look up after taking the lock: concurrent requests see the committed receipt.
             $receipt = $this->receipt($id, $client, $seller);
             if ($receipt !== null) {
-                if (!hash_equals($receipt->getRequestHash(), $hash)) throw new \DomainException('Cette tentative a déjà été utilisée avec un autre règlement. Vérifiez la facture existante.');
-                return $receipt;
+                return $this->sameReceipt($receipt, $hash);
             }
-            $this->workspace->assertClientAccess($client);
+            $this->manager->refresh($tour, LockMode::PESSIMISTIC_READ);
+            $currentTour = $this->workspace->assertClientAccess($client);
+            if ($currentTour?->getId() !== $tour->getId() || $tour->getStatus() === 'closed') throw new \DomainException('L’affectation du client a changé. Actualisez la tournée.');
             $orders = $this->orders($client, $seller, $ids, true);
-            $summary = $this->summary($client, $orders);
+            $summary = $this->summary($client, $orders, $tour->getId());
             if (!hash_equals($summary['fingerprint'], $fingerprint)) throw new \DomainException('La vente a changé. Rouvrez le récapitulatif avant de confirmer.');
             if (($summary['totalCents'] === 0) !== ($method === 'Sans paiement') || ($summary['totalCents'] === 0 && !$received)) {
                 throw new \DomainException('Le règlement ne correspond pas au montant de la vente.');
@@ -63,11 +71,18 @@ final class FieldSaleInvoicing
             foreach ($invoice->getOrderLinks() as $link) $link->confirm($link->getQuantity(), $seller->getUserIdentifier());
             foreach ($orders as $order) $order->setFactured(true);
             $receipt = new FieldSaleInvoice($id, $client, $seller, $invoice, $hash);
+            $receipt->recordVisit($tour->getId(), $this->visits->complete($client, $tour, $ids));
             $this->manager->persist($invoice);
             $this->manager->persist($receipt);
             $this->manager->flush();
             return $receipt;
         });
+    }
+
+    private function sameReceipt(FieldSaleInvoice $receipt, string $hash): FieldSaleInvoice
+    {
+        if (!hash_equals($receipt->getRequestHash(), $hash)) throw new \DomainException('Cette tentative a déjà été utilisée avec un autre règlement. Vérifiez la facture existante.');
+        return $receipt;
     }
 
     /** A completed receipt remains readable even after a client leaves the active tour. */
@@ -105,8 +120,11 @@ final class FieldSaleInvoicing
         return $orders;
     }
 
-    private function summary(User $client, array $orders): array
+    private function summary(User $client, array $orders, ?int $tourId): array
     {
+        foreach ($orders as $order) if ($order->getFieldTour() && $order->getFieldTour()->getId() !== $tourId) {
+            throw new \DomainException('Cette vente appartient à une autre tournée. Faites vérifier son affectation avant de la facturer.');
+        }
         // The very same invoice builder supplies preview and final amounts (including VAT).
         $draft = (new Facture())->setClient($client);
         $this->invoices->addSalesOrders($draft, $orders);
@@ -115,7 +133,7 @@ final class FieldSaleInvoicing
             'label' => $line->getDescription() ?: $line->getTypeCarteSim(), 'quantity' => $line->getQuantite(),
             'htCents' => (int) round($line->getMontantTotalHT() * 100),
         ];
-        $summary = ['client' => $client->getNomSociete() ?: $client->getNomResponsable(), 'code' => $client->getCodeClient(),
+        $summary = ['tourId' => $tourId, 'client' => $client->getNomSociete() ?: $client->getNomResponsable(), 'code' => $client->getCodeClient(),
             'orderIds' => array_map(static fn (Commande $order): int => $order->getId(), $orders),
             'quantity' => array_sum(array_map(static fn (Commande $order): int => $order->getQte(), $orders)),
             'lines' => $lines, 'htCents' => (int) round($draft->getMontantHT() * 100),

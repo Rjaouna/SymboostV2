@@ -4,7 +4,7 @@
 <div class="sb-delivery-metrics" aria-label="Récapitulatif de la livraison">
     <div><span class="sb-delivery-metric-icon"><i class="bi bi-gift" aria-hidden="true"></i></span><span>Offertes à remettre<strong>{{ gift.remaining }} <small>SIM</small></strong></span></div>
     <div><span class="sb-delivery-metric-icon is-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span>Scannées sur le terrain<strong>{{ sales.cards }} <small>SIM</small></strong></span></div>
-    <div><span class="sb-delivery-metric-icon is-neutral"><i class="bi bi-receipt" aria-hidden="true"></i></span><span>Montant enregistré<strong>{{ sales.total|number_format(2, ',', ' ') }} <small>€</small></strong></span></div>
+    <div><span class="sb-delivery-metric-icon is-neutral"><i class="bi bi-receipt" aria-hidden="true"></i></span><span>Montant enregistré HT<strong>{{ sales.total|number_format(2, ',', ' ') }} <small>€</small></strong></span></div>
 </div>
 
 <section class="sb-delivery-plan" aria-labelledby="delivery-plan-title" data-delivery-gift-remaining="{{ gift.remaining }}">

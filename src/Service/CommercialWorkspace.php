@@ -93,7 +93,7 @@ class CommercialWorkspace
         if ($this->security->isGranted('ROLE_ADMIN')) return $client->getTournee();
         $user = $this->security->getUser();
         $tour = $client->getTournee();
-        if ($user && $client->getType() === 'Revendeur' && $tour && $tour->getStatus() !== 'closed'
+        if ($user && $client->getType() === 'Revendeur' && $tour && !$tour->isCompleted() && $tour->getStatus() !== 'closed'
             && $tour->getCommercial()?->getEmail() === $user->getUserIdentifier()) return $tour;
 
         // The gift workflow detaches served clients. Only the seller with a

@@ -17,6 +17,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use App\Service\DistanceCalculator;
+use App\Service\CommercialVisitCompletion;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -182,7 +183,7 @@ class TourneeController extends AbstractController
 	}
 
 	#[Route('/{id}/livrer', name: 'tournee_livrer', methods: ['POST'])]
-	public function livrer(Request $request, Tournee $tournee, EntityManagerInterface $entityManager): Response
+	public function livrer(Request $request, Tournee $tournee, EntityManagerInterface $entityManager, CommercialVisitCompletion $visits): Response
 	{
 		$this->denyAccessUnlessCanManageTournee($tournee);
 
@@ -199,27 +200,11 @@ class TourneeController extends AbstractController
 			return $this->redirectToRoute('tournee_show', ['id' => $tournee->getId()]);
 		}
 
-		// A completed delivery is also the client's latest commercial visit.
-		$client->setDelivered(true);
-		$client->setLastVisite(new \DateTimeImmutable());
-		$client->setTournee(null);
-		$entityManager->persist($client);
-
-		// Vérifiez si tous les clients sont livrés
-		$allDelivered = true;
-		foreach ($tournee->getClients() as $c) {
-			if (!$c->isDelivered()) { // Assurez-vous que l'entité User a cette méthode
-				$allDelivered = false;
-				break;
-			}
+		try { $visits->finish($client, $tournee); }
+		catch (\DomainException $error) {
+			$this->addFlash('error', $error->getMessage());
+			return $this->redirectToRoute('tournee_show', ['id' => $tournee->getId()]);
 		}
-
-		if ($allDelivered) {
-			$tournee->setCompleted(true);
-			$entityManager->persist($tournee);
-		}
-
-		$entityManager->flush();
 
 		$this->addFlash('success', 'Livraison enregistrée avec succès.');
 		return $this->redirectToRoute('tournee_index');

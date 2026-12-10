@@ -66,6 +66,7 @@ final class FieldSaleInvoiceController extends AbstractController
     {
         $invoice = $receipt->getInvoice();
         return ['completed' => true, 'operationId' => $receipt->getId(), 'invoiceId' => $invoice->getId(),
+            'visitCompleted' => $receipt->isVisitCompleted(), 'tourId' => $receipt->getTourId(),
             'number' => $invoice->getNumeroFacture(), 'paymentMethod' => $invoice->getModePaiement(),
             'paymentStatus' => $invoice->getStatutPaiement(), 'totalCents' => (int) round($invoice->getMontantTTC() * 100),
             'invoiceUrl' => $this->generateUrl('commercial_field_invoice', ['id' => $invoice->getId()]),

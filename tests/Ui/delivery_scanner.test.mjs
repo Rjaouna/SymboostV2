@@ -13,6 +13,29 @@ function node(tagName) {
 }
 const descendants = (element) => [element, ...element.children.flatMap(descendants)];
 
+test('completed visit stops polling and rejects further scans without a forbidden refresh', async () => {
+    const env = environment();
+    env.controller.invoiceCompleted({ detail: { visitCompleted: true } });
+    env.controller.invoiceBusy({ detail: { busy: false } });
+    await env.controller.refreshOrders();
+    await env.controller.processScan();
+    env.controller.handleVisibilityChange();
+    assert.equal(env.calls.length, 0);
+    assert.equal(env.controller.inputTarget.disabled, true);
+    assert.equal(env.controller.invoiceButtonTarget.disabled, true);
+    assert.equal(env.controller.pollTimer, null);
+    assert.match(env.controller.feedbackTarget.textContent, /Visite terminée/);
+});
+
+test('partial invoicing keeps the scanner available and refreshes the remaining sales', async () => {
+    const env = environment();
+    env.controller.invoiceCompleted({ detail: { visitCompleted: false } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(env.calls.length, 1);
+    assert.equal(env.controller.visitCompleted, false);
+    assert.equal(env.controller.inputTarget.disabled, false);
+});
+
 function environment({ network = false, confirm = true, readPayload = [], writePayload = { success: 'Enregistré.' } } = {}) {
     const calls = [], mutations = [], listeners = new Map(), celebrations = [];
     const source = readFileSync(new URL('../../assets/controllers/delivery_scanner_controller.js', import.meta.url), 'utf8')

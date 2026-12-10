@@ -215,7 +215,7 @@ export default class extends Controller {
         this.setWorking(false);
         this.dialogTarget.close();
         this.closed();
-        this.element.dispatchEvent(new CustomEvent('field-invoice:completed', { bubbles: true }));
+        this.element.dispatchEvent(new CustomEvent('field-invoice:completed', { bubbles: true, detail: result }));
         mutation({ source: 'field-invoice', invoiceId: result.invoiceId });
         const workspace = window.__symBoostAsyncWorkspace;
         if (workspace) await workspace.open(result.invoiceUrl);

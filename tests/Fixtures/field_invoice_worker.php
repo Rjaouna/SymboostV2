@@ -20,6 +20,6 @@ try {
         $receipt = FieldSaleEnvironment::service($manager, $seller)->issue($manager->find(User::class, (int) $argv[2]), $seller, $data);
         echo json_encode(['invoice' => $receipt->getInvoice()->getId()]);
     }
-} catch (DomainException) { echo json_encode(['denied' => true]); }
+} catch (DomainException|\Symfony\Component\Security\Core\Exception\AccessDeniedException) { echo json_encode(['denied' => true]); }
 catch (Throwable $error) { echo json_encode(['error' => get_class($error), 'message' => $error->getMessage()]); exit(2); }
 finally { $manager->getConnection()->close(); }

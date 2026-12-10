@@ -26,6 +26,11 @@ export class AsyncWorkspace {
         document.addEventListener('sb:refresh-workspace', (event) => {
             void this.refresh(event.detail?.url).catch((error) => announce(error.message, true));
         });
+        document.addEventListener('sb:mutation', (event) => {
+            if (event.detail?.source === 'field-invoice') {
+                void this.refresh().catch((error) => announce(error.message, true));
+            }
+        });
     }
 
     get dialog() { return document.getElementById('sb-entity-dialog'); }

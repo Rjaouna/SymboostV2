@@ -4,7 +4,7 @@ namespace App\Tests\Support;
 
 use App\Entity\User;
 use App\Repository\{SymaBusinessConfigRepository, UserRepository};
-use App\Service\{CommercialWorkspace, FieldSaleInvoicing, InvoiceNumberingService};
+use App\Service\{CommercialVisitCompletion, CommercialWorkspace, FieldSaleInvoicing, InvoiceNumberingService};
 use Doctrine\ORM\EntityManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
@@ -21,6 +21,6 @@ final class FieldSaleEnvironment
         };
         $registry = SurpriseGiftEnvironment::registry($manager);
         return new FieldSaleInvoicing($manager, new CommercialWorkspace($manager, new UserRepository($registry), $security),
-            SurpriseGiftEnvironment::invoices($manager), new InvoiceNumberingService($manager->getConnection(), new SymaBusinessConfigRepository($registry)));
+            SurpriseGiftEnvironment::invoices($manager), new InvoiceNumberingService($manager->getConnection(), new SymaBusinessConfigRepository($registry)), new CommercialVisitCompletion($manager));
     }
 }

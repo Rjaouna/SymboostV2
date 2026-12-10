@@ -14,6 +14,7 @@ export default class extends Controller {
 
     connect() {
         this.busy = false;
+        this.visitCompleted = false;
         this.connected = true;
         this.pollTimer = null;
         this.celebratedOrders = new Set();
@@ -52,7 +53,7 @@ export default class extends Controller {
     }
 
     async processScan() {
-        if (this.busy) {
+        if (this.busy || this.visitCompleted) {
             return;
         }
 
@@ -93,7 +94,7 @@ export default class extends Controller {
     }
 
     validateDelivery() {
-        if (this.busy) return;
+        if (this.busy || this.visitCompleted) return;
         this.element.dispatchEvent(new CustomEvent('delivery:invoice', { bubbles: true }));
     }
 
@@ -104,24 +105,33 @@ export default class extends Controller {
         else this.startPolling();
     }
 
-    invoiceCompleted() {
+    invoiceCompleted(event) {
+        if (event?.detail?.visitCompleted) {
+            this.visitCompleted = true;
+            this.stopPolling();
+            this.readController?.abort();
+            this.inputTarget.disabled = true;
+            this.invoiceButtonTarget.disabled = true;
+            this.showFeedback('Visite terminée. La facture est disponible.', 'success');
+            return;
+        }
         void this.refreshOrders();
     }
 
     async refreshOrders() {
-        if (!this.connected) return;
+        if (!this.connected || this.visitCompleted) return;
         if (this.reading) { this.readAgain = true; return; }
         this.readAgain = false;
         this.reading = true;
         this.readController = new AbortController();
         try {
             const payload = await this.requestJson(this.ordersUrl + '?deliverySummary=1', { signal: this.readController.signal });
-            if (this.connected) {
+            if (this.connected && !this.visitCompleted) {
                 this.renderOrders(Array.isArray(payload) ? payload : (payload.sales || []));
                 if (typeof payload.summaryHtml === 'string') this.renderSummary(payload.summaryHtml);
             }
         } catch (error) {
-            if (this.connected && error.name !== 'AbortError') this.renderLoadError(error.message);
+            if (this.connected && !this.visitCompleted && error.name !== 'AbortError') this.renderLoadError(error.message);
         } finally {
             this.reading = false;
             if (this.readAgain && this.connected) void this.refreshOrders();
@@ -215,13 +225,13 @@ export default class extends Controller {
             ['Date', commande.date],
             ['Type de SIM', commande.typeCarte],
             ['Quantité', commande.qte],
-            ['Total', this.money(amount)],
+            ['Total HT', this.money(amount)],
         ].forEach(([label, value]) => {
             const term = document.createElement('dt');
             term.textContent = label;
             const definition = document.createElement('dd');
             definition.textContent = value ?? '—';
-            if (label === 'Total') {
+            if (label === 'Total HT') {
                 const emphasis = document.createElement('strong');
                 emphasis.textContent = definition.textContent;
                 definition.replaceChildren(emphasis);
@@ -282,13 +292,13 @@ export default class extends Controller {
             return;
         }
 
-        if (this.invoiceOpen) return;
+        if (this.invoiceOpen || this.visitCompleted) return;
         void this.refreshOrders();
         this.startPolling();
     }
 
     startPolling() {
-        if (!document.hidden && !this.pollTimer) {
+        if (!this.visitCompleted && !document.hidden && !this.pollTimer) {
             this.pollTimer = window.setInterval(() => void this.refreshOrders(), 30000);
         }
     }
@@ -308,8 +318,8 @@ export default class extends Controller {
         }
         if (this.workspace) this.workspace.panelBusy = busy;
         if (!this.connected) return;
-        this.inputTarget.disabled = busy;
-        this.invoiceButtonTarget.disabled = busy;
+        this.inputTarget.disabled = busy || this.visitCompleted;
+        this.invoiceButtonTarget.disabled = busy || this.visitCompleted;
         if (this.workspace && !busy) this.workspace.dirty = false;
         this.element.setAttribute('aria-busy', String(busy));
     }
