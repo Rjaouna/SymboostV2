@@ -24,11 +24,12 @@
     <section class="sb-sim-detail-section" aria-labelledby="sim-type-quotas-title">
         <div class="sb-sim-detail-section-heading"><div><h2 id="sim-type-quotas-title">Quotas de commande</h2><p>Plafonds autorisés par profil, exprimés en chapelets.</p></div><span class="sb-sim-detail-unit">1 chapelet = {{ sim_type.cardsPerBundle }} SIM</span></div>
         {% if sim_type.giftOnly %}
-            <div class="sb-sim-detail-gift-note"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Une carte dédiée aux cadeaux</strong><p>Ce type n’apparaît pas dans les commandes des revendeurs. Les quotas de commande ne s’appliquent pas.</p>{% if sim_type.quotaSimOffertes %}<span>Plafond de cadeaux : {{ sim_type.quotaSimOffertes }} chapelets.</span>{% endif %}</div></div>
+            <div class="sb-sim-detail-gift-note"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Une carte dédiée aux cadeaux</strong><p>Ce type n’apparaît pas dans les commandes des revendeurs. Les quotas de commande ne s’appliquent pas.</p>{% if sim_type.quotaSimOffertes %}<span>Plafond de cadeaux : {{ sim_type.quotaSimOffertes }} chapelets par client et par tournée.</span>{% endif %}</div></div>
         {% else %}
             <div class="sb-sim-detail-quotas">{% for limit in sim_type.orderedQuotaLimits %}
                 <div class="sb-sim-quota-card{{ limit.chapelets == 0 ? ' is-disabled' : '' }}" data-quota-profile="{{ limit.quota.nom }}"><span class="sb-sim-quota-card-name">{{ limit.quota.nom }}</span><p><strong>{{ limit.chapelets|number_format(0, ',', ' ') }}</strong> chapelets</p><span>{{ (limit.chapelets * sim_type.cardsPerBundle)|number_format(0, ',', ' ') }} cartes SIM</span><footer>{{ limit.chapelets == 0 ? 'Commande désactivée' : 'Remise du profil : ' ~ limit.quota.discountPercentage|number_format(2, ',', ' ') ~ ' %' }}</footer></div>
             {% else %}<div class="sb-sim-detail-empty"><i class="bi bi-speedometer2" aria-hidden="true"></i><div><strong>Aucun quota de commande configuré</strong><p>Attribuez un plafond à un profil pour rendre ce type disponible à ses revendeurs.</p></div></div>{% endfor %}</div>
+            {% if sim_type.quotaSimOffertes > 0 %}<div class="sb-sim-detail-gift-note"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Offre terrain par tournée</strong><p>Les {{ sim_type.quotaSimOffertes }} premiers chapelets sont offerts à chaque client. Les suivants sont facturés au tarif terrain habituel.</p></div></div>{% endif %}
         {% endif %}
     </section>
 

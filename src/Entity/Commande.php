@@ -12,6 +12,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Entity(repositoryClass: CommandeRepository::class)]
+#[ORM\Index(name: 'IDX_FIELD_TOUR_ALLOWANCE', columns: ['user_id', 'field_tour_id', 'type_sim_id'])]
 class Commande
 {
     public const CANAL_COMPTOIR = 'comptoir';
@@ -110,6 +111,23 @@ class Commande
 
     public function getFieldSeller(): ?User { return $this->fieldSeller; }
     public function setFieldSeller(?User $seller): static { $this->fieldSeller = $seller; return $this; }
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
+    private ?Tournee $fieldTour = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $fieldGift = false;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $fieldReferenceCents = null;
+
+    public function getFieldTour(): ?Tournee { return $this->fieldTour; }
+    public function setFieldTour(Tournee $tour): static { $this->fieldTour = $tour; return $this; }
+    public function isFieldGift(): bool { return $this->fieldGift; }
+    public function setFieldGift(bool $gift): static { $this->fieldGift = $gift; return $this; }
+    public function getFieldReferenceCents(): ?int { return $this->fieldReferenceCents; }
+    public function setFieldReferenceCents(int $cents): static { $this->fieldReferenceCents = $cents; return $this; }
 
     #[ORM\Column(length: 20, options: ['default' => self::CANAL_COMPTOIR])]
     private string $canalVente = self::CANAL_COMPTOIR;

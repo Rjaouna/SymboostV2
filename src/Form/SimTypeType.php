@@ -71,9 +71,11 @@ class SimTypeType extends AbstractType
             ->add('quotaSimOffertes', IntegerType::class, [
                 'label' => false,
                 'required' => false,
-                'help' => 'Pour les cartes offertes uniquement.',
+                'help' => 'Premiers chapelets offerts à chaque client, par tournée. Fonctionne aussi sans « Réservé aux cadeaux ». 0 désactive cette offre.',
+                'constraints' => [new \Symfony\Component\Validator\Constraints\Range(min: 0, max: 1000000)],
                 'attr' => [
                     'placeholder' => '* Nombre maximum de chapelets offerts',
+                    'min' => 0, 'max' => 1000000,
                 ],
             ])
         ;

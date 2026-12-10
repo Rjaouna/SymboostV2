@@ -5,7 +5,7 @@ namespace App\Service;
 use App\Entity\Commande;
 use App\Entity\CommandeItem;
 use App\Entity\SimType;
-use App\Entity\Usage;
+use App\Entity\Tournee;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -21,7 +21,7 @@ final class CommercialDeliverySummary
         $summaries = [];
         $gifts = $this->manager->createQueryBuilder()
             ->select('t.id', 't.nom AS label', 't.quotaSimOffertes AS quota', 't.cardsPerBundle AS cardsPerBundle')
-            ->from(SimType::class, 't')->where('t.giftOnly = true AND t.quotaSimOffertes > 0')
+            ->from(SimType::class, 't')->where('t.quotaSimOffertes > 0')
             ->orderBy('t.id', 'ASC')->getQuery()->getArrayResult();
         foreach ($clientIds as $id) {
             $items = [];
@@ -41,13 +41,17 @@ final class CommercialDeliverySummary
         }
         if ($gifts !== []) {
             $usages = $this->manager->createQueryBuilder()
-                ->select('IDENTITY(u.user) AS client', 'IDENTITY(u.type) AS type', 'SUM(u.consomation) AS used')
-                ->from(Usage::class, 'u')->where('u.user IN (:clients)')->andWhere('u.type IN (:types)')
-                ->setParameter('clients', $clientIds)->setParameter('types', array_column($gifts, 'id'))
-                ->groupBy('u.user', 'u.type')->getQuery()->getArrayResult();
+                ->select('IDENTITY(o.user) AS client', 'IDENTITY(o.TypeSim) AS type', 'COUNT(o.id) AS scans')
+                ->from(Commande::class, 'o')->join('o.user', 'u')->join('o.fieldTour', 'tour')->join('tour.commercial', 'seller')
+                ->where('o.user IN (:clients) AND o.TypeSim IN (:types) AND o.canalVente = :channel')
+                ->andWhere('(u.tournee = tour OR (u.tournee IS NULL AND u.delivered = true AND tour.zone = u.codeZone AND seller.email = :email AND tour.status != :closed'
+                    .' AND tour.id = (SELECT MAX(recent.id) FROM '.Tournee::class.' recent JOIN recent.commercial recentSeller WHERE recent.zone = u.codeZone AND recentSeller.email = :email AND recent.status != :closed)))')
+                ->setParameter('clients', $clientIds)->setParameter('types', array_column($gifts, 'id'))->setParameter('channel', Commande::CANAL_TERRAIN)
+                ->setParameter('email', $commercial->getUserIdentifier())->setParameter('closed', 'closed')
+                ->groupBy('o.user', 'o.TypeSim')->getQuery()->getArrayResult();
             foreach ($usages as $usage) {
                 $summary = &$summaries[$usage['client']]['gift']['items'][(int) $usage['type']];
-                $summary['used'] = max(0, (int) $usage['used']);
+                $summary['used'] = min($summary['quota'], max(0, (int) $usage['scans']) * $summary['cardsPerBundle']);
                 $summary['remaining'] = max(0, $summary['quota'] - $summary['used']);
                 $summary['remainingChapelets'] = intdiv($summary['remaining'], $summary['cardsPerBundle']);
                 unset($summary);

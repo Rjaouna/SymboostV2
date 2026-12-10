@@ -114,7 +114,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
         CommercialWorkspace $workspace,
         BundleReservation $reservation,
         CommercialDeliverySummary $summaries,
-        \App\Service\TourPricing $tourPricing,
+        \App\Service\FieldSalePricing $tourPricing,
     ): JsonResponse {
         if (!$this->isCsrfTokenValid('commercial_delivery_'.$clientId, $request->headers->get('X-CSRF-TOKEN'))) {
             return $this->json(['error' => 'Le formulaire a expiré. Rouvrez la livraison.'], 403);
@@ -155,6 +155,9 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 // Recheck assignments after acquiring the account lock.
                 $tournee = $workspace->assertClientAccess($client);
                 if (!$tournee) throw new \DomainException('Aucune tournée associée au client.');
+                $entityManager->refresh($tournee, \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
+                if ($tournee->getStatus() === 'closed') throw new \DomainException('Cette tournée est clôturée. Rouvrez la liste des clients.');
+                $workspace->assertClientAccess($client);
                 $usages = $usageRepository->findBy(['user' => $client, 'type' => $chapelet->getTypeCartes()], ['id' => 'ASC']);
                 $currentUsage = 0;
                 foreach ($usages as $existing) {
@@ -163,11 +166,10 @@ class VentesComptoirAdvindedApiController extends AbstractController
                     $currentUsage += $existing->getConsomation();
                 }
                 $usage = $usages[0] ?? null;
+                $additionalUsage = count($cartesSim);
+                $quote = $tourPricing->quote($client, $tournee, $chapelet->getTypeCartes(), $currentUsage, $additionalUsage);
                 if ($chapelet->getTypeCartes()->isGiftOnly()) {
-                    $limit = max(0, (int) $chapelet->getTypeCartes()->getQuotaSimOffertes()) * $chapelet->getCardsPerBundle();
-                    $next = $currentUsage + count($cartesSim);
-                    if ($limit < 1 || $next > $limit) throw new \DomainException('Le quota de chapelets offerts pour ce type est atteint ou non configuré.');
-                    if ($next === $limit) {
+                    if ($quote['remainingChapelets'] === 0) {
                         if ($summaries->forClient($client, $this->getUser())['gift']['remaining'] === count($cartesSim)) {
                             $client->setDelivered(true)->setLastVisite(new \DateTimeImmutable())->setTournee(null);
                             $allDelivered = true;
@@ -183,8 +185,6 @@ class VentesComptoirAdvindedApiController extends AbstractController
                     }
                 }
 
-                $additionalUsage = count($cartesSim);
-                $quote = $tourPricing->quote($chapelet->getTypeCartes(), $currentUsage, $additionalUsage);
                 $totalPrice = $quote['totalCents'] / 100;
 
                 // Générer un nouveau numéro de commande
@@ -205,6 +205,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $soldByUser = $this->getUser();
                 $commande->setSoldBy($soldByUser->getNomResponsable());
                 $commande->setFieldSeller($soldByUser);
+                $commande->setFieldTour($tournee)->setFieldGift($quote['offered'])->setFieldReferenceCents($quote['referenceCents']);
                 $commande->setCreatedAt(new \DateTimeImmutable());
                 $commande->setUser($client);
 
@@ -235,7 +236,8 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 // BundleReservation flushes all stock and order changes together.
 
                 return $this->json([
-                    'success' => 'Commande créée et chapelet réservé avec succès.',
+                    'success' => $quote['offered'] ? 'Chapelet offert ! Aucun montant à régler pour ce scan.' : 'Commande créée et chapelet réservé avec succès.',
+                    'gift' => $quote['offered'] ? ['orderNumber' => $newCode, 'remainingChapelets' => $quote['remainingChapelets']] : null,
                     'lastScan' => $scanDetailsPresenter->present($chapelet, $cartesSim),
                 ]);
             });

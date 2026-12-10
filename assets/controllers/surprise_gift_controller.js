@@ -1,6 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { parseJson } from '../lib/async_ui.js';
-import confetti from 'canvas-confetti';
+import { celebrateGift } from '../lib/gift_celebration.js';
 
 export default class extends Controller {
     static values = { url: String, token: String };
@@ -13,6 +13,7 @@ export default class extends Controller {
     }
 
     disconnect() {
+        this.giftCelebration?.();
         this.connected = false;
         window.clearTimeout(this.pollTimer);
         window.clearInterval(this.timer);
@@ -132,10 +133,12 @@ export default class extends Controller {
         this.orderTarget.href = win.orderUrl;
         this.invoiceTarget.href = win.invoiceUrl;
         this.creditTarget.href = win.creditUrl;
-        confetti({ particleCount: 65, spread: 65, origin: { y: 0.4 }, colors: ['#cf2337', '#21836b', '#e8bb48'], disableForReducedMotion: true });
+        this.giftCelebration?.();
+        this.giftCelebration = celebrateGift(this.element);
     }
 
     dismiss() {
+        this.giftCelebration?.();
         this.won = false;
         this.gift = null;
         this.panelTarget.hidden = true;

@@ -85,7 +85,7 @@
                 {% for ligne in facture.ligneFactures %}
                     <tr>
                         <td class="sb-invoice-paper-quantity">{{ ligne.quantite }}</td>
-                        <td>{{ ligne.typeCarteSim }}{% if facture.gift and ligne.description %}<small class="d-block text-muted">{{ ligne.description }}</small>{% endif %}</td>
+                        <td>{{ ligne.typeCarteSim }}{% if ligne.description and (facture.gift or ligne.description == 'Offert en tournée') %}<small class="d-block text-muted">{{ ligne.description }}</small>{% endif %}</td>
                         <td class="text-end">{{ (ligne.prixUnitaireHT * 1.2)|number_format(2, ',', ' ') }} €</td>
                         <td class="text-end">{{ ligne.prixUnitaireHT|number_format(2, ',', ' ') }} €</td>
                         <td class="text-end"><strong>{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</strong></td>

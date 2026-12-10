@@ -11,9 +11,9 @@
     <div class="sb-delivery-section-heading"><span class="sb-delivery-section-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span><div><span class="sb-delivery-eyebrow">À remettre au client</span><h2 id="delivery-plan-title">Chapelets offerts</h2></div><span class="sb-status {{ gift.remaining > 0 ? 'sb-status-warning' : 'sb-status-success' }}">{{ gift.remaining > 0 ? 'À remettre' : (gift.quota > 0 ? 'Quota utilisé' : 'Aucun prévu') }}</span></div>
     {% if gift.quota > 0 %}
         {% for item in gift.items %}<div class="sb-delivery-product"><span class="sb-delivery-product-icon"><i class="bi bi-sim" aria-hidden="true"></i></span><div><strong>{{ item.label }}</strong><span>1 chapelet = {{ item.cardsPerBundle }} cartes SIM</span></div><div class="sb-delivery-quantity"><strong>{{ item.remaining }}</strong><span>SIM restantes</span><small>{{ item.remainingChapelets }} chapelet{{ item.remainingChapelets > 1 ? 's' : '' }}</small></div></div>{% endfor %}
-        <div class="sb-delivery-progress-label"><span>{{ gift.used }} SIM déjà utilisées sur le quota</span><strong>{{ gift.quota }} SIM prévues</strong></div>
+        <div class="sb-delivery-progress-label"><span>{{ gift.used }} SIM prises en compte sur cette tournée</span><strong>{{ gift.quota }} SIM prévues</strong></div>
         <progress class="sb-delivery-progress" max="{{ gift.quota }}" value="{{ min(gift.used, gift.quota) }}" aria-label="Cartes utilisées sur le quota offert">{{ gift.used }} / {{ gift.quota }}</progress>
-        <p class="sb-delivery-note">Le restant tient compte des cartes offertes déjà enregistrées pour ce client.</p>
+        <p class="sb-delivery-note">Les premiers chapelets de chaque type sont offerts à ce client pour cette tournée. Le compteur repart à la tournée suivante.</p>
     {% else %}
         <div class="sb-delivery-empty"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Aucun chapelet offert prévu</strong><p>Vous pouvez enregistrer une vente terrain depuis le scanner.</p></div></div>
     {% endif %}

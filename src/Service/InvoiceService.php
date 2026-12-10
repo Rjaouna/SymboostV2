@@ -65,8 +65,8 @@ class InvoiceService
             } else {
                 $type = $order->getTypeSim();
                 if ($type === null) { throw new \DomainException('Une commande ne contient aucun type de SIM facturable.'); }
-                $key = $type->getId() ?? spl_object_id($type);
-                $legacy[$key] ??= ['type' => $type, 'quantity' => 0, 'amount' => 0];
+                $key = ($type->getId() ?? spl_object_id($type)).($order->isFieldGift() ? ':offered' : ':normal');
+                $legacy[$key] ??= ['type' => $type, 'quantity' => 0, 'amount' => 0, 'offered' => $order->isFieldGift()];
                 $legacy[$key]['quantity'] += $order->getQte();
                 $amount = (int) round((float) $order->getTotal() * 100);
                 $legacy[$key]['amount'] += $amount;
@@ -76,8 +76,10 @@ class InvoiceService
         foreach ($legacy as $item) {
             if ($item['quantity'] < 1) throw new \DomainException('Une commande contient une quantité non facturable.');
             $price = $item['amount'] / 100 / $item['quantity'];
-            $invoice->addLigneFacture((new LigneFacture())->setTypeCarteSim(mb_substr((string) $item['type']->getNom(), 0, 20))
-                ->setQuantite($item['quantity'])->setPrixUnitaireHT($price)->setMontantTotalHT($item['amount'] / 100));
+            $line = (new LigneFacture())->setTypeCarteSim(mb_substr((string) $item['type']->getNom(), 0, 20))
+                ->setQuantite($item['quantity'])->setPrixUnitaireHT($price)->setMontantTotalHT($item['amount'] / 100);
+            if ($item['offered']) $line->setDescription('Offert en tournée');
+            $invoice->addLigneFacture($line);
         }
         $htCents += $legacyHtCents;
         $vatCents += (int) round($legacyHtCents * .2);

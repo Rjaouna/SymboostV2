@@ -86,6 +86,13 @@
 }
 @media (prefers-reduced-motion: reduce) { .sb-field-invoice-step { animation: none; } .sb-field-invoice-methods label > span { transition: none; } }
 .sb-delivery-page > .sb-page-header { margin-bottom: 0; }
+.sb-delivery-page .sb-live-order-identity { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.sb-field-gift-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fff0f4; color: #b50c35; font-size: .95rem; flex-shrink: 0; }
+.sb-live-order.is-field-gift { border-color: #eac5d1; background: linear-gradient(130deg, #fff, #fff8fa); }
+.sb-live-order.is-field-gift dd:last-child { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+.sb-field-gift-original { color: #8a8390; font-size: .8rem; font-weight: 400; }
+.sb-live-order.is-field-gift dd:last-child > strong { color: #258067; font-size: 1rem; }
+.sb-scan-feedback.is-gift { border-color: #e9b9c9; border-left-color: #b50c35; background: #fff2f6; color: #9c1638; font-weight: 700; }
 .sb-delivery-client { display: flex; align-items: center; gap: 22px; padding: 28px; border: 1px solid var(--sb-color-border); border-radius: 16px; background: #fff; box-shadow: var(--delivery-shadow); }
 .sb-delivery-client-avatar { display: grid; place-items: center; width: 70px; height: 70px; flex: 0 0 70px; border-radius: 18px; background: #fff0f2; color: #b6112c; font-size: 1.9rem; }
 .sb-delivery-client-copy { flex: 1; min-width: 0; }

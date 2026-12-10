@@ -77,7 +77,7 @@ class CommercialWorkspace
     public function sales(User $client, User $commercial): array
     {
         $query = $this->manager->createQueryBuilder()
-            ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date')
+            ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date', 'o.fieldGift AS offered', 'o.fieldReferenceCents AS referenceCents')
             ->from(Commande::class, 'o')->where('o.user = :client')
             ->andWhere('o.canalVente = :channel')->andWhere('o.factured = false')
             ->setParameter('client', $client)
@@ -101,7 +101,7 @@ class CommercialWorkspace
         if ($user instanceof User && $client->getType() === 'Revendeur' && $client->isDelivered() && $tour === null && $client->getCodeZone()) {
             $tour = $this->manager->createQueryBuilder()->select('t')->from(Tournee::class, 't')->join('t.commercial', 'c')
                 ->where('t.zone = :zone')->andWhere('c.email = :email')->andWhere('t.status != :closed OR t.status IS NULL')
-                ->andWhere('EXISTS (SELECT receipt.id FROM '.Commande::class.' receipt WHERE receipt.user = :client AND (receipt.fieldSeller = :sellerAccount OR (receipt.fieldSeller IS NULL AND receipt.soldBy = :seller AND NOT EXISTS (SELECT namesake.id FROM '.User::class.' namesake WHERE namesake.nomResponsable = :seller AND namesake.id != :sellerAccount))) AND receipt.canalVente = :channel AND receipt.factured = false)')
+                ->andWhere('EXISTS (SELECT receipt.id FROM '.Commande::class.' receipt WHERE receipt.user = :client AND (receipt.fieldTour = t OR receipt.fieldTour IS NULL) AND (receipt.fieldSeller = :sellerAccount OR (receipt.fieldSeller IS NULL AND receipt.soldBy = :seller AND NOT EXISTS (SELECT namesake.id FROM '.User::class.' namesake WHERE namesake.nomResponsable = :seller AND namesake.id != :sellerAccount))) AND receipt.canalVente = :channel AND receipt.factured = false)')
                 ->setParameter('zone', $client->getCodeZone())->setParameter('email', $user->getUserIdentifier())->setParameter('closed', 'closed')
                 ->setParameter('client', $client)->setParameter('seller', $user->getNomResponsable())->setParameter('sellerAccount', $user)->setParameter('channel', Commande::CANAL_TERRAIN)
                 ->orderBy('t.id', 'DESC')->setMaxResults(1)->getQuery()->getOneOrNullResult();

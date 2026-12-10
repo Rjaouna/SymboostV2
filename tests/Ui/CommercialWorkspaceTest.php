@@ -222,24 +222,24 @@ final class CommercialWorkspaceTest extends WebTestCase
         // Six batch queries cover legacy orders and product lines, regardless of the client count.
         self::assertCount(6, $logger->queries);
         $this->manager->getConnection()->getConfiguration()->setSQLLogger(null);
-        self::assertSame(10, $rows[$id]['gift']['remaining']);
+        self::assertSame(15, $rows[$id]['gift']['remaining']);
         self::assertSame(8, $rows[$id]['orders']['remaining']);
         self::assertSame(2, $rows[$id]['orders']['count']);
         self::assertSame(0, $rows[$id]['sales']['cards']);
         self::assertSame(0, $rows[$this->foreignClient->getId()]['orders']['remaining']);
         $this->browser->request('GET', '/commercial/clients');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.sb-commercial-client-recap', '2 chapelets');
+        self::assertSelectorTextContains('.sb-commercial-client-recap', '3 chapelets');
         self::assertSelectorTextNotContains('#commercial-clients', 'Boutique privée');
         $this->browser->request('GET', '/management/advinced/list/commande/comptoir/s45'.$id.'214');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('[data-delivery-gift-remaining="10"]');
+        self::assertSelectorExists('[data-delivery-gift-remaining="15"]');
         self::assertSelectorExists('[data-delivery-order-remaining="8"]');
         self::assertSelectorTextContains('#delivery-pending-title', 'En préparation');
         self::assertSelectorTextContains('.sb-delivery-pending-list', 'Cadeau jeu');
         $usage->setConsomation(20);
         $this->manager->flush();
-        self::assertSame(0, $service->forClient($this->fixture['reseller'], $this->commercialUser)['gift']['remaining']);
+        self::assertSame(15, $service->forClient($this->fixture['reseller'], $this->commercialUser)['gift']['remaining']);
     }
 
     public function testGiftScanRefreshesTheRecapAndKeepsOnlineOrdersSeparate(): void
@@ -262,7 +262,7 @@ final class CommercialWorkspaceTest extends WebTestCase
         $payload = json_decode($this->browser->getResponse()->getContent(), true);
         self::assertCount(1, $payload['sales']);
         self::assertEquals(0, $payload['sales'][0]['total']);
-        self::assertStringContainsString('data-delivery-gift-remaining="5"', $payload['summaryHtml']);
+        self::assertStringContainsString('data-delivery-gift-remaining="10"', $payload['summaryHtml']);
         self::assertStringContainsString('data-delivery-order-remaining="10"', $payload['summaryHtml']);
         self::assertStringContainsString('5 <small>SIM</small>', $payload['summaryHtml']);
     }

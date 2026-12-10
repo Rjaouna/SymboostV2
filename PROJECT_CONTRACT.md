@@ -156,6 +156,14 @@ La facture, le reçu idempotent et les états des ventes sont transactionnels et
 exclus de la facturation mensuelle. Après une coupure, la reprise vérifie le reçu
 et ne rejoue jamais automatiquement une mutation. Voir `docs/field-sale-invoicing.md`.
 
+Le quota de chapelets offerts s’applique aux premiers scans de chaque type pour
+chaque client et chaque tournée, y compris pour un type non réservé aux cadeaux.
+La gratuité et le prix de référence sont figés au scan sous verrou du client.
+Les factures séparent les lignes offertes à zéro des lignes payantes. Le compteur
+ne se réinitialise pas à la facturation ; seule une autre tournée ouvre un autre
+quota. Les anciens scans sans tournée fiable ne sont pas réattribués par déduction.
+Voir `docs/tour-gifts.md`.
+
 La navigation applicative utilise Turbo lorsque le parcours reste dans l'application. La barre de progression native de Turbo signale les navigations qui depassent 500 ms, sans voile plein ecran ni flou. Ce seuil concerne uniquement l'indicateur : la requete et le rendu demarrent sans attente ajoutee. Les contenus riches peuvent employer un squelette local, mais jamais une page blanche ni un tableau vide sans etat de chargement explicite.
 
 Chaque endpoint de tableau de bord, badge, compteur ou graphique retourne la plus petite donnee utile : `COUNT`, `GROUP BY`, projection ciblee ou pagination. Il est interdit d'hydrater une liste complete d'entites Doctrine pour calculer un compteur, une repartition ou une statistique. Les relations affichees en liste sont chargees de maniere explicite afin d'eviter les requetes N+1.

@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { mutation, parseJson } from '../lib/async_ui.js';
+import { celebrateGift } from '../lib/gift_celebration.js';
 
 export default class extends Controller {
     static targets = ['feedback', 'input', 'invoiceButton', 'ordersList', 'total', 'lastScan', 'summary'];
@@ -15,6 +16,7 @@ export default class extends Controller {
         this.busy = false;
         this.connected = true;
         this.pollTimer = null;
+        this.celebratedOrders = new Set();
         this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
 
@@ -24,6 +26,7 @@ export default class extends Controller {
 
     disconnect() {
         this.connected = false;
+        this.giftCelebration?.();
         this.readController?.abort();
         document.removeEventListener('visibilitychange', this.handleVisibilityChange);
         this.stopPolling();
@@ -72,6 +75,12 @@ export default class extends Controller {
             if (!this.connected) return;
             this.inputTarget.value = '';
             this.showFeedback(payload.success || payload.message || 'Chapelet ajouté à la livraison.', 'success');
+            if (payload.gift?.orderNumber && !this.celebratedOrders.has(payload.gift.orderNumber)) {
+                this.celebratedOrders.add(payload.gift.orderNumber);
+                this.giftCelebration?.();
+                this.giftCelebration = celebrateGift(this.element);
+                this.feedbackTarget.classList.add('is-gift');
+            }
             this.renderLastScan(payload.lastScan);
             await this.refreshOrders();
         } catch (error) {
@@ -183,7 +192,23 @@ export default class extends Controller {
         const status = document.createElement('span');
         status.className = 'sb-status sb-status-success';
         status.textContent = 'Validée';
-        heading.append(number, status);
+        const identity = document.createElement('div');
+        identity.className = 'sb-live-order-identity';
+        identity.append(number);
+        if (commande.offered === true) {
+            article.classList.add('is-field-gift');
+            const gift = document.createElement('span');
+            gift.className = 'sb-field-gift-mark';
+            gift.setAttribute('role', 'img');
+            gift.setAttribute('aria-label', 'Chapelet offert');
+            gift.title = 'Chapelet offert';
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-gift-fill';
+            icon.setAttribute('aria-hidden', 'true');
+            gift.append(icon);
+            identity.append(gift);
+        }
+        heading.append(identity, status);
 
         const details = document.createElement('dl');
         [
@@ -200,6 +225,12 @@ export default class extends Controller {
                 const emphasis = document.createElement('strong');
                 emphasis.textContent = definition.textContent;
                 definition.replaceChildren(emphasis);
+                if (commande.offered === true && Number.isInteger(commande.referenceCents) && commande.referenceCents > 0) {
+                    const original = document.createElement('del');
+                    original.className = 'sb-field-gift-original';
+                    original.textContent = this.money(commande.referenceCents / 100);
+                    definition.replaceChildren(original, emphasis);
+                }
             }
             details.append(term, definition);
         });

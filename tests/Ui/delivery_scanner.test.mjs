@@ -3,19 +3,30 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
 
-function environment({ network = false, confirm = true, readPayload = [] } = {}) {
-    const calls = [], mutations = [], listeners = new Map();
+function node(tagName) {
+    const element = { tagName, children: [], attributes: {}, className: '', textContent: '',
+        append(...children) { this.children.push(...children); },
+        replaceChildren(...children) { this.children = children; },
+        setAttribute(name, value) { this.attributes[name] = value; } };
+    element.classList = { add: (value) => { element.className += ` ${value}`; } };
+    return element;
+}
+const descendants = (element) => [element, ...element.children.flatMap(descendants)];
+
+function environment({ network = false, confirm = true, readPayload = [], writePayload = { success: 'Enregistré.' } } = {}) {
+    const calls = [], mutations = [], listeners = new Map(), celebrations = [];
     const source = readFileSync(new URL('../../assets/controllers/delivery_scanner_controller.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace('export default class', 'globalThis.Scanner = class');
     const workspace = { dialog: { open: true }, content: { contains: () => true }, dirty: true };
     const context = vm.createContext({ Controller: class {}, AbortController, Intl, CustomEvent, confirmAction: async () => confirm,
-        document: { hidden: false, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: (name) => listeners.delete(name) },
+        document: { hidden: false, createElement: node, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: (name) => listeners.delete(name) },
         window: { __symBoostAsyncWorkspace: workspace, setInterval: () => 1, clearInterval() {} },
         mutation: (payload) => mutations.push(payload), parseJson: async (response) => response.payload,
+        celebrateGift: () => { celebrations.push(true); return () => {}; },
         fetch: async (url, options) => {
             calls.push({ url, options });
             if (network) throw new TypeError('Disconnected');
-            return { ok: true, payload: options.method === 'POST' ? { success: 'Enregistré.' } : readPayload };
+            return { ok: true, payload: options.method === 'POST' ? writePayload : readPayload };
         },
     });
     vm.runInContext(source, context);
@@ -23,7 +34,7 @@ function environment({ network = false, confirm = true, readPayload = [] } = {})
     controller.element = { setAttribute() {}, dispatchEvent(event) { calls.push({ event }); } };
     controller.inputTarget = { value: '02GBA000000001', disabled: false, focus() {} };
     controller.invoiceButtonTarget = { disabled: false };
-    controller.feedbackTarget = { textContent: '', className: '' };
+    controller.feedbackTarget = { textContent: '', className: '', classList: { add() {} } };
     controller.clientIdValue = '2';
     controller.tokenValue = 'csrf-for-client-2';
     controller.codeFormatsValue = [{ prefix: '02GBA', digits: 9 }];
@@ -31,7 +42,7 @@ function environment({ network = false, confirm = true, readPayload = [] } = {})
     controller.renderOrders = () => {};
     controller.renderLoadError = () => {};
     controller.connect();
-    return { controller, calls, workspace, mutations, listeners };
+    return { controller, calls, workspace, mutations, listeners, celebrations };
 }
 
 test('delivery initially uses server-rendered sales without a duplicate read', () => {
@@ -93,4 +104,42 @@ test('one read refreshes sales and the server-calculated delivery recap together
     assert.match(env.calls[0].url, /\?deliverySummary=1$/);
     assert.equal(sales[0].qte, 5);
     assert.equal(recap, '<section>5 SIM restantes</section>');
+});
+
+test('only a server-confirmed offered scan triggers the shared gift celebration', async () => {
+    const env = environment({ writePayload: { success: 'Chapelet offert !', gift: { orderNumber: 'CDE_000001' } } });
+    await env.controller.processScan();
+    assert.equal(env.celebrations.length, 1);
+    assert.match(env.controller.feedbackTarget.textContent, /Chapelet offert/);
+    await env.controller.refreshOrders();
+    assert.equal(env.celebrations.length, 1);
+});
+
+test('paid scans and lost responses do not celebrate a gift', async () => {
+    for (const options of [{}, { network: true }]) {
+        const env = environment(options);
+        await env.controller.processScan();
+        assert.equal(env.celebrations.length, 0);
+    }
+});
+
+test('the same confirmed gift is never celebrated twice on a repeated response', async () => {
+    const env = environment({ writePayload: { gift: { orderNumber: 'CDE_000001' } } });
+    await env.controller.processScan();
+    env.controller.inputTarget.value = '02GBA000000002';
+    await env.controller.processScan();
+    assert.equal(env.celebrations.length, 1);
+});
+
+test('offered sales show the gift next to their reference, a struck price and zero due', () => {
+    const { controller } = environment();
+    const gift = controller.createOrder({ numero: 'CDE_000001', offered: true, referenceCents: 10000, qte: 10 }, 0);
+    const elements = descendants(gift);
+    assert.match(gift.className, /is-field-gift/);
+    assert.equal(elements.filter((element) => element.tagName === 'del').length, 1);
+    assert.match(elements.find((element) => element.tagName === 'del').textContent, /100,00/);
+    assert.equal(elements.some((element) => element.attributes['aria-label'] === 'Chapelet offert'), true);
+    assert.equal(elements.some((element) => element.tagName === 'strong' && /0,00/.test(element.textContent)), true);
+    const paid = descendants(controller.createOrder({ numero: 'CDE_000002', offered: false, referenceCents: 10000, qte: 10 }, 100));
+    assert.equal(paid.some((element) => element.tagName === 'del' || element.attributes['aria-label'] === 'Chapelet offert'), false);
 });
