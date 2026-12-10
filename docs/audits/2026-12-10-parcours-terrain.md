@@ -28,7 +28,7 @@ code local et des données de test isolées, pas sur l’état du serveur de pro
 
 | Étape | Contrôle et résultat |
 | --- | --- |
-| Sélection et accès | Affectation au commercial vérifiée côté serveur ; clients et vendeurs étrangers refusés ; accès aux tournées terminées/fermées refusé. |
+| Sélection et accès | Affectation au commercial vérifiée pour les tournées actives ; vendeurs étrangers et clients d’une autre tournée active refusés. Sans tournée active, la vente normale reste autorisée (complément ci-dessous). |
 | Scan | Verrou client/type/chapelet/cartes ; format, type, quantité et disponibilité contrôlés avant enregistrement ; aucun renvoi automatique après erreur réseau. |
 | Cadeaux | Premiers N chapelets par client/type/tournée ; quatre gratuits puis cinquième payant testés ; prix de référence figé, icône cadeau, prix barré et animation après succès serveur. |
 | Fin du quota | Corrigé : épuiser le quota cadeau ne retire plus prématurément le client pendant le scan. |
@@ -77,6 +77,33 @@ code local et des données de test isolées, pas sur l’état du serveur de pro
   d’erreur JavaScript observé sur ce parcours. Aucun paiement externe effectué.
 
 ## Déploiement
+
+### Complément : vente sans tournée
+
+Après clarification, le parcours n’impose plus de tournée pour vendre. L’accès
+« Vente hors tournée » propose les revendeurs validés qui ne sont pas dans une
+tournée active. La liste des visites de tournée et ses compteurs restent distincts.
+Le scan, le récapitulatif et la facture acceptent une tournée absente.
+
+- Aucun cadeau ni palier de tournée n’est appliqué aux nouveaux scans hors tournée.
+- Aucun cadeau d’une future tournée n’est consommé ; aucun rattachement n’est
+  déduit de la zone ou d’une ancienne tournée. Les cadeaux historiques déjà
+  figés restent facturés à zéro.
+- Le tarif catalogue normal s’applique, y compris si ce tarif est zéro. Un type
+  exclusivement cadeau reste réservé aux tournées.
+- La facturation hors tournée ne modifie pas l’affectation ou la clôture d’une
+  tournée. Le client peut recevoir une autre vente normale immédiatement.
+- La sélection du client, la recherche et la pagination conservent le mode choisi.
+- Le récapitulatif vérifie en batch les tournées actives : sept requêtes au plus
+  pour une page avec cadeaux, sans requête par client.
+
+Vérification complémentaire : **125 tests PHP / 1 196 assertions réussis** ;
+trois courses MySQL hors tournée / 21 assertions réussies (même référence,
+références différentes et concurrence avec la génération mensuelle). Les quatre
+courses en tournée restent validées. Le navigateur a confirmé une vente normale
+payante, sa facture en espèces et une nouvelle vente normale après facturation,
+avec zéro quota cadeau et sans erreur JavaScript. Aucune nouvelle migration
+n’est nécessaire pour ce complément.
 
 Migration additive `Version20261210200000`, appliquée en local. Pour le serveur,
 déployer la branche avec les migrations précédentes, puis exécuter les migrations

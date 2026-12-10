@@ -74,7 +74,20 @@ aucune vente de la base applicative.
 
 ## Fin de visite
 
-La facture, le retrait du client de sa tournée, la date de visite et l’état livré
+La tournée est facultative. Depuis « Vente hors tournée », un commercial peut
+vendre à un revendeur validé sans tournée active. Les scans utilisent le prix
+catalogue, sans quota cadeau ni paliers réservés aux tournées. Ils restent sans
+rattachement de tournée et ne consomment pas les cadeaux d’une future tournée.
+La facture et ses reprises fonctionnent normalement ; aucune tournée n’est
+terminée et l’état d’affectation du client est conservé. La date de visite est
+actualisée. Un type normal à zéro euro reste autorisé ; un type exclusivement
+cadeau ne peut pas être distribué hors tournée.
+
+La liste « Clients de mes tournées » conserve uniquement les visites actives à
+effectuer ; les clients déjà servis peuvent être retrouvés en vente hors tournée.
+Un client affecté à la tournée active d’un autre commercial reste inaccessible.
+
+Pour une vente dans une tournée active, la facture, le retrait du client de sa tournée, la date de visite et l’état livré
 sont enregistrés dans la même transaction. Le dernier client termine la tournée,
 y compris avec un règlement à encaisser ou une facture gratuite. Atteindre le
 quota cadeau ne termine plus la visite pendant le scan.

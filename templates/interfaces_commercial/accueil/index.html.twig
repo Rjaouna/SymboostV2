@@ -1,6 +1,7 @@
 <div class="sb-reseller-home sb-commercial-home" data-controller="commercial-dashboard" data-commercial-dashboard-url-value="{{ path('app_syma_business') }}">
     <header class="sb-reseller-welcome"><div><span>Espace commercial · SYM Boost</span><h1>Bienvenue <strong>{{ app.user.nomResponsable }}</strong> !</h1><p>Vos tournées, vos clients et vos livraisons au même endroit.</p></div><button class="btn btn-secondary" type="button" data-commercial-dashboard-target="refresh" data-action="commercial-dashboard#refresh"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Actualiser</button></header>
     <p class="sb-commercial-feedback" role="status" aria-live="polite" data-commercial-dashboard-target="feedback"></p>
+    <p><a class="btn btn-secondary" data-sb-panel href="{{ path('commercial_clients', {mode: 'standalone'}) }}"><i class="bi bi-shop me-2" aria-hidden="true"></i>Vente hors tournée</a></p>
     <div class="sb-commercial-activity" data-sb-refresh-region="commercial-home" data-commercial-dashboard-target="content">
         <section class="sb-reseller-banner" aria-labelledby="commercial-banner-title"><div><span>VOTRE ESPACE TERRAIN</span><h2 id="commercial-banner-title">Votre tournée,<br>à portée de main.</h2><p>Préparez votre parcours et accompagnez chaque revendeur.</p></div>{% include 'components/_portal_product_art.html.twig' with {icon: 'bi-geo-alt'} %}</section>
         <section class="sb-reseller-primary-actions" aria-label="Actions principales du commercial">

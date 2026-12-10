@@ -47,7 +47,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
 
 
 
-        $form = $this->createForm(ClientSelectAdvincedType::class, null, ['client_query_builder' => fn () => $workspace->clientQuery($this->isGranted('ROLE_ADMIN') ? null : $this->getUser()->getUserIdentifier())]);
+        $form = $this->createForm(ClientSelectAdvincedType::class, null, ['client_query_builder' => fn () => $workspace->clientQuery($this->isGranted('ROLE_ADMIN') ? null : $this->getUser()->getUserIdentifier(), 'all')]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -63,7 +63,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
     #[Route('/commercial/advinced/select-client', name: 'select_advinced_client_for_commercial')]
     public function selectClientForCommercial(Request $request, CommercialWorkspace $workspace): Response
     {
-        $form = $this->createForm(ClientSelectAdvincedType::class, null, ['client_query_builder' => fn () => $workspace->clientQuery($this->isGranted('ROLE_ADMIN') ? null : $this->getUser()->getUserIdentifier())]);
+        $form = $this->createForm(ClientSelectAdvincedType::class, null, ['client_query_builder' => fn () => $workspace->clientQuery($this->isGranted('ROLE_ADMIN') ? null : $this->getUser()->getUserIdentifier(), 'all')]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -86,11 +86,12 @@ class VentesComptoirAdvindedApiController extends AbstractController
         if (!$client) {
             throw $this->createNotFoundException('Client introuvable.');
         }
-        $workspace->assertClientAccess($client);
+        $tour = $workspace->assertClientAccess($client);
 
         return $this->render('interfaces_admin/advinced/ventes_comptoir.html.twig', [
             'clientId' => $clientId,
             'client' => $client,
+            'active_tour' => $tour,
             'initial_sales' => $workspace->sales($client, $this->getUser()),
             'delivery_summary' => $summaries->forClient($client, $this->getUser()),
         ]);
@@ -143,22 +144,14 @@ class VentesComptoirAdvindedApiController extends AbstractController
             return $this->json(['error' => 'Le chapelet est déjà réservé.'], 400);
         }
 
-        $tournee = $assignedTour;
-        if (!$tournee) {
-            return $this->json(['error' => 'Aucune tournée associée au client.'], 404);
-        }
-
         $notification = null;
         try {
-            $result = $reservation->run($client, $chapelet, function (array $cartesSim) use ($client, $chapelet, $workspace, $usageRepository, $orderNumbering, $entityManager, $scanDetailsPresenter, $tourPricing, &$notification): JsonResponse {
+            $result = $reservation->run($client, $chapelet, function (array $cartesSim) use ($client, $chapelet, $workspace, $usageRepository, $orderNumbering, $entityManager, $scanDetailsPresenter, $tourPricing, $assignedTour, &$notification): JsonResponse {
                 // Recheck assignments after acquiring the account lock.
+                if ($client->getTournee()) $entityManager->refresh($client->getTournee(), \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
                 $tournee = $workspace->assertClientAccess($client);
-                if (!$tournee) throw new \DomainException('Aucune tournée associée au client.');
-                if ($client->getTournee()?->getId() !== $tournee->getId()) throw new \DomainException('Cette visite est terminée. Les ventes restantes peuvent uniquement être facturées.');
-                $entityManager->refresh($tournee, \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
-                if ($tournee->getStatus() === 'closed' || $tournee->isCompleted()) throw new \DomainException('Cette tournée est terminée ou clôturée. Rouvrez la liste des clients.');
-                $workspace->assertClientAccess($client);
-                $usages = $usageRepository->findBy(['user' => $client, 'type' => $chapelet->getTypeCartes()], ['id' => 'ASC']);
+                if ($tournee?->getId() !== $assignedTour?->getId()) throw new \DomainException('L’affectation du client a changé. Rouvrez la vente avant de scanner.');
+                $usages = $tournee ? $usageRepository->findBy(['user' => $client, 'type' => $chapelet->getTypeCartes()], ['id' => 'ASC']) : [];
                 $currentUsage = 0;
                 foreach ($usages as $existing) {
                     $entityManager->refresh($existing);
@@ -168,7 +161,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $usage = $usages[0] ?? null;
                 $additionalUsage = count($cartesSim);
                 $quote = $tourPricing->quote($client, $tournee, $chapelet->getTypeCartes(), $currentUsage, $additionalUsage);
-                if ($chapelet->getTypeCartes()->isGiftOnly()) {
+                if ($tournee && $chapelet->getTypeCartes()->isGiftOnly()) {
                     if ($quote['remainingChapelets'] === 0) {
                         // Only prepare the notification here. Sending happens after commit.
                         $notification = (new Email())->from('service@sym-boost.com')->to('promobile59810@gmail.com')
@@ -211,9 +204,9 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 }
 
                 // Mettre à jour l'usage de l'utilisateur
-                if ($usage) {
+                if ($tournee && $usage) {
                     $usage->setConsomation($usage->getConsomation() + $additionalUsage);
-                } else {
+                } elseif ($tournee) {
                     $usage = new Usage();
                     $usage->setUser($client);
                     $usage->setType($chapelet->getTypeCartes());

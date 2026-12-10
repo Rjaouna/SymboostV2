@@ -123,7 +123,7 @@ class Commande
     private ?int $fieldReferenceCents = null;
 
     public function getFieldTour(): ?Tournee { return $this->fieldTour; }
-    public function setFieldTour(Tournee $tour): static { $this->fieldTour = $tour; return $this; }
+    public function setFieldTour(?Tournee $tour): static { $this->fieldTour = $tour; return $this; }
     public function isFieldGift(): bool { return $this->fieldGift; }
     public function setFieldGift(bool $gift): static { $this->fieldGift = $gift; return $this; }
     public function getFieldReferenceCents(): ?int { return $this->fieldReferenceCents; }

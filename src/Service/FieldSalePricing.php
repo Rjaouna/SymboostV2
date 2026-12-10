@@ -8,11 +8,18 @@ use Doctrine\ORM\EntityManagerInterface;
 /** Called under BundleReservation's client lock; a scan always represents one complete bundle. */
 final class FieldSalePricing
 {
-    public function __construct(private readonly EntityManagerInterface $manager, private readonly TourPricing $pricing) {}
+    public function __construct(private readonly EntityManagerInterface $manager, private readonly TourPricing $pricing, private readonly SimPricing $basePricing) {}
 
-    public function quote(User $client, Tournee $tour, SimType $type, int $used, int $quantity): array
+    public function quote(User $client, ?Tournee $tour, SimType $type, int $used, int $quantity): array
     {
         if (!$this->manager->getConnection()->isTransactionActive()) throw new \LogicException('Le tarif terrain exige le verrou transactionnel du client.');
+        if ($tour === null) {
+            if ($type->isGiftOnly()) throw new \DomainException('Ce type est réservé aux cadeaux de tournée. Choisissez un type disponible à la vente.');
+            if ($quantity < 1 || $quantity > 1000) throw new \DomainException('La quantité de cartes est invalide.');
+            $unitPrice = $this->basePricing->baseUnitPriceCents($type);
+            return ['offered' => false, 'referenceCents' => $unitPrice * $quantity, 'remainingChapelets' => 0,
+                'totalCents' => $unitPrice * $quantity, 'unitPricesCents' => array_fill(0, $quantity, $unitPrice)];
+        }
         $scanned = (int) $this->manager->createQueryBuilder()->select('COUNT(o.id)')->from(Commande::class, 'o')
             ->where('o.user = :client AND o.fieldTour = :tour AND o.TypeSim = :type AND o.canalVente = :channel')
             ->setParameter('client', $client)->setParameter('tour', $tour)->setParameter('type', $type)

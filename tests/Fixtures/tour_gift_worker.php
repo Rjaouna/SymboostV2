@@ -17,7 +17,7 @@ try {
     $bundle = $manager->find(Chapelet::class, (int) $argv[2]);
     $tour = $manager->find(Tournee::class, (int) $argv[3]);
     $seller = $manager->find(User::class, (int) $argv[4]);
-    $pricing = new FieldSalePricing($manager, new TourPricing(new LimitationRepository(SurpriseGiftEnvironment::registry($manager)), new SimPricing()));
+    $pricing = new FieldSalePricing($manager, new TourPricing(new LimitationRepository(SurpriseGiftEnvironment::registry($manager)), new SimPricing()), new SimPricing());
     $result = (new BundleReservation($manager))->run($client, $bundle, function (array $cards) use ($manager, $client, $bundle, $tour, $seller, $pricing): array {
         $quote = $pricing->quote($client, $tour, $bundle->getTypeCartes(), 0, count($cards));
         usleep(150000);

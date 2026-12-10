@@ -44,21 +44,21 @@ final class FieldSaleInvoicing
         $existing = $this->receipt($id, $client, $seller);
         if ($existing) return $this->sameReceipt($existing, $hash);
         $tour = $this->workspace->assertClientAccess($client);
-        if (!$tour) throw new \DomainException('Aucune tournée associée au client.');
 
         return $this->manager->getConnection()->transactional(function () use ($id, $client, $seller, $ids, $fingerprint, $method, $received, $hash, $tour): FieldSaleInvoice {
-            $this->visits->lock($tour);
+            if ($tour) $this->visits->lock($tour);
             $this->manager->refresh($client, LockMode::PESSIMISTIC_WRITE);
             // Look up after taking the lock: concurrent requests see the committed receipt.
             $receipt = $this->receipt($id, $client, $seller);
             if ($receipt !== null) {
                 return $this->sameReceipt($receipt, $hash);
             }
-            $this->manager->refresh($tour, LockMode::PESSIMISTIC_READ);
+            if ($tour) $this->manager->refresh($tour, LockMode::PESSIMISTIC_READ);
+            if ($client->getTournee() && $client->getTournee()->getId() !== $tour?->getId()) $this->manager->refresh($client->getTournee(), LockMode::PESSIMISTIC_READ);
             $currentTour = $this->workspace->assertClientAccess($client);
-            if ($currentTour?->getId() !== $tour->getId() || $tour->getStatus() === 'closed') throw new \DomainException('L’affectation du client a changé. Actualisez la tournée.');
+            if ($currentTour?->getId() !== $tour?->getId()) throw new \DomainException('L’affectation du client a changé. Actualisez la tournée.');
             $orders = $this->orders($client, $seller, $ids, true);
-            $summary = $this->summary($client, $orders, $tour->getId());
+            $summary = $this->summary($client, $orders, $tour?->getId());
             if (!hash_equals($summary['fingerprint'], $fingerprint)) throw new \DomainException('La vente a changé. Rouvrez le récapitulatif avant de confirmer.');
             if (($summary['totalCents'] === 0) !== ($method === 'Sans paiement') || ($summary['totalCents'] === 0 && !$received)) {
                 throw new \DomainException('Le règlement ne correspond pas au montant de la vente.');
@@ -71,7 +71,8 @@ final class FieldSaleInvoicing
             foreach ($invoice->getOrderLinks() as $link) $link->confirm($link->getQuantity(), $seller->getUserIdentifier());
             foreach ($orders as $order) $order->setFactured(true);
             $receipt = new FieldSaleInvoice($id, $client, $seller, $invoice, $hash);
-            $receipt->recordVisit($tour->getId(), $this->visits->complete($client, $tour, $ids));
+            if ($tour) $receipt->recordVisit($tour->getId(), $this->visits->complete($client, $tour, $ids));
+            else $client->setLastVisite(new \DateTimeImmutable());
             $this->manager->persist($invoice);
             $this->manager->persist($receipt);
             $this->manager->flush();
@@ -122,7 +123,7 @@ final class FieldSaleInvoicing
 
     private function summary(User $client, array $orders, ?int $tourId): array
     {
-        foreach ($orders as $order) if ($order->getFieldTour() && $order->getFieldTour()->getId() !== $tourId) {
+        foreach ($orders as $order) if ($tourId !== null && $order->getFieldTour() && $order->getFieldTour()->getId() !== $tourId) {
             throw new \DomainException('Cette vente appartient à une autre tournée. Faites vérifier son affectation avant de la facturer.');
         }
         // The very same invoice builder supplies preview and final amounts (including VAT).

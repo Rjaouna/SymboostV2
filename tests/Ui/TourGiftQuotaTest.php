@@ -198,10 +198,90 @@ final class TourGiftQuotaTest extends WebTestCase
     {
         $code = $this->bundle();
         $this->manager->getConnection()->executeStatement("UPDATE tournee SET status = 'closed' WHERE id = ?", [$this->tourId]);
-        $this->scan($code);
-        self::assertResponseStatusCodeSame(403);
+        $this->manager->clear();
+        $result = $this->scan($code);
+        self::assertResponseIsSuccessful();
+        self::assertNull($result['gift']);
         self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT COUNT(*) FROM commande WHERE field_tour_id IS NOT NULL'));
-        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT reserved FROM chapelet WHERE code_chapelet = ?', [$code]));
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT reserved FROM chapelet WHERE code_chapelet = ?', [$code]));
+    }
+
+    public function testStandaloneSaleChargesNormallyAndInvoicesWithoutChangingAnyTour(): void
+    {
+        $db = $this->manager->getConnection();
+        $db->executeStatement('UPDATE user SET tournee_id = NULL, delivered = 1 WHERE id = ?', [$this->clientId]);
+        $this->manager->clear();
+        $db->executeStatement("INSERT INTO limitation (type_carte_id, limite, prix) VALUES (?, 100, 1)", [$this->typeId]);
+        self::assertNull($this->scan($this->bundle())['gift']);
+        self::assertResponseIsSuccessful();
+        $sale = $this->sales()[0];
+        self::assertFalse($sale['offered']);
+        self::assertEquals(100, $sale['total']);
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM usage WHERE user_id = ? AND type_id = ?', [$this->clientId, $this->typeId]));
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM commande WHERE field_tour_id IS NOT NULL'));
+        $this->browser->request('GET', '/advinced/api/commandes/'.$this->clientId.'/facturation?'.http_build_query(['orders' => [$sale['id']]]));
+        self::assertResponseIsSuccessful();
+        $quote = json_decode($this->browser->getResponse()->getContent(), true)['quote'];
+        self::assertNull($quote['tourId']);
+        $data = ['operationId' => '77777777-7777-4777-8777-777777777777', 'orderIds' => [$sale['id']], 'fingerprint' => $quote['fingerprint'],
+            'deliveryConfirmed' => true, 'paymentMethod' => 'Espèces', 'paymentReceived' => true];
+        $url = '/advinced/api/commandes/'.$this->clientId.'/valider-livraison';
+        $this->browser->request('POST', $url, [], [], $this->headers, json_encode($data));
+        self::assertResponseIsSuccessful();
+        $result = json_decode($this->browser->getResponse()->getContent(), true);
+        self::assertNull($result['tourId']);
+        self::assertFalse($result['visitCompleted']);
+        self::assertSame(12000, $result['totalCents']);
+        self::assertSame(0, (int) $db->fetchOne('SELECT completed FROM tournee WHERE id = ?', [$this->tourId]));
+        self::assertSame(1, (int) $db->fetchOne('SELECT delivered FROM user WHERE id = ?', [$this->clientId]));
+        $this->browser->request('POST', $url, [], [], $this->headers, json_encode($data));
+        self::assertResponseIsSuccessful();
+        self::assertSame($result, json_decode($this->browser->getResponse()->getContent(), true));
+        $this->browser->request('GET', $result['invoiceUrl']);
+        self::assertResponseIsSuccessful();
+        $this->browser->request('GET', $result['pdfUrl']);
+        self::assertResponseIsSuccessful();
+        self::assertStringStartsWith('%PDF-', $this->browser->getResponse()->getContent());
+        // Further ordinary sales remain possible after invoicing.
+        self::assertNull($this->scan($this->bundle())['gift']);
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testStandaloneScansDoNotConsumeTheNextToursGiftAllowance(): void
+    {
+        $db = $this->manager->getConnection();
+        $db->executeStatement('UPDATE user SET tournee_id = NULL WHERE id = ?', [$this->clientId]);
+        $this->manager->clear();
+        self::assertNull($this->scan($this->bundle())['gift']);
+        self::assertResponseIsSuccessful();
+        $db->executeStatement('UPDATE user SET tournee_id = ? WHERE id = ?', [$this->tourId, $this->clientId]);
+        $this->manager->clear();
+        self::assertSame(3, $this->scan($this->bundle())['gift']['remainingChapelets']);
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testStandaloneZeroPriceIsAllowedWithoutBeingMarkedAsATourGift(): void
+    {
+        $db = $this->manager->getConnection();
+        $db->executeStatement('UPDATE user SET tournee_id = NULL WHERE id = ?', [$this->clientId]);
+        $db->executeStatement("UPDATE sim_type SET prix = '0' WHERE id = ?", [$this->typeId]);
+        $this->manager->clear();
+        self::assertNull($this->scan($this->bundle())['gift']);
+        self::assertResponseIsSuccessful();
+        self::assertEquals(0, $this->sales()[0]['total']);
+        self::assertFalse($this->sales()[0]['offered']);
+    }
+
+    public function testGiftOnlyTypeCannotBeScannedOutsideATour(): void
+    {
+        $db = $this->manager->getConnection();
+        $db->executeStatement('UPDATE user SET tournee_id = NULL WHERE id = ?', [$this->clientId]);
+        $db->executeStatement('UPDATE sim_type SET gift_only = 1 WHERE id = ?', [$this->typeId]);
+        $this->manager->clear();
+        $code = $this->bundle();
+        $this->scan($code);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame(0, (int) $db->fetchOne('SELECT reserved FROM chapelet WHERE code_chapelet = ?', [$code]));
     }
 
     public function testGiftOnlyTypeIsFreeEvenWithAPositivePriceAndCannotBeSoldBeyondItsLimit(): void

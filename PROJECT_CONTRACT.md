@@ -162,8 +162,14 @@ La gratuité et le prix de référence sont figés au scan sous verrou du client
 Les factures séparent les lignes offertes à zéro des lignes payantes. Le compteur
 ne se réinitialise pas à la facturation ; seule une autre tournée ouvre un autre
 quota. Les anciens scans sans tournée fiable ne sont pas réattribués par déduction.
+Une vente terrain reste possible sans tournée active, au tarif catalogue normal,
+sans cadeau ni consommation des paliers de tournée. Le client sans tournée
+active est accessible via « Vente hors tournée » ; les affectations aux tournées
+actives d’un autre commercial restent protégées. Les types exclusivement cadeaux
+restent réservés aux tournées ; un type normal dont le prix est zéro reste vendu
+à zéro sans être marqué comme cadeau de tournée.
 
-La fin de la facturation terrain termine aussi la visite du client : date de visite,
+Lorsqu’une tournée est active, la fin de la facturation terrain termine aussi la visite du client : date de visite,
 état livré et retrait de la tournée sont enregistrés avec la facture, même si le
 règlement reste à encaisser. Une vente supplémentaire non facturée garde la visite
 ouverte. La dernière visite termine la tournée ; les finalisations de clients

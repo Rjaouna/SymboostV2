@@ -147,7 +147,7 @@ final class FieldSaleInvoiceTest extends WebTestCase
         self::assertResponseStatusCodeSame(409);
         $data['operationId'] = '22222222-2222-4222-8222-222222222222';
         $this->issue($data);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(409);
         self::assertSame(3, $this->manager->getRepository(Facture::class)->count([]));
         self::assertSame('Espèces', $this->manager->find(Facture::class, $first['invoiceId'])->getModePaiement());
     }
@@ -279,6 +279,18 @@ final class FieldSaleInvoiceTest extends WebTestCase
 
     public function testReassignmentInvalidatesPreviewAndDoesNotInvoiceOldTourSales(): void
     {
+        $data = $this->data([$this->sale()->getId()]);
+        $this->newVisit();
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(0, $this->manager->getRepository(FieldSaleInvoice::class)->count([]));
+    }
+
+    public function testAStandalonePreviewMustBeConfirmedAgainAfterTourAssignment(): void
+    {
+        $client = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        $client->setTournee(null);
+        $this->manager->flush();
         $data = $this->data([$this->sale()->getId()]);
         $this->newVisit();
         $this->issue($data);

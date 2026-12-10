@@ -17,7 +17,7 @@ final class CommercialWorkspaceController extends AbstractController
     public function clients(Request $request, CommercialWorkspace $workspace, CommercialDeliverySummary $summaries): Response
     {
         $data = $workspace->clients(
-            $this->getUser(), $request->query->getString('q'), $request->query->getInt('page', 1)
+            $this->getUser(), $request->query->getString('q'), $request->query->getInt('page', 1), $request->query->getString('mode') === 'standalone'
         );
         $data['delivery_summaries'] = $summaries->forClients(array_column($data['clients'], 'id'), $this->getUser());
         return $this->render('interfaces_commercial/clients.html.twig', $data);

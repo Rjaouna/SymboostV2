@@ -13,6 +13,8 @@ final class FieldSaleConcurrencyTest extends TestCase
     /** @dataProvider races */
     public function testConcurrentFinalizationsCannotCreateDuplicateInvoices(string $race): void
     {
+        $standalone = str_starts_with($race, 'standalone-');
+        if ($standalone) $race = substr($race, strlen('standalone-'));
         if (getenv('APP_MYSQL_AUDIT_TEST') !== '1') self::markTestSkipped('Opt-in isolated local MySQL audit.');
         $source = DriverManager::getConnection(['url' => $_SERVER['DATABASE_URL'] ?? $_ENV['DATABASE_URL']]);
         $parameters = $source->getParams();
@@ -28,6 +30,7 @@ final class FieldSaleConcurrencyTest extends TestCase
         try {
             SurpriseGiftEnvironment::schema($manager);
             $fixture = AsyncUiEnvironment::seed($manager);
+            if ($standalone) $fixture['reseller']->setTournee(null);
             $seller = $manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where('u.email = :email')->setParameter('email', 'commercial-ajax@example.test')->getQuery()->getSingleResult();
             $order = $manager->createQueryBuilder()->select('o')->from(Commande::class, 'o')->where('o.numero = :number')->setParameter('number', 'AJAX-ORDER-1')->getQuery()->getSingleResult();
             $order->setStatus('validee')->setQtevalidee(5)->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($seller->getNomResponsable())->setFieldSeller($seller)->setFieldTour($fixture['reseller']->getTournee());
@@ -96,5 +99,8 @@ final class FieldSaleConcurrencyTest extends TestCase
         }
     }
 
-    public static function races(): iterable { yield ['same-key']; yield ['different-keys']; yield ['monthly']; yield ['last-clients']; }
+    public static function races(): iterable
+    {
+        foreach (['same-key', 'different-keys', 'monthly', 'last-clients', 'standalone-same-key', 'standalone-different-keys', 'standalone-monthly'] as $race) yield $race => [$race];
+    }
 }

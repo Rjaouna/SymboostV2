@@ -19,36 +19,44 @@ final class CommercialDeliverySummary
         $clientIds = array_values(array_unique(array_map('intval', $clientIds)));
         if ($clientIds === []) return [];
         $summaries = [];
+        $admin = array_intersect(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'], $commercial->getRoles()) !== [];
+        $activeQuery = $this->manager->createQueryBuilder()->select('u.id')->from(User::class, 'u')
+            ->join('u.tournee', 'tour')->join('tour.commercial', 'seller')
+            ->where('u.id IN (:clients) AND tour.completed = false AND (tour.status != :closed OR tour.status IS NULL)')
+            ->setParameter('clients', $clientIds)->setParameter('closed', 'closed');
+        if (!$admin) $activeQuery->andWhere('seller.email = :email')->setParameter('email', $commercial->getUserIdentifier());
+        $activeClients = array_column($activeQuery->getQuery()->getArrayResult(), 'id');
         $gifts = $this->manager->createQueryBuilder()
             ->select('t.id', 't.nom AS label', 't.quotaSimOffertes AS quota', 't.cardsPerBundle AS cardsPerBundle')
             ->from(SimType::class, 't')->where('t.quotaSimOffertes > 0')
             ->orderBy('t.id', 'ASC')->getQuery()->getArrayResult();
         foreach ($clientIds as $id) {
             $items = [];
-            foreach ($gifts as $gift) {
+            $clientGifts = in_array($id, $activeClients, true) ? $gifts : [];
+            foreach ($clientGifts as $gift) {
                 $size = (int) $gift['cardsPerBundle'];
                 $quota = (int) $gift['quota'] * $size;
                 $items[(int) $gift['id']] = ['label' => $gift['label'], 'cardsPerBundle' => $size, 'quota' => $quota,
                     'used' => 0, 'remaining' => $quota, 'remainingChapelets' => (int) $gift['quota']];
             }
             $summaries[$id] = [
-                'gift' => ['label' => count($gifts) === 1 ? $gifts[0]['label'] : 'Cartes SIM offertes',
-                    'cardsPerBundle' => count($gifts) === 1 ? (int) $gifts[0]['cardsPerBundle'] : 0,
+                'gift' => ['label' => count($clientGifts) === 1 ? $clientGifts[0]['label'] : 'Cartes SIM offertes',
+                    'cardsPerBundle' => count($clientGifts) === 1 ? (int) $clientGifts[0]['cardsPerBundle'] : 0,
                     'quota' => 0, 'used' => 0, 'remaining' => 0, 'remainingChapelets' => 0, 'items' => $items],
                 'orders' => ['count' => 0, 'remaining' => 0, 'items' => []],
                 'sales' => ['count' => 0, 'cards' => 0, 'total' => 0.0],
             ];
         }
-        if ($gifts !== []) {
+        if ($gifts !== [] && $activeClients !== []) {
             $usages = $this->manager->createQueryBuilder()
                 ->select('IDENTITY(o.user) AS client', 'IDENTITY(o.TypeSim) AS type', 'COUNT(o.id) AS scans')
                 ->from(Commande::class, 'o')->join('o.user', 'u')->join('o.fieldTour', 'tour')->join('tour.commercial', 'seller')
                 ->where('o.user IN (:clients) AND o.TypeSim IN (:types) AND o.canalVente = :channel')
-                ->andWhere('(u.tournee = tour OR (u.tournee IS NULL AND u.delivered = true AND tour.zone = u.codeZone AND seller.email = :email AND tour.status != :closed'
-                    .' AND tour.id = (SELECT MAX(recent.id) FROM '.Tournee::class.' recent JOIN recent.commercial recentSeller WHERE recent.zone = u.codeZone AND recentSeller.email = :email AND recent.status != :closed)))')
+                ->andWhere('u.tournee = tour AND tour.completed = false AND (tour.status != :closed OR tour.status IS NULL)')
                 ->setParameter('clients', $clientIds)->setParameter('types', array_column($gifts, 'id'))->setParameter('channel', Commande::CANAL_TERRAIN)
-                ->setParameter('email', $commercial->getUserIdentifier())->setParameter('closed', 'closed')
-                ->groupBy('o.user', 'o.TypeSim')->getQuery()->getArrayResult();
+                ->setParameter('closed', 'closed')->groupBy('o.user', 'o.TypeSim');
+            if (!$admin) $usages->andWhere('seller.email = :email')->setParameter('email', $commercial->getUserIdentifier());
+            $usages = $usages->getQuery()->getArrayResult();
             foreach ($usages as $usage) {
                 $summary = &$summaries[$usage['client']]['gift']['items'][(int) $usage['type']];
                 $summary['used'] = min($summary['quota'], max(0, (int) $usage['scans']) * $summary['cardsPerBundle']);

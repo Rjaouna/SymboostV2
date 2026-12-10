@@ -174,7 +174,7 @@ final class CommercialWorkspaceTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testDetachedClientRequiresTheSellersPendingReceiptAndOpenZone(): void
+    public function testStandaloneAccessDoesNotRevealForeignSalesOrInferATourFromZone(): void
     {
         $client = $this->fixture['reseller'];
         $client->setDelivered(true)->setTournee(null);
@@ -182,7 +182,8 @@ final class CommercialWorkspaceTest extends WebTestCase
         $this->browser->catchExceptions(true);
         $url = '/advinced/api/commandes/'.$client->getId();
         $this->browser->request('GET', $url);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseIsSuccessful();
+        self::assertSame([], json_decode($this->browser->getResponse()->getContent(), true));
 
         $sale = (new Commande())->setNumero('DETACHED-RECEIPT')->setUser($client)->setCodeClient($client->getCodeClient())
             ->setSimType('Carte Sim 5')->setTypeSim($this->fixture['types'][0])->setQte(5)->setQtevalidee(5)
@@ -191,7 +192,8 @@ final class CommercialWorkspaceTest extends WebTestCase
         $this->manager->persist($sale);
         $this->manager->flush();
         $this->browser->request('GET', $url);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseIsSuccessful();
+        self::assertSame([], json_decode($this->browser->getResponse()->getContent(), true));
 
         $sale->setSoldBy($this->commercialUser->getNomResponsable());
         $this->manager->flush();
@@ -202,7 +204,9 @@ final class CommercialWorkspaceTest extends WebTestCase
         $this->fixture['tour']->setStatus('closed');
         $this->manager->flush();
         $this->browser->request('GET', $url);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseIsSuccessful();
+        self::assertNull(static::getContainer()->get(CommercialWorkspace::class)->assertClientAccess($client));
+        self::assertSame(0, static::getContainer()->get(CommercialDeliverySummary::class)->forClient($client, $this->commercialUser)['gift']['remaining']);
     }
 
     public function testDeliveryRecapsBatchRemainingQuantitiesWithoutMixingOrdersAndScans(): void
@@ -219,8 +223,8 @@ final class CommercialWorkspaceTest extends WebTestCase
         $service = static::getContainer()->get(CommercialDeliverySummary::class);
         $id = $this->fixture['reseller']->getId();
         $rows = $service->forClients([$id, $this->foreignClient->getId()], $this->commercialUser);
-        // Six batch queries cover legacy orders and product lines, regardless of the client count.
-        self::assertCount(6, $logger->queries);
+        // Seven batch queries include active-tour eligibility, regardless of the client count.
+        self::assertCount(7, $logger->queries);
         $this->manager->getConnection()->getConfiguration()->setSQLLogger(null);
         self::assertSame(15, $rows[$id]['gift']['remaining']);
         self::assertSame(8, $rows[$id]['orders']['remaining']);
@@ -265,6 +269,32 @@ final class CommercialWorkspaceTest extends WebTestCase
         self::assertStringContainsString('data-delivery-gift-remaining="10"', $payload['summaryHtml']);
         self::assertStringContainsString('data-delivery-order-remaining="10"', $payload['summaryHtml']);
         self::assertStringContainsString('5 <small>SIM</small>', $payload['summaryHtml']);
+    }
+
+    public function testStandaloneSelectionIsAvailableWithoutAnActiveTourAndKeepsItsMode(): void
+    {
+        $this->fixture['reseller']->setTournee(null)->setDelivered(true);
+        for ($i = 1; $i <= 21; ++$i) SurpriseGiftEnvironment::reseller($this->manager, 'standalone'.$i.'@example.test')
+            ->setNomSociete('Hors tournée '.str_pad((string) $i, 2, '0', STR_PAD_LEFT))->setCodeClient('C300000'.str_pad((string) $i, 2, '0', STR_PAD_LEFT));
+        $this->manager->flush();
+        $this->browser->request('GET', '/commercial/clients');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(0, '.sb-commercial-client-card');
+        self::assertSelectorExists('a[href="/commercial/clients?mode=standalone"]');
+        $this->browser->request('GET', '/commercial/clients?mode=standalone');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(20, '.sb-commercial-client-card');
+        self::assertSelectorExists('input[name="mode"][value="standalone"]');
+        self::assertSelectorTextContains('#commercial-clients', 'Hors tournée · tarif normal');
+        self::assertSelectorTextNotContains('#commercial-clients', 'Boutique privée');
+        self::assertSelectorExists('nav a[href*="mode=standalone"]');
+        $this->browser->request('GET', '/commercial/clients?mode=standalone&q=C30000021');
+        self::assertSelectorCount(1, '.sb-commercial-client-card');
+        self::assertSelectorTextContains('#commercial-clients', 'Hors tournée 21');
+        $this->browser->request('GET', '/commercial/advinced/select-client');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('select', 'Hors tournée 21');
+        self::assertSelectorTextNotContains('select', 'Boutique privée');
     }
 
     private function token(int $id): string

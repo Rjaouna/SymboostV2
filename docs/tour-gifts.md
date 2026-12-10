@@ -7,6 +7,12 @@ terrain habituel. Le quota n’exige pas « Réservé aux cadeaux ». Cette case
 son rôle distinct : un type exclusivement cadeau reste exclu des commandes
 revendeur et ne peut pas être vendu après épuisement de son quota offert.
 
+Cette règle exige une tournée active affectée au client. Sans tournée, le
+commercial peut faire une vente normale depuis « Vente hors tournée » ; le quota
+cadeau et les paliers de tournée ne sont pas utilisés. Une tournée terminée ou
+clôturée n’ouvre aucun droit à un nouveau cadeau. Les anciens cadeaux déjà figés
+sur leurs commandes conservent leur gratuité lors de la facturation.
+
 ## Comptage et tarifs
 
 Chaque nouveau scan conserve dans la commande sa tournée (`field_tour_id`),

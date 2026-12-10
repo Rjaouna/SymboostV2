@@ -13,14 +13,14 @@
     <header class="sb-page-header">
         <div class="sb-page-heading"><span class="sb-page-eyebrow">Espace terrain</span><h1 class="sb-page-title">Livraison · {{ client.nomSociete }}</h1><p class="sb-page-description">Vérifiez le récapitulatif, puis scannez les chapelets remis au client.</p></div>
         <div class="sb-page-actions">
-            <a data-sb-panel class="btn btn-secondary" href="{{ path(is_granted('ROLE_ADMIN') ? 'select_advinced_client' : 'commercial_clients') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Changer de client</a>
+            <a data-sb-panel class="btn btn-secondary" href="{{ is_granted('ROLE_ADMIN') ? path('select_advinced_client') : path('commercial_clients', active_tour ? {} : {mode: 'standalone'}) }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Changer de client</a>
             <button type="button" class="btn btn-primary" data-delivery-scanner-target="invoiceButton" data-action="delivery-scanner#validateDelivery"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la livraison</button>
         </div>
     </header>
     <section class="sb-delivery-client" aria-labelledby="delivery-client-title">
         <span class="sb-delivery-client-avatar" aria-hidden="true"><i class="bi bi-shop"></i></span>
         <div class="sb-delivery-client-copy"><span class="sb-delivery-eyebrow">Point de vente</span><h2 id="delivery-client-title">{{ client.nomSociete ?: client.nomResponsable }}</h2><p>{{ client.nomResponsable }} <span>·</span> {{ client.codeClient|default('Code client non renseigné') }}</p><div class="sb-delivery-client-contact"><span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ client.adresse|default('Adresse non renseignée', true) }}</span>{% if client.telephoneMobile %}<span><i class="bi bi-telephone" aria-hidden="true"></i>{{ client.telephoneMobile }}</span>{% endif %}</div></div>
-        {% if client.tournee %}<span class="sb-delivery-tour-badge"><i class="bi bi-map" aria-hidden="true"></i><span>Tournée #{{ client.tournee.id }}<strong>{{ client.tournee.zone.nom }}</strong></span></span>{% else %}<span class="sb-status sb-status-info">Suivi de livraison</span>{% endif %}
+        {% if active_tour %}<span class="sb-delivery-tour-badge"><i class="bi bi-map" aria-hidden="true"></i><span>Tournée #{{ active_tour.id }}<strong>{{ active_tour.zone.nom }}</strong></span></span>{% else %}<span class="sb-status sb-status-info">Hors tournée · sans quota cadeau</span>{% endif %}
     </section>
     <div class="sb-delivery-workspace-grid">
         <div class="sb-delivery-summary" data-delivery-scanner-target="summary" aria-live="polite" aria-atomic="true">{% include 'interfaces_commercial/_delivery_summary.html.twig' %}</div>
