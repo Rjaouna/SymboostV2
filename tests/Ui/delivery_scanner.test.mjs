@@ -8,7 +8,7 @@ function environment({ network = false, confirm = true, readPayload = [] } = {})
     const source = readFileSync(new URL('../../assets/controllers/delivery_scanner_controller.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace('export default class', 'globalThis.Scanner = class');
     const workspace = { dialog: { open: true }, content: { contains: () => true }, dirty: true };
-    const context = vm.createContext({ Controller: class {}, AbortController, Intl, confirmAction: async () => confirm,
+    const context = vm.createContext({ Controller: class {}, AbortController, Intl, CustomEvent, confirmAction: async () => confirm,
         document: { hidden: false, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: (name) => listeners.delete(name) },
         window: { __symBoostAsyncWorkspace: workspace, setInterval: () => 1, clearInterval() {} },
         mutation: (payload) => mutations.push(payload), parseJson: async (response) => response.payload,
@@ -20,7 +20,7 @@ function environment({ network = false, confirm = true, readPayload = [] } = {})
     });
     vm.runInContext(source, context);
     const controller = new context.Scanner();
-    controller.element = { setAttribute() {} };
+    controller.element = { setAttribute() {}, dispatchEvent(event) { calls.push({ event }); } };
     controller.inputTarget = { value: '02GBA000000001', disabled: false, focus() {} };
     controller.invoiceButtonTarget = { disabled: false };
     controller.feedbackTarget = { textContent: '', className: '' };
@@ -65,10 +65,12 @@ test('an uncertain scan preserves the code and never retries the write', async (
     assert.equal(env.workspace.panelBusy, false);
 });
 
-test('cancelling delivery confirmation performs no request', async () => {
-    const env = environment({ confirm: false });
+test('opening the invoice workflow never validates delivery directly', async () => {
+    const env = environment();
+    env.controller.element.dispatchEvent = (event) => env.calls.push({ event });
     await env.controller.validateDelivery();
-    assert.equal(env.calls.length, 0);
+    assert.equal(env.calls.length, 1);
+    assert.equal(env.calls[0].event.type, 'delivery:invoice');
     assert.equal(env.controller.busy, false);
     assert.equal(env.controller.inputTarget.disabled, false);
 });

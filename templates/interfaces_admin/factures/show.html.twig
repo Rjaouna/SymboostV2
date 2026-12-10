@@ -9,5 +9,5 @@
         section_description: 'Informations comptables, statut de règlement et lignes facturées.'
     } %}
 
-    {% include 'interfaces_admin/factures/_detail.html.twig' with {back_route: 'app_facture_list', issuer: issuer} %}
+    {% include 'interfaces_admin/factures/_detail.html.twig' with {back_route: back_route|default('app_facture_list'), issuer: issuer} %}
 {% endblock %}

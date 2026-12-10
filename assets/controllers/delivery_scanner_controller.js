@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { confirmAction, mutation, parseJson } from '../lib/async_ui.js';
+import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['feedback', 'input', 'invoiceButton', 'ordersList', 'total', 'lastScan', 'summary'];
@@ -83,21 +83,20 @@ export default class extends Controller {
         }
     }
 
-    async validateDelivery() {
+    validateDelivery() {
         if (this.busy) return;
-        this.setBusy(true);
-        try {
-            if (!await confirmAction('Confirmer la fin de la livraison ? Les ventes terrain seront facturées lors de la génération des factures.')) return;
-            const payload = await this.requestJson(this.deliveryValidationUrl, { method: 'POST' });
-            mutation({ source: 'delivery-validation' });
-            if (!this.connected) return;
-            this.showFeedback(payload.message || 'La livraison a été validée avec succès.', 'success');
-            await this.refreshOrders();
-        } catch (error) {
-            if (this.connected) this.showFeedback(error.message || 'La livraison n’a pas pu être validée.', 'error');
-        } finally {
-            this.setBusy(false);
-        }
+        this.element.dispatchEvent(new CustomEvent('delivery:invoice', { bubbles: true }));
+    }
+
+    invoiceBusy(event) {
+        this.invoiceOpen = event.detail.busy;
+        this.setBusy(event.detail.busy);
+        if (event.detail.busy) this.stopPolling();
+        else this.startPolling();
+    }
+
+    invoiceCompleted() {
+        void this.refreshOrders();
     }
 
     async refreshOrders() {
@@ -127,6 +126,7 @@ export default class extends Controller {
     }
 
     renderOrders(commandes) {
+        this.element.dataset.deliveryOrderIds = JSON.stringify(commandes.map((order) => order.id));
         this.ordersListTarget.replaceChildren();
         let total = 0;
 
@@ -251,6 +251,7 @@ export default class extends Controller {
             return;
         }
 
+        if (this.invoiceOpen) return;
         void this.refreshOrders();
         this.startPolling();
     }
@@ -345,10 +346,6 @@ export default class extends Controller {
 
     get scanUrl() {
         return `/advinced/api/comptoir/${encodeURIComponent(this.clientIdValue)}`;
-    }
-
-    get deliveryValidationUrl() {
-        return this.ordersUrl + '/valider-livraison';
     }
 
     money(value) {

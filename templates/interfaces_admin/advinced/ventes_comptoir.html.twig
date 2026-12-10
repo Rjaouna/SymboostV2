@@ -1,7 +1,11 @@
 {% extends 'base.html.twig' %}
 {% block title %}Livraison · {{ client.nomSociete }}{% endblock %}
 {% block body %}
-<div class="sb-delivery-page" data-controller="delivery-scanner"
+<div class="sb-delivery-page" data-controller="delivery-scanner field-invoice"
+     data-action="delivery:invoice->field-invoice#open field-invoice:busy->delivery-scanner#invoiceBusy field-invoice:completed->delivery-scanner#invoiceCompleted"
+     data-field-invoice-client-id-value="{{ clientId }}"
+     data-field-invoice-user-id-value="{{ app.user.id }}"
+     data-field-invoice-token-value="{{ csrf_token('commercial_delivery_' ~ clientId) }}"
      data-delivery-scanner-client-id-value="{{ clientId }}"
      data-delivery-scanner-token-value="{{ csrf_token('commercial_delivery_' ~ clientId) }}"
      data-delivery-scanner-initial-orders-value="{{ initial_sales|json_encode|e('html_attr') }}"
@@ -32,5 +36,6 @@
         </aside>
     </div>
     <section class="sb-delivery-plan sb-delivery-sales" aria-labelledby="delivery-sales-title"><div class="sb-section-header"><div><span class="sb-delivery-eyebrow">Déjà enregistré</span><h2 class="sb-section-title" id="delivery-sales-title">Ventes de la livraison</h2><p class="sb-section-description">Vos scans pour ce client, en attente de facturation.</p></div><div class="sb-total-chip">Total <strong data-delivery-scanner-target="total">{{ delivery_summary.sales.total|number_format(2, ',', ' ') }} €</strong></div></div><div class="sb-live-order-grid" data-delivery-scanner-target="ordersList" aria-live="polite"><div class="sb-live-loading"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Chargement des ventes…</div></div></section>
+    {% include 'interfaces_commercial/_invoice_dialog.html.twig' %}
 </div>
 {% endblock %}

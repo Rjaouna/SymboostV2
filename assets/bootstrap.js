@@ -12,6 +12,7 @@ import AjaxActionController from './controllers/ajax_action_controller.js';
 import InvoicePaymentController from './controllers/invoice_payment_controller.js';
 import AuthTransitionController from './controllers/auth_transition_controller.js';
 import DeliveryScannerController from './controllers/delivery_scanner_controller.js';
+import FieldInvoiceController from './controllers/field_invoice_controller.js';
 import ChapeletCodeFormatListController from './controllers/chapelet_code_format_list_controller.js';
 import BonusRedemptionController from './controllers/bonus_redemption_controller.js';
 import SimCardImportController from './controllers/sim_card_import_controller.js';
@@ -56,6 +57,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('invoice-payment', InvoicePaymentController);
     app.register('auth-transition', AuthTransitionController);
     app.register('delivery-scanner', DeliveryScannerController);
+    app.register('field-invoice', FieldInvoiceController);
     app.register('chapelet-code-format-list', ChapeletCodeFormatListController);
     app.register('bonus-redemption', BonusRedemptionController);
     app.register('sim-card-import', SimCardImportController);

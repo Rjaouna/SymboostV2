@@ -114,7 +114,7 @@ final class CommercialWorkspaceTest extends WebTestCase
         $id = $this->fixture['reseller']->getId();
         $this->browser->request('GET', '/management/advinced/list/commande/comptoir/s45'.$id.'214');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('[data-controller="delivery-scanner"][data-delivery-scanner-token-value][data-delivery-scanner-initial-orders-value="[]"]');
+        self::assertSelectorExists('[data-controller~="delivery-scanner"][data-controller~="field-invoice"][data-delivery-scanner-token-value][data-delivery-scanner-initial-orders-value="[]"]');
         self::assertSelectorExists('a[data-sb-panel][href="/commercial/clients"]');
         self::assertSelectorNotExists('#main-content script');
         $this->browser->request('GET', '/tournee/tournee/'.$this->fixture['tour']->getId());
@@ -144,8 +144,8 @@ final class CommercialWorkspaceTest extends WebTestCase
         self::assertSame(3, $manager->getRepository(Commande::class)->count([]));
         self::assertSame(5, $manager->getRepository(CarteSim::class)->count(['reserved' => true]));
         $this->browser->request('POST', '/advinced/api/commandes/'.$id.'/valider-livraison', [], [], $headers);
-        self::assertResponseIsSuccessful();
-        self::assertSame(1, json_decode($this->browser->getResponse()->getContent(), true)['pendingInvoices']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertArrayHasKey('error', json_decode($this->browser->getResponse()->getContent(), true));
     }
 
     public function testCsrfAndForeignClientWritesAreRejectedWithoutReservation(): void

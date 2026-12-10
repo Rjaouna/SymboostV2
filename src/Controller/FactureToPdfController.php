@@ -23,6 +23,7 @@ class FactureToPdfController extends AbstractController
         FactureRepository $factureRepository,
         SymaBusinessConfigRepository $symaBusinessConfigRepository,
         InvoiceNumberingService $invoiceNumbering,
+        \App\Service\FieldSaleInvoicing $fieldInvoicing,
     ): Response {
         $facture = $factureRepository->find($id);
         if (!$facture) {
@@ -32,7 +33,8 @@ class FactureToPdfController extends AbstractController
         $currentUser = $this->getUser();
         if (
             !$currentUser instanceof User
-            || (!$this->isGranted('ROLE_ADMIN') && $facture->getClient()?->getId() !== $currentUser->getId())
+            || (!$this->isGranted('ROLE_ADMIN') && $facture->getClient()?->getId() !== $currentUser->getId()
+                && !($this->isGranted('ROLE_COMMERCIAL') && $fieldInvoicing->canRead($facture, $currentUser)))
         ) {
             throw $this->createAccessDeniedException('Vous ne pouvez pas consulter cette facture.');
         }

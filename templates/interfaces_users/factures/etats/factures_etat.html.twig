@@ -7,7 +7,7 @@
     {% set client = facture.client %}
     {% set client_name = client.nomSociete|default(null) ?: client.nomResponsable %}
     {% set client_address = [client.adresse, client.codePostal, client.ville, client.pays]|filter(value => value)|join(', ') %}
-    {% set remaining_amount = is_credit_note ? 0 : facture.montantRestantTtc %}
+    {% set remaining_amount = is_credit_note or facture.statutPaiement == 'Payé' ? 0 : facture.montantRestantTtc %}
     <title>{{ document_label }} {{ facture.numeroFacture }}</title>
     <style>
         @page { margin: 15mm 14mm 18mm; }

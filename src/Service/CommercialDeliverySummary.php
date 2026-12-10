@@ -97,12 +97,13 @@ final class CommercialDeliverySummary
             $summaries[$row['client']]['orders']['items'][] = ['label' => $row['label'], 'gift' => (bool) $row['gift'],
                 'ordered' => (int) $row['ordered'], 'validated' => (int) $row['validated'], 'remaining' => $remaining];
         }
-        $sales = $this->manager->createQueryBuilder()
+        $salesQuery = $this->manager->createQueryBuilder()
             ->select('IDENTITY(o.user) AS client', 'COUNT(o.id) AS scans', 'SUM(o.qtevalidee) AS cards', 'SUM(o.total) AS total')
             ->from(Commande::class, 'o')->where('o.user IN (:clients)')->andWhere('o.canalVente = :channel')
-            ->andWhere('o.soldBy = :seller')->andWhere('o.factured = false')
+            ->andWhere('o.factured = false')
             ->setParameter('clients', $clientIds)->setParameter('channel', Commande::CANAL_TERRAIN)
-            ->setParameter('seller', $commercial->getNomResponsable())->groupBy('o.user')->getQuery()->getArrayResult();
+            ->groupBy('o.user');
+        $sales = FieldSaleOwnership::apply($salesQuery, $commercial)->getQuery()->getArrayResult();
         foreach ($sales as $row) {
             $summaries[$row['client']]['sales'] = ['count' => (int) $row['scans'], 'cards' => (int) $row['cards'], 'total' => (float) $row['total']];
         }

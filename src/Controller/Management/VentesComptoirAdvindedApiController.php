@@ -204,6 +204,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $commande->setCanalVente(Commande::CANAL_TERRAIN);
                 $soldByUser = $this->getUser();
                 $commande->setSoldBy($soldByUser->getNomResponsable());
+                $commande->setFieldSeller($soldByUser);
                 $commande->setCreatedAt(new \DateTimeImmutable());
                 $commande->setUser($client);
 

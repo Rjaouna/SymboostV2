@@ -57,43 +57,6 @@ class CommandeBipApiController extends AbstractController
         return $this->json($sales);
     }
 
-	#[IsGranted('ROLE_COMMERCIAL')]
-	#[Route('/advinced/api/commandes/{clientId}/valider-livraison', name: 'advinced_api_commandes_valider_livraison', methods: ['POST'])]
-	public function validateDeliveryCommands(
-		$clientId,
-		CommandeRepository $commandeRepo,
-        Request $request, UserRepository $users, CommercialWorkspace $workspace,
-    ): JsonResponse {
-        if (!$this->isCsrfTokenValid('commercial_delivery_'.$clientId, $request->headers->get('X-CSRF-TOKEN'))) {
-            return $this->json(['error' => 'Le formulaire a expiré. Rouvrez la livraison.'], 403);
-        }
-        $client = $users->find($clientId);
-        if (!$client) return $this->json(['error' => 'Client introuvable.'], 404);
-        $workspace->assertClientAccess($client);
-		// Seules les ventes terrain de ce commercial peuvent être validées ici.
-		$pendingInvoices = (int) $commandeRepo->createQueryBuilder('c')->select('COUNT(c.id)')
-		->where('c.user = :clientId')
-		->andWhere('c.canalVente = :canalVente')
-		->andWhere('c.factured = :statutFacture')
-			->andWhere('c.soldBy = :commercial')
-		->setParameter('clientId', $clientId)
-			->setParameter('commercial', $this->getUser()->getNomResponsable())
-			->setParameter('canalVente', Commande::CANAL_TERRAIN)
-			->setParameter('statutFacture', false)
-			->getQuery()
-			->getSingleScalarResult();
-
-		if ($pendingInvoices === 0) {
-			return new JsonResponse(['message' => 'Aucune vente terrain en attente de facturation pour ce client.'], JsonResponse::HTTP_OK);
-		}
-
-		return new JsonResponse([
-			'message' => 'Livraison validée. Les ventes terrain seront reprises lors de la génération des factures.',
-			'pendingInvoices' => $pendingInvoices,
-		], JsonResponse::HTTP_OK);
-	}
-
-
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/api/biper/{clientId}', name: 'api_biper', methods: ['POST'])]
     public function biperChaplet(Request $request, string $clientId, ChapeletRepository $chapeletRepo,

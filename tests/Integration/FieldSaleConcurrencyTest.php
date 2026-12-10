@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Tests\Integration;
+
+use App\Entity\{Commande, User};
+use App\Tests\Support\{AsyncUiEnvironment, FieldSaleEnvironment, SurpriseGiftEnvironment};
+use Doctrine\DBAL\DriverManager;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
+
+final class FieldSaleConcurrencyTest extends TestCase
+{
+    /** @dataProvider races */
+    public function testConcurrentFinalizationsCannotCreateDuplicateInvoices(string $race): void
+    {
+        if (getenv('APP_MYSQL_AUDIT_TEST') !== '1') self::markTestSkipped('Opt-in isolated local MySQL audit.');
+        $source = DriverManager::getConnection(['url' => $_SERVER['DATABASE_URL'] ?? $_ENV['DATABASE_URL']]);
+        $parameters = $source->getParams();
+        if (!in_array($parameters['host'] ?? '', ['localhost', '127.0.0.1'], true) || $source->getDatabasePlatform()->getName() !== 'mysql') self::markTestSkipped('Local MySQL only.');
+        unset($parameters['dbname'], $parameters['url']);
+        $source->close();
+        $admin = DriverManager::getConnection($parameters);
+        $database = 'symboost_audit_test_'.bin2hex(random_bytes(6));
+        $admin->executeStatement('CREATE DATABASE '.$admin->quoteIdentifier($database));
+        $parameters['dbname'] = $database;
+        $manager = SurpriseGiftEnvironment::manager(DriverManager::getConnection($parameters));
+        $workers = [];
+        try {
+            SurpriseGiftEnvironment::schema($manager);
+            $fixture = AsyncUiEnvironment::seed($manager);
+            $seller = $manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where('u.email = :email')->setParameter('email', 'commercial-ajax@example.test')->getQuery()->getSingleResult();
+            $order = $manager->createQueryBuilder()->select('o')->from(Commande::class, 'o')->where('o.numero = :number')->setParameter('number', 'AJAX-ORDER-1')->getQuery()->getSingleResult();
+            $order->setStatus('validee')->setQtevalidee(5)->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($seller->getNomResponsable())->setFieldSeller($seller);
+            $manager->flush();
+            $data = ['operationId' => '11111111-1111-4111-8111-111111111111', 'orderIds' => [$order->getId()],
+                'fingerprint' => FieldSaleEnvironment::service($manager, $seller)->quote($fixture['reseller'], $seller, [$order->getId()])['fingerprint'],
+                'deliveryConfirmed' => true, 'paymentMethod' => 'Espèces', 'paymentReceived' => true];
+            $start = microtime(true) + 1;
+            for ($index = 0; $index < 3; ++$index) {
+                $mode = $race === 'monthly' && $index === 0 ? 'monthly' : 'field';
+                if ($race === 'different-keys') $data['operationId'] = str_repeat((string) ($index + 1), 8).'-1111-4111-8111-111111111111';
+                $worker = new Process([PHP_BINARY, '-d', 'xdebug.mode=off', dirname(__DIR__).'/Fixtures/field_invoice_worker.php',
+                    $mode, (string) $fixture['reseller']->getId(), (string) $seller->getId(), (string) $start], dirname(__DIR__, 2),
+                    ['AUDIT_WORKER_DB' => base64_encode(json_encode($parameters, JSON_THROW_ON_ERROR)), 'FIELD_INVOICE_DATA' => json_encode($data, JSON_THROW_ON_ERROR)]);
+                $worker->setTimeout(30);
+                $worker->start();
+                $workers[] = $worker;
+            }
+            $results = [];
+            foreach ($workers as $worker) {
+                $worker->wait();
+                self::assertSame(0, $worker->getExitCode(), $worker->getOutput().$worker->getErrorOutput());
+                $results[] = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            }
+            $db = $manager->getConnection();
+            self::assertSame(3, (int) $db->fetchOne('SELECT COUNT(*) FROM facture'));
+            self::assertSame(1, (int) $db->fetchOne('SELECT factured FROM commande WHERE id = ?', [$order->getId()]));
+            self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM invoice_order_link WHERE order_id = ?', [$order->getId()]));
+            if ($race === 'same-key') {
+                self::assertCount(3, array_column($results, 'invoice'));
+                self::assertCount(1, array_unique(array_column($results, 'invoice')));
+            } elseif ($race === 'different-keys') self::assertCount(1, array_column($results, 'invoice'));
+        } finally {
+            foreach ($workers as $worker) if ($worker->isRunning()) $worker->stop();
+            $manager->getConnection()->close();
+            $manager->close();
+            if (preg_match('/^symboost_audit_test_[a-f0-9]{12}$/D', $database)) $admin->executeStatement('DROP DATABASE '.$admin->quoteIdentifier($database));
+            $admin->close();
+        }
+    }
+
+    public static function races(): iterable { yield ['same-key']; yield ['different-keys']; yield ['monthly']; }
+}

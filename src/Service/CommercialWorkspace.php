@@ -76,12 +76,13 @@ class CommercialWorkspace
 
     public function sales(User $client, User $commercial): array
     {
-        $rows = $this->manager->createQueryBuilder()
+        $query = $this->manager->createQueryBuilder()
             ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date')
-            ->from(Commande::class, 'o')->where('o.user = :client')->andWhere('o.soldBy = :seller')
+            ->from(Commande::class, 'o')->where('o.user = :client')
             ->andWhere('o.canalVente = :channel')->andWhere('o.factured = false')
-            ->setParameter('client', $client)->setParameter('seller', $commercial->getNomResponsable())
-            ->setParameter('channel', Commande::CANAL_TERRAIN)->orderBy('o.createdAt', 'DESC')->getQuery()->getArrayResult();
+            ->setParameter('client', $client)
+            ->setParameter('channel', Commande::CANAL_TERRAIN)->orderBy('o.createdAt', 'DESC');
+        $rows = FieldSaleOwnership::apply($query, $commercial)->getQuery()->getArrayResult();
         foreach ($rows as &$row) $row['date'] = $row['date']?->format('d/m/Y H:i');
         return $rows;
     }
@@ -100,9 +101,9 @@ class CommercialWorkspace
         if ($user instanceof User && $client->getType() === 'Revendeur' && $client->isDelivered() && $tour === null && $client->getCodeZone()) {
             $tour = $this->manager->createQueryBuilder()->select('t')->from(Tournee::class, 't')->join('t.commercial', 'c')
                 ->where('t.zone = :zone')->andWhere('c.email = :email')->andWhere('t.status != :closed OR t.status IS NULL')
-                ->andWhere('EXISTS (SELECT receipt.id FROM '.Commande::class.' receipt WHERE receipt.user = :client AND receipt.soldBy = :seller AND receipt.canalVente = :channel AND receipt.factured = false)')
+                ->andWhere('EXISTS (SELECT receipt.id FROM '.Commande::class.' receipt WHERE receipt.user = :client AND (receipt.fieldSeller = :sellerAccount OR (receipt.fieldSeller IS NULL AND receipt.soldBy = :seller AND NOT EXISTS (SELECT namesake.id FROM '.User::class.' namesake WHERE namesake.nomResponsable = :seller AND namesake.id != :sellerAccount))) AND receipt.canalVente = :channel AND receipt.factured = false)')
                 ->setParameter('zone', $client->getCodeZone())->setParameter('email', $user->getUserIdentifier())->setParameter('closed', 'closed')
-                ->setParameter('client', $client)->setParameter('seller', $user->getNomResponsable())->setParameter('channel', Commande::CANAL_TERRAIN)
+                ->setParameter('client', $client)->setParameter('seller', $user->getNomResponsable())->setParameter('sellerAccount', $user)->setParameter('channel', Commande::CANAL_TERRAIN)
                 ->orderBy('t.id', 'DESC')->setMaxResults(1)->getQuery()->getOneOrNullResult();
             if ($tour) return $tour;
         }

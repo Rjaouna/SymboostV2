@@ -1,0 +1,42 @@
+<dialog class="sb-field-invoice-dialog" data-field-invoice-target="dialog" aria-labelledby="field-invoice-title" data-action="cancel->field-invoice#cancel close->field-invoice#closed">
+    <header class="sb-field-invoice-header">
+        <span class="sb-field-invoice-symbol"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+        <div><span class="sb-delivery-eyebrow">Finaliser la vente terrain</span><h2 id="field-invoice-title">Une vente, une facture.</h2><p>Vérifiez la remise, puis indiquez le règlement.</p></div>
+        <button type="button" class="sb-field-invoice-close" aria-label="Fermer la validation" data-field-invoice-target="closeButton" data-action="field-invoice#cancel"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <ol class="sb-field-invoice-steps" aria-label="Étapes de validation">
+        <li data-field-invoice-target="stepOne" aria-current="step"><span>1</span>La vente</li>
+        <li data-field-invoice-target="stepTwo"><span>2</span>Le règlement</li>
+    </ol>
+    <div class="sb-field-invoice-feedback" data-field-invoice-target="feedback" role="status" aria-live="polite" hidden></div>
+    <form data-action="submit->field-invoice#submit" novalidate>
+        <section class="sb-field-invoice-step" data-field-invoice-target="review">
+            <div class="sb-field-invoice-customer"><i class="bi bi-shop" aria-hidden="true"></i><div><span>Point de vente</span><strong data-field-invoice-target="clientName"></strong><small data-field-invoice-target="clientCode"></small></div><span class="sb-field-invoice-count" data-field-invoice-target="quantity"></span></div>
+            <div class="sb-field-invoice-lines" data-field-invoice-target="lines"></div>
+            <dl class="sb-field-invoice-totals"><div><dt>Total HT</dt><dd data-field-invoice-target="ht"></dd></div><div><dt>TVA</dt><dd data-field-invoice-target="vat"></dd></div><div class="sb-field-invoice-grand-total"><dt>Total TTC</dt><dd data-field-invoice-target="total"></dd></div></dl>
+            <label class="sb-field-invoice-consent"><input type="checkbox" data-field-invoice-target="consent" data-action="change->field-invoice#update"><span><strong>Je confirme la remise des cartes au client.</strong><small>Les quantités et le montant ci-dessus ont été vérifiés.</small></span></label>
+        </section>
+        <section class="sb-field-invoice-step" data-field-invoice-target="payment" hidden inert>
+            <div class="sb-field-invoice-payment-total"><span>Montant de la facture</span><strong data-field-invoice-target="paymentTotal"></strong></div>
+            <div data-field-invoice-target="paidFields">
+                <fieldset class="sb-field-invoice-methods"><legend>Quel mode de paiement ?</legend>
+                    {% for mode, icon in {'Espèces': 'cash-stack', 'Carte': 'credit-card', 'Chèque': 'journal-check', 'Virement': 'bank'} %}
+                        <label><input type="radio" name="field_payment_method" value="{{ mode }}" data-action="change->field-invoice#update"><span><i class="bi bi-{{ icon }}" aria-hidden="true"></i><strong>{{ mode == 'Carte' ? 'Carte · TPE' : mode }}</strong><i class="bi bi-check-circle-fill sb-field-invoice-selected" aria-hidden="true"></i></span></label>
+                    {% endfor %}
+                </fieldset>
+                <fieldset class="sb-field-invoice-payment-state"><legend>Le règlement a-t-il été reçu ?</legend>
+                    <label><input type="radio" name="field_payment_state" value="received" data-action="change->field-invoice#update"><span><strong>Paiement reçu</strong><small>Le montant total a été encaissé.</small></span></label>
+                    <label><input type="radio" name="field_payment_state" value="pending" data-action="change->field-invoice#update"><span><strong>À encaisser</strong><small>La facture restera en attente de paiement.</small></span></label>
+                </fieldset>
+                <p class="sb-field-invoice-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Indiquez le règlement effectué sur le terrain. Aucun débit bancaire n’est déclenché ici.</p>
+            </div>
+            <p class="sb-field-invoice-zero" data-field-invoice-target="zeroMessage" hidden><i class="bi bi-gift" aria-hidden="true"></i>Aucun règlement à encaisser. La facture sera émise à 0,00 €.</p>
+        </section>
+        <footer class="sb-field-invoice-footer">
+            <button type="button" class="btn btn-secondary" data-field-invoice-target="backButton" data-action="field-invoice#back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour</button>
+            <button type="button" class="btn btn-secondary" data-field-invoice-target="verifyButton" data-action="field-invoice#verify" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Vérifier le résultat</button>
+            <button type="submit" class="btn btn-primary" data-field-invoice-target="submitButton" disabled>Continuer vers le règlement <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        </footer>
+    </form>
+    <div class="sb-field-invoice-security"><i class="bi bi-shield-check" aria-hidden="true"></i><span data-field-invoice-target="connection">Vérification de la connexion au serveur…</span></div>
+</dialog>

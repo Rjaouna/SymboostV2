@@ -186,6 +186,19 @@ class Factures extends AbstractController
 		]);
 	}
 
+    #[Route('/commercial/factures/{id}', name: 'commercial_field_invoice', requirements: ['id' => '\\d+'], methods: ['GET'])]
+    #[IsGranted('ROLE_COMMERCIAL')]
+    public function fieldSaleInvoice(int $id, \App\Service\FieldSaleInvoicing $invoicing): Response
+    {
+        $invoice = $this->factureRepository->find($id);
+        if (!$invoice) throw $this->createNotFoundException('Facture introuvable.');
+        if (!$this->isGranted('ROLE_ADMIN') && !$invoicing->canRead($invoice, $this->getUser())) throw $this->createAccessDeniedException();
+        return $this->render('interfaces_admin/factures/show.html.twig', [
+            'facture' => $invoice, 'issuer' => $this->getInvoiceIssuer(),
+            'back_route' => $this->isGranted('ROLE_ADMIN') ? 'app_facture_list' : 'commercial_clients',
+        ]);
+    }
+
 	#[Route('/facture/{id}', name: 'facture_detail')]
 	#[IsGranted('ROLE_ADMIN')]
 	public function factureDetail(int $id): Response

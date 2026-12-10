@@ -148,6 +148,14 @@ Les colonnes de pointage et de livraison des factures sont reservees a l'adminis
 
 ### Contrat de performance et de chargement
 
+La validation des ventes terrain génère immédiatement une facture pour la
+sélection confirmée par le commercial. Le mode de règlement et son encaissement
+sont distincts ; un choix de mode ne prouve aucun paiement. La remise physique
+peut être confirmée par le commercial uniquement pour ses propres ventes terrain.
+La facture, le reçu idempotent et les états des ventes sont transactionnels et
+exclus de la facturation mensuelle. Après une coupure, la reprise vérifie le reçu
+et ne rejoue jamais automatiquement une mutation. Voir `docs/field-sale-invoicing.md`.
+
 La navigation applicative utilise Turbo lorsque le parcours reste dans l'application. La barre de progression native de Turbo signale les navigations qui depassent 500 ms, sans voile plein ecran ni flou. Ce seuil concerne uniquement l'indicateur : la requete et le rendu demarrent sans attente ajoutee. Les contenus riches peuvent employer un squelette local, mais jamais une page blanche ni un tableau vide sans etat de chargement explicite.
 
 Chaque endpoint de tableau de bord, badge, compteur ou graphique retourne la plus petite donnee utile : `COUNT`, `GROUP BY`, projection ciblee ou pagination. Il est interdit d'hydrater une liste complete d'entites Doctrine pour calculer un compteur, une repartition ou une statistique. Les relations affichees en liste sont chargees de maniere explicite afin d'eviter les requetes N+1.

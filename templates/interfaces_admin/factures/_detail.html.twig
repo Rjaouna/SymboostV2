@@ -111,7 +111,7 @@
             <div><dt>Total HT net</dt><dd>{{ facture.montantHT|number_format(2, ',', ' ') }} €</dd></div>
             <div><dt>TVA</dt><dd>{{ facture.montantTVA|number_format(2, ',', ' ') }} €</dd></div>
             <div><dt>Total TTC</dt><dd>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</dd></div>
-            <div class="sb-invoice-paper-total-net"><dt>Net à payer</dt><dd>{{ (is_credit_note ? 0 : facture.montantRestantTtc)|number_format(2, ',', ' ') }} €</dd></div>
+            <div class="sb-invoice-paper-total-net"><dt>Net à payer</dt><dd>{{ (is_credit_note or is_paid ? 0 : facture.montantRestantTtc)|number_format(2, ',', ' ') }} €</dd></div>
         </dl>
     </footer>
 </article>
@@ -123,10 +123,10 @@
         </button>
     {% else %}
         <a href="{{ path(back_route) }}" class="btn btn-secondary" data-sb-cancel>
-            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux factures
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ back_route == 'commercial_clients' ? 'Retour aux clients' : 'Retour aux factures' }}
         </a>
     {% endif %}
-    <a href="{{ path('app_invoice_pdf_processor', {id: facture.id}) }}" class="btn btn-primary"{% if modal_view|default(false) %} data-action="click->invoice-workspace#downloadPdf"{% endif %}>
+    <a href="{{ path('app_invoice_pdf_processor', {id: facture.id}) }}" class="btn btn-primary"{% if modal_view|default(false) %} data-action="click->invoice-workspace#downloadPdf"{% else %} data-sb-download{% endif %}>
         <i class="bi bi-download me-2" aria-hidden="true"></i>Télécharger le PDF
     </a>
 </div>

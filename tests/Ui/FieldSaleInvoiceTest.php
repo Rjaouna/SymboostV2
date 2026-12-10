@@ -1,0 +1,256 @@
+<?php
+
+namespace App\Tests\Ui;
+
+use App\Entity\{Commande, Facture, FieldSaleInvoice, User};
+use App\Service\InvoiceService;
+use App\Tests\Support\{AsyncUiEnvironment, SurpriseGiftEnvironment};
+use Doctrine\Common\EventManager;
+use Doctrine\ORM\{EntityManager, EntityManagerInterface};
+use Symfony\Bundle\FrameworkBundle\{KernelBrowser, Test\WebTestCase};
+
+final class FieldSaleInvoiceTest extends WebTestCase
+{
+    private KernelBrowser $browser;
+    private EntityManagerInterface $manager;
+    private array $fixture;
+    private User $seller;
+    private array $headers;
+    private string $base;
+
+    protected function setUp(): void
+    {
+        $this->browser = static::createClient();
+        $this->browser->disableReboot();
+        $this->browser->catchExceptions(true);
+        $this->manager = static::getContainer()->get(EntityManagerInterface::class);
+        self::assertTrue($this->manager->getConnection()->getParams()['memory'] ?? false, 'Only an isolated SQLite memory database is allowed.');
+        $isolated = SurpriseGiftEnvironment::manager($this->manager->getConnection());
+        $isolated = new EntityManager($this->manager->getConnection(), $isolated->getConfiguration(), new EventManager());
+        SurpriseGiftEnvironment::schema($isolated);
+        $seed = AsyncUiEnvironment::seed($isolated);
+        $this->fixture = ['reseller' => $this->manager->find(User::class, $seed['reseller']->getId()),
+            'admin' => $this->manager->find(User::class, $seed['admin']->getId()),
+            'type' => $this->manager->find(\App\Entity\SimType::class, $seed['types'][0]->getId())];
+        $this->seller = $this->manager->getRepository(User::class)->findOneBy(['email' => 'commercial-ajax@example.test']);
+        $this->browser->loginUser($this->seller);
+        $clientId = $seed['reseller']->getId();
+        $this->base = '/advinced/api/commandes/'.$clientId;
+        $page = $this->browser->request('GET', '/management/advinced/list/commande/comptoir/s45'.$clientId.'214');
+        self::assertResponseIsSuccessful();
+        $this->headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_CSRF_TOKEN' => $page->filter('[data-delivery-scanner-token-value]')->attr('data-delivery-scanner-token-value')];
+    }
+
+    private function sale(string $number = 'FIELD-001', float $total = 12.35): Commande
+    {
+        $client = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        $sale = (new Commande())->setNumero($number)->setUser($client)->setCodeClient($client->getCodeClient())
+            ->setSimType('Carte Sim 5')->setTypeSim($this->manager->find(\App\Entity\SimType::class, $this->fixture['type']->getId()))->setQte(5)->setQtevalidee(5)
+            ->setTotal($total)->setMontantHt($total)->setStatus('validee')->setCreatedAt(new \DateTimeImmutable())
+            ->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($this->seller->getNomResponsable())
+            ->setFieldSeller($this->manager->find(User::class, $this->seller->getId()));
+        $this->manager->persist($sale);
+        $this->manager->flush();
+        return $sale;
+    }
+
+    private function preview(array $ids): array
+    {
+        $this->browser->request('GET', $this->base.'/facturation?'.http_build_query(['orders' => $ids]), [], [], $this->headers);
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('no-store', $this->browser->getResponse()->headers->get('Cache-Control'));
+        return json_decode($this->browser->getResponse()->getContent(), true)['quote'];
+    }
+
+    private function data(array $ids): array
+    {
+        return ['operationId' => '11111111-1111-4111-8111-111111111111', 'orderIds' => $ids,
+            'fingerprint' => $this->preview($ids)['fingerprint'], 'deliveryConfirmed' => true,
+            'paymentMethod' => 'Espèces', 'paymentReceived' => true];
+    }
+
+    private function issue(array $data): array
+    {
+        $this->browser->request('POST', $this->base.'/valider-livraison', [], [], $this->headers, json_encode($data));
+        return json_decode($this->browser->getResponse()->getContent(), true);
+    }
+
+    public function testPreviewIsReadOnlyAndFinalValidationCreatesPaidDeliveredInvoiceAndPdf(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        self::assertSame(2, $this->manager->getRepository(Facture::class)->count([]));
+        self::assertSame(0, $this->manager->getRepository(FieldSaleInvoice::class)->count([]));
+        $result = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        self::assertTrue($result['completed']);
+        self::assertSame(1482, $result['totalCents']);
+        self::assertSame('Payé', $result['paymentStatus']);
+        self::assertSame('Espèces', $result['paymentMethod']);
+        $invoice = $this->manager->find(Facture::class, $result['invoiceId']);
+        self::assertNotNull($invoice->getPaiementAt());
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT factured FROM commande WHERE id = ?', [$sale->getId()]));
+        self::assertSame('livree', $this->manager->getConnection()->fetchOne('SELECT status FROM commande WHERE id = ?', [$sale->getId()]));
+        self::assertCount(1, $invoice->getOrderLinks());
+        $link = $invoice->getOrderLinks()->first();
+        self::assertSame(5, $link->getDeliveredQuantity());
+        self::assertSame($this->seller->getEmail(), $link->getConfirmedBy());
+        $this->browser->request('GET', $result['invoiceUrl']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sb-invoice-paper', 'Espèces');
+        self::assertSelectorTextContains('.sb-invoice-paper-total-net', '0,00 €');
+        self::assertSelectorExists('a[data-sb-download]');
+        $this->browser->request('GET', $result['pdfUrl']);
+        self::assertResponseIsSuccessful();
+        self::assertStringStartsWith('%PDF-', $this->browser->getResponse()->getContent());
+    }
+
+    public function testLostResponseCanBeReadAfterClientLeavesTourAndReplayHasNoSideEffects(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        $first = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        $this->manager->getConnection()->executeStatement('UPDATE user SET delivered = 1, tournee_id = NULL WHERE id = ?', [$this->fixture['reseller']->getId()]);
+        $this->browser->request('GET', $this->base.'/facturation/'.$data['operationId']);
+        self::assertResponseIsSuccessful();
+        self::assertSame($first, json_decode($this->browser->getResponse()->getContent(), true));
+        self::assertSame($first, $this->issue($data));
+        self::assertResponseIsSuccessful();
+        self::assertSame(3, $this->manager->getRepository(Facture::class)->count([]));
+        self::assertSame(1, $this->manager->getRepository(FieldSaleInvoice::class)->count([]));
+        $this->browser->request('GET', $first['invoiceUrl']);
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testChangedPaymentCannotReuseAReceiptAndAnotherKeyCannotRebillItsOrders(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        $first = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        $changed = $data;
+        $changed['paymentMethod'] = 'Virement';
+        $this->issue($changed);
+        self::assertResponseStatusCodeSame(409);
+        $data['operationId'] = '22222222-2222-4222-8222-222222222222';
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(3, $this->manager->getRepository(Facture::class)->count([]));
+        self::assertSame('Espèces', $this->manager->find(Facture::class, $first['invoiceId'])->getModePaiement());
+    }
+
+    public function testOnlySelectedSalesAreBilledAndAreExcludedFromMonthlyGeneration(): void
+    {
+        $first = $this->sale();
+        $data = $this->data([$first->getId()]);
+        $later = $this->sale('FIELD-LATER');
+        $result = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        self::assertFalse($later->isFactured());
+        $invoice = $this->manager->find(Facture::class, $result['invoiceId']);
+        self::assertCount(1, $invoice->getOrderLinks());
+        self::assertSame($first->getId(), $invoice->getOrderLinks()->first()->getOrder()->getId());
+        static::getContainer()->get(InvoiceService::class)->generateSalesInvoicesForMonth(new \DateTimeImmutable());
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT COUNT(*) FROM invoice_order_link WHERE order_id = ?', [$first->getId()]));
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne('SELECT factured FROM commande WHERE id = ?', [$later->getId()]));
+    }
+
+    public function testPendingTransferIsNotMarkedPaidAndZeroSaleNeedsNoCollection(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        $data['paymentMethod'] = 'Virement';
+        $data['paymentReceived'] = false;
+        $result = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        $invoice = $this->manager->find(Facture::class, $result['invoiceId']);
+        self::assertSame('Non payé', $invoice->getStatutPaiement());
+        self::assertNull($invoice->getPaiementAt());
+        $zero = $this->sale('FIELD-FREE', 0);
+        $data = $this->data([$zero->getId()]);
+        $data['operationId'] = '33333333-3333-4333-8333-333333333333';
+        $data['paymentMethod'] = 'Sans paiement';
+        $result = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        self::assertSame(0, $result['totalCents']);
+        self::assertSame('Payé', $result['paymentStatus']);
+    }
+
+    public function testAChangedSaleCannotBeIssuedWithAnOldPreview(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        $this->manager->getConnection()->executeStatement('UPDATE commande SET total = ? WHERE id = ?', ['99.00', $sale->getId()]);
+        $result = $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+        self::assertStringContainsString('changé', $result['error']);
+        self::assertSame(2, $this->manager->getRepository(Facture::class)->count([]));
+        self::assertFalse($sale->isFactured());
+    }
+
+    public function testInvalidPaymentAndMissingConsentCannotMutateSales(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        foreach ([['paymentMethod' => 'Stripe'], ['paymentReceived' => 'true'], ['deliveryConfirmed' => false], ['orderIds' => [0]], ['orderIds' => ['1 OR 1=1']]] as $invalid) {
+            $this->issue(array_replace($data, $invalid));
+            self::assertResponseStatusCodeSame(409);
+        }
+        self::assertSame(2, $this->manager->getRepository(Facture::class)->count([]));
+        self::assertFalse($sale->isFactured());
+        $this->headers['HTTP_X_CSRF_TOKEN'] = 'invalid';
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testForeignSellerAndClientCannotReadTheInvoiceReceiptOrPdf(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        $result = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        $other = SurpriseGiftEnvironment::reseller($this->manager, 'other-seller@example.test')->setRoles(['ROLE_COMMERCIAL'])->setType('Commercial')->setNomResponsable('Other seller');
+        $this->manager->flush();
+        $this->browser->loginUser($other);
+        foreach ([$result['invoiceUrl'], $result['pdfUrl'], $this->base.'/facturation/'.$data['operationId']] as $url) {
+            $this->browser->request('GET', $url);
+            self::assertResponseStatusCodeSame(403);
+        }
+        $this->browser->loginUser($this->fixture['reseller']);
+        $this->browser->request('GET', $result['invoiceUrl']);
+        self::assertResponseStatusCodeSame(403);
+        $this->browser->request('GET', '/facture/client/'.$result['invoiceId']);
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testNumberingFailureRollsBackInvoiceSalesAndReceipt(): void
+    {
+        $sale = $this->sale();
+        $data = $this->data([$sale->getId()]);
+        $this->manager->getConnection()->executeStatement("UPDATE syma_business_config SET prefixe_facture = '!'");
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(2, $this->manager->getRepository(Facture::class)->count([]));
+        self::assertSame(0, $this->manager->getRepository(FieldSaleInvoice::class)->count([]));
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT factured FROM commande WHERE id = ?', [$sale->getId()]));
+    }
+
+    public function testTwoCommercialsWithTheSameNameCannotInvoiceEachOthersSales(): void
+    {
+        $sale = $this->sale();
+        $other = SurpriseGiftEnvironment::reseller($this->manager, 'namesake@example.test')->setRoles(['ROLE_COMMERCIAL'])->setType('Commercial')->setNomResponsable($this->seller->getNomResponsable());
+        $this->manager->persist($other);
+        $this->manager->flush();
+        $data = $this->data([$sale->getId()]);
+        self::assertSame([$sale->getId()], $data['orderIds']);
+        $this->manager->getConnection()->executeStatement('UPDATE commande SET field_seller_id = ? WHERE id = ?', [$other->getId(), $sale->getId()]);
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(2, $this->manager->getRepository(Facture::class)->count([]));
+        $this->manager->getConnection()->executeStatement('UPDATE commande SET field_seller_id = NULL WHERE id = ?', [$sale->getId()]);
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+    }
+}

@@ -104,6 +104,13 @@ class Commande
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $soldBy = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
+    private ?User $fieldSeller = null;
+
+    public function getFieldSeller(): ?User { return $this->fieldSeller; }
+    public function setFieldSeller(?User $seller): static { $this->fieldSeller = $seller; return $this; }
+
     #[ORM\Column(length: 20, options: ['default' => self::CANAL_COMPTOIR])]
     private string $canalVente = self::CANAL_COMPTOIR;
 
