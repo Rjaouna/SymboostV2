@@ -65,7 +65,7 @@
 .sb-field-invoice-zero { padding: 22px; background: #edf7f3; border-radius: 12px; color: #27725d; font-size: .85rem; }
 .sb-field-invoice-footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 18px 28px; border-top: 1px solid #eceef2; background: #fff; }
 .sb-field-invoice-footer .btn { min-height: 44px; border-radius: 9px; font-size: .8rem; }
-.sb-field-invoice-footer .btn-primary { margin-left: auto; background: #b50c35; border-color: #b50c35; }
+.sb-field-invoice-footer .btn-primary { --bs-btn-disabled-color: #fff; margin-left: auto; color: #fff; background: #b50c35; border-color: #b50c35; }
 .sb-field-invoice-footer .btn-primary:hover { background: #960a2c; }
 .sb-field-invoice-security { display: flex; justify-content: center; align-items: center; gap: 7px; padding: 13px 20px; background: #f8fafb; color: #697180; font-size: .65rem; line-height: 1.5; text-align: center; }
 .sb-field-invoice-security i { color: #3a7869; }
