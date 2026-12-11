@@ -193,6 +193,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $commande->setSoldBy($soldByUser->getNomResponsable());
                 $commande->setFieldSeller($soldByUser);
                 $commande->setFieldTour($tournee)->setFieldGift($quote['offered'])->setFieldReferenceCents($quote['referenceCents']);
+                $commande->setFieldTariff($quote['tariff']);
                 $commande->setCreatedAt(new \DateTimeImmutable());
                 $commande->setUser($client);
 
@@ -225,6 +226,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 return $this->json([
                     'success' => $quote['offered'] ? 'Chapelet offert ! Aucun montant à régler pour ce scan.' : 'Commande créée et chapelet réservé avec succès.',
                     'gift' => $quote['offered'] ? ['orderNumber' => $newCode, 'remainingChapelets' => $quote['remainingChapelets']] : null,
+                    'tariff' => $quote['tariff'] === null ? null : ['orderNumber' => $newCode, ...$quote['tariff']],
                     'lastScan' => $scanDetailsPresenter->present($chapelet, $cartesSim),
                 ]);
             });

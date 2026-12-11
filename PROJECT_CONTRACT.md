@@ -161,6 +161,7 @@ et ne rejoue jamais automatiquement une mutation. Voir `docs/field-sale-invoicin
 Le quota de chapelets offerts s’applique aux premiers scans de chaque type pour
 chaque client et chaque tournée, y compris pour un type non réservé aux cadeaux.
 La gratuité et le prix de référence sont figés au scan sous verrou du client.
+Un scan payant utilisant des paliers de tournée affiche une indication tarifaire bleue et un bref reflet lumineux, sans confettis. Les portions et prix réellement appliqués sont conservés avec la vente pour rester consultables après rechargement et modification des tarifs. Les cadeaux gardent leur priorité et leur présentation ; une vente entièrement au catalogue ne porte pas cette indication.
 Les factures séparent les lignes offertes à zéro des lignes payantes.
 Les nouvelles lignes offertes conservent aussi la valeur HT figée au scan comme
 remise de 100 %. Le détail et le PDF montrent cette valeur et la remise ; les

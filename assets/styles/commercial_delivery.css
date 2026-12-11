@@ -151,6 +151,28 @@
 .sb-delivery-scan-hint span { color: var(--sb-color-text-muted); font-size: .8125rem; }
 .sb-delivery-scan-hint strong { display: block; margin-top: 4px; color: var(--sb-color-text); font-size: .8125rem; }
 .sb-delivery-sales .sb-live-order-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sb-scan-feedback.is-tariff { position: relative; overflow: hidden; padding: 18px; border: 1px solid #aac9f0; border-left: 4px solid #2464a7; background: #f0f6ff; color: #193e69; animation: sb-tariff-arrival .45s ease-out both; }
+.sb-scan-feedback.is-tariff::after { content: ''; pointer-events: none; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, #ffffffa6 48%, transparent 65%); transform: translateX(-120%); animation: sb-tariff-shine 1s ease-out .15s both; }
+.sb-field-tariff-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sb-field-tariff-heading > i { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: #dceaff; color: #2464a7; font-size: 1.15rem; }
+.sb-field-tariff-heading strong, .sb-field-tariff-heading span { display: block; }
+.sb-field-tariff-heading strong { font-size: .9rem; }
+.sb-field-tariff-heading span { font-size: .75rem; margin-top: 3px; }
+.sb-field-tariff-prices { list-style: none; margin: 0; padding: 0; }
+.sb-field-tariff-prices li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; border-top: 1px solid #cdddf0; font-size: .8rem; }
+.sb-field-tariff-prices small { display: block; color: #526882; font-size: .7rem; margin-top: 3px; }
+.sb-field-tariff-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; margin-top: 2px; border-top: 1px solid #cdddf0; font-size: .8rem; }
+.sb-field-tariff-total strong { font-size: 1.15rem; }
+.sb-live-order.is-field-tariff { border-color: #b6cdea; }
+.sb-field-tariff-details { margin-top: 12px; padding: 0 12px; border: 1px solid #c8dbf2; border-radius: 9px; background: #f0f6ff; color: #193e69; }
+.sb-field-tariff-details summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 0; cursor: pointer; list-style: none; font-size: .75rem; font-weight: 600; }
+.sb-field-tariff-details summary::-webkit-details-marker { display: none; }
+.sb-field-tariff-details summary:focus-visible { outline: 2px solid #2464a7; outline-offset: 3px; border-radius: 3px; }
+.sb-field-tariff-more { margin-left: auto; font-size: .7rem; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
+.sb-field-tariff-details[open] .sb-field-tariff-more { display: none; }
+@keyframes sb-tariff-arrival { from { opacity: .6; transform: translateY(5px); box-shadow: 0 0 0 4px #dceaff; } to { opacity: 1; transform: none; box-shadow: 0 0 0 0 transparent; } }
+@keyframes sb-tariff-shine { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .sb-scan-feedback.is-tariff, .sb-scan-feedback.is-tariff::after { animation: none; } .sb-scan-feedback.is-tariff::after { display: none; } }
 @media (max-width: 991.98px) {
     .sb-delivery-workspace-grid { grid-template-columns: minmax(0, 1fr); }
     .sb-delivery-scan-column { position: static; }

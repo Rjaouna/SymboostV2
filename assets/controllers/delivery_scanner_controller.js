@@ -66,6 +66,8 @@ export default class extends Controller {
         }
 
         this.setBusy(true);
+        this.giftCelebration?.();
+        this.giftCelebration = null;
         this.showFeedback('Enregistrement du chapelet en cours…', 'pending');
 
         try {
@@ -82,6 +84,8 @@ export default class extends Controller {
                 this.giftCelebration?.();
                 this.giftCelebration = celebrateGift(this.element);
                 this.feedbackTarget.classList.add('is-gift');
+            } else if (!payload.gift && payload.tariff) {
+                this.showTariffFeedback(payload.tariff);
             }
             this.renderLastScan(payload.lastScan);
             await this.refreshOrders();
@@ -257,7 +261,85 @@ export default class extends Controller {
         });
 
         article.append(heading, details);
+        if (commande.offered !== true && this.validTariff(commande.tariff)) {
+            const tariff = document.createElement('details');
+            tariff.className = 'sb-field-tariff-details';
+            const summary = document.createElement('summary');
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-tags-fill';
+            icon.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.textContent = 'Tarif de tournée';
+            const more = document.createElement('span');
+            more.className = 'sb-field-tariff-more';
+            more.textContent = 'Voir les prix';
+            summary.append(icon, label, more);
+            tariff.append(summary, this.tariffBreakdown(commande.tariff));
+            article.classList.add('is-field-tariff');
+            article.append(tariff);
+        }
         return article;
+    }
+
+    validTariff(tariff) {
+        return tariff?.version === 1 && Number.isSafeInteger(tariff.totalCents) && tariff.totalCents >= 0
+            && Array.isArray(tariff.tiers) && tariff.tiers.length > 0
+            && tariff.tiers.every((tier) => Number.isSafeInteger(tier.quantity) && tier.quantity > 0
+                && Number.isSafeInteger(tier.unitPriceCents) && tier.unitPriceCents >= 0);
+    }
+
+    tariffBreakdown(tariff) {
+        const list = document.createElement('ul');
+        list.className = 'sb-field-tariff-prices';
+        const rows = tariff.tiers.map((tier) => ({
+            quantity: tier.quantity, price: tier.unitPriceCents,
+            description: `Cartes ${tier.from} à ${tier.to} · tarif de tournée`,
+        }));
+        if (tariff.catalogueQuantity > 0) rows.push({
+            quantity: tariff.catalogueQuantity, price: tariff.catalogueUnitPriceCents, description: 'Tarif catalogue',
+        });
+        rows.forEach((row) => {
+            const item = document.createElement('li');
+            const text = document.createElement('span');
+            const quantity = document.createElement('strong');
+            quantity.textContent = `${row.quantity} SIM`;
+            const description = document.createElement('small');
+            description.textContent = row.description;
+            text.append(quantity, description);
+            const price = document.createElement('strong');
+            price.textContent = `${this.money(row.price / 100)} HT / SIM`;
+            item.append(text, price);
+            list.append(item);
+        });
+        return list;
+    }
+
+    showTariffFeedback(tariff) {
+        if (!this.validTariff(tariff)) return;
+        const notice = document.createElement('div');
+        notice.className = 'sb-field-tariff-notice';
+        const header = document.createElement('div');
+        header.className = 'sb-field-tariff-heading';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-tags-fill';
+        icon.setAttribute('aria-hidden', 'true');
+        const text = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = 'Tarif de tournée appliqué';
+        const subtitle = document.createElement('span');
+        subtitle.textContent = 'Chapelet enregistré avec les prix suivants.';
+        text.append(title, subtitle);
+        header.append(icon, text);
+        const total = document.createElement('div');
+        total.className = 'sb-field-tariff-total';
+        const label = document.createElement('span');
+        label.textContent = 'Total HT du chapelet';
+        const amount = document.createElement('strong');
+        amount.textContent = this.money(tariff.totalCents / 100);
+        total.append(label, amount);
+        notice.append(header, this.tariffBreakdown(tariff), total);
+        this.feedbackTarget.className = 'sb-scan-feedback is-tariff';
+        this.feedbackTarget.replaceChildren(notice);
     }
 
     emptyState(iconClass, message, isError = false) {

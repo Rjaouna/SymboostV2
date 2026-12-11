@@ -81,6 +81,7 @@ class CommercialWorkspace
     {
         $query = $this->manager->createQueryBuilder()
             ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'IDENTITY(o.TypeSim) AS typeId', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date', 'o.fieldGift AS offered', 'o.fieldReferenceCents AS referenceCents')
+            ->addSelect('o.fieldTariff AS tariff')
             ->from(Commande::class, 'o')->where('o.user = :client')
             ->andWhere('o.canalVente = :channel')->andWhere('o.factured = false')
             ->setParameter('client', $client)

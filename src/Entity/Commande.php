@@ -122,6 +122,13 @@ class Commande
     #[ORM\Column(nullable: true)]
     private ?int $fieldReferenceCents = null;
 
+    /** Server-calculated price tiers frozen at scan time; never reconstructed for old orders. */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $fieldTariff = null;
+
+    public function getFieldTariff(): ?array { return $this->fieldTariff; }
+    public function setFieldTariff(?array $tariff): static { $this->fieldTariff = $tariff; return $this; }
+
     public function getFieldTour(): ?Tournee { return $this->fieldTour; }
     public function setFieldTour(?Tournee $tour): static { $this->fieldTour = $tour; return $this; }
     public function isFieldGift(): bool { return $this->fieldGift; }

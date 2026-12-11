@@ -18,6 +18,12 @@ final class TourPricingTest extends TestCase
         $quote = (new TourPricing($repository, new SimPricing()))->quote((new SimType())->setNom('SFR')->setPrix('3,00')->setCardsPerBundle(10), $used, $quantity);
         self::assertSame($expected, $quote['unitPricesCents']);
         self::assertSame(array_sum($expected), $quote['totalCents']);
+        if ($used >= 10) self::assertNull($quote['tariff']);
+        else {
+            self::assertSame(array_sum($expected), $quote['tariff']['totalCents']);
+            self::assertSame($quantity, array_sum(array_column($quote['tariff']['tiers'], 'quantity')) + $quote['tariff']['catalogueQuantity']);
+            self::assertSame($used + 1, $quote['tariff']['tiers'][0]['from']);
+        }
     }
 
     public static function boundaries(): iterable
@@ -44,5 +50,16 @@ final class TourPricingTest extends TestCase
         $repository->method('findBy')->willReturn([(new Limitation())->setLimite(5)->setPrix(1.234)]);
         $this->expectException(\DomainException::class);
         (new TourPricing($repository, new SimPricing()))->quote((new SimType())->setNom('SIM')->setPrix('3'), 0, 5);
+    }
+
+    public function testTierIndicationDoesNotAssumeADiscountAndAllowsZero(): void
+    {
+        foreach ([0, 3, 4] as $price) {
+            $repository = $this->createMock(LimitationRepository::class);
+            $repository->method('findBy')->willReturn([(new Limitation())->setLimite(5)->setPrix($price)]);
+            $quote = (new TourPricing($repository, new SimPricing()))->quote((new SimType())->setNom('SIM')->setPrix('3'), 0, 5);
+            self::assertSame($price * 500, $quote['tariff']['totalCents']);
+            self::assertSame($price * 100, $quote['tariff']['tiers'][0]['unitPriceCents']);
+        }
     }
 }

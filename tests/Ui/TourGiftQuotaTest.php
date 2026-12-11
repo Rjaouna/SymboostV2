@@ -77,6 +77,7 @@ final class TourGiftQuotaTest extends WebTestCase
         for ($i = 1; $i <= 5; ++$i) {
             $payload = $this->scan($this->bundle());
             self::assertResponseIsSuccessful();
+            self::assertNull($payload['tariff']); // Gifts and catalogue-only paid scans never claim a tier.
             if ($i <= 4) {
                 self::assertSame(4 - $i, $payload['gift']['remainingChapelets']);
                 self::assertStringContainsString('Chapelet offert', $payload['success']);
@@ -118,6 +119,26 @@ final class TourGiftQuotaTest extends WebTestCase
         // Billing must not restore the four used gifts.
         self::assertNull($this->scan($this->bundle())['gift']);
         self::assertResponseIsSuccessful();
+    }
+
+    public function testGiftTakesPriorityAndOnlyTheFollowingPaidScanShowsTheTier(): void
+    {
+        $type = $this->manager->find(SimType::class, $this->typeId);
+        $type->setQuotaSimOffertes(1);
+        $this->manager->persist((new \App\Entity\Limitation())->setTypeCarte($type)->setLimite(30)->setPrix(1));
+        $this->manager->flush();
+        $gift = $this->scan($this->bundle());
+        self::assertResponseIsSuccessful();
+        self::assertNotNull($gift['gift']);
+        self::assertNull($gift['tariff']);
+        $paid = $this->scan($this->bundle());
+        self::assertResponseIsSuccessful();
+        self::assertNull($paid['gift']);
+        self::assertSame(1000, $paid['tariff']['totalCents']);
+        self::assertSame(11, $paid['tariff']['tiers'][0]['from']);
+        foreach ($this->sales() as $sale) {
+            self::assertSame($sale['offered'], $sale['tariff'] === null);
+        }
     }
 
     public function testANewTourRestartsTheAllowanceDespiteHistoricalUsageAndInvoices(): void

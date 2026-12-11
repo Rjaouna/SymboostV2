@@ -217,6 +217,12 @@ final class BonusCancellationAndTourPricingTest extends WebTestCase
         $orders = $this->manager->getRepository(Commande::class)->findBy(['canalVente' => Commande::CANAL_TERRAIN], ['id' => 'ASC']);
         self::assertCount(1, $orders);
         self::assertSame('8.00', $orders[0]->getTotal());
+        $snapshot = $orders[0]->getFieldTariff();
+        self::assertSame([100, 200], array_column($snapshot['tiers'], 'unitPriceCents'));
+        self::assertSame([2, 3], array_column($snapshot['tiers'], 'quantity'));
+        $scan = json_decode($this->browser->getResponse()->getContent(), true);
+        self::assertSame($orders[0]->getNumero(), $scan['tariff']['orderNumber']);
+        self::assertSame(800, $scan['tariff']['totalCents']);
         $lines = $this->manager->getRepository(LignesCommande::class)->findBy(['commande' => $orders[0]], ['id' => 'ASC']);
         self::assertSame(['1.00', '1.00', '2.00', '2.00', '2.00'], array_map(fn ($line) => $line->getPrixUnitaire(), $lines));
         $this->tourScan('02GBA000000002');
@@ -224,6 +230,16 @@ final class BonusCancellationAndTourPricingTest extends WebTestCase
         self::assertSame('13.00', $orders[1]->getTotal());
         $sum = (int) $this->manager->createQueryBuilder()->select('SUM(u.consomation)')->from(Usage::class, 'u')->getQuery()->getSingleScalarResult();
         self::assertSame(13, $sum);
+        self::assertSame(3, $orders[1]->getFieldTariff()['catalogueQuantity']);
+        foreach ($this->manager->getRepository(Limitation::class)->findAll() as $tier) $tier->setPrix(9);
+        $this->type()->setPrix('12');
+        $this->manager->flush();
+        $this->manager->clear();
+        $this->browser->request('GET', '/advinced/api/commandes/'.$this->fixture['reseller']->getId());
+        self::assertResponseIsSuccessful();
+        $sales = json_decode($this->browser->getResponse()->getContent(), true);
+        $first = array_values(array_filter($sales, fn (array $sale): bool => $sale['id'] === $orders[0]->getId()))[0];
+        self::assertSame($snapshot, $first['tariff']);
     }
 
     public function testTourTiersNeverChangeCounterOrdersOnlineOrdersOrBonusExchanges(): void

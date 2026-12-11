@@ -70,7 +70,7 @@ function environment({ network = false, confirm = true, readPayload = [], writeP
     controller.element = { setAttribute() {}, dispatchEvent(event) { calls.push({ event }); } };
     controller.inputTarget = { value: '02GBA000000001', disabled: false, focus() {} };
     controller.invoiceButtonTarget = { disabled: false };
-    controller.feedbackTarget = { textContent: '', className: '', classList: { add() {} } };
+    controller.feedbackTarget = node('div');
     controller.clientIdValue = '2';
     controller.tokenValue = 'csrf-for-client-2';
     controller.codeFormatsValue = [{ prefix: '02GBA', digits: 9 }];
@@ -157,6 +157,52 @@ test('paid scans and lost responses do not celebrate a gift', async () => {
         await env.controller.processScan();
         assert.equal(env.celebrations.length, 0);
     }
+});
+
+const tourTariff = { version: 1, totalCents: 800, tiers: [
+    { from: 4, to: 5, quantity: 2, unitPriceCents: 100 },
+    { from: 6, to: 8, quantity: 3, unitPriceCents: 200 },
+], catalogueQuantity: 0, catalogueUnitPriceCents: 300 };
+
+test('a confirmed tour tariff shows exact tier prices and never triggers confetti', async () => {
+    const env = environment({ writePayload: { success: 'Enregistré.', tariff: { ...tourTariff, orderNumber: 'FIELD-2' } } });
+    await env.controller.processScan();
+    const nodes = descendants(env.controller.feedbackTarget);
+    assert.match(env.controller.feedbackTarget.className, /is-tariff/);
+    assert.ok(nodes.some((item) => item.textContent === 'Tarif de tournée appliqué'));
+    assert.ok(nodes.some((item) => item.textContent === 'Cartes 4 à 5 · tarif de tournée'));
+    assert.ok(nodes.some((item) => /2,00.*HT \/ SIM/.test(item.textContent)));
+    assert.equal(env.celebrations.length, 0);
+    await env.controller.refreshOrders();
+    assert.equal(env.celebrations.length, 0);
+});
+
+test('reloaded sales keep their frozen tariff breakdown without replaying the scan effect', () => {
+    const env = environment();
+    const card = env.controller.createOrder({ numero: 'FIELD-2', tariff: tourTariff }, 8);
+    assert.match(card.className, /is-field-tariff/);
+    assert.ok(descendants(card).some((item) => item.tagName === 'details'));
+    assert.equal(env.celebrations.length, 0);
+    assert.doesNotMatch(env.controller.feedbackTarget.className, /is-tariff/);
+});
+
+test('catalogue, invalid metadata, network failures and gifts do not display a tariff notice', async () => {
+    for (const options of [{}, { network: true }, { writePayload: { tariff: { version: 1, tiers: [] } } },
+        { writePayload: { gift: { orderNumber: 'GIFT-1' }, tariff: tourTariff } }]) {
+        const env = environment(options);
+        await env.controller.processScan();
+        assert.doesNotMatch(env.controller.feedbackTarget.className, /is-tariff/);
+    }
+    const env = environment();
+    const gift = env.controller.createOrder({ offered: true, tariff: tourTariff }, 0);
+    assert.doesNotMatch(gift.className, /is-field-tariff/);
+});
+
+test('a mixed tier and catalogue scan shows the catalogue portion explicitly', () => {
+    const env = environment();
+    const list = env.controller.tariffBreakdown({ ...tourTariff, catalogueQuantity: 3 });
+    assert.ok(descendants(list).some((item) => item.textContent === 'Tarif catalogue'));
+    assert.ok(descendants(list).some((item) => /3,00.*HT \/ SIM/.test(item.textContent)));
 });
 
 test('the same confirmed gift is never celebrated twice on a repeated response', async () => {
