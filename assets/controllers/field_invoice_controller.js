@@ -263,6 +263,7 @@ export default class extends Controller {
         this.feedbackTarget.hidden = false;
         this.feedbackTarget.textContent = message;
         this.feedbackTarget.classList.toggle('is-error', error);
+        this.feedbackTarget.setAttribute('role', error ? 'alert' : 'status');
         this.connectionTarget.textContent = error ? 'Vérifiez votre connexion ou votre session.' : 'Connexion au serveur en cours…';
     }
 

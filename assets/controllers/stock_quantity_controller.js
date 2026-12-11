@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { announce } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['modal', 'modalTitle', 'modalMessage'];
@@ -31,6 +32,6 @@ export default class extends Controller {
             return;
         }
 
-        window.alert(this.modalMessageTarget.textContent);
+        announce(this.modalMessageTarget.textContent, false, 'info');
     }
 }

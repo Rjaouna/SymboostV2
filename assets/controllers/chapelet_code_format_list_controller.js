@@ -100,7 +100,7 @@ export default class extends Controller {
     showFeedback(message, state) {
         if (!this.hasFeedbackTarget) return;
         this.feedbackTarget.textContent = message;
-        this.feedbackTarget.className = `mb-0 px-4 py-3 small ${state === 'error' ? 'text-danger' : 'text-success'}`;
+        this.feedbackTarget.className = `sb-inline-feedback ${state === 'error' ? 'is-error' : 'is-success'}`;
     }
 
     upsertRow(rowHtml, formatId) {

@@ -32,7 +32,7 @@ export default class extends Controller {
         const buttons = [...form.querySelectorAll('button[type="submit"]')];
         this.busy = true;
         buttons.forEach((button) => { button.disabled = true; });
-        this.feedbackTarget.classList.remove('is-error');
+        this.feedbackTarget.classList.remove('is-error', 'is-success');
         this.feedbackTarget.textContent = 'Enregistrement…';
         try {
             const response = await fetch(form.action, {
@@ -47,6 +47,7 @@ export default class extends Controller {
             } else if (stay && result.currentUrl === window.location.pathname) {
                 form.elements.revision.value = result.revision;
                 this.feedbackTarget.textContent = result.message;
+                this.feedbackTarget.classList.add('is-success');
             } else {
                 await this.swup.navigate(stay ? result.currentUrl : result.url);
             }

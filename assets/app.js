@@ -14,8 +14,10 @@ import './styles/sim_catalog.css';
 import './styles/maintenance.css';
 import './styles/delivery_orders.css';
 import './styles/order_detail.css';
+import './styles/feedback.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
+import { initializeFeedback } from './lib/feedback.js';
 
 function initializeTooltips() {
     if (!window.bootstrap?.Tooltip) {
@@ -26,24 +28,6 @@ function initializeTooltips() {
         window.bootstrap.Tooltip.getOrCreateInstance(element, {
             container: element.closest('dialog') || document.body,
         });
-    });
-}
-
-function initializeFlashMessages() {
-    document.querySelectorAll('[data-auto-dismiss="true"]').forEach((message) => {
-        if (message.dataset.dismissInitialized === 'true') {
-            return;
-        }
-
-        message.dataset.dismissInitialized = 'true';
-        window.setTimeout(() => {
-            if (window.bootstrap?.Alert) {
-                window.bootstrap.Alert.getOrCreateInstance(message).close();
-                return;
-            }
-
-            message.remove();
-        }, 6000);
     });
 }
 
@@ -169,48 +153,15 @@ function initializeDataTables() {
     });
 }
 
-function initializeAjaxFeedback() {
-    if (document.documentElement.dataset.ajaxFeedbackInitialized === 'true') {
-        return;
-    }
-
-    document.documentElement.dataset.ajaxFeedbackInitialized = 'true';
-    let dismissTimer;
-    document.addEventListener('sb:ajax-feedback', (event) => {
-        let feedback = document.getElementById('sb-ajax-feedback');
-
-        if (!feedback) {
-            feedback = document.createElement('div');
-            feedback.id = 'sb-ajax-feedback';
-            feedback.className = 'sb-ajax-feedback';
-            feedback.setAttribute('role', 'status');
-            feedback.setAttribute('aria-live', 'polite');
-            document.body.append(feedback);
-        }
-
-        feedback.classList.toggle('is-error', Boolean(event.detail?.isError));
-        feedback.textContent = event.detail?.message || 'Action effectuée.';
-        feedback.hidden = false;
-        window.clearTimeout(dismissTimer);
-        dismissTimer = window.setTimeout(() => { feedback.hidden = true; }, event.detail?.isError ? 10000 : 5000);
-    });
-
-    document.addEventListener('turbo:fetch-request-error', () => {
-        document.dispatchEvent(new CustomEvent('sb:ajax-feedback', {
-            detail: { message: 'La page n’a pas pu être chargée. Vous pouvez réessayer.', isError: true },
-        }));
-    });
-}
-
 function initializeApplicationUi() {
     initializeAsyncWorkspace();
     initializeTooltips();
-    initializeFlashMessages();
+    initializeFeedback();
     initializeLoadingButtons();
     initializePwaInstall();
     initializeDesktopAutofocus();
     initializeDataTables();
-    initializeAjaxFeedback();
+
 }
 
 document.addEventListener('turbo:load', initializeApplicationUi);

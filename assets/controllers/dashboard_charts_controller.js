@@ -322,6 +322,7 @@ export default class extends Controller {
         canvas.hidden = true;
         feedback.textContent = message;
         feedback.classList.remove('d-none');
+        feedback.classList.add('is-warning');
         if (error) console.error(message, error);
     }
 

@@ -108,6 +108,8 @@ Les pages doivent avoir un objectif clair, une action principale visible, des ac
 
 Les composants recurrents doivent etre harmonises : navigation, boutons, tableaux, filtres, formulaires, badges de statut, alertes, cartes statistiques et etats vides.
 
+Les flashes serveur et notifications AJAX utilisent le centre commun `feedback.js` et les messages contextuels utilisent les styles de `feedback.css`. Les niveaux succes, erreur, avertissement et information ont les memes codes visuels. Les erreurs et avertissements globaux restent visibles jusqu'a fermeture ; les messages temporaires suspendent leur delai au survol, au focus et lorsque l'onglet est masque. Aucun retour visuel ne doit rejouer une mutation. Les controles, consignes de paiement et erreurs de champ restent dans leur contexte. Voir `docs/audit-notifications.md`.
+
 Le design ne doit pas modifier les regles metier. Il doit rendre les workflows existants plus lisibles et plus fiables.
 
 ### Contrat des champs de formulaire

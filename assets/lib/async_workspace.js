@@ -225,7 +225,7 @@ export class AsyncWorkspace {
             if (this.isSessionTransition(result.page)) { this.visitResult(result); return; }
             const failure = result.page.querySelector('.sb-flash-error, .sb-flash-danger, .alert-danger[role="alert"], .is-invalid, [aria-invalid="true"]');
             if (result.response.redirected && failure) {
-                this.showFormError(form, result.page.querySelector('.sb-flash-error, .sb-flash-danger, .alert-danger[role="alert"]')?.textContent.trim() || 'Vérifiez les informations saisies.');
+                this.showFormError(form, this.flashText(result.page, '.sb-flash-error, .sb-flash-danger, .alert-danger[role="alert"]') || 'Vérifiez les informations saisies.');
                 return;
             }
             const success = result.response.ok && !failure && (result.response.redirected || result.page.querySelector('[data-sb-mutation-success]'));
@@ -244,15 +244,15 @@ export class AsyncWorkspace {
                     const current = await fetchHtml(this.panelUrl);
                     this.renderPanel(current.page);
                 } else await this.refresh();
-                announce(result.page.querySelector('.sb-flash-success')?.textContent.trim() || 'Action effectuée.');
+                this.announceResult(result.page, 'Action effectuée.');
             } else if (inPanel && success) {
                 this.dirty = false;
-                const message = result.page.querySelector('.sb-flash-success')?.textContent.trim() || 'Enregistrement effectué.';
+                const message = this.flashText(result.page) || 'Enregistrement effectué.';
                 this.panelBusy = false;
                 await this.close();
                 try { await this.refresh(this.originUrl); }
                 catch { announce('Enregistrement effectué. La liste n’a pas pu être actualisée ; utilisez son bouton Actualiser.', true); }
-                announce(message);
+                this.announceResult(result.page, message);
                 if (this.trigger?.href) [...document.querySelectorAll('#main-content a[href]')].find((link) => link.href === this.trigger.href)?.focus({ preventScroll: true });
             } else if (inPanel) {
                 this.panelUrl = result.response.url || action.href;
@@ -292,7 +292,22 @@ export class AsyncWorkspace {
         } else window.scrollTo(scroll);
         const feedback = replacement.querySelector('[data-sb-form-feedback]:not([hidden])');
         feedback?.focus({preventScroll: true});
-        if (success && !feedback) announce(page.querySelector('.sb-flash-success')?.textContent.trim() || 'Enregistrement effectué.');
+        if (success && !feedback) this.announceResult(page, 'Enregistrement effectué.');
+    }
+
+    flashText(page, selector = '.sb-flash-success') {
+        const flash = page.querySelector(selector);
+        return (flash?.querySelector?.('[data-feedback-message]') || flash)?.textContent.trim();
+    }
+
+    announceResult(page, fallback) {
+        const flashes = [...(page.querySelectorAll?.('.sb-flash') || [])];
+        if (!flashes.length) { announce(fallback); return; }
+        flashes.forEach((flash) => {
+            const level = flash.dataset.level || (flash.classList.contains('sb-flash-warning') ? 'warning' : 'success');
+            const message = (flash.querySelector('[data-feedback-message]') || flash).textContent.trim();
+            announce(message, level === 'error', level);
+        });
     }
 
     showFormError(form, message) {

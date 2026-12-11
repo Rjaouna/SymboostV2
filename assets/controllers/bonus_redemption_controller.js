@@ -82,7 +82,7 @@ export default class extends Controller {
         }
 
         this.setBusy(true);
-        this.showFeedback('Validation de l’opération en cours…');
+        this.showFeedback('Validation de l’opération en cours…', false, true);
 
         try {
             const response = await fetch(this.endpointValue, {
@@ -185,9 +185,11 @@ export default class extends Controller {
         this.element.setAttribute('aria-busy', String(busy));
     }
 
-    showFeedback(message, isError = false) {
+    showFeedback(message, isError = false, pending = false) {
         this.feedbackTarget.textContent = message;
         this.feedbackTarget.classList.toggle('is-error', isError);
+        this.feedbackTarget.classList.toggle('is-success', !isError && !pending);
+        this.feedbackTarget.classList.toggle('is-pending', pending);
         this.feedbackTarget.hidden = !message;
     }
 

@@ -12,6 +12,21 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 
 final class ApplicationShellTest extends WebTestCase
 {
+    public function testServerNotificationsPreserveSeverityAndEscapeTheirMessages(): void
+    {
+        static::bootKernel();
+        $html = static::getContainer()->get('twig')->render('partials/_flash_messages.html.twig', ['app' => ['flashes' => [
+            'danger' => ['<img src=x onerror=alert(1)>'], 'warning' => ['Vérification requise.'], 'notice' => ['Information.'],
+        ]]]);
+        $page = new \Symfony\Component\DomCrawler\Crawler($html);
+        self::assertCount(3, $page->filter('[data-sb-notification]'));
+        self::assertCount(1, $page->filter('[data-level="error"][role="alert"]'));
+        self::assertCount(1, $page->filter('[data-level="warning"] [data-feedback-message]'));
+        self::assertCount(1, $page->filter('[data-level="info"]'));
+        self::assertStringNotContainsString('<img', $html);
+        self::assertStringContainsString('&lt;img', $html);
+    }
+
     public function testAdminShellRendersItsNavigation(): void
     {
         $client = $this->createAuthenticatedClient('ROLE_ADMIN', 'Administration');

@@ -45,7 +45,7 @@ export default class extends Controller {
             this.render(result.gift);
         } catch (error) {
             delay = 30000;
-            if (this.gift && error.name !== 'AbortError') this.feedbackTarget.textContent = 'Connexion interrompue. Nouvelle vérification dans un instant.';
+            if (this.gift && error.name !== 'AbortError') this.feedback('Connexion interrompue. Nouvelle vérification dans un instant.', 'warning');
         } finally {
             window.clearTimeout(timeout);
             this.polling = false;
@@ -62,7 +62,7 @@ export default class extends Controller {
             this.blocked = false;
             this.panelTarget.classList.remove('is-won', 'is-opening');
             this.titleTarget.textContent = 'Un cadeau surprise vous attend !';
-            this.feedbackTarget.textContent = '';
+            this.feedback('');
             this.actionsTarget.hidden = false;
             this.documentsTarget.hidden = true;
             this.dismissTarget.hidden = true;
@@ -85,7 +85,7 @@ export default class extends Controller {
         this.countdownTarget.textContent = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
         this.countdownLabelTarget.textContent = expired ? 'Fin de l’apparition dans' : 'À réclamer dans';
         this.openTarget.disabled = expired || this.blocked;
-        if (expired && !this.blocked) this.feedbackTarget.textContent = 'Le délai pour réclamer ce cadeau est terminé.';
+        if (expired && !this.blocked) this.feedback('Le délai pour réclamer ce cadeau est terminé.', 'warning');
     }
 
     async claim() {
@@ -93,7 +93,7 @@ export default class extends Controller {
         this.busy = true;
         window.clearTimeout(this.pollTimer);
         this.openTarget.disabled = true;
-        this.feedbackTarget.textContent = 'Vérification de votre cadeau…';
+        this.feedback('Vérification de votre cadeau…');
         this.panelTarget.classList.add('is-opening');
         const request = new AbortController();
         this.claimRequest = request;
@@ -109,7 +109,7 @@ export default class extends Controller {
             }
             if (this.connected) this.showWin(result.win);
         } catch (error) {
-            if (this.connected) this.feedbackTarget.textContent = error.name === 'AbortError' ? 'La confirmation tarde. Réessayez : votre gain ne sera pas créé en double.' : error.message;
+            if (this.connected) this.feedback(error.name === 'AbortError' ? 'La confirmation tarde. Réessayez : votre gain ne sera pas créé en double.' : error.message, 'error');
         } finally {
             window.clearTimeout(timeout);
             this.busy = false;
@@ -121,12 +121,17 @@ export default class extends Controller {
         }
     }
 
+    feedback(message, level = 'info') {
+        this.feedbackTarget.textContent = message;
+        ['error', 'warning', 'success'].forEach((value) => this.feedbackTarget.classList.toggle(`is-${value}`, level === value));
+    }
+
     showWin(win) {
         this.won = true;
         this.panelTarget.classList.add('is-won');
         this.titleTarget.textContent = 'Félicitations, votre cadeau est gagné !';
         this.descriptionTarget.textContent = `${win.chapelets} chapelet${win.chapelets > 1 ? 's' : ''} de ${win.name}, soit ${win.quantity} SIM offertes hors quota.`;
-        this.feedbackTarget.textContent = `Commande ${win.orderNumber} créée. Facture et avoir disponibles, rien à payer.`;
+        this.feedback(`Commande ${win.orderNumber} créée. Facture et avoir disponibles, rien à payer.`, 'success');
         this.actionsTarget.hidden = true;
         this.documentsTarget.hidden = false;
         this.dismissTarget.hidden = false;

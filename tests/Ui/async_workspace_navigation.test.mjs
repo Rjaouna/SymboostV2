@@ -27,6 +27,14 @@ function environment() {
     return { workspace, calls, state, notices, content, dialog, back, goBack };
 }
 
+test('AJAX response warnings keep their severity and message without the flash heading', () => {
+    const env = environment();
+    const flash = { dataset: { level: 'warning' }, classList: { contains: () => false }, textContent: 'À vérifier\nNotification non envoyée.',
+        querySelector: () => ({ textContent: 'Notification non envoyée.' }) };
+    env.workspace.announceResult({ querySelectorAll: () => [flash] }, 'Action effectuée.');
+    assert.deepEqual(env.notices[0], ['Notification non envoyée.', false, 'warning']);
+});
+
 test('following related details returns through fresh GETs and restores each scroll position', async () => {
     const env = environment();
     await env.workspace.open('/stock/cartes/sim');

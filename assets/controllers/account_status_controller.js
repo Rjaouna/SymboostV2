@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { confirmAction, invalidateTableRow, mutation, parseJson } from '../lib/async_ui.js';
+import { announce, confirmAction, invalidateTableRow, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
     static targets = ['form', 'button', 'icon', 'label', 'status', 'token', 'feedback'];
@@ -44,10 +44,12 @@ export default class extends Controller {
 
             this.updateState(payload.active);
             this.feedbackTarget.textContent = payload.message;
+            announce(payload.message || 'Le compte a été mis à jour.');
             invalidateTableRow(this.element.closest('tr'));
             mutation({ account: true });
         } catch (error) {
             this.feedbackTarget.textContent = error.message || 'La mise à jour du compte a échoué.';
+            announce(this.feedbackTarget.textContent, true);
         } finally {
             this.setBusy(false);
         }

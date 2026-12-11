@@ -1,6 +1,6 @@
 // Shared lifecycle for HTML fragments and the existing JSON actions.
-export function announce(message, isError = false) {
-    document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message, isError } }));
+export function announce(message, isError = false, level = null) {
+    document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message, isError, ...(level ? { level } : {}) } }));
 }
 
 export function mutation(detail = {}) {
