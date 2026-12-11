@@ -159,8 +159,13 @@ et ne rejoue jamais automatiquement une mutation. Voir `docs/field-sale-invoicin
 Le quota de chapelets offerts s’applique aux premiers scans de chaque type pour
 chaque client et chaque tournée, y compris pour un type non réservé aux cadeaux.
 La gratuité et le prix de référence sont figés au scan sous verrou du client.
-Les factures séparent les lignes offertes à zéro des lignes payantes. Le compteur
-ne se réinitialise pas à la facturation ; seule une autre tournée ouvre un autre
+Les factures séparent les lignes offertes à zéro des lignes payantes.
+Les nouvelles lignes offertes conservent aussi la valeur HT figée au scan comme
+remise de 100 %. Le détail et le PDF montrent cette valeur et la remise ; les
+montants comptables HT/TVA/TTC restent nets et aucun avoir de tournée n’est créé.
+Une valeur historique absente n’est jamais déduite du tarif actuel. Les documents
+déjà émis ne sont pas recalculés.
+Le compteur ne se réinitialise pas à la facturation ; seule une autre tournée ouvre un autre
 quota. Les anciens scans sans tournée fiable ne sont pas réattribués par déduction.
 Une vente terrain reste possible sans tournée active, au tarif catalogue normal,
 sans cadeau ni consommation des paliers de tournée. Le client sans tournée

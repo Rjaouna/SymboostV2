@@ -36,6 +36,34 @@ terrain normale avec un indicateur distinct des cadeaux surprises. La facture
 sépare les lignes offertes à zéro et les lignes payantes du même type ; les
 lignes offertes portent la mention « Offert en tournée » dans le détail et le PDF.
 
+## Remise sur la facture
+
+Pour les nouvelles factures, la valeur HT connue au scan est figée sur chaque
+ligne offerte dans `ligne_facture.offered_discount_ht_cents`. Le détail partagé
+par l’administration, le commercial et le client, ainsi que le PDF, affichent
+le prix de référence, une remise de 100 %, le montant initial barré et le net
+à zéro. Le récapitulatif distingue le total avant remise, la remise commerciale
+et le total HT net ; les montants comptables HT, TVA et TTC restent inchangés.
+
+Exemple : quatre chapelets d’une valeur totale de 100 € HT et un chapelet payant
+de 25 € HT donnent 125 € HT avant remise, −100 € HT de remise et 25 € HT net.
+Une facture entièrement offerte indique explicitement qu’aucun montant n’est à
+régler. Ce parcours ne génère pas d’avoir automatique.
+
+La valeur provient exclusivement du prix figé dans la commande, jamais du
+catalogue courant. Les anciennes lignes dont la référence est inconnue restent
+à zéro et sont séparées des lignes dont la valeur est connue. La migration
+`Version20261210220000` ajoute uniquement une colonne à zéro sur les factures
+existantes ; elle ne recalcule aucun document émis. Un retour arrière destructeur
+est bloqué dès que des valeurs de remise sont enregistrées.
+
+Vérifications du 11 décembre 2026 : factures mixtes et entièrement offertes,
+catalogue modifié après scan, valeur historique absente, vrai prix à zéro,
+changement de référence entre récapitulatif et validation, persistance de la
+remise et absence d’avoir. Une course MySQL réelle de trois validations identiques
+confirme une seule facture et une remise agrégée supérieure à 2³¹ centimes.
+Les deux PDF de démonstration ont été rendus en images et contrôlés visuellement.
+
 ## Présentation et animation
 
 Une carte offerte affiche une icône cadeau près du numéro, le prix de référence

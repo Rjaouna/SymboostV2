@@ -133,6 +133,7 @@ final class FieldSaleInvoicing
         foreach ($draft->getLigneFactures() as $line) $lines[] = [
             'label' => $line->getDescription() ?: $line->getTypeCarteSim(), 'quantity' => $line->getQuantite(),
             'htCents' => (int) round($line->getMontantTotalHT() * 100),
+            'discountHtCents' => $line->getOfferedDiscountHtCents(),
         ];
         $summary = ['tourId' => $tourId, 'client' => $client->getNomSociete() ?: $client->getNomResponsable(), 'code' => $client->getCodeClient(),
             'orderIds' => array_map(static fn (Commande $order): int => $order->getId(), $orders),

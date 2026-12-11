@@ -14,6 +14,13 @@ avec « Sans paiement ».
 
 ## Données et cohérence
 
+Les chapelets offerts en tournée sont facturés avec leur valeur de référence
+figée et une remise de 100 % visible dans le détail et le PDF. Les montants
+comptables restent nets et aucun avoir de tournée n’est créé. La remise entre
+dans l’empreinte du récapitulatif, même lorsque le total net est zéro.
+Voir [`tour-gifts.md`](tour-gifts.md). La présentation nécessite la migration
+additive `Version20261210220000`, appliquée en local ; le serveur n’a pas été modifié.
+
 La sélection contient exclusivement les IDs affichés au départ de la validation.
 Un autre scan intervenant ensuite n’est pas ajouté silencieusement. La lecture
 de contrôle utilise le même constructeur de lignes que la facturation mensuelle,

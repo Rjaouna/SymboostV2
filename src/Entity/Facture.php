@@ -54,6 +54,13 @@ class Facture
     private Collection $orderLinks;
 
     public function getOrderLinks(): Collection { return $this->orderLinks; }
+    public function getOfferedDiscountHtCents(): int
+    {
+        $cents = 0;
+        foreach ($this->ligneFactures as $line) $cents += $line->getOfferedDiscountHtCents();
+        return $cents;
+    }
+    public function getGrossMontantHT(): float { return ((int) round(($this->montantHT ?? 0) * 100) + $this->getOfferedDiscountHtCents()) / 100; }
     public function addOrder(Commande $order): void
     {
         if ($this->client !== null && $order->getUser() !== null && $this->client !== $order->getUser()

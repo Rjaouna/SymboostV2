@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     {% set is_credit_note = facture.type == 'AVV' %}
+    {% set offered_discount = facture.offeredDiscountHtCents %}
     {% set document_label = is_credit_note ? 'Avoir' : 'Facture' %}
     {% set client = facture.client %}
     {% set client_name = client.nomSociete|default(null) ?: client.nomResponsable %}
@@ -51,6 +52,11 @@
         .lines .designation { width: 44%; }
         .lines .price { width: 16%; text-align: right; white-space: nowrap; }
         .lines .amount { width: 14%; text-align: right; white-space: nowrap; }
+        .lines.with-discount .qty { width: 8%; }
+        .lines.with-discount .designation { width: 32%; }
+        .lines.with-discount .price { width: 14%; }
+        .lines.with-discount .discount, .lines.with-discount .amount { width: 16%; text-align: right; white-space: nowrap; }
+        .lines .discount small, .lines .amount del { display: block; color: #6b7280; font-size: 8px; }
         .payment-note { margin-top: 17px; font-weight: 700; letter-spacing: .15px; text-transform: uppercase; }
         .credit-note { margin-top: 8px; color: #8b2025; font-size: 8px; font-weight: 700; }
         .bottom-space { min-height: 195px; }
@@ -125,17 +131,18 @@
             <tr>
                 <td><span class="reference-label">Code client</span><span class="reference-value">{{ client.codeClient ?: 'Non renseigné' }}</span></td>
                 <td><span class="reference-label">Référence</span><span class="reference-value">{{ facture.numeroFacture }}</span></td>
-                <td><span class="reference-label">Échéance</span><span class="reference-value">{{ facture.gift ? 'Cadeau offert - aucun règlement' : (is_credit_note ? 'Avoir de bonus' : '30 jours date de facture') }}</span></td>
+                <td><span class="reference-label">Échéance</span><span class="reference-value">{{ facture.gift or (offered_discount > 0 and facture.montantTTC == 0) ? 'Cadeau offert - aucun règlement' : (is_credit_note ? 'Avoir de bonus' : '30 jours date de facture') }}</span></td>
             </tr>
         </table>
 
-        <table class="lines">
+        <table class="lines{{ offered_discount > 0 ? ' with-discount' : '' }}">
             <thead>
                 <tr>
                     <th class="qty">Quantité</th>
                     <th class="designation">Désignation - Description</th>
                     <th class="price">Px unitaire TTC</th>
                     <th class="price">Px unitaire HT</th>
+                    {% if offered_discount > 0 %}<th class="discount">Remise HT</th>{% endif %}
                     <th class="amount">Montant HT</th>
                 </tr>
             </thead>
@@ -144,17 +151,18 @@
                     <tr>
                         <td class="qty">{{ ligne.quantite }}</td>
                         <td class="designation">{{ ligne.typeCarteSim }}{% if ligne.description and (facture.gift or ligne.description == 'Offert en tournée') %}<br><small>{{ ligne.description }}</small>{% endif %}</td>
-                        <td class="price">{{ (ligne.prixUnitaireHT * 1.2)|number_format(2, ',', ' ') }} €</td>
-                        <td class="price">{{ ligne.prixUnitaireHT|number_format(2, ',', ' ') }} €</td>
-                        <td class="amount">{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</td>
+                        <td class="price">{{ (ligne.displayUnitPriceHT * 1.2)|number_format(2, ',', ' ') }} €</td>
+                        <td class="price">{{ ligne.displayUnitPriceHT|number_format(2, ',', ' ') }} €</td>
+                        {% if offered_discount > 0 %}<td class="discount">{% if ligne.offeredDiscountHtCents > 0 %}-{{ (ligne.offeredDiscountHtCents / 100)|number_format(2, ',', ' ') }} €<small>100 % - Offert</small>{% else %}-{% endif %}</td>{% endif %}
+                        <td class="amount">{% if ligne.offeredDiscountHtCents > 0 %}<del>{{ ligne.grossMontantHT|number_format(2, ',', ' ') }} €</del>{% endif %}{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="5" style="text-align:center;">Aucune ligne de facturation.</td></tr>
+                    <tr><td colspan="{{ offered_discount > 0 ? 6 : 5 }}" style="text-align:center;">Aucune ligne de facturation.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        <p class="payment-note">{{ facture.gift ? 'CADEAU SURPRISE - OFFERT - AUCUN MONTANT A REGLER' : 'Valeur en votre aimable règlement.' }}</p>
+        <p class="payment-note">{{ facture.gift ? 'CADEAU SURPRISE - OFFERT - AUCUN MONTANT A REGLER' : (offered_discount > 0 and facture.montantTTC == 0 ? 'CHAPELETS OFFERTS - REMISE DE 100 % - AUCUN MONTANT A REGLER' : 'Valeur en votre aimable règlement.') }}</p>
         {% if is_credit_note %}
             <p class="credit-note">{{ facture.gift ? 'Avoir intégral au titre du cadeau surprise' : 'Avoir émis au titre des bonus consommés' }}{% if facture.factureOrigine %} - facture associée : {{ facture.factureOrigine.numeroFacture }}{% endif %}.</p>
         {% endif %}
@@ -169,8 +177,8 @@
                 </td>
                 <td class="totals">
                     <table>
-                        <tr><td class="totals-label">Total HT</td><td class="totals-value">{{ facture.montantHT|number_format(2, ',', ' ') }} €</td></tr>
-                        <tr><td class="totals-label">Remise commerciale</td><td class="totals-value">0,00 €</td></tr>
+                        <tr><td class="totals-label">{{ offered_discount > 0 ? 'Total HT avant remise' : 'Total HT' }}</td><td class="totals-value">{{ facture.grossMontantHT|number_format(2, ',', ' ') }} €</td></tr>
+                        <tr><td class="totals-label">Remise commerciale</td><td class="totals-value">{{ offered_discount > 0 ? '-' : '' }}{{ (offered_discount / 100)|number_format(2, ',', ' ') }} €</td></tr>
                         <tr><td class="totals-label">Total HT net</td><td class="totals-value">{{ facture.montantHT|number_format(2, ',', ' ') }} €</td></tr>
                         <tr><td class="totals-label">TVA 20%</td><td class="totals-value">{{ facture.montantTVA|number_format(2, ',', ' ') }} €</td></tr>
                         <tr><td class="totals-label">Total TTC</td><td class="totals-value">{{ facture.montantTTC|number_format(2, ',', ' ') }} €</td></tr>

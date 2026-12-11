@@ -65,11 +65,14 @@ class InvoiceService
             } else {
                 $type = $order->getTypeSim();
                 if ($type === null) { throw new \DomainException('Une commande ne contient aucun type de SIM facturable.'); }
-                $key = ($type->getId() ?? spl_object_id($type)).($order->isFieldGift() ? ':offered' : ':normal');
-                $legacy[$key] ??= ['type' => $type, 'quantity' => 0, 'amount' => 0, 'offered' => $order->isFieldGift()];
-                $legacy[$key]['quantity'] += $order->getQte();
+                $reference = $order->getFieldReferenceCents();
                 $amount = (int) round((float) $order->getTotal() * 100);
+                if ($order->isFieldGift() && ($amount !== 0 || ($reference !== null && $reference < 0))) throw new \DomainException('Le montant d’une vente offerte doit être vérifié.');
+                $key = ($type->getId() ?? spl_object_id($type)).($order->isFieldGift() ? ':offered:'.($reference === null ? 'unknown' : 'known') : ':normal');
+                $legacy[$key] ??= ['type' => $type, 'quantity' => 0, 'amount' => 0, 'offered' => $order->isFieldGift(), 'discount' => 0];
+                $legacy[$key]['quantity'] += $order->getQte();
                 $legacy[$key]['amount'] += $amount;
+                if ($order->isFieldGift()) $legacy[$key]['discount'] += $reference ?? 0;
                 $legacyHtCents += $amount;
             }
         }
@@ -78,7 +81,7 @@ class InvoiceService
             $price = $item['amount'] / 100 / $item['quantity'];
             $line = (new LigneFacture())->setTypeCarteSim(mb_substr((string) $item['type']->getNom(), 0, 20))
                 ->setQuantite($item['quantity'])->setPrixUnitaireHT($price)->setMontantTotalHT($item['amount'] / 100);
-            if ($item['offered']) $line->setDescription('Offert en tournée');
+            if ($item['offered']) $line->setDescription('Offert en tournée')->setOfferedDiscountHtCents($item['discount']);
             $invoice->addLigneFacture($line);
         }
         $htCents += $legacyHtCents;

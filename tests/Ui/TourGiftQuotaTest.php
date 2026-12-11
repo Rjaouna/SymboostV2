@@ -111,6 +111,10 @@ final class TourGiftQuotaTest extends WebTestCase
         self::assertSame(40, $gifts->first()->getQuantite());
         self::assertSame(0.0, $gifts->first()->getMontantTotalHT());
         self::assertSame(100.0, $invoice->getMontantHT());
+        self::assertSame(40000, $invoice->getOfferedDiscountHtCents());
+        self::assertSame(500.0, $invoice->getGrossMontantHT());
+        self::assertSame(400.0, $gifts->first()->getGrossMontantHT());
+        self::assertSame(10.0, $gifts->first()->getDisplayUnitPriceHT());
         // Billing must not restore the four used gifts.
         self::assertNull($this->scan($this->bundle())['gift']);
         self::assertResponseIsSuccessful();

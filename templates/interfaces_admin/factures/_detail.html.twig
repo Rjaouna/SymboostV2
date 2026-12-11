@@ -1,6 +1,7 @@
 {% set is_credit_note = facture.type == 'AVV' %}
 {% set is_settled_by_credit = not is_credit_note and facture.soldeeParAvoir %}
 {% set is_paid = not is_credit_note and (facture.statutPaiement == 'Payé' or is_settled_by_credit) %}
+{% set offered_discount = facture.offeredDiscountHtCents %}
 {% set client = facture.client %}
 {% set client_name = client.nomSociete|default(null) ?: client.nomResponsable %}
 {% set client_address = [client.adresse, client.codePostal, client.ville, client.pays]|filter(value => value)|join(', ') %}
@@ -78,6 +79,7 @@
                         <th>Désignation - Description</th>
                         <th class="text-end">Prix unitaire TTC</th>
                         <th class="text-end">Prix unitaire HT</th>
+                        {% if offered_discount > 0 %}<th class="text-end">Remise HT</th>{% endif %}
                         <th class="text-end">Montant HT</th>
                     </tr>
                 </thead>
@@ -86,19 +88,20 @@
                     <tr>
                         <td class="sb-invoice-paper-quantity">{{ ligne.quantite }}</td>
                         <td>{{ ligne.typeCarteSim }}{% if ligne.description and (facture.gift or ligne.description == 'Offert en tournée') %}<small class="d-block text-muted">{{ ligne.description }}</small>{% endif %}</td>
-                        <td class="text-end">{{ (ligne.prixUnitaireHT * 1.2)|number_format(2, ',', ' ') }} €</td>
-                        <td class="text-end">{{ ligne.prixUnitaireHT|number_format(2, ',', ' ') }} €</td>
-                        <td class="text-end"><strong>{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</strong></td>
+                        <td class="text-end">{{ (ligne.displayUnitPriceHT * 1.2)|number_format(2, ',', ' ') }} €</td>
+                        <td class="text-end">{{ ligne.displayUnitPriceHT|number_format(2, ',', ' ') }} €</td>
+                        {% if offered_discount > 0 %}<td class="text-end">{% if ligne.offeredDiscountHtCents > 0 %}−{{ (ligne.offeredDiscountHtCents / 100)|number_format(2, ',', ' ') }} €<small class="d-block text-muted">100 % · Offert</small>{% else %}—{% endif %}</td>{% endif %}
+                        <td class="text-end">{% if ligne.offeredDiscountHtCents > 0 %}<del class="d-block text-muted">{{ ligne.grossMontantHT|number_format(2, ',', ' ') }} €</del>{% endif %}<strong>{{ ligne.montantTotalHT|number_format(2, ',', ' ') }} €</strong></td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="5" class="text-center">Aucune ligne de facturation.</td></tr>
+                    <tr><td colspan="{{ offered_discount > 0 ? 6 : 5 }}" class="text-center">Aucune ligne de facturation.</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
     </section>
 
-    <p class="sb-invoice-paper-payment-note">{% if facture.gift %}Cadeau surprise offert. {% if is_credit_note %}Avoir intégral rattaché à la facture d’origine.{% else %}Facture intégralement compensée par avoir. Aucun montant à régler.{% endif %}{% elseif is_credit_note %}Avoir émis au titre des bonus consommés.{% else %}Valeur en votre aimable règlement.{% endif %}</p>
+    <p class="sb-invoice-paper-payment-note">{% if facture.gift %}Cadeau surprise offert. {% if is_credit_note %}Avoir intégral rattaché à la facture d’origine.{% else %}Facture intégralement compensée par avoir. Aucun montant à régler.{% endif %}{% elseif is_credit_note %}Avoir émis au titre des bonus consommés.{% elseif offered_discount > 0 and facture.montantTTC == 0 %}Chapelets offerts en tournée. Remise de 100 %. Aucun montant à régler.{% else %}Valeur en votre aimable règlement.{% endif %}</p>
 
     <footer class="sb-invoice-paper-footer">
         <div class="sb-invoice-paper-legal">
@@ -106,8 +109,8 @@
             <p><strong>Extrait des conditions générales de vente.</strong> Toute commande entraîne l’acceptation des conditions de vente. Le règlement des factures est dû selon l’échéance indiquée. En cas de retard de paiement, les pénalités applicables et l’indemnité forfaitaire pour frais de recouvrement seront exigibles conformément à la réglementation en vigueur.</p>
         </div>
         <dl class="sb-invoice-paper-totals">
-            <div><dt>Total HT</dt><dd>{{ facture.montantHT|number_format(2, ',', ' ') }} €</dd></div>
-            <div><dt>Remise commerciale</dt><dd>0,00 €</dd></div>
+            <div><dt>{{ offered_discount > 0 ? 'Total HT avant remise' : 'Total HT' }}</dt><dd>{{ facture.grossMontantHT|number_format(2, ',', ' ') }} €</dd></div>
+            <div><dt>Remise commerciale</dt><dd>{{ offered_discount > 0 ? '−' : '' }}{{ (offered_discount / 100)|number_format(2, ',', ' ') }} €</dd></div>
             <div><dt>Total HT net</dt><dd>{{ facture.montantHT|number_format(2, ',', ' ') }} €</dd></div>
             <div><dt>TVA</dt><dd>{{ facture.montantTVA|number_format(2, ',', ' ') }} €</dd></div>
             <div><dt>Total TTC</dt><dd>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</dd></div>

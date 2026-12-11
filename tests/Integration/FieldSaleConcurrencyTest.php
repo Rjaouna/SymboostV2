@@ -15,6 +15,8 @@ final class FieldSaleConcurrencyTest extends TestCase
     {
         $standalone = str_starts_with($race, 'standalone-');
         if ($standalone) $race = substr($race, strlen('standalone-'));
+        $gift = str_starts_with($race, 'gift-');
+        if ($gift) $race = substr($race, strlen('gift-'));
         if (getenv('APP_MYSQL_AUDIT_TEST') !== '1') self::markTestSkipped('Opt-in isolated local MySQL audit.');
         $source = DriverManager::getConnection(['url' => $_SERVER['DATABASE_URL'] ?? $_ENV['DATABASE_URL']]);
         $parameters = $source->getParams();
@@ -34,10 +36,22 @@ final class FieldSaleConcurrencyTest extends TestCase
             $seller = $manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where('u.email = :email')->setParameter('email', 'commercial-ajax@example.test')->getQuery()->getSingleResult();
             $order = $manager->createQueryBuilder()->select('o')->from(Commande::class, 'o')->where('o.numero = :number')->setParameter('number', 'AJAX-ORDER-1')->getQuery()->getSingleResult();
             $order->setStatus('validee')->setQtevalidee(5)->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($seller->getNomResponsable())->setFieldSeller($seller)->setFieldTour($fixture['reseller']->getTournee());
+            $selected = [$order];
+            if ($gift) {
+                $order->setTotal(0)->setMontantHt(0)->setFieldGift(true)->setFieldReferenceCents(2000000000);
+                $second = (new Commande())->setNumero('GIFT-LARGE-REF')->setUser($fixture['reseller'])->setCodeClient($fixture['reseller']->getCodeClient())
+                    ->setSimType($order->getSimType())->setTypeSim($order->getTypeSim())->setQte(5)->setQtevalidee(5)
+                    ->setTotal(0)->setMontantHt(0)->setStatus('validee')->setCreatedAt(new \DateTimeImmutable())
+                    ->setCanalVente(Commande::CANAL_TERRAIN)->setSoldBy($seller->getNomResponsable())->setFieldSeller($seller)
+                    ->setFieldTour($fixture['reseller']->getTournee())->setFieldGift(true)->setFieldReferenceCents(2000000000);
+                $manager->persist($second);
+                $selected[] = $second;
+            }
             $manager->flush();
-            $data = ['operationId' => '11111111-1111-4111-8111-111111111111', 'orderIds' => [$order->getId()],
-                'fingerprint' => FieldSaleEnvironment::service($manager, $seller)->quote($fixture['reseller'], $seller, [$order->getId()])['fingerprint'],
-                'deliveryConfirmed' => true, 'paymentMethod' => 'Espèces', 'paymentReceived' => true];
+            $ids = array_map(fn (Commande $sale): int => $sale->getId(), $selected);
+            $data = ['operationId' => '11111111-1111-4111-8111-111111111111', 'orderIds' => $ids,
+                'fingerprint' => FieldSaleEnvironment::service($manager, $seller)->quote($fixture['reseller'], $seller, $ids)['fingerprint'],
+                'deliveryConfirmed' => true, 'paymentMethod' => $gift ? 'Sans paiement' : 'Espèces', 'paymentReceived' => true];
             $clients = [$fixture['reseller']];
             $orders = [$order];
             if ($race === 'last-clients') {
@@ -80,6 +94,10 @@ final class FieldSaleConcurrencyTest extends TestCase
             self::assertSame($race === 'last-clients' ? 5 : 3, (int) $db->fetchOne('SELECT COUNT(*) FROM facture'));
             self::assertSame(1, (int) $db->fetchOne('SELECT factured FROM commande WHERE id = ?', [$order->getId()]));
             self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM invoice_order_link WHERE order_id = ?', [$order->getId()]));
+            if ($gift) {
+                self::assertSame(4000000000, (int) $db->fetchOne('SELECT SUM(offered_discount_ht_cents) FROM ligne_facture'));
+                self::assertSame(0, (int) $db->fetchOne("SELECT COUNT(*) FROM facture WHERE type = 'AVV'"));
+            }
             if ($race === 'same-key') {
                 self::assertCount(3, array_column($results, 'invoice'));
                 self::assertCount(1, array_unique(array_column($results, 'invoice')));
@@ -101,6 +119,6 @@ final class FieldSaleConcurrencyTest extends TestCase
 
     public static function races(): iterable
     {
-        foreach (['same-key', 'different-keys', 'monthly', 'last-clients', 'standalone-same-key', 'standalone-different-keys', 'standalone-monthly'] as $race) yield $race => [$race];
+        foreach (['same-key', 'different-keys', 'monthly', 'last-clients', 'standalone-same-key', 'standalone-different-keys', 'standalone-monthly', 'gift-same-key'] as $race) yield $race => [$race];
     }
 }

@@ -25,6 +25,25 @@ class LigneFacture
     #[ORM\Column]
     private ?float $montantTotalHT = null;
 
+    /** Frozen value of a 100% tour gift discount; net accounting amounts stay unchanged. */
+    #[ORM\Column(type: 'bigint', options: ['default' => 0])]
+    private string $offeredDiscountHtCents = '0';
+
+    public function getOfferedDiscountHtCents(): int { return (int) $this->offeredDiscountHtCents; }
+    public function setOfferedDiscountHtCents(int $cents): static
+    {
+        if ($cents < 0 || $this->quantite < 1 || $this->montantTotalHT !== 0.0 || $this->prixUnitaireHT !== 0.0) {
+            throw new \DomainException('La remise offerte exige une ligne gratuite et un montant de référence positif ou nul.');
+        }
+        $this->offeredDiscountHtCents = (string) $cents;
+        return $this;
+    }
+    public function getGrossMontantHT(): float { return ((int) round(($this->montantTotalHT ?? 0) * 100) + $this->getOfferedDiscountHtCents()) / 100; }
+    public function getDisplayUnitPriceHT(): float
+    {
+        return $this->getOfferedDiscountHtCents() > 0 ? $this->getGrossMontantHT() / $this->quantite : ($this->prixUnitaireHT ?? 0);
+    }
+
     #[ORM\ManyToOne(inversedBy: 'ligneFactures')]
     private ?Facture $facture = null;
 

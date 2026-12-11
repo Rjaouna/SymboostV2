@@ -206,6 +206,66 @@ final class FieldSaleInvoiceTest extends WebTestCase
         self::assertFalse($sale->isFactured());
     }
 
+    public function testOfferedValueAndFullDiscountAppearOnTheInvoiceAndPdfWithoutACreditNote(): void
+    {
+        $gift = $this->sale('FIELD-OFFERED', 0)->setFieldGift(true)->setFieldReferenceCents(10000);
+        $this->manager->flush();
+        $paid = $this->sale('FIELD-PAID', 25);
+        $data = $this->data([$gift->getId(), $paid->getId()]);
+        $this->manager->getConnection()->executeStatement("UPDATE sim_type SET prix = '9999' WHERE id = ?", [$this->fixture['type']->getId()]);
+        $result = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        self::assertSame(3000, $result['totalCents']);
+        self::assertSame(0, $this->manager->getRepository(Facture::class)->count(['type' => 'AVV']));
+        $this->manager->clear();
+        $invoice = $this->manager->find(Facture::class, $result['invoiceId']);
+        self::assertSame(10000, $invoice->getOfferedDiscountHtCents());
+        self::assertSame(125.0, $invoice->getGrossMontantHT());
+        self::assertSame(25.0, $invoice->getMontantHT());
+        $this->browser->request('GET', $result['invoiceUrl']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sb-invoice-paper-lines', 'Remise HT');
+        self::assertSelectorTextContains('.sb-invoice-paper-lines', '100 %');
+        self::assertSelectorTextContains('.sb-invoice-paper-lines del', '100,00 €');
+        self::assertSelectorTextContains('.sb-invoice-paper-totals', '125,00 €');
+        $pdfHtml = static::getContainer()->get('twig')->render('interfaces_users/factures/etats/factures_etat.html.twig', ['facture' => $invoice,
+            'issuer' => ['company' => 'Test', 'address' => 'Test', 'phone' => 'Test', 'siren' => 'Test', 'siret' => 'Test', 'vat' => 'Test']]);
+        self::assertStringContainsString('100 % - Offert', $pdfHtml);
+        self::assertStringContainsString('125,00 €', $pdfHtml);
+        self::assertStringContainsString('-100,00 €', $pdfHtml);
+        $this->browser->request('GET', $result['pdfUrl']);
+        self::assertResponseIsSuccessful();
+        self::assertStringStartsWith('%PDF-', $this->browser->getResponse()->getContent());
+    }
+
+    public function testChangedGiftReferenceInvalidatesPreviewEvenWhenTheNetAmountStaysZero(): void
+    {
+        $gift = $this->sale('GIFT-REF', 0)->setFieldGift(true)->setFieldReferenceCents(10000);
+        $this->manager->flush();
+        $data = $this->data([$gift->getId()]);
+        $this->manager->getConnection()->executeStatement('UPDATE commande SET field_reference_cents = 15000 WHERE id = ?', [$gift->getId()]);
+        $this->issue($data);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(0, $this->manager->getRepository(FieldSaleInvoice::class)->count([]));
+    }
+
+    public function testEntirelyOfferedInvoiceExplicitlyShowsNoAmountToPay(): void
+    {
+        $gift = $this->sale('FULL-GIFT', 0)->setFieldGift(true)->setFieldReferenceCents(10000);
+        $this->manager->flush();
+        $data = $this->data([$gift->getId()]);
+        $data['paymentMethod'] = 'Sans paiement';
+        $result = $this->issue($data);
+        self::assertResponseIsSuccessful();
+        self::assertSame(0, $result['totalCents']);
+        self::assertSame(0, $this->manager->getRepository(Facture::class)->count(['type' => 'AVV']));
+        $this->browser->request('GET', $result['invoiceUrl']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sb-invoice-paper-payment-note', 'Aucun montant à régler');
+        self::assertSelectorTextContains('.sb-invoice-paper-totals', '100,00 €');
+        self::assertSelectorTextContains('.sb-invoice-paper-total-net', '0,00 €');
+    }
+
     public function testInvalidPaymentAndMissingConsentCannotMutateSales(): void
     {
         $sale = $this->sale();
