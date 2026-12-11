@@ -19,11 +19,11 @@ class UsageController extends AbstractController
 
         if ($request->isMethod('GET')) {
             return $this->render('maintenance/confirm.html.twig', [
-                'title' => 'Réinitialiser les consommations',
-                'description' => 'Cette action remet à zéro les consommations de tous les utilisateurs. Les commandes et factures sont conservées.',
+                'title' => 'Réinitialiser les compteurs tarifaires',
+                'description' => 'Cette action remet à zéro les compteurs des paliers tarifaires de tournée pour tous les clients et tous les types de cartes. Les usages mensuels, les cadeaux, les commandes et les factures sont conservés.',
                 'action_route' => 'reset_consommation',
                 'token_id' => 'reset_consumption',
-                'confirm_label' => 'Réinitialiser les consommations',
+                'confirm_label' => 'Réinitialiser les compteurs tarifaires',
             ]);
         }
         if (!$this->isCsrfTokenValid('reset_consumption', $request->request->getString('_token'))) {

@@ -488,13 +488,21 @@ final class AsyncWorkspaceTest extends WebTestCase
 
     public function testMaintenanceGetOnlyDisplaysAConfirmationAndPostRequiresCsrf(): void
     {
+        $usage = (new \App\Entity\Usage())
+            ->setUser($this->manager->getReference(\App\Entity\User::class, $this->fixture['reseller']->getId()))
+            ->setType($this->manager->getReference(\App\Entity\SimType::class, $this->fixture['types'][0]->getId()))
+            ->setConsomation(7);
+        $this->manager->persist($usage);
+        $this->manager->flush();
         foreach (['/admin/usages/reset-consommation', '/geocoding/update-coordinates'] as $url) {
             $this->browser->request('GET', $url);
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('#main-content form[method="post"][data-sb-confirm] input[name="_token"]');
+            self::assertSame(7, (int) $this->manager->getConnection()->fetchOne('SELECT consomation FROM `usage` WHERE id = ?', [$usage->getId()]));
             $this->browser->catchExceptions(true);
             $this->browser->request('POST', $url, ['_token' => 'invalid']);
             self::assertResponseStatusCodeSame(403);
+            self::assertSame(7, (int) $this->manager->getConnection()->fetchOne('SELECT consomation FROM `usage` WHERE id = ?', [$usage->getId()]));
             $this->browser->catchExceptions(false);
         }
     }
