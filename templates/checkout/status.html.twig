@@ -21,6 +21,7 @@
         {% endif %}
     </header>
     {% if payment_error %}<div class="alert alert-warning" role="status">{{ payment_error }}</div>{% endif %}
+    {% if checkout.shippingAddressSnapshot and (checkout.status != 'pending' or not (checkout.usesElements and checkout.sessionId and checkout.customerEmail)) %}<section class="sb-panel mb-4"><h2 class="sb-section-title mb-3">Adresse de livraison</h2>{% include 'shipping_address/_snapshot.html.twig' with {address: checkout.shippingAddressSnapshot} only %}</section>{% endif %}
     {% if checkout.status == 'paid' %}
         <div class="alert alert-success" role="status">{{ checkout.amountCents == 0 ? 'Votre commande gratuite est enregistrée.' : 'Votre paiement a été confirmé.' }} La commande {{ checkout.order.numero }} est en attente de préparation.</div>
         <p>Montant : <strong>{{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} € TTC</strong></p>

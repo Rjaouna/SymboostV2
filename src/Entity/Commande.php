@@ -126,6 +126,17 @@ class Commande
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $fieldTariff = null;
 
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $shippingAddressSnapshot = null;
+
+    public function getShippingAddressSnapshot(): ?array { return $this->shippingAddressSnapshot; }
+    public function setShippingAddressSnapshot(array $snapshot): static
+    {
+        if ($this->shippingAddressSnapshot !== null && $this->shippingAddressSnapshot !== $snapshot) throw new \LogicException('L’adresse d’une commande confirmée est figée.');
+        $this->shippingAddressSnapshot = $snapshot;
+        return $this;
+    }
+
     public function getFieldTariff(): ?array { return $this->fieldTariff; }
     public function setFieldTariff(?array $tariff): static { $this->fieldTariff = $tariff; return $this; }
 

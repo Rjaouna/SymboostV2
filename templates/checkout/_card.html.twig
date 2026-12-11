@@ -17,6 +17,7 @@
             {% if base_total > checkout.amountCents %}<dl class="sb-checkout-price-breakdown"><div><dt>Sous-total TTC</dt><dd>{{ (base_total / 100)|number_format(2, ',', ' ') }} €</dd></div><div><dt>Remise quota</dt><dd>−{{ ((base_total - checkout.amountCents) / 100)|number_format(2, ',', ' ') }} €</dd></div></dl>{% endif %}
             <div class="sb-checkout-summary-total"><span>Total TTC</span><strong>{{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</strong></div>
             <p class="sb-checkout-summary-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Votre quota est réservé pendant le paiement.</p>
+        {% if checkout.shippingAddressSnapshot %}<section class="sb-checkout-shipping"><h3><i class="bi bi-truck me-2" aria-hidden="true"></i>Livraison prévue</h3>{% include 'shipping_address/_snapshot.html.twig' with {address: checkout.shippingAddressSnapshot} only %}</section>{% endif %}
         <div class="sb-checkout-next">
             <h3>Après le paiement</h3>
             <div><span aria-hidden="true"><i class="bi bi-box-seam"></i></span><p><strong>Votre commande en préparation</strong><small>Dès la confirmation de votre règlement.</small></p></div>

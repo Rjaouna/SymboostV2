@@ -25,6 +25,8 @@ class OrderCheckout
     private string $uiMode = 'hosted_page';
     #[ORM\Column(length: 180, nullable: true)]
     private ?string $customerEmail = null;
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $shippingAddressSnapshot = null;
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
     #[ORM\Column]
@@ -43,10 +45,11 @@ class OrderCheckout
     #[ORM\OneToMany(mappedBy: 'checkout', targetEntity: OrderCheckoutItem::class, cascade: ['persist'], orphanRemoval: true)]
     private Collection $items;
 
-    public function __construct(User $user, string $draft, array $lines, bool $liveMode, string $uiMode = 'hosted_page')
+    public function __construct(User $user, string $draft, array $lines, bool $liveMode, string $uiMode = 'hosted_page', ?array $shippingAddressSnapshot = null)
     {
         if (!in_array($uiMode, ['hosted_page', 'embedded_page', 'embedded_card', 'elements_card'], true)) throw new \InvalidArgumentException('Mode de paiement invalide.');
         $this->uiMode = $uiMode;
+        $this->shippingAddressSnapshot = $shippingAddressSnapshot;
         if ($this->isCardOnly()) $this->customerEmail = $user->getEmail();
         $this->id = bin2hex(random_bytes(16));
         $this->user = $user;
@@ -68,6 +71,7 @@ class OrderCheckout
     public function isCardOnly(): bool { return in_array($this->uiMode, ['embedded_card', 'elements_card'], true); }
     public function usesElements(): bool { return $this->uiMode === 'elements_card'; }
     public function getCustomerEmail(): ?string { return $this->customerEmail; }
+    public function getShippingAddressSnapshot(): ?array { return $this->shippingAddressSnapshot; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getExpiresAt(): \DateTimeImmutable { return $this->expiresAt; }
     public function getSessionId(): ?string { return $this->sessionId; }

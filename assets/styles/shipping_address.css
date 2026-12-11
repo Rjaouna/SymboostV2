@@ -1,0 +1,19 @@
+.sb-shipping-address-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
+.sb-shipping-address-card { display: flex; flex-direction: column; min-width: 0; }
+.sb-shipping-address-card header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.sb-shipping-address-card h2 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.sb-shipping-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff0f3; color: #b40c35; font-size: 1.15rem; }
+.sb-shipping-address-lines { display: grid; gap: 4px; margin: 0; color: #525c6b; font-size: .8125rem; font-style: normal; line-height: 1.6; overflow-wrap: anywhere; }
+.sb-shipping-address-lines strong { color: #202630; }
+.sb-shipping-address-lines small { margin-top: 5px; }
+.sb-shipping-address-card footer { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; margin-top: auto; }
+.sb-shipping-address-card .sb-shipping-address-lines { margin-bottom: 20px; }
+.sb-shipping-address-form { max-width: 820px; }
+.sb-shipping-order { margin-top: 20px; padding: 18px; border: 1px solid #dfe1e5; border-radius: 10px; background: #fff; }
+.sb-shipping-order h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 1rem; }
+.sb-shipping-order-preview { margin: 6px 0 12px; font-size: .8125rem; color: #596372; line-height: 1.6; }
+.sb-shipping-manage-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .8125rem; margin-top: 14px; }
+.sb-profile-locked-note { display: flex; align-items: start; gap: 10px; margin: 14px 0 20px; color: #626b78; font-size: .8125rem; line-height: 1.6; }
+.sb-checkout-shipping { margin-top: 20px; padding-top: 18px; border-top: 1px solid #d9dce3; }
+.sb-checkout-shipping h3 { margin: 0 0 12px; color: #25272c; font-size: 16px; font-weight: 700; }
+@media (max-width: 575.98px) { .sb-shipping-address-card footer > .btn, .sb-shipping-address-card footer > form, .sb-shipping-address-card footer button { width: 100%; } .sb-shipping-order { padding: 14px; } }

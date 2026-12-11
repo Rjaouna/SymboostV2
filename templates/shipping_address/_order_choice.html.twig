@@ -1,0 +1,13 @@
+<section class="sb-shipping-order" aria-labelledby="order-shipping-title">
+    <h2 id="order-shipping-title"><i class="bi bi-truck" aria-hidden="true"></i>Adresse de livraison</h2>
+    {% if wizard_step == 1 %}
+        <div class="form-floating sb-field-floating"><select class="form-select" id="orderShippingAddress" name="shippingAddress" required data-action="change->order-form#update"><option value="" disabled{{ not shipping_choice ? ' selected' : '' }}>Choisissez une adresse</option>{% for option in shipping_options %}<option value="{{ option.id }}"{{ shipping_choice == option.id ? ' selected' : '' }} data-summary="{{ option.snapshot.recipient }} · {{ option.snapshot.addressLine1 }}, {{ option.snapshot.postalCode }} {{ option.snapshot.city }}, {{ option.snapshot.country }}">{{ option.snapshot.label }}{% if option.default %} · Par défaut{% endif %}</option>{% endfor %}</select><label for="orderShippingAddress">Livrer à</label></div>
+        <p class="sb-shipping-order-preview" data-order-form-target="shippingPreview">{% if shipping_snapshot %}{{ shipping_snapshot.recipient }} · {{ shipping_snapshot.addressLine1 }}, {{ shipping_snapshot.postalCode }} {{ shipping_snapshot.city }}, {{ shipping_snapshot.country }}{% else %}Ajoutez une adresse pour recevoir votre commande.{% endif %}</p>
+    {% else %}
+        <input type="hidden" name="shippingAddress" value="{{ shipping_choice }}">
+        {% include 'shipping_address/_snapshot.html.twig' with {address: shipping_snapshot} only %}
+    {% endif %}
+    <div class="sb-shipping-manage-links">
+        {% if wizard_step == 1 %}<a data-sb-panel data-order-shipping-manage href="{{ path('shipping_address_new', {returnTo: path('user_app_commande_new', wizard_params|merge({step: 1}))}) }}"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Ajouter une adresse</a><a data-sb-panel data-order-shipping-manage href="{{ path('shipping_address_index', {returnTo: path('user_app_commande_new', wizard_params|merge({step: 1}))}) }}">Gérer mes adresses</a>{% else %}<a href="{{ path('user_app_commande_new', wizard_params|merge({step: 1})) }}" data-order-step data-action="click->order-form#go">Changer d’adresse</a>{% endif %}
+    </div>
+</section>

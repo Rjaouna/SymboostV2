@@ -38,6 +38,25 @@ test('intermediate order steps navigate with GET and never create an order', asy
     assert.equal(url.searchParams.has('_token'), false);
 });
 
+test('shipping book links preserve the selected address and cart without confirmation or CSRF tokens', () => {
+    const env = environment('post');
+    env.controller.hasFormTarget = true;
+    env.form.values.shippingAddress = '42';
+    const links = [{ href: 'https://symboost.test/client/adresses-livraison/nouvelle' }, { href: 'https://symboost.test/client/adresses-livraison' }];
+    env.controller.element.querySelector = () => ({ querySelectorAll: () => links });
+    env.controller.updateShippingLinks();
+    for (const link of links) {
+        const back = new URL(new URL(link.href).searchParams.get('returnTo'), 'https://symboost.test');
+        assert.equal(back.pathname, '/user/commande/new');
+        assert.equal(back.searchParams.get('shippingAddress'), '42');
+        assert.equal(back.searchParams.get('quantities[1]'), '2');
+        assert.equal(back.searchParams.get('_draft'), 'same-draft');
+        assert.equal(back.searchParams.get('step'), '1');
+        assert.equal(back.searchParams.has('_token'), false);
+        assert.equal(back.searchParams.has('confirmed'), false);
+    }
+});
+
 test('a legacy hosted checkout redirects to Stripe once and keeps the same draft', async () => {
     const env = environment('post', {success: true, checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_offline'});
     env.controller.connected = true;

@@ -1,0 +1,10 @@
+{% if address %}
+    <address class="sb-shipping-address-lines">
+        <strong>{{ address.recipient }}</strong>
+        <span>{{ address.addressLine1 }}</span>
+        {% if address.addressLine2 %}<span>{{ address.addressLine2 }}</span>{% endif %}
+        <span>{{ address.postalCode }} {{ address.city }}</span>
+        <span>{{ address.country }}</span>
+        {% if address.phone %}<small>{{ address.phone }}</small>{% endif %}
+    </address>
+{% endif %}

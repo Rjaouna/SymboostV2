@@ -36,7 +36,7 @@ L'administrateur pilote le parametrage global, les utilisateurs, les stocks, les
 
 ### Revendeur
 
-Le revendeur consulte son espace, complete son profil, cree des commandes, suit ses commandes, ses cartes, ses factures, ses bonus et ses quotas. Il ne doit jamais acceder aux donnees d'un autre revendeur.
+Le revendeur consulte son espace, met a jour son contact, cree des commandes, suit ses commandes, ses cartes, ses factures, ses bonus et ses quotas. La societe et l'adresse du compte restent gerees par l'administration. Il gere un carnet prive d'adresses de livraison et choisit sa destination avant de confirmer une commande. La destination est figee avec la tentative de paiement puis la commande ; une modification du carnet ne la change pas. Il ne doit jamais acceder aux donnees d'un autre revendeur. Voir `docs/shipping-addresses.md`.
 
 ### Commercial
 

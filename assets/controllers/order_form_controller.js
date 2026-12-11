@@ -3,7 +3,7 @@ import Swup from 'swup';
 import { announce, disposeUi, fetchHtml, initializeContent, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
-    static targets = ['form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewTotalLabel', 'previewPricing', 'previewBaseTotal', 'previewDiscount', 'previewDiscountLabel', 'previewDetails', 'previewEmpty', 'previewVisuals', 'previewIcon', 'availability', 'success', 'product', 'previewSubtotal', 'quotaSelection', 'previewBundleLabel'];
+    static targets = ['shippingPreview', 'form', 'feedback', 'confirmation', 'submit', 'previewType', 'previewQuantity', 'previewCards', 'previewTotal', 'previewTotalLabel', 'previewPricing', 'previewBaseTotal', 'previewDiscount', 'previewDiscountLabel', 'previewDetails', 'previewEmpty', 'previewVisuals', 'previewIcon', 'availability', 'success', 'product', 'previewSubtotal', 'quotaSelection', 'previewBundleLabel'];
 
     connect() {
         this.connected = true;
@@ -163,8 +163,11 @@ export default class extends Controller {
             });
             if (event?.type === 'input') this.feedback(validType && !validQuantity ? 'Vérifiez les quantités : nombres entiers et quotas disponibles.' : '', validType && !validQuantity, false);
         }
+        const shipping = this.formTarget.elements.namedItem('shippingAddress');
+        if (shipping) this.updateShippingLinks();
+        if (this.hasShippingPreviewTarget) this.shippingPreviewTarget.textContent = shipping?.selectedOptions?.[0]?.dataset.summary || 'Ajoutez une adresse pour recevoir votre commande.';
         this.submitTarget.disabled = Boolean(this.busy || this.navigating || this.done)
-            || !validQuantity || (step === 2 && !this.confirmationTarget.checked);
+            || !validQuantity || (shipping && !shipping.value) || (step === 2 && !this.confirmationTarget.checked);
         this.step.querySelectorAll('a[data-order-step]').forEach((link) => {
             const url = new URL(link.href);
             if (selected.lines) {
@@ -174,6 +177,23 @@ export default class extends Controller {
                 url.searchParams.set('simType', selected.type);
                 url.searchParams.set('quantity', String(selected.quantity));
             }
+            if (shipping) url.searchParams.set('shippingAddress', shipping.value);
+            link.href = url.href;
+        });
+    }
+
+    updateShippingLinks() {
+        if (!this.hasFormTarget) return;
+        const formData = new FormData(this.formTarget);
+        const back = new URL(this.formTarget.action, window.location.href);
+        back.search = '';
+        for (const [key, value] of formData) {
+            if (['_draft', 'types[]', 'shippingAddress'].includes(key) || /^quantities\[[0-9]+\]$/.test(key)) back.searchParams.append(key, value);
+        }
+        back.searchParams.set('step', '1');
+        this.step.querySelectorAll('[data-order-shipping-manage]').forEach((link) => {
+            const url = new URL(link.href, window.location.href);
+            url.searchParams.set('returnTo', back.pathname + back.search);
             link.href = url.href;
         });
     }

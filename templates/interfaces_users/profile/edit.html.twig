@@ -7,10 +7,11 @@
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow">Mon compte</span>
             <h1 class="sb-page-title"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Modifier mon profil</h1>
-            <p class="sb-page-description">Mettez à jour vos coordonnées et les informations de votre société.</p>
+            <p class="sb-page-description">Mettez à jour les coordonnées de votre contact.</p>
         </div>
     </header>
 
+    {% if company_locked %}<p class="sb-profile-locked-note"><i class="bi bi-lock" aria-hidden="true"></i>Les informations de société et l’adresse du compte sont gérées par votre administrateur. Vous pouvez gérer séparément vos adresses de livraison.</p><div class="mb-4"><a class="btn btn-secondary" data-sb-panel href="{{ path('shipping_address_index') }}"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>Mes adresses de livraison</a></div>{% endif %}
     {{ form_start(form) }}
         <div class="sb-detail-grid sb-detail-grid-three">
             <section class="sb-form-section">

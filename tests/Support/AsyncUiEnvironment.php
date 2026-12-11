@@ -24,7 +24,7 @@ final class AsyncUiEnvironment
     {
         $password = password_hash('Ajax-test-local-2026!', PASSWORD_BCRYPT);
         $admin = SurpriseGiftEnvironment::reseller($manager, 'admin-ajax@example.test')->setRoles(['ROLE_SUPER_ADMIN'])->setType('Administration')->setCodeClient('C12345678')->setNomResponsable('Admin test')->setPassword($password);
-        $reseller = SurpriseGiftEnvironment::reseller($manager, 'client-ajax@example.test')->setCodeClient('C12345679')->setNomResponsable('Client test')->setNomSociete('Boutique AJAX')->setPassword($password)->setLatitude(48.8566)->setLongitude(2.3522);
+        $reseller = SurpriseGiftEnvironment::reseller($manager, 'client-ajax@example.test')->setCodeClient('C12345679')->setNomResponsable('Client test')->setNomSociete('Boutique AJAX')->setAdresse('12 rue des Tests')->setCodePostal('75001')->setVille('Paris')->setPays('France')->setPassword($password)->setLatitude(48.8566)->setLongitude(2.3522);
         SurpriseGiftEnvironment::reseller($manager, 'commercial-ajax@example.test')->setRoles(['ROLE_COMMERCIAL'])->setType('Commercial')->setCodeClient('C12345680')->setNomResponsable('Commercial test')->setPassword($password);
         $quota = (new Quota())->setNom('Quota démonstration')->setCode('AJAX')->setSim5Quota('100')->setSim10Quota('100')->setSim15Quota('100')->setSim20Quota('100');
         $manager->persist($quota);

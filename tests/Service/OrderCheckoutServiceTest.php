@@ -2,7 +2,7 @@
 
 namespace App\Tests\Service;
 
-use App\Entity\{Commande, Facture, OrderCheckout, SimType};
+use App\Entity\{Commande, Facture, OrderCheckout, ShippingAddress, SimType};
 use App\Repository\SymaBusinessConfigRepository;
 use App\Service\{CheckoutQuotaReservations, InvoiceNumberingService, OrderCheckoutService, OrderNumberingService, ResellerOrderCart, ResellerOrderService, SimOrderAvailability, SimUsageUpdater};
 use App\Tests\Support\{AsyncUiEnvironment, StripeTestGateway, SurpriseGiftEnvironment};
@@ -43,6 +43,77 @@ final class OrderCheckoutServiceTest extends TestCase
     }
     private function start(): OrderCheckout { return $this->payments->start($this->fixture['reseller'], $this->input, str_repeat('a', 32), $this->quote); }
     private function rowCount(string $table): int { return (int) $this->manager->getConnection()->fetchOne('SELECT COUNT(*) FROM '.$table); }
+
+    private function shippingAddress(): ShippingAddress
+    {
+        $address = new ShippingAddress($this->fixture['reseller']);
+        $address->label = 'Entrepôt'; $address->recipient = 'Service réception'; $address->addressLine1 = '8 rue du Dépôt';
+        $address->postalCode = '59000'; $address->city = 'Lille';
+        $this->manager->persist($address); $this->manager->flush();
+        $this->input['shippingAddress'] = (string) $address->getId();
+        return $address;
+    }
+
+    public function testThePaidOrderKeepsTheDestinationConfirmedBeforeTheAddressWasEditedAndArchived(): void
+    {
+        $address = $this->shippingAddress(); $snapshot = $address->snapshot();
+        $checkout = $this->start();
+        $address->addressLine1 = 'Adresse modifiée après confirmation'; $address->archive(); $this->manager->flush();
+        $this->payments->resume($checkout);
+        self::assertSame($snapshot, $checkout->getShippingAddressSnapshot());
+        $this->stripe->pay($checkout->getSessionId()); $this->payments->synchronize($checkout);
+        self::assertSame('paid', $checkout->getStatus());
+        self::assertSame($snapshot, $checkout->getOrder()->getShippingAddressSnapshot());
+        $id = $checkout->getOrder()->getId(); $this->manager->clear();
+        self::assertSame($snapshot, $this->manager->find(Commande::class, $id)->getShippingAddressSnapshot());
+    }
+
+    public function testAnAddressChangedSinceThePreviewCannotReserveQuotaOrStartStripe(): void
+    {
+        $address = $this->shippingAddress(); $confirmed = $address->snapshot();
+        $address->addressLine1 = 'Nouvelle adresse'; $this->manager->flush();
+        try {
+            $this->payments->start($this->fixture['reseller'], $this->input, str_repeat('a', 32), $this->quote, $confirmed);
+            self::fail('A changed destination must be reviewed.');
+        } catch (\DomainException $error) { self::assertStringContainsString('adresse de livraison a changé', $error->getMessage()); }
+        self::assertSame(0, $this->stripe->creates); self::assertSame(0, $this->rowCount('order_checkout'));
+    }
+
+    public function testAnArchivedAddressCannotBeUsedForANewCheckout(): void
+    {
+        $address = $this->shippingAddress(); $address->archive(); $this->manager->flush();
+        try { $this->start(); self::fail('An archived address must be rejected.'); }
+        catch (\DomainException $error) { self::assertStringContainsString('adresse de livraison valide', $error->getMessage()); }
+        self::assertSame(0, $this->stripe->creates); self::assertSame(0, $this->rowCount('order_checkout'));
+    }
+
+    public function testAConfirmationRetryIgnoresJsonKeyOrderingAndKeepsOneReservation(): void
+    {
+        $address = $this->shippingAddress(); $snapshot = $address->snapshot();
+        $checkout = $this->payments->start($this->fixture['reseller'], $this->input, str_repeat('a', 32), $this->quote, $snapshot);
+        (new \ReflectionProperty(OrderCheckout::class, 'shippingAddressSnapshot'))->setValue($checkout, array_reverse($snapshot, true)); $this->manager->flush();
+        $retry = $this->payments->start($this->fixture['reseller'], $this->input, str_repeat('a', 32), $this->quote, $snapshot);
+        self::assertSame($checkout->getId(), $retry->getId()); self::assertSame(1, $this->stripe->creates);
+        self::assertSame(1, $this->rowCount('order_checkout'));
+        self::assertSame(1, $this->availability->getRemainingChapelets($this->fixture['reseller'], $this->type));
+    }
+
+    public function testALegacyReplacementKeepsTheFrozenDestinationRatherThanTheNewDefault(): void
+    {
+        $address = $this->shippingAddress(); $snapshot = $address->snapshot();
+        $checkout = $this->legacyCheckout();
+        $address->archive(); $this->manager->flush();
+        $replacement = $this->payments->useCardOnly($checkout);
+        self::assertSame($snapshot, $replacement->getShippingAddressSnapshot());
+        self::assertNotSame($checkout->getId(), $replacement->getId());
+    }
+
+    public function testAHistoricalReplacementDoesNotInventADestination(): void
+    {
+        $checkout = $this->legacyCheckout();
+        (new \ReflectionProperty(OrderCheckout::class, 'shippingAddressSnapshot'))->setValue($checkout, null); $this->manager->flush();
+        self::assertNull($this->payments->useCardOnly($checkout)->getShippingAddressSnapshot());
+    }
 
     private function legacyCheckout(): OrderCheckout
     {

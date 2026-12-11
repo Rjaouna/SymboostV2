@@ -62,7 +62,7 @@ class SymaBusinessController extends AbstractController
         $missingProperties = $this->profileCompletionService->checkProfileCompleteness($user);
 
         if (!empty($missingProperties) && !$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_SUPER_ADMIN')) {
-            $this->addFlash('warning', 'Veuillez compléter votre profil. <a href="' . $this->generateUrl('app_profile_edit') . '">Cliquez ici pour compléter votre profil</a>.');
+            $this->addFlash('warning', 'Les informations de votre société sont incomplètes. Contactez votre administrateur pour compléter votre compte.');
         }
 
 

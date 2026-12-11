@@ -57,9 +57,11 @@ final class DynamicQuotaWorkspaceTest extends WebTestCase
         self::assertSelectorCount(5, '#simType .sb-order-cart-item');
         self::assertSelectorCount(4, '#simType .sb-order-cart-item.is-unavailable');
         self::assertSame((string) $type->getId(), $page->filter('#simType .sb-order-cart-item')->first()->attr('data-id'));
-        self::assertSelectorTextContains('#simType .sb-order-cart-item:not(.is-unavailable)', '2,40 € TTC / SIM');
+        // The approved catalogue displays the bundle price; its unit quote stays per SIM.
+        self::assertSelectorTextContains('#simType .sb-order-cart-item:not(.is-unavailable)', '12,00 € TTC');
+        self::assertSame('240', $page->filter('#simType .sb-order-cart-item:not(.is-unavailable)')->attr('data-unit-price-cents'));
         self::assertSelectorTextContains('#simType .sb-order-cart-item.is-unavailable', 'Quota non attribué pour ce type');
-        self::assertSelectorTextContains('#simType .sb-order-cart-item:not(.is-unavailable)', '20,00 %');
+        self::assertSame('2000', $page->filter('#simType .sb-order-cart-item:not(.is-unavailable)')->attr('data-discount-basis-points'));
     }
 
     public function testAResellerCanSelectConfirmAndOrderAFreeTypeWithinItsQuota(): void

@@ -34,23 +34,25 @@ final class ResellerOrderService
             }
             $lines = $this->cart->select($input, $options);
             if ($expectedQuote !== null && $this->cart->quote($lines) !== $expectedQuote) throw new \DomainException('Les tarifs ou la réduction ont changé. Vérifiez à nouveau le récapitulatif avant de confirmer.');
-            return $this->record($user, $lines, $token);
+            $shipping = array_key_exists('shippingAddress', $input) ? (new ShippingAddressBook($this->manager))->resolve($user, $input['shippingAddress']) : null;
+            return $this->record($user, $lines, $token, $shipping);
         });
     }
 
     /** Payment service holds the user lock; record the paid quote, even if the catalogue has since changed. */
     public function confirmCheckout(OrderCheckout $checkout): Commande
     {
-        return $this->record($checkout->getUser(), $checkout->getItems()->map(static fn ($item): array => $item->line())->toArray(), $checkout->getId());
+        return $this->record($checkout->getUser(), $checkout->getItems()->map(static fn ($item): array => $item->line())->toArray(), $checkout->getId(), $checkout->getShippingAddressSnapshot());
     }
 
-    private function record(User $user, array $lines, ?string $token): Commande
+    private function record(User $user, array $lines, ?string $token, ?array $shipping = null): Commande
     {
             $total = array_sum(array_column($lines, 'totalCents'));
             $order = (new Commande())->setNumero($this->numbering->nextNumber())->setUser($user)->setCodeClient($user->getCodeClient())
                 ->setClientRequestToken($token)->setCanalVente(Commande::CANAL_CLIENT)->setStatus('en_attente')->setQtevalidee(0)
                 ->setQte(array_sum(array_column($lines, 'simQuantity')))->setTotal(number_format($total / 100, 2, '.', ''))->setMontantHt(round($total / 120, 2))
                 ->setTypeSim(count($lines) === 1 ? $lines[0]['type'] : null)->setSimType(count($lines) === 1 ? ($lines[0]['name'] ?? $lines[0]['type']->getNom()) : 'Commande groupée ('.count($lines).' types)');
+            if ($shipping !== null) $order->setShippingAddressSnapshot($shipping);
             foreach ($lines as $line) {
                 $order->addRequestedItem(new CommandeItem($order, $line['type'], $line['simQuantity'], $line['unitPriceCents'], $line['baseUnitPriceCents'], $line['discountBasisPoints'], $line['cardsPerBundle'], $line['name'] ?? null));
                 // Eligibility was checked before the reservation. Fulfil a paid quote using its frozen quantities.

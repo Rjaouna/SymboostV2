@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes adresses de livraison{% endblock %}
+{% block body %}
+<header class="sb-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow">Mon compte</span><h1 class="sb-page-title">Mes adresses de livraison</h1><p class="sb-page-description">Choisissez où recevoir vos prochaines commandes.</p></div><div class="sb-page-actions"><a data-sb-panel class="btn btn-primary" href="{{ path('shipping_address_new', return_to ? {returnTo: return_to} : {}) }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Ajouter une adresse</a></div></header>
+<div class="sb-shipping-address-grid">
+{% for address in addresses %}
+    <article class="sb-panel sb-shipping-address-card"><header><span class="sb-shipping-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span><h2>{{ address.label }}</h2>{% if address.isDefault %}<span class="sb-status sb-status-success">Par défaut</span>{% endif %}</header>
+        {% include 'shipping_address/_snapshot.html.twig' with {address: address.snapshot} only %}
+        <footer><a class="btn btn-secondary btn-sm" data-sb-panel href="{{ path('shipping_address_edit', {id: address.id}|merge(return_to ? {returnTo: return_to} : {})) }}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Modifier</a><form method="post" action="{{ path('shipping_address_delete', {id: address.id}|merge(return_to ? {returnTo: return_to} : {})) }}" data-sb-stay data-sb-confirm="Retirer cette adresse de votre carnet ? Les commandes déjà enregistrées garderont leur adresse."><input type="hidden" name="_token" value="{{ csrf_token('shipping_address_delete_' ~ address.id) }}"><button class="btn btn-secondary btn-sm" type="submit"><i class="bi bi-trash me-1" aria-hidden="true"></i>Supprimer</button></form></footer>
+    </article>
+{% else %}
+    <div class="sb-panel"><i class="bi bi-geo-alt fs-3" aria-hidden="true"></i><h2 class="sb-section-title mt-3">Votre carnet est prêt</h2><p class="sb-section-description">Ajoutez une boutique, un dépôt ou une autre adresse. L’adresse de votre compte reste disponible à la commande lorsqu’elle est complète.</p></div>
+{% endfor %}
+</div>
+<div class="sb-form-actions"><a class="btn btn-secondary" data-sb-panel href="{{ return_to ?: path('app_profile') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ return_to ? 'Retour à ma commande' : 'Retour à mon profil' }}</a></div>
+{% endblock %}

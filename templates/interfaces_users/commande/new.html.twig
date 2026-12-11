@@ -58,15 +58,17 @@
                         {% endfor %}
                         </div>
                         <div class="sb-order-recap-edit"><a href="{{ path('user_app_commande_new', wizard_params|merge({step: 1})) }}" data-action="click->order-form#go" data-order-step><i class="bi bi-pencil" aria-hidden="true"></i>Modifier mon panier</a></div>
+                        {% include 'shipping_address/_order_choice.html.twig' %}
                         <label class="form-check sb-order-confirmation">
                             <input class="form-check-input" type="checkbox" name="confirmed" value="1" required aria-labelledby="order-confirmation-label" aria-describedby="order-confirmation-help" data-order-form-target="confirmation" data-action="change->order-form#update">
                             <span class="sb-order-confirmation-copy">
                                 <strong>Validation de votre commande</strong>
-                                <span class="form-check-label" id="order-confirmation-label">Je confirme les types de SIM, les quantités et le montant de ma commande.</span>
+                                <span class="form-check-label" id="order-confirmation-label">Je confirme les types de SIM, les quantités, le montant et l’adresse de livraison de ma commande.</span>
                                 <small id="order-confirmation-help"><span class="sb-order-consent-pending">Cochez cette case pour activer « {{ order_total > 0 ? 'Payer et commander' : 'Confirmer la commande gratuite' }} ».</span><span class="sb-order-consent-accepted">Votre validation est prise en compte. Vous pouvez confirmer votre commande.</span></small>
                             </span>
                         </label>
                     {% endif %}
+                    {% if wizard_step == 1 %}{% include 'shipping_address/_order_choice.html.twig' %}{% endif %}
                     <div class="sb-surprise-feedback {{ wizard_error ? 'is-error' : '' }}" role="status" aria-live="polite" tabindex="-1" data-order-form-target="feedback">{{ wizard_error }}</div>
                     {% if wizard_step > 1 %}<a class="sb-order-previous" href="{{ path('user_app_commande_new', wizard_params|merge({step: wizard_step - 1})) }}" data-action="click->order-form#go" data-order-step><i class="bi bi-arrow-left" aria-hidden="true"></i>Précédent</a>{% endif %}
                 </div>

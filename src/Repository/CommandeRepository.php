@@ -21,6 +21,7 @@ class CommandeRepository extends ServiceEntityRepository
     {
         $orders = $this->createQueryBuilder('c')
             ->select('c.id, c.numero, c.qte, c.status, c.simType, u.id AS userId, u.nomSociete, u.nomResponsable, u.codeClient, u.ville')
+            ->addSelect('c.shippingAddressSnapshot AS shippingAddress')
             ->join('c.user', 'u')->where('c.status IN (:statuses)')->setParameter('statuses', ['en_attente', 'en_cours'])
             ->orderBy('c.createdAt', 'ASC')->addOrderBy('c.id', 'ASC')->getQuery()->getArrayResult();
         if ($orders === []) return [];

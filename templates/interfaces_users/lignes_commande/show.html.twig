@@ -3,6 +3,7 @@
 {% block title %}Commande {{ numeroCommande }}{% endblock %}
 
 {% block body %}
+    {% if commande.shippingAddressSnapshot %}<section class="sb-panel mb-4"><h2 class="sb-section-title mb-3"><i class="bi bi-truck me-2" aria-hidden="true"></i>Adresse de livraison de la commande</h2>{% include 'shipping_address/_snapshot.html.twig' with {address: commande.shippingAddressSnapshot} only %}</section>{% endif %}
     {% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}
     {% set status_labels = {'en_attente': 'En attente', 'validee': 'Validée', 'en_cours': 'En cours', 'livree': 'Livrée', 'annulee': 'Annulée'} %}
     {% set status_classes = {'en_attente': 'sb-status-warning', 'validee': 'sb-status-success', 'en_cours': 'sb-status-info', 'livree': 'sb-status-success', 'annulee': 'sb-status-danger'} %}

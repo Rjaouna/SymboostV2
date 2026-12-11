@@ -59,7 +59,7 @@ final class UserCommandeController extends AbstractController
             if (!$availability->isOrderable($type)) { continue; }
             $options[] = $availability->option($user, $type);
         }
-        if ($request->isMethod('GET')) { return $this->render('interfaces_users/commande/new.html.twig', $wizard->context($request, $options) + ['checkout_pending' => $payments->pendingFor($user)]); }
+        if ($request->isMethod('GET')) { return $this->render('interfaces_users/commande/new.html.twig', $wizard->context($request, $options, $user) + ['checkout_pending' => $payments->pendingFor($user)]); }
         $wizardMode = $request->request->getBoolean('_wizard');
         $reject = function (string $message, int $status = 422) use ($request): Response {
             if ($request->isXmlHttpRequest()) { return $this->json(['success' => false, 'message' => $message], $status); }
@@ -79,7 +79,7 @@ final class UserCommandeController extends AbstractController
                     return $this->orderCreatedResponse($request, $existing);
                 }
             }
-            $checkout = $payments->start($user, $request->request->all(), $request->request->getString('_draft'), $wizard->confirmedQuote($request));
+            $checkout = $payments->start($user, $request->request->all(), $request->request->getString('_draft'), $wizard->confirmedQuote($request), $wizard->confirmedShipping($request));
             $order = $checkout->getOrder();
             if ($order === null) {
                 $url = !$checkout->isEmbedded() && $checkout->getStatus() === 'pending' && $checkout->getSessionUrl() !== null ? $checkout->getSessionUrl()

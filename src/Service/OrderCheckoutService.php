@@ -20,16 +20,22 @@ final class OrderCheckoutService
         return $this->manager->getRepository(OrderCheckout::class)->findBy(['user' => $user, 'status' => 'pending'], ['createdAt' => 'DESC'], 20);
     }
 
-    public function start(User $user, array $input, string $draft, array $quote): OrderCheckout
+    public function start(User $user, array $input, string $draft, array $quote, ?array $expectedShipping = null): OrderCheckout
+    {
+        return $this->begin($user, $input, $draft, $quote, $expectedShipping);
+    }
+
+    private function begin(User $user, array $input, string $draft, array $quote, ?array $expectedShipping = null, ?OrderCheckout $replacementSource = null): OrderCheckout
     {
         if (!preg_match('/^[a-f0-9]{32}$/D', $draft)) throw new \DomainException('La confirmation de commande est invalide.');
-        $checkout = $this->manager->wrapInTransaction(function () use ($user, $input, $draft, $quote): OrderCheckout {
+        $checkout = $this->manager->wrapInTransaction(function () use ($user, $input, $draft, $quote, $expectedShipping, $replacementSource): OrderCheckout {
             $lock = new SimQuotaLock($this->manager);
             $lock->user($user);
             $this->availability->resetReservations($user);
             $existing = $this->manager->getRepository(OrderCheckout::class)->findOneBy(['draft' => $draft]);
             if ($existing !== null) {
                 if ($existing->getUser()->getId() !== $user->getId()) throw new \DomainException('Cette confirmation ne vous appartient pas.');
+                if ($expectedShipping !== null && !$this->shippingMatches($existing->getShippingAddressSnapshot(), $expectedShipping)) throw new \DomainException('Un paiement existe déjà avec une autre adresse. Reprenez-le ou annulez-le avant de créer une nouvelle commande.');
                 return $existing;
             }
             if ($user->getType() !== 'Revendeur' || !$user->isVerified() || !$user->getCodeClient()) throw new \DomainException('Votre compte revendeur n’est pas activé.');
@@ -39,6 +45,11 @@ final class OrderCheckoutService
                 $options[] = $this->availability->option($user, $type);
             }
             $lines = $this->cart->select($input, $options);
+            // A replacement keeps the destination already confirmed for the source,
+            // including an unknown destination on a historical payment attempt.
+            $shipping = $replacementSource !== null ? $replacementSource->getShippingAddressSnapshot()
+                : (new ShippingAddressBook($this->manager))->resolve($user, $input['shippingAddress'] ?? null);
+            if ($expectedShipping !== null && !$this->shippingMatches($shipping, $expectedShipping)) throw new \DomainException('L’adresse de livraison a changé. Vérifiez à nouveau le récapitulatif avant de confirmer.');
             if ($this->cart->quote($lines) !== $quote) throw new \DomainException('Les tarifs ou la réduction ont changé. Vérifiez à nouveau le récapitulatif avant de confirmer.');
             $amount = array_sum(array_column($lines, 'totalCents'));
             if ($amount > 0) {
@@ -46,13 +57,21 @@ final class OrderCheckoutService
                 $this->stripe->assertReady();
                 $this->stripe->getPublishableKey();
             }
-            $checkout = new OrderCheckout($user, $draft, $lines, $this->stripe->isLiveMode(), 'elements_card');
+            $checkout = new OrderCheckout($user, $draft, $lines, $this->stripe->isLiveMode(), 'elements_card', $shipping);
             $this->manager->persist($checkout);
             if ($amount === 0) $this->fulfil($checkout, null);
             return $checkout;
         });
         $this->availability->resetReservations($user);
         return $this->resume($checkout);
+    }
+
+    private function shippingMatches(?array $saved, array $confirmed): bool
+    {
+        if ($saved === null) return false;
+        // MySQL JSON storage may reorder object keys, without changing the address.
+        ksort($saved); ksort($confirmed);
+        return $saved === $confirmed;
     }
 
     public function resume(OrderCheckout $checkout): OrderCheckout
@@ -150,7 +169,7 @@ final class OrderCheckoutService
             // Paid or asynchronous processing must never be replaced by another payable session.
             if ($checkout->getStatus() !== 'expired') return $checkout;
             $lines = array_map(static fn ($item): array => $item->line(), $checkout->getItems()->toArray());
-            return $this->start($checkout->getUser(), ['quantities' => $checkout->getQuantities()], $draft, $this->cart->quote($lines));
+            return $this->begin($checkout->getUser(), ['quantities' => $checkout->getQuantities()], $draft, $this->cart->quote($lines), replacementSource: $checkout);
         });
     }
 

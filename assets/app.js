@@ -15,6 +15,7 @@ import './styles/maintenance.css';
 import './styles/delivery_orders.css';
 import './styles/order_detail.css';
 import './styles/feedback.css';
+import './styles/shipping_address.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
 import { initializeFeedback } from './lib/feedback.js';

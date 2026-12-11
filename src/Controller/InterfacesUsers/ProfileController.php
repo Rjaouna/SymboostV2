@@ -72,7 +72,8 @@ class ProfileController extends AbstractController
 		$previousAddress = $geocodingService->buildAddress($user);
 
 		// Créer le formulaire pour éditer l'utilisateur
-		$form = $this->createForm(ProfileType::class, $user);
+		$companyLocked = $user->getType() === 'Revendeur' && !$this->isGranted('ROLE_ADMIN');
+		$form = $this->createForm(ProfileType::class, $user, ['company_locked' => $companyLocked]);
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
@@ -83,7 +84,7 @@ class ProfileController extends AbstractController
 				$user->setLongitude(null);
 			}
 
-			if ($addressChanged || $user->getLatitude() === null || $user->getLongitude() === null) {
+			if (!$companyLocked && ($addressChanged || $user->getLatitude() === null || $user->getLongitude() === null)) {
 				$geocodingService->updateCoordinates($user);
 			}
 
@@ -96,7 +97,8 @@ class ProfileController extends AbstractController
 
 		return $this->render('interfaces_users/profile/edit.html.twig', [
 			'form' => $form->createView(),
-		]);
+			'company_locked' => $companyLocked,
+		], new Response(status: $form->isSubmitted() ? 422 : 200));
 	}
 
 	private function createProfilePasswordForm()

@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\User;
 use Symfony\Component\HttpFoundation\Request;
 
 /** Presentation state and per-session duplicate protection; no order is saved here. */
@@ -9,9 +10,9 @@ final class ResellerOrderWizard
 {
     private const SESSION_KEY = 'reseller_order_wizard';
 
-    public function __construct(private readonly ResellerOrderCart $cart = new ResellerOrderCart()) {}
+    public function __construct(private readonly ResellerOrderCart $cart = new ResellerOrderCart(), private readonly ?ShippingAddressBook $addresses = null) {}
 
-    public function context(Request $request, array $options): array
+    public function context(Request $request, array $options, ?User $user = null): array
     {
         $input = $request->isMethod('POST') ? $request->request : $request->query;
         $draft = $input->getString('_draft');
@@ -28,6 +29,15 @@ final class ResellerOrderWizard
         $error = '';
         $lines = [];
         $valid = false;
+        $shippingOptions = $user !== null ? $this->addresses->options($user) : [];
+        $shippingChoice = $input->getString('shippingAddress', $this->addresses?->defaultChoice($shippingOptions) ?? '');
+        $shipping = null;
+        if ($user !== null) {
+            try { $shipping = $this->addresses->resolve($user, $shippingChoice); }
+            catch (\DomainException $exception) {
+                if ($step === 2 || $input->has('shippingAddress')) { $step = 1; $error = $exception->getMessage(); }
+            }
+        }
         if ($step > 1 || $input->has('quantities') || $input->has('types') || $input->has('simType')) {
             try { $lines = $this->cart->select($input->all(), $options, false); }
             catch (\DomainException $exception) { $step = 1; $error = $exception->getMessage(); }
@@ -53,6 +63,8 @@ final class ResellerOrderWizard
         $discountRates = array_unique(array_column($lines, 'discountBasisPoints'));
         if ($step === 2 && $valid && isset($drafts[$draft])) {
             $drafts[$draft]['quote'] = $this->cart->quote($lines);
+            $drafts[$draft]['shipping'] = $shipping;
+            $drafts[$draft]['shippingChoice'] = $shippingChoice;
             $request->getSession()->set(self::SESSION_KEY, $drafts);
         }
 
@@ -61,7 +73,8 @@ final class ResellerOrderWizard
             'wizard_step' => $step,
             'wizard_error' => $error,
             'order_valid' => $valid,
-            'wizard_params' => ['_draft' => $draft, 'types' => $ids, 'quantities' => $quantities],
+            'wizard_params' => ['_draft' => $draft, 'types' => $ids, 'quantities' => $quantities, 'shippingAddress' => $shippingChoice],
+            'shipping_options' => $shippingOptions, 'shipping_choice' => $shippingChoice, 'shipping_snapshot' => $shipping,
             'order_lines' => $lines,
             'order_selected_ids' => $ids,
             'order_quantities' => $quantities,
@@ -99,6 +112,15 @@ final class ResellerOrderWizard
         $quote = $this->drafts($request)[$request->request->getString('_draft')]['quote'] ?? null;
         if (!is_array($quote) || $quote === []) throw new \DomainException('Vérifiez le récapitulatif de votre commande avant de la confirmer.');
         return $quote;
+    }
+
+    public function confirmedShipping(Request $request): array
+    {
+        $draft = $this->drafts($request)[$request->request->getString('_draft')] ?? [];
+        if (!is_array($draft['shipping'] ?? null) || ($draft['shippingChoice'] ?? '') !== $request->request->getString('shippingAddress')) {
+            throw new \DomainException('Vérifiez votre adresse de livraison dans le récapitulatif avant de confirmer.');
+        }
+        return $draft['shipping'];
     }
 
     private function drafts(Request $request): array
