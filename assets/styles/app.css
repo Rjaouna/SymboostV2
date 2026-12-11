@@ -3382,9 +3382,9 @@ form ul li {
 .sb-tournee-details > div { min-width: 0; }
 .sb-tournee-details dt { margin-bottom: 3px; color: var(--sb-color-text-muted); font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; }
 .sb-tournee-details dd { margin: 0; overflow-wrap: anywhere; color: var(--sb-color-text); font-size: 0.8125rem; font-weight: 650; }
-.sb-tournee-card-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--sb-color-border); }
-.sb-tournee-card-actions > .btn { flex: 0 0 auto; }
-.sb-tournee-card-actions .sb-inline-delivery-form { flex: 1; min-width: 0; }
+.sb-tournee-card-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--sb-color-border); }
+.sb-tournee-card-actions > .btn { align-self: flex-start; }
+.sb-tournee-card-actions .sb-inline-delivery-form { min-width: 0; }
 
 /* Tour creation and quota units */
 .sb-tournee-creation { display: grid; gap: 16px; }
@@ -3415,7 +3415,11 @@ form ul li {
 .sb-quota-volume strong { color: var(--sb-color-text); font-size: .9375rem; font-weight: 800; line-height: 1; }
 .sb-quota-volume > span { color: var(--sb-color-info); font-size: .625rem; font-weight: 750; text-transform: uppercase; }
 .sb-quota-volume small { color: var(--sb-color-text-muted); font-size: .625rem; }
-.sb-inline-delivery-form { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.sb-inline-delivery-form { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.sb-inline-delivery-form .form-select { width: 100%; min-width: 0; min-height: 36px; }
+.sb-inline-delivery-form > .btn { min-height: 36px; white-space: nowrap; }
+.sb-inline-delivery-form > [data-sb-form-feedback], .sb-inline-delivery-form > [data-sb-form-error] { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 11px 12px; font-size: .8125rem; line-height: 1.5; white-space: normal; overflow-wrap: break-word; }
+.sb-inline-delivery-form > [data-sb-form-feedback][hidden] { display: none !important; }
 
 .sb-map-popup-content { min-width: 180px; padding: 10px; color: var(--sb-color-text); font-size: 0.8125rem; line-height: 1.45; background: var(--sb-color-surface); border: 1px solid var(--sb-color-border); border-radius: var(--sb-radius-sm); box-shadow: var(--sb-shadow-menu); }
 .sb-map-popup-content strong { display: block; margin-bottom: 2px; }

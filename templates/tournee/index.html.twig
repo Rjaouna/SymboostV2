@@ -49,13 +49,14 @@
                         {% if is_granted('ROLE_ADMIN') and not tournee.isCompleted() %}
                             <form action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" class="sb-inline-delivery-form" data-sb-stay data-sb-confirm="Enregistrer ce client comme livré ?">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
+                                <p class="sb-inline-delivery-feedback alert alert-danger" data-sb-form-feedback role="alert" tabindex="-1" hidden></p>
                                 <select class="form-select form-select-sm" name="client_id" required aria-label="Client à livrer">
                                     <option value="" disabled selected>Choisir un client</option>
                                     {% for client in tournee.clients %}
                                         {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomSociete|upper }}</option>{% endif %}
                                     {% endfor %}
                                 </select>
-                                <button class="btn btn-primary btn-sm sb-row-action" type="submit" title="Confirmer la livraison" aria-label="Confirmer la livraison"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                                <button class="btn btn-primary btn-sm" type="submit" title="Confirmer la livraison"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Marquer livré</button>
                             </form>
                         {% endif %}
                     </footer>
