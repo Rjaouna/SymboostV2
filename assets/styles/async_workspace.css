@@ -47,3 +47,14 @@ body:has(.sb-entity-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .sb-entity-dialog *, .sb-confirm-dialog * { scroll-behavior: auto; }
 }
+.sb-entity-link {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(192, 8, 48, .3);
+    text-underline-offset: .2em;
+    text-decoration-thickness: 1px;
+}
+.sb-entity-link:hover { color: #bd0a35; text-decoration-color: currentColor; }
+.sb-entity-link:focus-visible { outline: 2px solid #bd0a35; outline-offset: 3px; border-radius: 3px; }
+.sb-entity-heading-tools [data-sb-panel-back][hidden] { display: none !important; }

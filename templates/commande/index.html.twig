@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}Commandes | SYM Boost{% endblock %}
 
@@ -154,10 +155,10 @@
                             {% set status_classes = {'en_attente': 'sb-status-warning', 'en_cours': 'sb-status-info', 'validee': 'sb-status-success', 'livree': 'sb-status-success', 'annulee': 'sb-status-danger'} %}
                             {% set client = commande.user %}
                             <tr>
-                                <td><strong class="sb-code-value">{{ commande.numero }}</strong>{% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
-                                <td><strong>{{ client ? client.nomResponsable|default('Client non renseigné') : 'Client non renseigné' }}</strong>{% if client and client.codeClient %}<small class="d-block text-body-secondary">{{ client.codeClient }}</small>{% endif %}</td>
+                                <td><strong class="sb-code-value">{{ entity_link('order', commande.id, commande.numero) }}</strong>{% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
+                                <td><strong>{{ entity_link('user', client ? client.id : null, client ? client.nomResponsable|default('Client non renseigné') : 'Client non renseigné') }}</strong>{% if client and client.codeClient %}<small class="d-block text-body-secondary">{{ client.codeClient }}</small>{% endif %}</td>
                                 <td>{{ client and client.codeZone ? client.codeZone.nom : 'Non attribuée' }}</td>
-                                <td>{{ commande.productSummary|default('-') }}</td>
+                                <td>{{ entity_link('sim_type', commande.requestedItems.empty and commande.typeSim ? commande.typeSim.id : null, commande.productSummary|default('-')) }}</td>
                                 <td><span class="sb-status {{ commande.venteTerrain ? 'sb-status-info' : (commande.canalVente == 'client' ? 'sb-status-success' : 'sb-status-neutral') }}">{{ commande.venteTerrain ? 'Terrain' : (commande.canalVente == 'client' ? 'Commande client' : 'Comptoir') }}</span></td>
                                 <td><span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">{{ status_labels[commande.status]|default(commande.status) }}</span></td>
                                 <td><span class="sb-status {{ commande.factured ? 'sb-status-success' : 'sb-status-warning' }}">{{ commande.factured ? 'Facturée' : 'À facturer' }}</span></td>

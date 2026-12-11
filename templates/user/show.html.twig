@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}{{ user.nomResponsable }} | SYM Boost{% endblock %}
 
@@ -86,7 +87,7 @@
                     <h2 class="sb-section-title" id="quota-information-title">Quota attribué</h2>
                     <p class="sb-section-description">Offre actuellement appliquée à ce compte.</p>
                 </div>
-                <span class="sb-status {{ user.quotas ? 'sb-status-info' : 'sb-status-warning' }}">{{ user.quotas|default('Aucun quota') }}</span>
+                <span class="sb-status {{ user.quotas ? 'sb-status-info' : 'sb-status-warning' }}">{{ entity_link('quota', user.quotas ? user.quotas.id : null, user.quotas|default('Aucun quota')) }}</span>
             </div>
         </section>
     {% endif %}

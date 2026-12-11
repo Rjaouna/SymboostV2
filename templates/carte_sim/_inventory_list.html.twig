@@ -1,3 +1,4 @@
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 {% include 'partials/header_card.html.twig' with {
     icon_class: 'bi bi-sim',
     section_title: inventory_title,
@@ -39,7 +40,7 @@
                     <tr>
                         <td>
                             <div class="sb-inventory-cell">
-                                <strong class="sb-code-value">{{ carte_sim.serialNumber }}</strong>
+                                <strong class="sb-code-value">{{ entity_link('card', carte_sim.id, carte_sim.serialNumber) }}</strong>
                                 <small>Carte SIM #{{ carte_sim.id }}</small>
                             </div>
                         </td>
@@ -55,7 +56,7 @@
                         </td>
                         <td>
                             <div class="sb-inventory-cell">
-                                <strong>{{ carte_sim.type.nom }}</strong>
+                                <strong>{{ entity_link('sim_type', carte_sim.type.id, carte_sim.type.nom) }}</strong>
                                 <small>{{ carte_sim.type.code }}</small>
                             </div>
                         </td>
@@ -98,7 +99,7 @@
                             {% set recipient = carte_sim.purchasedBy ?: carte_sim.user %}
                             {% if recipient %}
                                 <div class="sb-inventory-cell">
-                                    <strong>{{ recipient.nomSociete|default(recipient.nomResponsable) }}</strong>
+                                    <strong>{{ entity_link('user', recipient.id, recipient.nomSociete|default(recipient.nomResponsable)) }}</strong>
                                     <small>{{ carte_sim.soldBy ? 'Vente par ' ~ carte_sim.soldBy : 'Client destinataire' }}</small>
                                 </div>
                             {% elseif carte_sim.soldBy %}

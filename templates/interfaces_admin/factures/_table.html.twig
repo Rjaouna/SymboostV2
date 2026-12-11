@@ -1,3 +1,4 @@
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 {% if factures is empty %}
     {% include 'partials/empty_state.html.twig' with {
         icon: 'bi bi-receipt',
@@ -36,8 +37,8 @@
                                 {{ is_credit_note ? 'Avoir' : 'Facture' }}
                             </span>
                         </td>
-                        <td><strong class="sb-code-value">{{ facture.numeroFacture }}</strong>{% if facture.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
-                        <td>{{ facture.client.nomResponsable }}</td>
+                        <td><strong class="sb-code-value">{{ entity_link('invoice', facture.id, facture.numeroFacture, {ownerId: facture.client.id}) }}</strong>{% if facture.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
+                        <td>{{ entity_link('user', facture.client.id, facture.client.nomResponsable) }}</td>
                         <td>
                             {% if is_credit_note %}
                                 {% if facture.factureOrigine %}

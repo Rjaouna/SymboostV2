@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% macro stock_metric(label, count, url, availability, selection) %}
     {% set availability_label = availability == 'available' ? 'disponibles' : 'réservées ou vendues' %}
@@ -57,7 +58,7 @@
                             {% set low_stock = type.availableCount < 30 %}
                             <article class="sb-stock-type-item">
                                 <span class="sb-stock-type-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
-                                <div class="sb-stock-type-identity"><h3>{{ type.name }}</h3><span>{{ type.code }}</span></div>
+                                <div class="sb-stock-type-identity"><h3>{{ entity_link('sim_type', type.id, type.name) }}</h3><span>{{ type.code }}</span></div>
                                 <dl class="sb-stock-type-metrics">
                                     {{ stock.stock_metric('Disponibles', type.availableCount, path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix, availability: 'available'}), 'available', type.name ~ ' du format ' ~ format.prefix) }}
                                     {{ stock.stock_metric('Réservées / vendues', type.reservedCount, path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix, availability: 'reserved'}), 'reserved', type.name ~ ' du format ' ~ format.prefix) }}

@@ -10,6 +10,7 @@ export default class extends Controller {
         codeFormats: Array,
         token: String,
         initialOrders: Array,
+        typeUrlTemplate: String,
     };
 
     connect() {
@@ -231,6 +232,16 @@ export default class extends Controller {
             term.textContent = label;
             const definition = document.createElement('dd');
             definition.textContent = value ?? '—';
+            if (label === 'Type de SIM' && this.typeUrlTemplateValue && Number.isInteger(commande.typeId) && commande.typeId > 0) {
+                const link = document.createElement('a');
+                link.className = 'sb-entity-link';
+                link.href = this.typeUrlTemplateValue.replace('__id__', String(commande.typeId));
+                link.textContent = value ?? '—';
+                link.title = 'Voir le type de carte';
+                link.setAttribute('data-sb-panel', '');
+                link.setAttribute('aria-label', `Voir le type de carte : ${value}`);
+                definition.replaceChildren(link);
+            }
             if (label === 'Total HT') {
                 const emphasis = document.createElement('strong');
                 emphasis.textContent = definition.textContent;

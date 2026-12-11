@@ -1,0 +1,8 @@
+{% macro link(kind, id, label, context = {}) %}
+    {%- set destination = entity_destination(kind, id, context) -%}
+    {%- if destination -%}
+        <a class="sb-entity-link" href="{{ destination.url }}" data-sb-panel title="{{ destination.hint }}" aria-label="{{ destination.hint }} : {{ label }}" data-bs-toggle="tooltip" data-bs-title="{{ destination.hint }}">{{ label }}</a>
+    {%- else -%}
+        {{- label -}}
+    {%- endif -%}
+{% endmacro %}

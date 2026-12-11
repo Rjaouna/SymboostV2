@@ -36,7 +36,7 @@ final class CommercialDeliverySummary
             foreach ($clientGifts as $gift) {
                 $size = (int) $gift['cardsPerBundle'];
                 $quota = (int) $gift['quota'] * $size;
-                $items[(int) $gift['id']] = ['label' => $gift['label'], 'cardsPerBundle' => $size, 'quota' => $quota,
+                $items[(int) $gift['id']] = ['id' => (int) $gift['id'], 'label' => $gift['label'], 'cardsPerBundle' => $size, 'quota' => $quota,
                     'used' => 0, 'remaining' => $quota, 'remainingChapelets' => (int) $gift['quota']];
             }
             $summaries[$id] = [

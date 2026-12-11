@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}Carte de préproduction {{ pending_sim_card.serialNumber }}{% endblock %}
 
@@ -19,7 +20,7 @@
             <span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-sim"></i></span>
             <div>
                 <h2 class="sb-identity-title" id="pending-card-title">{{ pending_sim_card.serialNumber }}</h2>
-                <p class="sb-identity-meta">{{ pending_sim_card.type }} · {{ pending_sim_card.chapelet|default('Chapelet non renseigné') }}</p>
+                <p class="sb-identity-meta">{{ entity_link('sim_type', pending_sim_card.type ? pending_sim_card.type.id : null, pending_sim_card.type|default('Type non renseigné')) }} · {{ pending_sim_card.chapelet|default('Chapelet non renseigné') }}</p>
             </div>
         </div>
         <span class="sb-status {{ pending_sim_card.migrated ? 'sb-status-success' : 'sb-status-warning' }}">{{ pending_sim_card.migrated ? 'Publiée' : 'À publier' }}</span>
@@ -30,7 +31,7 @@
         <dl class="sb-description-list">
             <dt>Identifiant</dt><dd>{{ pending_sim_card.id }}</dd>
             <dt>Numéro de série</dt><dd><span class="sb-code-value">{{ pending_sim_card.serialNumber }}</span></dd>
-            <dt>Type de carte</dt><dd>{{ pending_sim_card.type }}</dd>
+            <dt>Type de carte</dt><dd>{{ entity_link('sim_type', pending_sim_card.type ? pending_sim_card.type.id : null, pending_sim_card.type|default('Type non renseigné')) }}</dd>
             <dt>Créée le</dt><dd>{{ pending_sim_card.createdAt ? pending_sim_card.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd>
             <dt>Mise à jour</dt><dd>{{ pending_sim_card.updatedAt ? pending_sim_card.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd>
         </dl>

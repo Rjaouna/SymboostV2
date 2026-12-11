@@ -13,6 +13,19 @@ function node(tagName) {
 }
 const descendants = (element) => [element, ...element.children.flatMap(descendants)];
 
+test('type names in live sales link to the real catalog record only when the server enables it', () => {
+    const env = environment();
+    env.controller.typeUrlTemplateValue = '/sim/type/__id__';
+    const sale = { id: 1, numero: 'FIELD-1', typeCarte: '<Carte>', typeId: 7, qte: 5, total: '12.35', status: 'validee', date: '11/12/2026' };
+    const card = env.controller.createOrder(sale, 12.35);
+    const link = descendants(card).find((element) => element.tagName === 'a');
+    assert.equal(link.href, '/sim/type/7');
+    assert.equal(link.textContent, '<Carte>');
+    assert.equal(link.title, 'Voir le type de carte');
+    env.controller.typeUrlTemplateValue = '';
+    assert.equal(descendants(env.controller.createOrder(sale, 12.35)).some((element) => element.tagName === 'a'), false);
+});
+
 test('completed visit stops polling and rejects further scans without a forbidden refresh', async () => {
     const env = environment();
     env.controller.invoiceCompleted({ detail: { visitCompleted: true } });

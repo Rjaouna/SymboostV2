@@ -64,6 +64,7 @@ final class BlockTypeCartesSimController extends AbstractController
 			$typeKey = (string) $stock['typeId'];
 			if (!isset($stockByFormat[$prefix]['types'][$typeKey])) {
 				$stockByFormat[$prefix]['types'][$typeKey] = [
+					'id' => $stock['typeId'] ? (int) $stock['typeId'] : null,
 					'name' => $stock['typeName'] ?? 'Type non renseigné',
 					'code' => $stock['typeCode'] ?? '',
 					'availableCount' => 0,

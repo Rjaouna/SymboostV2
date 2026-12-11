@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}Tournée #{{ tournee.id }}{% endblock %}
 
@@ -49,7 +50,7 @@
                         <span class="sb-route-index" aria-hidden="true">{{ loop.index }}</span>
                         <div class="sb-route-content">
                             <div class="sb-route-heading">
-                                <strong>{{ client.nomSociete }}</strong>
+                                <strong>{{ entity_link('user', client.id, client.nomSociete) }}</strong>
                                 <span class="sb-status {{ client.isDelivered() ? 'sb-status-success' : 'sb-status-warning' }}">{{ client.isDelivered() ? 'Livré' : 'À livrer' }}</span>
                             </div>
                             <p>{{ client.adresse|default('Adresse non renseignée') }}</p>

@@ -2,6 +2,7 @@
     <div class="sb-entity-heading">
         <h2 id="sb-entity-title" data-entity-title>Consultation et modification</h2>
         <div class="sb-entity-heading-tools">
+            <button type="button" class="btn btn-secondary btn-sm" data-sb-panel-back hidden title="Revenir à la fiche précédente" aria-label="Revenir à la fiche précédente"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Retour</button>
             {% if uses_reseller_quota|default(false) %}{{ include('components/_reseller_quota.html.twig', {quota: quota_summary, context: 'dialog'}) }}{% endif %}
             <button type="button" class="btn btn-secondary sb-row-action" data-sb-panel-close aria-label="Fermer la fiche"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>

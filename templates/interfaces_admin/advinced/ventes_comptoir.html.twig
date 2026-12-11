@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 {% block title %}Livraison · {{ client.nomSociete }}{% endblock %}
 {% block body %}
 <div class="sb-delivery-page" data-controller="delivery-scanner field-invoice"
@@ -7,6 +8,7 @@
      data-field-invoice-user-id-value="{{ app.user.id }}"
      data-field-invoice-token-value="{{ csrf_token('commercial_delivery_' ~ clientId) }}"
      data-delivery-scanner-client-id-value="{{ clientId }}"
+     data-delivery-scanner-type-url-template-value="{{ is_granted('ROLE_ADMIN') ? path('app_sim_type_show', {id: '__id__'}) : '' }}"
      data-delivery-scanner-token-value="{{ csrf_token('commercial_delivery_' ~ clientId) }}"
      data-delivery-scanner-initial-orders-value="{{ initial_sales|json_encode|e('html_attr') }}"
      data-delivery-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}">
@@ -19,8 +21,8 @@
     </header>
     <section class="sb-delivery-client" aria-labelledby="delivery-client-title">
         <span class="sb-delivery-client-avatar" aria-hidden="true"><i class="bi bi-shop"></i></span>
-        <div class="sb-delivery-client-copy"><span class="sb-delivery-eyebrow">Point de vente</span><h2 id="delivery-client-title">{{ client.nomSociete ?: client.nomResponsable }}</h2><p>{{ client.nomResponsable }} <span>·</span> {{ client.codeClient|default('Code client non renseigné') }}</p><div class="sb-delivery-client-contact"><span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ client.adresse|default('Adresse non renseignée', true) }}</span>{% if client.telephoneMobile %}<span><i class="bi bi-telephone" aria-hidden="true"></i>{{ client.telephoneMobile }}</span>{% endif %}</div></div>
-        {% if active_tour %}<span class="sb-delivery-tour-badge"><i class="bi bi-map" aria-hidden="true"></i><span>Tournée #{{ active_tour.id }}<strong>{{ active_tour.zone.nom }}</strong></span></span>{% else %}<span class="sb-status sb-status-info">Hors tournée · sans quota cadeau</span>{% endif %}
+        <div class="sb-delivery-client-copy"><span class="sb-delivery-eyebrow">Point de vente</span><h2 id="delivery-client-title">{{ entity_link('user', client.id, client.nomSociete ?: client.nomResponsable) }}</h2><p>{{ client.nomResponsable }} <span>·</span> {{ client.codeClient|default('Code client non renseigné') }}</p><div class="sb-delivery-client-contact"><span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ client.adresse|default('Adresse non renseignée', true) }}</span>{% if client.telephoneMobile %}<span><i class="bi bi-telephone" aria-hidden="true"></i>{{ client.telephoneMobile }}</span>{% endif %}</div></div>
+        {% if active_tour %}<span class="sb-delivery-tour-badge"><i class="bi bi-map" aria-hidden="true"></i><span>{{ entity_link('tour', active_tour.id, 'Tournée #' ~ active_tour.id, {ownerEmail: active_tour.commercial.email}) }}<strong>{{ active_tour.zone.nom }}</strong></span></span>{% else %}<span class="sb-status sb-status-info">Hors tournée · sans quota cadeau</span>{% endif %}
     </section>
     <div class="sb-delivery-workspace-grid">
         <div class="sb-delivery-summary" data-delivery-scanner-target="summary" aria-live="polite" aria-atomic="true">{% include 'interfaces_commercial/_delivery_summary.html.twig' %}</div>

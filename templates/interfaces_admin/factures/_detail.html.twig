@@ -1,3 +1,4 @@
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 {% set is_credit_note = facture.type == 'AVV' %}
 {% set is_settled_by_credit = not is_credit_note and facture.soldeeParAvoir %}
 {% set is_paid = not is_credit_note and (facture.statutPaiement == 'Payé' or is_settled_by_credit) %}
@@ -44,7 +45,7 @@
         </section>
         <section class="sb-invoice-paper-party" aria-labelledby="invoice-client-title">
             <h3 id="invoice-client-title">Client</h3>
-            <strong>{{ client_name }}</strong>
+            <strong>{{ entity_link('user', client.id, client_name) }}</strong>
             {% if client.nomSociete and client.nomResponsable != client.nomSociete %}<p>{{ client.nomResponsable }}</p>{% endif %}
             <p>{{ client_address ?: 'Adresse non renseignée' }}</p>
             <dl>

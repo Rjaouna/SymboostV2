@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 {% block title %}Commandes à livrer{% endblock %}
 {% block body %}
 <section class="sb-delivery-board">
@@ -50,7 +51,7 @@
                                         {% for commande in item.commandes %}
                                             <tr data-delivery-order-row>
                                                 <td class="sb-delivery-check"><input class="form-check-input" type="checkbox" value="{{ commande.id }}" aria-label="Sélectionner la commande {{ commande.numero }}" data-delivery-order data-action="delivery-list#select"></td>
-                                                <td><strong class="sb-delivery-order-number">{{ commande.numero }}</strong></td>
+                                                <td><strong class="sb-delivery-order-number">{{ entity_link('order', commande.id, commande.numero) }}</strong></td>
                                                 <td><span class="sb-delivery-order-description"><i class="bi bi-tag" aria-hidden="true"></i>{{ commande.details }}</span></td>
                                                 <td>{{ commande.qte }} carte{{ commande.qte > 1 ? 's' : '' }}</td>
                                                 <td><span class="sb-delivery-state{{ commande.status == 'en_cours' ? ' is-progress' : '' }}"><i class="bi {{ commande.status == 'en_cours' ? 'bi-arrow-repeat' : 'bi-hourglass-split' }}" aria-hidden="true"></i>{{ commande.status == 'en_cours' ? 'En cours' : 'En attente' }}</span></td>

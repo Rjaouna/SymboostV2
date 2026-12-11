@@ -80,7 +80,7 @@ class CommercialWorkspace
     public function sales(User $client, User $commercial): array
     {
         $query = $this->manager->createQueryBuilder()
-            ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date', 'o.fieldGift AS offered', 'o.fieldReferenceCents AS referenceCents')
+            ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'IDENTITY(o.TypeSim) AS typeId', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date', 'o.fieldGift AS offered', 'o.fieldReferenceCents AS referenceCents')
             ->from(Commande::class, 'o')->where('o.user = :client')
             ->andWhere('o.canalVente = :channel')->andWhere('o.factured = false')
             ->setParameter('client', $client)

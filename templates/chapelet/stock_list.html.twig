@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}Chapelets {{ code_prefix }} | SYM Boost{% endblock %}
 
@@ -25,7 +26,7 @@
                         {% for chapelet in chapelets %}
                             <tr>
                                 <td><strong class="sb-code-value">{{ chapelet.codeChapelet }}</strong></td>
-                                <td>{{ chapelet.typeCartes ? chapelet.typeCartes.nom : 'Type non renseigné' }}</td>
+                                <td>{{ entity_link('sim_type', chapelet.typeCartes ? chapelet.typeCartes.id : null, chapelet.typeCartes ? chapelet.typeCartes.nom : 'Type non renseigné') }}</td>
                                 <td><span class="sb-status {{ chapelet.reserved ? 'sb-status-warning' : 'sb-status-success' }}">{{ chapelet.reserved ? 'Réservé / vendu' : 'Disponible' }}</span></td>
                                 <td>{% if chapelet.updatedAt %}<time datetime="{{ chapelet.updatedAt|date('c') }}">{{ chapelet.updatedAt|date('d/m/Y H:i') }}</time>{% else %}-{% endif %}</td>
                             </tr>

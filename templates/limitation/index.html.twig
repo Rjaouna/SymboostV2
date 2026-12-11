@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}Tarifs de tournée | SYM Boost{% endblock %}
 
@@ -38,7 +39,7 @@
                                     {% set previous = 0 %}
                                     {% for limitation in limitations %}
                                         <tr>
-                                            <td class="fw-semibold">{{ group.label }}{% if not group.type %}<small class="d-block text-danger">Rattachez ce palier à un type existant.</small>{% endif %}</td>
+                                            <td class="fw-semibold">{{ entity_link('sim_type', group.type ? group.type.id : null, group.label) }}{% if not group.type %}<small class="d-block text-danger">Rattachez ce palier à un type existant.</small>{% endif %}</td>
                                             <td class="text-end">{{ limitation.limite }} cartes</td>
                                             <td class="text-end fw-semibold">{{ limitation.prix|number_format(2, ',', ' ') }} €</td>
                                             <td class="text-muted">Cartes {{ previous + 1 }} à {{ limitation.limite }} par client ({{ max(0, limitation.limite - previous) }} SIM).</td>

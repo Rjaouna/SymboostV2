@@ -6,6 +6,7 @@ import { announce, captureTables, confirmAction, disposeUi, fetchHtml, initializ
 export class AsyncWorkspace {
     constructor() {
         this.pendingForms = new WeakSet();
+        this.panelHistory = [];
         document.addEventListener('click', (event) => this.click(event), true);
         document.addEventListener('submit', (event) => this.submit(event), true);
         document.addEventListener('input', (event) => {
@@ -38,6 +39,12 @@ export class AsyncWorkspace {
 
     async click(event) {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (event.target.closest('[data-sb-panel-back]') && this.dialog?.open) {
+            event.preventDefault();
+            const previous = this.panelHistory.at(-1);
+            if (previous) await this.open(previous.url, null, { back: true, entry: previous });
+            return;
+        }
         const close = event.target.closest('[data-sb-panel-close]');
         if (close && this.dialog?.open && this.dialog.contains(close)) {
             event.preventDefault();
@@ -65,23 +72,30 @@ export class AsyncWorkspace {
         await this.open(url.href, link);
     }
 
-    async open(url, trigger) {
+    async open(url, trigger, options = {}) {
         if (!await this.canLeave()) return;
         const dialog = this.dialog;
         if (!dialog) { Turbo.visit(url); return; }
         if (!dialog.open) {
+            this.panelHistory = [];
+            this.loadedPanelUrl = null;
             this.originUrl = window.location.href;
             this.trigger = trigger;
             this.originScroll = { x: window.scrollX, y: window.scrollY };
             dialog.showModal();
             dialog.oncancel = (event) => { event.preventDefault(); void this.close(); };
         }
+        if (!options.back && this.loadedPanelUrl && new URL(url, window.location.href).href !== new URL(this.loadedPanelUrl, window.location.href).href) {
+            this.panelHistory.push({ url: this.loadedPanelUrl, scrollTop: this.content.scrollTop });
+        }
+        this.loadedPanelUrl = null;
         this.panelUrl = url;
         this.dirty = false;
         this.getController?.abort();
         const controller = new AbortController();
         this.getController = controller;
         this.content.setAttribute('aria-busy', 'true');
+        this.updateBackButton(true);
         disposeUi(this.content);
         this.content.innerHTML = '<div class="sb-entity-loading" role="status"><span class="spinner-border" aria-hidden="true"></span><p>Chargement…</p></div>';
         dialog.querySelector('[data-entity-title]').textContent = trigger?.dataset.sbTitle || 'Consultation et modification';
@@ -94,7 +108,10 @@ export class AsyncWorkspace {
                 return;
             }
             this.panelUrl = result.response.url || url;
+            if (options.back) this.panelHistory.pop();
+            this.loadedPanelUrl = this.panelUrl;
             this.renderPanel(result.page);
+            if (options.entry) this.content.scrollTop = options.entry.scrollTop;
         } catch (error) {
             if (error.name === 'AbortError') return;
             this.content.replaceChildren();
@@ -105,14 +122,22 @@ export class AsyncWorkspace {
             const retry = document.createElement('button');
             retry.className = 'btn btn-secondary';
             retry.textContent = 'Réessayer';
-            retry.addEventListener('click', () => void this.open(url, trigger), { once: true });
+            retry.addEventListener('click', () => void this.open(url, trigger, options), { once: true });
             this.content.append(message, retry);
         } finally {
-            if (this.getController === controller) this.content.removeAttribute('aria-busy');
+            if (this.getController === controller) { this.content.removeAttribute('aria-busy'); this.updateBackButton(); }
         }
     }
 
+    updateBackButton(busy = false) {
+        const button = this.dialog?.querySelector('[data-sb-panel-back]');
+        if (!button) return;
+        button.hidden = this.panelHistory.length === 0;
+        button.disabled = busy;
+    }
+
     renderPanel(page) {
+        this.loadedPanelUrl = this.panelUrl;
         const main = page.getElementById('main-content');
         disposeUi(this.content);
         this.content.replaceChildren(...main.childNodes);
@@ -144,6 +169,9 @@ export class AsyncWorkspace {
         this.dirty = false;
         disposeUi(this.content);
         this.dialog?.close();
+        this.panelHistory = [];
+        this.loadedPanelUrl = null;
+        this.updateBackButton();
         this.content?.replaceChildren();
         const trigger = this.trigger?.isConnected ? this.trigger : document.getElementById('main-content');
         trigger?.focus({ preventScroll: true });

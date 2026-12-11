@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}Types de cartes SIM | SYM Boost{% endblock %}
 
@@ -35,7 +36,7 @@
                 <tbody>
                     {% for sim_type in sim_types %}
                         <tr data-sim-type-id="{{ sim_type.id }}">
-                            <td><div class="sb-sim-catalog-name"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="" width="52" height="72" loading="lazy"><div><strong>{{ sim_type.nom }}</strong>{% if sim_type.operator %}<small class="sb-table-subtext">{{ sim_type.operator }}</small>{% endif %}</div></div></td>
+                            <td><div class="sb-sim-catalog-name"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="" width="52" height="72" loading="lazy"><div><strong>{{ entity_link('sim_type', sim_type.id, sim_type.nom) }}</strong>{% if sim_type.operator %}<small class="sb-table-subtext">{{ sim_type.operator }}</small>{% endif %}</div></div></td>
                             <td><span class="sb-code-value sb-sim-catalog-code" title="{{ sim_type.code }}">{{ sim_type.code }}</span></td>
                             <td class="text-end">
                                 <strong class="sb-price-value">{{ sim_type.prix|number_format(2, ',', ' ') }} €</strong>

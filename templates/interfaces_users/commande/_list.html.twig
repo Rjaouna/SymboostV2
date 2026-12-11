@@ -1,3 +1,4 @@
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 {% set status_labels = {
     'en_attente': 'En attente',
     'validee': 'Validée',
@@ -43,7 +44,7 @@
                 <tbody>
                 {% for commande in commandes %}
                     <tr>
-                        <td><strong class="sb-code-value">{{ commande.numero }}</strong>{% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
+                        <td><strong class="sb-code-value">{{ entity_link('order', commande.id, commande.numero, {ownerId: commande.user.id, number: commande.numero}) }}</strong>{% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
                         <td>{{ commande.productSummary }}</td>
                         <td>{{ commande.qte }}</td>
                         <td>{{ commande.qtevalidee|default(0) }}</td>

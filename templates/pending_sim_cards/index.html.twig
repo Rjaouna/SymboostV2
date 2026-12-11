@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
 
 {% block title %}Stock de préproduction{% endblock %}
 
@@ -55,7 +56,7 @@
                                     <td>{{ card.id }}</td>
                                     <td><strong class="sb-code-value">{{ card.serialNumber }}</strong></td>
                                     <td>{{ card.chapelet ? card.chapelet.codeChapelet : 'Non renseigné' }}</td>
-                                    <td>{{ card.type.nom }}</td>
+                                    <td>{{ entity_link('sim_type', card.type.id, card.type.nom) }}</td>
                                     <td>{{ card.createdAt ? card.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                                     <td>{{ card.updatedAt ? card.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                                     <td><span class="sb-status sb-status-warning">À publier</span></td>
@@ -87,7 +88,7 @@
                                     <td>{{ card.id }}</td>
                                     <td><strong class="sb-code-value">{{ card.serialNumber }}</strong></td>
                                     <td>{{ card.chapelet ? card.chapelet.codeChapelet : 'Non renseigné' }}</td>
-                                    <td>{{ card.type.nom }}</td>
+                                    <td>{{ entity_link('sim_type', card.type.id, card.type.nom) }}</td>
                                     <td>{{ card.createdAt ? card.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                                     <td>{{ card.updatedAt ? card.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                                     <td><span class="sb-status sb-status-success">Publiée</span></td>
