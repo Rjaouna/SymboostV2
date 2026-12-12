@@ -59,18 +59,16 @@ final class ShippingAddressTest extends WebTestCase
         $page = $this->browser->request('GET', '/client/adresses-livraison/nouvelle');
         self::assertResponseIsSuccessful();
         $this->browser->submit($page->filter('#main-content form')->form([
-            'shipping_address[label]' => 'Entrepôt', 'shipping_address[recipient]' => 'Réception', 'shipping_address[addressLine1]' => '15 rue du Stock',
-            'shipping_address[postalCode]' => '59100', 'shipping_address[city]' => 'Roubaix', 'shipping_address[countryCode]' => 'FR',
-            'shipping_address[isDefault]' => '1',
+            'shipping_address[fullAddress]' => "15 rue du Stock\n59100 Roubaix\nFrance",
         ]));
         self::assertResponseRedirects('/client/adresses-livraison');
-        $address = $this->manager->getRepository(ShippingAddress::class)->findOneBy(['label' => 'Entrepôt']);
+        $address = $this->manager->getRepository(ShippingAddress::class)->findOneBy(['fullAddress' => "15 rue du Stock\n59100 Roubaix\nFrance"]);
         self::assertNotNull($address); self::assertTrue($address->isDefault);
         $snapshot = $address->snapshot();
         $order = $this->manager->getRepository(Commande::class)->findOneBy(['user' => $this->manager->find(User::class, $this->fixture['reseller']->getId())]);
         $order->setShippingAddressSnapshot($snapshot); $this->manager->flush();
         $page = $this->browser->request('GET', '/client/adresses-livraison/'.$address->getId().'/modifier');
-        $this->browser->submit($page->filter('#main-content form')->form(['shipping_address[addressLine1]' => '20 rue du Nouveau Stock']));
+        $this->browser->submit($page->filter('#main-content form')->form(['shipping_address[fullAddress]' => '20 rue du Nouveau Stock, 59100 Roubaix, France']));
         self::assertResponseRedirects('/client/adresses-livraison');
         $page = $this->browser->request('GET', '/client/adresses-livraison');
         $delete = $page->filter('form[action$="/'.$address->getId().'/supprimer"]')->form()->getPhpValues();
@@ -116,8 +114,7 @@ final class ShippingAddressTest extends WebTestCase
     public function testAFormCannotRedirectToAnExternalReturnUrl(): void
     {
         $page = $this->browser->request('GET', '/client/adresses-livraison/nouvelle?returnTo=https%3A%2F%2Fexample.invalid');
-        $this->browser->submit($page->filter('#main-content form')->form(['shipping_address[label]' => 'Dépôt', 'shipping_address[recipient]' => 'Client',
-            'shipping_address[addressLine1]' => '1 rue du Test', 'shipping_address[postalCode]' => '75001', 'shipping_address[city]' => 'Paris']));
+        $this->browser->submit($page->filter('#main-content form')->form(['shipping_address[fullAddress]' => '1 rue du Test, 75001 Paris, France']));
         self::assertResponseRedirects('/client/adresses-livraison');
     }
 
@@ -126,15 +123,33 @@ final class ShippingAddressTest extends WebTestCase
         $first = $this->address(); $first->isDefault = true; $this->manager->flush();
         $return = '/user/commande/new?'.http_build_query(['_draft' => str_repeat('b', 32), 'quantities' => [1 => 2], 'step' => 1]);
         $page = $this->browser->request('GET', '/client/adresses-livraison/nouvelle', ['returnTo' => $return]);
-        $this->browser->submit($page->filter('#main-content form')->form(['shipping_address[label]' => 'Deuxième dépôt', 'shipping_address[recipient]' => 'Client',
-            'shipping_address[addressLine1]' => '1 rue du Test', 'shipping_address[postalCode]' => '75001', 'shipping_address[city]' => 'Paris', 'shipping_address[isDefault]' => '1']));
+        $this->browser->submit($page->filter('#main-content form')->form(['shipping_address[fullAddress]' => '1 rue du Test, 75001 Paris, France']));
         self::assertResponseStatusCodeSame(303);
-        $second = $this->manager->getRepository(ShippingAddress::class)->findOneBy(['label' => 'Deuxième dépôt']);
+        $second = $this->manager->getRepository(ShippingAddress::class)->findOneBy(['fullAddress' => '1 rue du Test, 75001 Paris, France']);
         parse_str(parse_url($this->browser->getResponse()->headers->get('Location'), PHP_URL_QUERY), $params);
         self::assertSame(str_repeat('b', 32), $params['_draft']); self::assertSame(['1' => '2'], $params['quantities']);
         self::assertSame((string) $second->getId(), $params['shippingAddress']);
         $this->manager->clear();
         self::assertFalse($this->manager->find(ShippingAddress::class, $first->getId())->isDefault);
         self::assertTrue($this->manager->find(ShippingAddress::class, $second->getId())->isDefault);
+    }
+
+    public function testTheProfileManagesACompleteAddressInOneFieldAndPreservesTheOrderDestination(): void
+    {
+        $return = '/user/commande/new?'.http_build_query(['_draft' => str_repeat('c', 32), 'quantities' => [1 => 2], 'step' => 1]);
+        $page = $this->browser->request('GET', '/client/profile/edit', ['returnTo' => $return]);
+        self::assertSelectorExists('details.sb-profile-delivery [name="profile[deliveryAddress]"]');
+        self::assertSelectorNotExists('a[href="/client/adresses-livraison"]');
+        $this->browser->submit($page->filter('#main-content form')->form(['profile[deliveryAddress]' => "Dépôt réception\n8 rue du Port\n59000 Lille, France"]));
+        self::assertResponseStatusCodeSame(303);
+        $saved = $this->manager->getRepository(ShippingAddress::class)->findOneBy([]);
+        self::assertNotNull($saved); self::assertTrue($saved->isDefault); self::assertSame("Dépôt réception\n8 rue du Port\n59000 Lille, France", $saved->fullAddress);
+        parse_str(parse_url($this->browser->getResponse()->headers->get('Location'), PHP_URL_QUERY), $params);
+        self::assertSame(str_repeat('c', 32), $params['_draft']); self::assertSame(['1' => '2'], $params['quantities']); self::assertSame((string) $saved->getId(), $params['shippingAddress']);
+        self::assertSame('12 rue des Tests', $this->manager->find(User::class, $this->fixture['reseller']->getId())->getAdresse());
+        $page = $this->browser->request('GET', '/client/profile/edit');
+        $this->browser->submit($page->filter('#main-content form')->form(['profile[deliveryAddress]' => '']));
+        self::assertResponseRedirects('/client/profile');
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne('SELECT active FROM shipping_address WHERE id = ?', [$saved->getId()]));
     }
 }

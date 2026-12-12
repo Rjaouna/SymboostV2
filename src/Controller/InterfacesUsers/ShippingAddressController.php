@@ -55,6 +55,7 @@ final class ShippingAddressController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
+                $address->isDefault = true;
                 $book->save($this->owner(), $address);
                 $this->addFlash('success', 'Votre adresse de livraison a été enregistrée.');
                 if ($return !== null) {

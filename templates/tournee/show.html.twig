@@ -28,7 +28,7 @@
                 <p class="sb-identity-meta">{{ tournee.commercial.nom|default('Commercial non renseigné') }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</p>
             </div>
         </div>
-        <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }}">{{ tournee.status == 'closed' ? 'Clôturée' : (tournee.isCompleted() ? 'Terminée' : 'En cours') }}</span>
+        <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }}">{{ tournee.status == 'closed' ? (tournee.isCompleted() ? 'Clôturée' : 'Annulée') : (tournee.isCompleted() ? 'À clôturer' : 'En cours') }}</span>
     </section>
 
 
@@ -70,7 +70,7 @@
         {% endif %}
     </section>
 
-    {% if (is_granted('ROLE_ADMIN') or is_granted('ROLE_COMMERCIAL')) and not tournee.isCompleted() %}
+    {% if (is_granted('ROLE_ADMIN') or is_granted('ROLE_COMMERCIAL')) and not tournee.isCompleted() and tournee.status != 'closed' %}
         <section class="sb-panel mt-4" aria-labelledby="tour-delivery-title">
             <div class="sb-section-header">
                 <div><h2 class="sb-section-title" id="tour-delivery-title">Enregistrer une livraison</h2><p class="sb-section-description">Sélectionnez le prochain client à servir.</p></div>
@@ -94,7 +94,7 @@
     {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() and tournee.status != 'closed' %}
         <div class="sb-danger-zone mt-4">
             <div><strong>Clôturer cette tournée</strong><span>La tournée sera retirée de la liste active et conservée dans les statistiques du commercial.</span></div>
-            <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" data-sb-confirm="Clôturer définitivement cette tournée ?" data-sb-stay>
+            <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" data-sb-confirm="Clôturer définitivement cette tournée ?">
                 <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
                 <button class="btn btn-danger"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
             </form>

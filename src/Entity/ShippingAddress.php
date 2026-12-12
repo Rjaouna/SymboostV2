@@ -33,14 +33,24 @@ class ShippingAddress
     public bool $isDefault = false;
     #[ORM\Column(options: ['default' => true])]
     private bool $active = true;
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Assert\NotBlank(groups: ['shipping_simple'])]
+    #[Assert\Length(max: 1000, groups: ['shipping_simple'])]
+    public ?string $fullAddress = null;
 
-    public function __construct(User $owner) { $this->owner = $owner; }
+    public function __construct(User $owner) { $this->owner = $owner; $this->label = 'Adresse de livraison'; $this->recipient = mb_substr($owner->getNomSociete() ?: $owner->getNomResponsable() ?: '', 0, 180); }
     public function getId(): ?int { return $this->id; }
     public function getOwner(): User { return $this->owner; }
     public function isActive(): bool { return $this->active; }
     public function archive(): void { $this->active = false; $this->isDefault = false; }
+    public function text(): string
+    {
+        if ($this->fullAddress === null && trim($this->addressLine1) === '') return '';
+        return $this->fullAddress ?? implode("\n", array_filter([$this->addressLine1, $this->addressLine2, trim($this->postalCode.' '.$this->city), \Symfony\Component\Intl\Countries::getName($this->countryCode, 'fr')]));
+    }
     public function snapshot(): array
     {
+        if ($this->fullAddress !== null) return ['version' => 2, 'source' => 'saved', 'label' => $this->label, 'recipient' => $this->recipient, 'addressLine1' => $this->fullAddress, 'addressLine2' => null, 'postalCode' => null, 'city' => null, 'country' => null, 'phone' => null];
         return ['version' => 1, 'source' => 'saved', 'label' => $this->label, 'recipient' => $this->recipient,
             'addressLine1' => $this->addressLine1, 'addressLine2' => $this->addressLine2,
             'postalCode' => $this->postalCode, 'city' => $this->city,

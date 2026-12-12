@@ -5,6 +5,10 @@
 .sb-shipping-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff0f3; color: #b40c35; font-size: 1.15rem; }
 .sb-shipping-address-lines { display: grid; gap: 4px; margin: 0; color: #525c6b; font-size: .8125rem; font-style: normal; line-height: 1.6; overflow-wrap: anywhere; }
 .sb-shipping-address-lines strong { color: #202630; }
+.sb-shipping-address-lines > span { white-space: pre-line; }
+.sb-profile-delivery { margin-top: 15px; }
+.sb-profile-delivery summary { color:#b00835; font-size:.8125rem; cursor:pointer; list-style:none; }
+.sb-profile-delivery summary::-webkit-details-marker { display:none; }
 .sb-shipping-address-lines small { margin-top: 5px; }
 .sb-shipping-address-card footer { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; margin-top: auto; }
 .sb-shipping-address-card .sb-shipping-address-lines { margin-bottom: 20px; }

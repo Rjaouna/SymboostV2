@@ -14,18 +14,36 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use App\Service\CodeGenerator;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Service\TourneeOverview;
+use App\Entity\User;
 
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/zone')]
 class ZoneController extends AbstractController
 {
 	#[Route('/', name: 'zone_index', methods: ['GET'])]
-	public function index(ZoneRepository $zoneRepository): Response
+	public function index(Request $request, TourneeOverview $overview): Response
 	{
+		$zones = $overview->zones();
+		$query = mb_strtolower(mb_substr(trim($request->query->getString('q')), 0, 100));
+		$status = $request->query->getString('status');
+		$filtered = array_values(array_filter($zones, static fn ($z) => ($query === '' || str_contains(mb_strtolower($z['nom'].' '.$z['description'].' '.$z['code']), $query)) && ($status !== 'active' || $z['tour'] !== null) && ($status !== 'free' || $z['tour'] === null)));
 		return $this->render('zone/index.html.twig', [
-			'zones' => $zoneRepository->findAll(),
+			'zones' => $filtered, 'zone_total' => count($zones), 'reseller_total' => array_sum(array_column($zones, 'resellers')),
+			'active_total' => count(array_filter($zones, static fn ($z) => $z['tour'] !== null)), 'q' => $request->query->getString('q'), 'status' => $status, 'tour_metrics' => $overview->metrics(),
 		]);
 	}
+
+    #[Route('/{id}', name: 'zone_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function show(Zone $zone, Request $request, EntityManagerInterface $manager): Response
+    {
+        $search = mb_substr(trim($request->query->getString('q')), 0, 100);
+        $query = $manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where("u.codeZone = :zone AND u.type = 'Revendeur'")->setParameter('zone', $zone)->orderBy('u.nomSociete', 'ASC')->addOrderBy('u.id', 'ASC');
+        if ($search !== '') $query->andWhere('LOWER(u.nomSociete) LIKE :q OR LOWER(u.nomResponsable) LIKE :q OR u.codeClient LIKE :q')->setParameter('q', '%'.mb_strtolower($search).'%');
+        $total = (int) (clone $query)->select('COUNT(u.id)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult();
+        $pages = max(1, (int) ceil($total / 20)); $page = max(1, min($pages, $request->query->getInt('page', 1)));
+        return $this->render('zone/show.html.twig', ['zone' => $zone, 'clients' => $query->setFirstResult(($page-1)*20)->setMaxResults(20)->getQuery()->getResult(), 'total' => $total, 'pages' => $pages, 'page' => $page, 'q' => $search]);
+    }
 
 	#[Route('/new', name: 'zone_new', methods: ['GET', 'POST'])]
 	public function new(Request $request, EntityManagerInterface $entityManager, ZoneRepository $zoneRepository): Response
@@ -61,7 +79,7 @@ class ZoneController extends AbstractController
 		return $this->render('zone/new.html.twig', [
 			'zone' => $zone,
 			'form' => $form->createView(),
-		]);
+		], new Response(status: $form->isSubmitted() ? 422 : 200));
 	}
 
 	#[Route('/{id}/edit', name: 'zone_edit', methods: ['GET', 'POST'])]
@@ -80,14 +98,14 @@ class ZoneController extends AbstractController
 			$this->addFlash('success', 'La zone a été mise à jour avec succès.');
 
 			// Rediriger vers la page de liste des zones ou une autre page appropriée
-			return $this->redirectToRoute('zone_index');
+			return $this->redirectToRoute('zone_index', [], 303);
 		}
 
 		// Rendre le formulaire d'édition
 		return $this->render('zone/edit.html.twig', [
 			'zone' => $zone,
 			'form' => $form->createView(),
-		]);
+		], new Response(status: $form->isSubmitted() ? 422 : 200));
 	}
 	private function generateUniqueCode(ZoneRepository $zoneRepository): string
 	{

@@ -27,10 +27,6 @@
         </div>
     {% endif %}
 
-    {% if user.type == 'Revendeur' and not user.mustChangePassword %}
-        <section class="sb-panel mb-4"><div class="sb-section-header"><div><h2 class="sb-section-title"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>Mes adresses de livraison</h2><p class="sb-section-description">Ajoutez et gérez les adresses disponibles lors de vos commandes.</p></div><a class="btn btn-secondary" data-sb-panel href="{{ path('shipping_address_index') }}">Gérer mes adresses</a></div></section>
-    {% endif %}
-
     <section class="sb-form-section mb-4" aria-labelledby="profile-password-title">
         <div class="sb-section-header">
             <div>

@@ -35,6 +35,30 @@ test('AJAX response warnings keep their severity and message without the flash h
     assert.deepEqual(env.notices[0], ['Notification non envoyée.', false, 'warning']);
 });
 
+test('a confirmed local action refreshes both the tour panel and its originating list through GET only', async () => {
+    const env = environment();
+    env.workspace.panelUrl = '/tournee/'; env.workspace.originUrl = '/';
+    env.workspace.refresh = async (url) => env.calls.push({url, options: {method:'GET'}});
+    await env.workspace.refreshPanelAfterMutation();
+    assert.deepEqual(env.calls.map(call=>call.url), ['/tournee/', '/']);
+    assert.equal(env.calls.every(call=>!call.options?.method || call.options.method === 'GET'), true);
+});
+
+test('a failed panel refresh still updates the dashboard and never repeats the confirmed action', async () => {
+    const env = environment(); env.workspace.panelUrl = '/tournee/'; env.workspace.originUrl = '/'; env.state.fail = '/tournee/';
+    env.workspace.refresh = async (url) => env.calls.push({url, options:{method:'GET'}});
+    await env.workspace.refreshPanelAfterMutation();
+    assert.deepEqual(env.calls.map(call=>call.url), ['/tournee/', '/']);
+    assert.equal(env.notices[0][2], 'warning');
+});
+
+test('a redirected tour list is reused instead of requesting the same list twice', async () => {
+    const env = environment(); env.workspace.panelUrl = 'https://symboost.test/tournee/'; env.workspace.originUrl = '/';
+    env.workspace.refresh = async (url, scope) => env.calls.push({url, scope});
+    await env.workspace.refreshPanelAfterMutation({response:{url:'https://symboost.test/tournee/'}, page:{}}, 'tour-management');
+    assert.deepEqual(env.calls, [{url:'/', scope:'tour-management'}]);
+});
+
 test('following related details returns through fresh GETs and restores each scroll position', async () => {
     const env = environment();
     await env.workspace.open('/stock/cartes/sim');

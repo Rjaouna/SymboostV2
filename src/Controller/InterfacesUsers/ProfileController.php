@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Form\ProfileType;
 use App\Form\ProfilePasswordFormType;
 use App\Service\GeocodingService;
+use App\Service\ShippingAddressBook;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -64,7 +65,8 @@ class ProfileController extends AbstractController
 	public function edit(
 		Request $request,
 		EntityManagerInterface $entityManager,
-		GeocodingService $geocodingService
+		GeocodingService $geocodingService,
+        ShippingAddressBook $addresses,
 	): Response
 	{
 		/** @var User $user */
@@ -73,7 +75,10 @@ class ProfileController extends AbstractController
 
 		// Créer le formulaire pour éditer l'utilisateur
 		$companyLocked = $user->getType() === 'Revendeur' && !$this->isGranted('ROLE_ADMIN');
-		$form = $this->createForm(ProfileType::class, $user, ['company_locked' => $companyLocked]);
+        $delivery = $companyLocked ? $addresses->primary($user) : null;
+        $return = $request->query->get('returnTo');
+        if (!is_string($return) || strlen($return) > 5000 || str_starts_with($return, '//') || parse_url($return, PHP_URL_PATH) !== '/user/commande/new' || parse_url($return, PHP_URL_HOST) !== null || parse_url($return, PHP_URL_SCHEME) !== null) $return = null;
+		$form = $this->createForm(ProfileType::class, $user, ['company_locked' => $companyLocked, 'delivery_address' => $delivery?->text() ?? '', 'action' => $this->generateUrl('app_profile_edit', $return ? ['returnTo' => $return] : [])]);
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
@@ -88,7 +93,17 @@ class ProfileController extends AbstractController
 				$geocodingService->updateCoordinates($user);
 			}
 
+            if ($companyLocked && (string) $form->get('deliveryAddress')->getData() !== ($delivery?->text() ?? '')) {
+                $delivery = $addresses->savePrimary($user, (string) $form->get('deliveryAddress')->getData());
+            }
 			$entityManager->flush();
+            $this->addFlash('success', 'Vos coordonnées ont été enregistrées.');
+            if ($return) {
+                parse_str(parse_url($return, PHP_URL_QUERY) ?? '', $parameters);
+                $parameters['shippingAddress'] = $delivery ? (string) $delivery->getId() : 'account';
+                $parameters['step'] = 1;
+                return $this->redirect('/user/commande/new?'.http_build_query($parameters), 303);
+            }
 
 
 			// Rediriger vers le profil après l'édition

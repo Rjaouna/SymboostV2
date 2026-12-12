@@ -38,7 +38,7 @@ export default class extends Controller {
             const workspace = window.__symBoostAsyncWorkspace;
             if (workspace?.content?.contains(this.element)) {
                 workspace.dirty = Boolean(workspace.content.querySelector('form[data-sb-dirty]'));
-                await workspace.refresh(workspace.originUrl);
+                await workspace.refresh(workspace.originUrl, 'tour-management');
             }
         } catch (error) {
             this.announce(error.message || 'La tournée n’a pas pu être créée.', true);

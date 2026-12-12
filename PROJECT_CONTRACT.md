@@ -36,7 +36,7 @@ L'administrateur pilote le parametrage global, les utilisateurs, les stocks, les
 
 ### Revendeur
 
-Le revendeur consulte son espace, met a jour son contact, cree des commandes, suit ses commandes, ses cartes, ses factures, ses bonus et ses quotas. La societe et l'adresse du compte restent gerees par l'administration. Il gere un carnet prive d'adresses de livraison et choisit sa destination avant de confirmer une commande. La destination est figee avec la tentative de paiement puis la commande ; une modification du carnet ne la change pas. Il ne doit jamais acceder aux donnees d'un autre revendeur. Voir `docs/shipping-addresses.md`.
+Le revendeur consulte son espace, met a jour son contact, cree des commandes, suit ses commandes, ses cartes, ses factures, ses bonus et ses quotas. La societe et l'adresse du compte restent gerees par l'administration. Il gere son adresse de livraison dans un champ texte discret du profil et choisit sa destination avant de confirmer une commande. La destination est figee avec la tentative de paiement puis la commande ; une modification ulterieure ne la change pas. Il ne doit jamais acceder aux donnees d'un autre revendeur. Voir `docs/shipping-addresses.md`.
 
 ### Commercial
 
@@ -187,6 +187,7 @@ distincts d’une même tournée sont sérialisées avant le verrou du client. L
 conserve le résultat de cette visite : sa relecture ne touche jamais une nouvelle
 affectation. Atteindre le quota cadeau pendant le scan ne termine pas la visite.
 Voir `docs/tour-gifts.md`.
+Les zones regroupent uniquement des revendeurs pour la generation des tournees. Un nouveau cycle global exige la cloture de toutes les tournees precedentes, y compris les terminees. La cloture et l'annulation globales sont transactionnelles, reservees a l'administration et bloquees par les ventes terrain non facturees. L'annulation libere les visites restantes sans inventer de livraison ni supprimer de vente ou de facture. Voir `docs/tour-management.md`.
 
 La navigation applicative utilise Turbo lorsque le parcours reste dans l'application. La barre de progression native de Turbo signale les navigations qui depassent 500 ms, sans voile plein ecran ni flou. Ce seuil concerne uniquement l'indicateur : la requete et le rendu demarrent sans attente ajoutee. Les contenus riches peuvent employer un squelette local, mais jamais une page blanche ni un tableau vide sans etat de chargement explicite.
 

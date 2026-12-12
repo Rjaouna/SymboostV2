@@ -18,6 +18,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use App\Service\DistanceCalculator;
 use App\Service\CommercialVisitCompletion;
+use App\Service\{TourneeLifecycle, TourneeOverview};
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -26,19 +27,19 @@ class TourneeController extends AbstractController
 {
 
 	#[Route('/', name: 'tournee_index', methods: ['GET'])]
-	public function index(TourneeRepository $tourneeRepository, CommercialRepository $commercialRepository): Response
+	public function index(TourneeRepository $tourneeRepository, CommercialRepository $commercialRepository, TourneeOverview $overview): Response
 	{
 		$user = $this->getUser();
 		$tournees = [];
 
 		if ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN')) {
 			// Administrateurs voient toutes les tournées
-			$tournees = $tourneeRepository->findOpenTournees();
+			$tournees = $overview->tours();
 		} elseif ($this->isGranted('ROLE_COMMERCIAL')) {
 			// Commerciaux voient uniquement leurs tournées
 			$commercial = $commercialRepository->findOneBy(['email' => $user->getUserIdentifier()]);
 			if ($commercial) {
-				$tournees = $tourneeRepository->findOpenTournees($commercial);
+				$tournees = $overview->tours($commercial->getId());
 			}
 		} else {
 			// Autres rôles ou non authentifié : liste vide ou redirection
@@ -47,6 +48,7 @@ class TourneeController extends AbstractController
 		}
 		return $this->render('tournee/index.html.twig', [
 			'tournees' => $tournees,
+			'tour_metrics' => $this->isGranted('ROLE_ADMIN') ? $overview->metrics() : null,
 		]);
 	}
 
@@ -58,6 +60,7 @@ class TourneeController extends AbstractController
 		ZoneRepository $zoneRepository,
 		CommercialRepository $commercialRepository,
 		TourneeRepository $tourneeRepository,
+		TourneeLifecycle $lifecycle,
 	): Response
 	{
 		$tournee = new Tournee();
@@ -76,21 +79,8 @@ class TourneeController extends AbstractController
 			if (!$commercial || !$commercial->isCommercial()) {
 				return $this->creationFailureResponse($request, 'Le commercial sélectionné n’est plus disponible.', Response::HTTP_UNPROCESSABLE_ENTITY, $zoneRepository, $commercialRepository, $tourneeRepository);
 			}
-			$clients = $entityManager->getRepository(User::class)->findBy(['codeZone' => $zone]);
-			if (empty($clients)) {
-				return $this->creationFailureResponse($request, 'Aucun client n’est rattaché à la zone sélectionnée.', Response::HTTP_UNPROCESSABLE_ENTITY, $zoneRepository, $commercialRepository, $tourneeRepository);
-			}
-
-			foreach ($clients as $client) {
-				$tournee->addClient($client);
-				$client->setDelivered(false);
-			}
-			$tournee->setStatus('pending');
-			$zone->setStatut('encours');
-
-			$entityManager->persist($zone);
-			$entityManager->persist($tournee);
-			$entityManager->flush();
+			try { $lifecycle->create($tournee); }
+			catch (\DomainException $error) { return $this->creationFailureResponse($request, $error->getMessage(), 409, $zoneRepository, $commercialRepository, $tourneeRepository); }
 
 			if ($this->isAjaxRequest($request)) {
 				return $this->json(array_merge([
@@ -130,13 +120,13 @@ class TourneeController extends AbstractController
 	/** @return array{active_tournees: array, can_create_tournee: bool, creation_unavailable_reason: string|null} */
 	private function newTourneeContext(ZoneRepository $zoneRepository, CommercialRepository $commercialRepository, TourneeRepository $tourneeRepository): array
 	{
-		$availableZones = $zoneRepository->findBy(['statut' => null]);
-		$availableCommercials = $commercialRepository->findBy(['isCommercial' => true]);
+		$availableZones = $zoneRepository->count(['statut' => null]);
+		$availableCommercials = $commercialRepository->count(['isCommercial' => true]);
 		$reason = null;
 
-		if ($availableCommercials === []) {
+		if ($availableCommercials === 0) {
 			$reason = 'Aucun commercial n’est disponible. Ajoutez un commercial avant de créer une tournée.';
-		} elseif ($availableZones === []) {
+		} elseif ($availableZones === 0) {
 			$reason = 'Toutes les zones sont déjà en cours de tournée. Clôturez une tournée pour libérer sa zone.';
 		}
 
@@ -219,7 +209,7 @@ class TourneeController extends AbstractController
 		$userLongitude = $this->getUser()->getLongitude();
 		$canCalculateDistance = $userLatitude !== null && $userLongitude !== null;
 
-		$clients = $tournee->getClients()->toArray();
+			$clients = array_values(array_filter($tournee->getClients()->toArray(), static fn ($client) => $client->getType() === 'Revendeur'));
 
 		foreach ($clients as $client) {
 			if ($canCalculateDistance && $client->getLatitude() !== null && $client->getLongitude() !== null) {
@@ -248,7 +238,7 @@ class TourneeController extends AbstractController
 	}
 
 	#[Route('/tournee/{id}/delete', name: 'tournee_delete', methods: ['POST'])]
-	public function delete(Tournee $tournee, Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
+	public function delete(Tournee $tournee, Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer, TourneeLifecycle $lifecycle): Response
 	{
 		$this->denyAccessUnlessCanManageTournee($tournee);
 
@@ -261,15 +251,13 @@ class TourneeController extends AbstractController
 				return $this->redirectToRoute('tournee_index');
 			}
 
-			// Vérifie si la tournée est complétée
-			if ($tournee->isCompleted()) {
-				$zone = $tournee->getZone();
-				$zone->setStatut(null);
-				$entityManager->persist($zone);
-				// Keep completed tours so commercial activity counts survive closure.
-				$tournee->setStatus('closed');
-				$entityManager->persist($tournee);
-				$entityManager->flush();
+			try {
+				$result = $lifecycle->close($tournee);
+			} catch (\DomainException $error) {
+				$this->addFlash('danger', $error->getMessage());
+				return $this->redirectToRoute('tournee_index', [], 303);
+			}
+			if ($result['closed'] > 0) {
 				// Envoi de l'email
 				$email = (new Email())
 					->from('service@sym-boost.com') // Adresse de l'expéditeur
@@ -277,9 +265,9 @@ class TourneeController extends AbstractController
 					->subject('Tournée efféctuée et clutorée')
 					->html(
 						'<p>Bonjour,</p>' .
-							'<p>La tournée de la <strong>Zone  ' . $tournee->getZone()->getNom() . '</strong> a été efféctuée et cloturée avec succès.</p>' .
-							'<p><strong>Zone :</strong> ' . $tournee->getZone()->getNom() . '</p>' .
-							'<p><strong>Commercial :</strong> ' . $tournee->getCommercial()->getNom() . '</p>' .
+							'<p>La tournée de la <strong>Zone ' . htmlspecialchars($tournee->getZone()->getNom(), ENT_QUOTES) . '</strong> a été effectuée et clôturée avec succès.</p>' .
+							'<p><strong>Zone :</strong> ' . htmlspecialchars($tournee->getZone()->getNom(), ENT_QUOTES) . '</p>' .
+							'<p><strong>Commercial :</strong> ' . htmlspecialchars($tournee->getCommercial()->getNom(), ENT_QUOTES) . '</p>' .
 							'<p>Cordialement,</p>' .
 							'<p>L\'équipe de gestion</p>'
 					);
@@ -289,17 +277,17 @@ class TourneeController extends AbstractController
 					$mailer->send($email);
 					$this->addFlash('success', 'La tournée a été cloturée avec succès. Un email de notification a été envoyé.');
 				} catch (\Exception $e) {
-					$this->addFlash('error', 'La tournée a été cloturée, mais l\'email de notification n\'a pas pu être envoyé.');
+					$this->addFlash('warning', 'La tournée a été clôturée, mais l’email de notification n’a pas pu être envoyé.');
 				}
 			} else {
-				$this->addFlash('error', 'Impossible de cloturer la tournée car elle n\'est pas complétée.');
+				$this->addFlash('info', 'Cette tournée est déjà clôturée.');
 			}
 		} else {
 			$this->addFlash('error', 'Jeton de sécurité invalide. La suppression a échoué.');
 		}
 
 
-		return $this->redirectToRoute('tournee_index');
+		return $this->redirectToRoute('tournee_index', [], 303);
 	}
 
 	private function denyAccessUnlessCanManageTournee(Tournee $tournee): void

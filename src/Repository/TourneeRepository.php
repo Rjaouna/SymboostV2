@@ -59,15 +59,19 @@ class TourneeRepository extends ServiceEntityRepository
 	/**
 	 * Retourne toutes les tournées non terminées (incomplètes).
 	 *
-	 * @return Tournee[]
+	 * @return list<array{id: int, zone: string, commercial: string, ownerEmail: string, clients: int|string}>
 	 */
 	public function findIncompleteTournees(): array
 	{
 		return $this->createQueryBuilder('t')
+			->select('t.id', 'zone.nom AS zone', 'commercial.nom AS commercial', 'commercial.email AS ownerEmail', 'COUNT(clients.id) AS clients')
 			->andWhere('t.completed = false')
+			->andWhere("t.status IS NULL OR t.status <> 'closed'")
+			->join('t.commercial', 'commercial')->join('t.zone', 'zone')->leftJoin('t.clients', 'clients', 'WITH', "clients.type = 'Revendeur'")
+			->groupBy('t.id, zone.nom, commercial.nom, commercial.email')
 			->orderBy('t.id', 'DESC')
 			->getQuery()
-			->getResult();
+			->getArrayResult();
 	}
 
 	/**

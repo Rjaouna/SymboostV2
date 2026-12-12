@@ -16,10 +16,10 @@
             <article class="sb-tournee-active-item">
                 <span class="sb-tournee-active-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
                 <div class="sb-tournee-active-main">
-                    <strong>{{ entity_link('tour', tournee.id, tournee.zone.nom, {ownerEmail: tournee.commercial.email}) }}</strong>
-                    <span>Tournée #{{ tournee.id }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</span>
+                    <strong>{{ entity_link('tour', tournee.id, tournee.zone, {ownerEmail: tournee.ownerEmail}) }}</strong>
+                    <span>Tournée #{{ tournee.id }} · {{ tournee.clients }} revendeur{{ tournee.clients > 1 ? 's' : '' }}</span>
                 </div>
-                <div class="sb-tournee-active-commercial"><span>Commercial</span><strong>{{ tournee.commercial.nom|default('Non renseigné') }}</strong></div>
+                <div class="sb-tournee-active-commercial"><span>Commercial</span><strong>{{ tournee.commercial|default('Non renseigné') }}</strong></div>
                 <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('tournee_show', {id: tournee.id}) }}" aria-label="Voir la tournée {{ tournee.id }}" data-bs-toggle="tooltip" data-bs-title="Voir la tournée"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             </article>
         {% endfor %}

@@ -25,7 +25,7 @@ class CommercialRepository extends ServiceEntityRepository
             ->leftJoin('commercial.tournees', 'tournee')
             ->select('commercial.email AS email')
             ->addSelect('SUM(CASE WHEN tournee.completed = true THEN 1 ELSE 0 END) AS completedCount')
-            ->addSelect('SUM(CASE WHEN tournee.completed = false THEN 1 ELSE 0 END) AS activeCount')
+            ->addSelect("SUM(CASE WHEN tournee.completed = false AND (tournee.status IS NULL OR tournee.status <> 'closed') THEN 1 ELSE 0 END) AS activeCount")
             ->addSelect('COUNT(tournee.id) AS totalCount')
             ->groupBy('commercial.id, commercial.email')
             ->getQuery()
@@ -46,6 +46,7 @@ class CommercialRepository extends ServiceEntityRepository
             ->innerJoin('tournee.zone', 'zone')
             ->select('commercial.email AS email, tournee.id AS id, zone.nom AS zoneName')
             ->andWhere('tournee.completed = false')
+            ->andWhere("tournee.status IS NULL OR tournee.status <> 'closed'")
             ->orderBy('tournee.id', 'DESC')
             ->getQuery()
             ->getScalarResult();

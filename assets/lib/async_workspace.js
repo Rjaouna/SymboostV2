@@ -198,6 +198,7 @@ export class AsyncWorkspace {
         if (form.target && form.target !== '_self' || submitter?.formTarget && submitter.formTarget !== '_self') return;
         const inPanel = this.dialog?.open && this.content.contains(form);
         const action = new URL(submitter?.getAttribute('formaction') || form.getAttribute('action') || (inPanel ? this.panelUrl : window.location.href), window.location.href);
+        const refreshScope = /^\/(tournee|zone)\//.test(action.pathname) ? 'tour-management' : null;
         if (action.origin !== window.location.origin) return;
         event.preventDefault();
         if (this.pendingForms.has(form)) return;
@@ -235,22 +236,21 @@ export class AsyncWorkspace {
             } else if (inPanel && success && [...this.content.querySelectorAll('form[data-sb-dirty]')].some((other) => other !== form)) {
                 form.removeAttribute('data-sb-dirty');
                 announce('Enregistrement effectué. Les autres modifications restent à enregistrer.');
-                await this.refresh(this.originUrl);
+                await this.refresh(this.originUrl, refreshScope);
             } else if (inPanel && success && form.hasAttribute('data-sb-panel-next')) {
                 this.panelUrl = result.response.url;
                 this.renderPanel(result.page);
             } else if (success && form.hasAttribute('data-sb-stay')) {
                 if (inPanel) {
-                    const current = await fetchHtml(this.panelUrl);
-                    this.renderPanel(current.page);
-                } else await this.refresh();
+                    await this.refreshPanelAfterMutation(result, refreshScope);
+                } else await this.refresh(undefined, refreshScope);
                 this.announceResult(result.page, 'Action effectuée.');
             } else if (inPanel && success) {
                 this.dirty = false;
                 const message = this.flashText(result.page) || 'Enregistrement effectué.';
                 this.panelBusy = false;
                 await this.close();
-                try { await this.refresh(this.originUrl); }
+                try { await this.refresh(this.originUrl, refreshScope); }
                 catch { announce('Enregistrement effectué. La liste n’a pas pu être actualisée ; utilisez son bouton Actualiser.', true); }
                 this.announceResult(result.page, message);
                 if (this.trigger?.href) [...document.querySelectorAll('#main-content a[href]')].find((link) => link.href === this.trigger.href)?.focus({ preventScroll: true });
@@ -273,6 +273,19 @@ export class AsyncWorkspace {
             form.removeAttribute('aria-busy');
             prior.forEach(({ button, disabled, html }) => { button.disabled = disabled; button.innerHTML = html; });
         }
+    }
+
+    async refreshPanelAfterMutation(result = null, scope = null) {
+        // The write is already confirmed. Refresh failures must never replay it
+        // or prevent the list behind the detail panel from being refreshed.
+        try {
+            const reusable = result?.response.url && new URL(result.response.url, window.location.href).href === new URL(this.panelUrl, window.location.href).href;
+            const current = reusable ? result : await fetchHtml(this.panelUrl);
+            this.renderPanel(current.page);
+        }
+        catch { announce('Action enregistrée. La fiche n’a pas pu être actualisée.', false, 'warning'); }
+        try { await this.refresh(this.originUrl, scope); }
+        catch { announce('Action enregistrée. La liste n’a pas pu être actualisée ; utilisez Actualiser.', false, 'warning'); }
     }
 
     replaceFormRegion(form, page, inPanel, success) {
@@ -389,7 +402,7 @@ export class AsyncWorkspace {
         });
     }
 
-    async refresh(url = window.location.href) {
+    async refresh(url = window.location.href, scope = null) {
         this.refreshController?.abort();
         const controller = new AbortController();
         this.refreshController = controller;
@@ -397,7 +410,10 @@ export class AsyncWorkspace {
             const result = await fetchHtml(url, { signal: controller.signal });
             if (this.refreshController !== controller) return;
             if (this.isSessionTransition(result.page)) { this.visitResult(result); return; }
-            this.renderMain(result.page, true);
+            const summary = scope === 'tour-management' ? document.querySelector('#main-content [data-sb-tour-summary]') : null;
+            const next = summary && result.page.querySelector('[data-sb-tour-summary]');
+            if (summary && next) { disposeUi(summary); summary.replaceWith(next); initializeContent(next); }
+            else this.renderMain(result.page, true);
         } catch (error) {
             if (error.name !== 'AbortError') throw error;
         }

@@ -21,6 +21,24 @@ final class ShippingAddressBook
         return $this->manager->getRepository(ShippingAddress::class)->findOneBy(['id' => $id, 'owner' => $owner, 'active' => true]);
     }
 
+    public function primary(User $owner): ?ShippingAddress { return $this->all($owner)[0] ?? null; }
+
+    public function savePrimary(User $owner, string $text): ?ShippingAddress
+    {
+        $text = trim($text);
+        if (mb_strlen($text) > 1000) throw new \DomainException('L’adresse de livraison doit contenir au maximum 1 000 caractères.');
+        return $this->manager->getConnection()->transactional(function () use ($owner, $text): ?ShippingAddress {
+            $this->manager->lock($owner, LockMode::PESSIMISTIC_WRITE);
+            $address = $this->primary($owner);
+            if ($address) $this->manager->refresh($address);
+            if ($text === '') { if ($address) $this->archive($owner, $address); return null; }
+            $address ??= new ShippingAddress($owner);
+            $address->fullAddress = $text; $address->isDefault = true;
+            $this->save($owner, $address);
+            return $address;
+        });
+    }
+
     public function options(User $owner): array
     {
         $options = [];
@@ -52,6 +70,7 @@ final class ShippingAddressBook
 
     public function save(User $owner, ShippingAddress $address): void
     {
+        if ($address->fullAddress !== null) $address->label = mb_substr(preg_replace('/\s+/u', ' ', trim($address->fullAddress)), 0, 80);
         $this->assertOwner($owner, $address);
         $this->manager->wrapInTransaction(function () use ($owner, $address): void {
             $this->manager->lock($owner, LockMode::PESSIMISTIC_WRITE);

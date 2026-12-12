@@ -1,13 +1,11 @@
 {% extends 'base.html.twig' %}
 {% block title %}{{ address.id ? 'Modifier l’adresse de livraison' : 'Ajouter une adresse de livraison' }}{% endblock %}
 {% block body %}
-<header class="sb-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow">Mon carnet d’adresses</span><h1 class="sb-page-title">{{ address.id ? 'Modifier l’adresse de livraison' : 'Ajouter une adresse de livraison' }}</h1><p class="sb-page-description">Ces coordonnées servent à la livraison. Les informations de société de votre compte sont conservées.</p></div></header>
+<header class="sb-page-header"><div class="sb-page-heading"><h1 class="sb-page-title">{{ address.id ? 'Modifier l’adresse de livraison' : 'Ajouter une adresse de livraison' }}</h1><p class="sb-page-description">Une adresse complète suffit pour recevoir vos commandes.</p></div></header>
 <section class="sb-panel sb-shipping-address-form">
 {{ form_start(form, {attr: {'data-sb-panel-next': ''}}) }}
-    {{ form_errors(form) }}
-    <div class="row g-3"><div class="col-12 col-md-6">{{ form_row(form.label) }}</div><div class="col-12 col-md-6">{{ form_row(form.recipient) }}</div><div class="col-12">{{ form_row(form.addressLine1) }}</div><div class="col-12">{{ form_row(form.addressLine2) }}</div><div class="col-12 col-md-4">{{ form_row(form.postalCode) }}</div><div class="col-12 col-md-8">{{ form_row(form.city) }}</div><div class="col-12 col-md-6">{{ form_row(form.countryCode) }}</div><div class="col-12 col-md-6">{{ form_row(form.phone) }}</div></div>
-    {{ form_row(form.isDefault) }}
-    <div class="sb-form-actions"><a class="btn btn-secondary" data-sb-cancel href="{{ path('shipping_address_index', return_to ? {returnTo: return_to} : {}) }}">Annuler</a><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Enregistrer l’adresse</button></div>
+{{ form_errors(form) }}{{ form_row(form.fullAddress) }}
+<div class="sb-form-actions"><a class="btn btn-secondary" data-sb-cancel href="{{ path('app_profile_edit') }}">Annuler</a><button type="submit" class="btn btn-primary">Enregistrer l’adresse</button></div>
 {{ form_end(form) }}
 </section>
 {% endblock %}

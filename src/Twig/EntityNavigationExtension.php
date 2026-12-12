@@ -18,7 +18,7 @@ final class EntityNavigationExtension extends AbstractExtension
         'invoice' => ['facture_detail', 'Voir la facture'],
         'quota' => ['app_quota_show', 'Voir le profil de quota'],
         'tour' => ['tournee_show', 'Voir la tournée'],
-        'zone' => ['zone_edit', 'Consulter la zone'],
+        'zone' => ['zone_show', 'Voir les revendeurs de la zone'],
         'card' => ['app_carte_sim_show', 'Voir la carte SIM'],
         'limitation' => ['app_limitation_show', 'Voir le palier tarifaire'],
     ];

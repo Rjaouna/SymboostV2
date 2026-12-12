@@ -17,14 +17,19 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use App\Tests\Support\{AsyncUiEnvironment, SurpriseGiftEnvironment};
+use App\Service\{CommercialVisitCompletion, TourneeLifecycle, TourneeOverview};
+use Doctrine\DBAL\DriverManager;
 
 final class TourneeClosureTest extends TestCase
 {
     public function testClosurePreservesCompletedTourAndDoesNotReleaseZoneTwice(): void
     {
-        $zone = (new Zone())->setNom('Secteur Nord')->setStatut('encours');
-        $tour = (new Tournee())->setZone($zone)->setCommercial((new Commercial())->setNom('Asma'))->setCompleted(true)->setStatus('pending');
-        (new \ReflectionProperty(Tournee::class, 'id'))->setValue($tour, 42);
+        $entityManager = SurpriseGiftEnvironment::manager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
+        SurpriseGiftEnvironment::schema($entityManager); $fixture = AsyncUiEnvironment::seed($entityManager);
+        $zone = $fixture['zone']; $tour = $fixture['tour'];
+        $fixture['reseller']->setTournee(null)->setDelivered(true); $tour->setCompleted(true); $entityManager->flush();
+        $lifecycle = new TourneeLifecycle($entityManager, new CommercialVisitCompletion($entityManager), new TourneeOverview($entityManager));
 
         $request = Request::create('/tournee/tournee/42/delete', 'POST', ['_token' => 'valid']);
         $request->setSession(new Session(new MockArraySessionStorage()));
@@ -45,22 +50,19 @@ final class TourneeClosureTest extends TestCase
         $controller = new TourneeController();
         $controller->setContainer($container);
 
-        $entityManager = $this->createMock(EntityManagerInterface::class);
-        $entityManager->expects(self::never())->method('remove');
-        $entityManager->expects(self::exactly(2))->method('persist');
-        $entityManager->expects(self::once())->method('flush');
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())->method('send');
 
-        $response = $controller->delete($tour, $request, $entityManager, $mailer);
+        $response = $controller->delete($tour, $request, $entityManager, $mailer, $lifecycle);
 
-        self::assertSame(302, $response->getStatusCode());
+        self::assertSame(303, $response->getStatusCode());
         self::assertTrue($tour->isCompleted());
         self::assertSame('closed', $tour->getStatus());
         self::assertNull($zone->getStatut());
 
         $zone->setStatut('encours');
-        $controller->delete($tour, $request, $entityManager, $mailer);
+        $controller->delete($tour, $request, $entityManager, $mailer, $lifecycle);
         self::assertSame('encours', $zone->getStatut());
+        self::assertSame(1, (int) $entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM tournee'));
     }
 }

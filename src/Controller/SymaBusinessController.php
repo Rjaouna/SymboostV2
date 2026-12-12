@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Service\ProfileCompletionService;
 use App\Service\ResellerDashboardMetrics;
 use App\Service\CommercialWorkspace;
+use App\Service\TourneeOverview;
 use App\Repository\BannerRepository;
 use App\Repository\CarteSimRepository;
 use App\Repository\CommandeRepository;
@@ -40,6 +41,7 @@ class SymaBusinessController extends AbstractController
         CarteSimRepository $carteSimRepository,
         ResellerDashboardMetrics $dashboardMetrics,
         CommercialWorkspace $commercialWorkspace,
+        TourneeOverview $tourneeOverview,
     ): Response
     {
         if (!$this->businessConfigChecker->isConfigComplete() && $this->isGranted('ROLE_ADMIN')) {
@@ -116,6 +118,7 @@ class SymaBusinessController extends AbstractController
             'reseller_dashboard' => $dashboardMetrics->forUser($user),
             'commercial_dashboard' => $this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN') ? $commercialWorkspace->dashboard($user) : CommercialWorkspace::emptyDashboard(),
             'dashboard_summary' => $dashboardSummary,
+            'tour_metrics' => $this->isGranted('ROLE_ADMIN') ? $tourneeOverview->metrics() : null,
             'online_clients' => $onlineClients,
             'online_clients_count' => $onlineClientsCount,
             'incomplete_registrations' => $incompleteRegistrations,

@@ -1,57 +1,10 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Gestion des zones{% endblock %}
-
+{% block title %}Zones de revendeurs{% endblock %}
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-geo-alt',
-        section_title: 'Gestion des zones',
-        section_description: 'Organisez les secteurs géographiques utilisés pour préparer les tournées commerciales.',
-        button_text: 'Ajouter une zone',
-        button_link: path('zone_new'),
-        button_panel: true,
-        button_icon_class: 'bi bi-plus-lg',
-        button_style: 'primary'
-    } %}
-    <div data-sb-refresh-region="zone-index">
-
-    {% if zones is empty %}
-        {% include 'partials/empty_state.html.twig' with {
-            icon: 'bi bi-geo-alt',
-            title: 'Aucune zone configurée',
-            description: 'Créez une première zone pour organiser les clients et les tournées.',
-            action_label: 'Ajouter une zone',
-            action_url: path('zone_new'),
-            action_panel: true,
-            action_icon: 'bi bi-plus-lg'
-        } %}
-    {% else %}
-        <section class="sb-zone-grid" aria-label="Liste des zones">
-            {% for zone in zones %}
-                <article class="sb-zone-card">
-                    <header class="sb-zone-card-header">
-                        <span class="sb-zone-card-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
-                        <div class="sb-zone-card-title-group">
-                            <h2 class="sb-zone-card-title">{{ zone.nom }}</h2>
-                            <span class="sb-code-value">{{ zone.codeZone }}</span>
-                        </div>
-                        <span class="sb-status {{ zone.statut ? 'sb-status-info' : 'sb-status-neutral' }}">{{ zone.statut ? 'Tournée active' : 'Disponible' }}</span>
-                    </header>
-
-                    <div class="sb-zone-card-content">
-                        <span class="sb-zone-card-label">Périmètre</span>
-                        <p class="sb-zone-card-description">{{ zone.description|default('Aucune description renseignée.') }}</p>
-                    </div>
-
-                    <footer class="sb-zone-card-actions">
-                        {% if not zone.statut %}
-                            <a data-sb-panel class="btn btn-secondary btn-sm" href="{{ path('tournee_new') }}"><i class="bi bi-truck me-2" aria-hidden="true"></i>Créer une tournée</a>
-                        {% endif %}
-                        <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('zone_edit', {id: zone.id}) }}" title="Modifier la zone" aria-label="Modifier la zone {{ zone.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                    </footer>
-                </article>
-            {% endfor %}
-        </section>
-    {% endif %}
-    </div>
+<div data-sb-refresh-region="zone-index">
+<header class="sb-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow">Votre réseau</span><h1 class="sb-page-title">Zones de revendeurs</h1><p class="sb-page-description">Organisez votre réseau par secteur et préparez les prochaines visites.</p></div><div class="sb-page-actions"><a class="btn btn-secondary" data-sb-panel href="{{ path('tournee_index') }}"><i class="bi bi-map me-2" aria-hidden="true"></i>Les tournées</a><a class="btn btn-primary" data-sb-panel href="{{ path('zone_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Ajouter une zone</a></div></header>
+<div class="sb-territory-kpis"><article class="sb-territory-kpi"><span class="sb-territory-mark is-red"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><div><strong>{{ zone_total }}</strong><span>Zones de revendeurs</span></div></article><article class="sb-territory-kpi"><span class="sb-territory-mark is-blue"><i class="bi bi-shop" aria-hidden="true"></i></span><div><strong>{{ reseller_total }}</strong><span>Revendeurs rattachés</span></div></article><article class="sb-territory-kpi"><span class="sb-territory-mark is-amber"><i class="bi bi-truck" aria-hidden="true"></i></span><div><strong>{{ active_total }}</strong><span>Zones en tournée</span></div></article><article class="sb-territory-kpi"><span class="sb-territory-mark is-violet"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><div><strong>{{ zone_total - active_total }}</strong><span>Zones disponibles</span></div></article></div>
+<form method="get" action="{{ path('zone_index') }}" class="sb-territory-filters"><div class="form-floating sb-field-floating"><input class="form-control" type="search" id="zone-search" name="q" placeholder="Rechercher" value="{{ q }}" data-sb-preserve><label for="zone-search">Rechercher une zone</label></div><div class="form-floating sb-field-floating"><select class="form-select" id="zone-filter" name="status" data-sb-preserve><option value="">Toutes les zones</option><option value="active"{{ status == 'active' ? ' selected' : '' }}>En tournée</option><option value="free"{{ status == 'free' ? ' selected' : '' }}>Disponibles</option></select><label for="zone-filter">Disponibilité</label></div><button class="btn btn-secondary" type="submit"><i class="bi bi-search me-2" aria-hidden="true"></i>Filtrer</button><a class="btn btn-secondary" data-sb-panel href="{{ path('tournee_generate') }}"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Générer les tournées</a></form>
+<section class="sb-sector-grid" aria-label="Zones de revendeurs">{% for zone in zones %}<article class="sb-sector-card"><header><span class="sb-territory-mark is-red"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><div><h2><a data-sb-panel href="{{ path('zone_show', {id:zone.id}) }}" title="Voir les revendeurs de cette zone">{{ zone.nom }}</a></h2><small>{{ zone.code }}</small></div></header><p class="sb-sector-description">{{ zone.description ?: 'Ajoutez une description pour préciser le périmètre de ce secteur.' }}</p><div class="sb-sector-count"><strong>{{ zone.resellers }}</strong><span>revendeur{{ zone.resellers != 1 ? 's' : '' }} · {{ zone.eligible }} activé{{ zone.eligible != 1 ? 's' : '' }}</span></div><div class="sb-sector-state"><i class="bi bi-{{ zone.tour ? 'truck' : 'check2-circle' }}" aria-hidden="true"></i>{% if zone.tour %}Tournée #{{ zone.tour.id }} · {{ zone.tour.completed ? 'À clôturer' : zone.tour.commercial }}{% else %}Disponible pour le prochain cycle{% endif %}</div><footer><a data-sb-panel href="{{ path('zone_show', {id:zone.id}) }}" class="btn btn-secondary btn-sm">Voir les revendeurs<i class="bi bi-arrow-up-right ms-2" aria-hidden="true"></i></a><a class="sb-row-action" data-sb-panel href="{{ path('zone_edit', {id:zone.id}) }}" title="Modifier la zone" aria-label="Modifier la zone {{ zone.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a></footer></article>{% else %}<div class="sb-panel"><h2 class="sb-section-title">{{ zone_total ? 'Aucune zone correspondante' : 'Votre réseau commence ici' }}</h2><p class="sb-section-description">{{ zone_total ? 'Essayez un autre nom ou une autre disponibilité.' : 'Créez une zone, puis rattachez-y vos revendeurs depuis leurs fiches.' }}</p></div>{% endfor %}</section>
+</div>
 {% endblock %}

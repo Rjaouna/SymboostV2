@@ -1,0 +1,6 @@
+<section class="sb-territory-dashboard" aria-labelledby="admin-tours-title" data-sb-tour-summary>
+    <header><div><span class="sb-page-eyebrow">Opérations terrain</span><h2 id="admin-tours-title">Les tournées, en un regard</h2><p>{{ tour_metrics.commercials }} {{ tour_metrics.commercials == 1 ? 'commercial mobilisé' : 'commerciaux mobilisés' }} · {{ tour_metrics.zones }} zone{{ tour_metrics.zones != 1 ? 's' : '' }} de revendeurs</p></div><a data-sb-panel class="btn btn-secondary" href="{{ path('tournee_index') }}">Gérer les tournées<i class="bi bi-arrow-up-right ms-2" aria-hidden="true"></i></a></header>
+    {% include 'tournee/_metrics.html.twig' %}
+    {% include 'tournee/_management_actions.html.twig' %}
+    {% if tour_metrics.open > 0 %}<p class="sb-territory-hint"><i class="bi bi-info-circle" aria-hidden="true"></i>Terminez et clôturez toutes les tournées ouvertes avant de générer un nouveau cycle.</p>{% endif %}
+</section>

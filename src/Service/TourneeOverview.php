@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Service;
+
+use App\Entity\{Commande, Tournee, User, Zone};
+use Doctrine\ORM\EntityManagerInterface;
+
+final class TourneeOverview
+{
+    public function __construct(private readonly EntityManagerInterface $manager) {}
+
+    public function metrics(): array
+    {
+        $db = $this->manager->getConnection();
+        $row = $db->fetchAssociative("SELECT SUM(CASE WHEN completed = 0 THEN 1 ELSE 0 END) AS active, SUM(CASE WHEN completed = 1 THEN 1 ELSE 0 END) AS awaiting, COUNT(*) AS open, COUNT(DISTINCT commercial_id) AS commercials, (SELECT COALESCE(MAX(id),0) FROM tournee) AS highest FROM tournee WHERE status IS NULL OR status <> 'closed'");
+        $row = array_map('intval', $row);
+        $row['revision'] = hash('sha256', $row['highest'].'/'.$row['open'].'/'.$row['awaiting']);
+        unset($row['highest']);
+        $row['clients'] = (int) $db->fetchOne("SELECT COUNT(*) FROM user u JOIN tournee t ON t.id = u.tournee_id WHERE u.type = 'Revendeur' AND t.completed = 0 AND (t.status IS NULL OR t.status <> 'closed') AND (u.delivered = 0 OR u.delivered IS NULL)");
+        $row['unbilled'] = (int) $db->fetchOne("SELECT COUNT(*) FROM commande o LEFT JOIN tournee t ON t.id = o.field_tour_id LEFT JOIN user u ON u.id = o.user_id LEFT JOIN tournee assigned ON assigned.id = u.tournee_id WHERE o.canal_vente = ? AND (o.factured = 0 OR o.factured IS NULL) AND ((t.id IS NOT NULL AND (t.status IS NULL OR t.status <> 'closed')) OR (o.field_tour_id IS NULL AND assigned.id IS NOT NULL AND (assigned.status IS NULL OR assigned.status <> 'closed')))", [Commande::CANAL_TERRAIN]);
+        $row['zones'] = (int) $db->fetchOne('SELECT COUNT(*) FROM zone');
+        return $row;
+    }
+
+    public function tours(?int $commercialId = null): array
+    {
+        $query = $this->manager->createQueryBuilder()->select('t.id', 't.completed', 'z.id AS zoneId', 'z.nom AS zone', 'c.nom AS commercial', 'c.email AS ownerEmail', 'COUNT(u.id) AS clients')
+            ->from(Tournee::class, 't')->join('t.zone', 'z')->join('t.commercial', 'c')
+            ->leftJoin('t.clients', 'u', 'WITH', "u.type = 'Revendeur' AND (u.delivered = false OR u.delivered IS NULL)")
+            ->where("t.status IS NULL OR t.status <> 'closed'")->groupBy('t.id, t.completed, z.id, z.nom, c.nom, c.email')->orderBy('t.completed', 'DESC')->addOrderBy('t.id', 'DESC');
+        if ($commercialId !== null) $query->andWhere('c.id = :commercial')->setParameter('commercial', $commercialId);
+        return $query->getQuery()->getArrayResult();
+    }
+
+    /** One row per reseller zone; counts never hydrate its reseller collection. */
+    public function zones(): array
+    {
+        $rows = $this->manager->createQueryBuilder()->select('z.id', 'z.nom', 'z.codeZone AS code', 'z.description', 'COUNT(u.id) AS resellers')
+            ->addSelect('SUM(CASE WHEN u.codeClient IS NOT NULL AND u.isVerified = true THEN 1 ELSE 0 END) AS eligible')
+            ->from(Zone::class, 'z')->leftJoin('z.users', 'u', 'WITH', "u.type = 'Revendeur'")->groupBy('z.id, z.nom, z.codeZone, z.description')->orderBy('z.nom', 'ASC')->getQuery()->getArrayResult();
+        $open = [];
+        foreach ($this->tours() as $tour) $open[$tour['zoneId']] = $tour;
+        foreach ($rows as &$row) { $row['resellers'] = (int) $row['resellers']; $row['eligible'] = (int) $row['eligible']; $row['tour'] = $open[$row['id']] ?? null; }
+        return $rows;
+    }
+}
