@@ -10,11 +10,12 @@
 <section class="sb-territory-dashboard sb-tour-pilot app-card" aria-labelledby="admin-tours-title" data-sb-tour-summary>
     <header class="sb-tour-pilot-heading">
         <div class="sb-tour-pilot-identity">
-            <span class="sb-page-eyebrow app-eyebrow">Opérations terrain</span>
-            <h2 id="admin-tours-title">Pilotage des tournées</h2>
-            <p>{{ tour_metrics.commercials }} {{ tour_metrics.commercials == 1 ? 'commercial mobilisé' : 'commerciaux mobilisés' }} · {{ tour_metrics.zones }} zone{{ tour_metrics.zones != 1 ? 's' : '' }} de revendeurs</p>
+            <div class="sb-tour-pilot-copy">
+                <span class="sb-page-eyebrow app-eyebrow">Opérations terrain</span>
+                <h2 id="admin-tours-title">Pilotage des tournées</h2>
+                <p>{{ tour_metrics.commercials }} {{ tour_metrics.commercials == 1 ? 'commercial mobilisé' : 'commerciaux mobilisés' }} · {{ tour_metrics.zones }} zone{{ tour_metrics.zones != 1 ? 's' : '' }} de revendeurs</p>
+            </div>
         </div>
-        <img class="sb-tour-pilot-art" src="{{ asset('img/portal/tour-planning-photo.jpg') }}" width="768" height="384" alt="" aria-hidden="true" decoding="async">
         {% include 'components/ui/button.html.twig' with {label: 'Gérer les tournées', href: path('tournee_index'), panel: true, icon: 'bi-box-arrow-up-right', class: 'sb-tour-pilot-manage'} only %}
     </header>
 

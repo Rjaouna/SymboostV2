@@ -1,11 +1,9 @@
 /* Tour-specific composition; all visual primitives come from the shared system. */
 .sb-tour-pilot { container-type: inline-size; padding: var(--app-space-5) var(--app-space-5) 0; margin: 0; }
 .sb-tour-pilot > .sb-tour-pilot-heading { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--app-space-4); min-height: 78px; margin-bottom: var(--app-space-4); }
-.sb-tour-pilot-identity { position: relative; z-index: 1; padding-left: var(--app-space-4); }
-.sb-tour-pilot-identity::before { position: absolute; inset: 3px auto auto 0; width: 4px; height: 48px; border-radius: var(--app-radius-sm); background: var(--app-primary); content: ''; }
+.sb-tour-pilot-identity { position: relative; z-index: 1; min-width: 0; }
 .sb-tour-pilot-identity h2 { margin: 4px 0; }
 .sb-tour-pilot-heading .sb-tour-pilot-identity p { margin: 0; color: var(--app-text-secondary); font-size: var(--app-font-control); }
-.sb-tour-pilot-art { position: absolute; top: -20px; right: 180px; width: min(34%, 340px); max-height: 110px; height: auto; object-fit: contain; object-position: center; pointer-events: none; }
 .sb-tour-pilot .sb-tour-pilot-manage { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: var(--app-space-2); white-space: nowrap; }
 .sb-tour-pilot-body { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.25fr) minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--app-space-4); align-items: stretch; }
 .sb-tour-pilot-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--app-space-2); min-width: 0; }
@@ -40,7 +38,6 @@
 .sb-tour-pilot-note i { flex: 0 0 auto; margin-top: 1px; }
 @container (max-width: 1120px) {
     .sb-tour-pilot > .sb-tour-pilot-heading { min-height: auto; }
-    .sb-tour-pilot-art { display: none; }
     .sb-tour-pilot-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(160px, 1fr); }
     .sb-tour-pilot-kpis { grid-column: 1 / -1; gap: var(--app-space-3); }
     .sb-tour-pilot .sb-tour-pilot-kpi { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: var(--app-space-3); }
