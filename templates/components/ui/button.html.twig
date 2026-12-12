@@ -1,0 +1,4 @@
+{% set element = href|default('') ? 'a' : 'button' %}
+<{{ element }} class="btn app-btn btn-{{ variant|default('secondary') }} {{ class|default('') }}"{% if element == 'a' %} href="{{ href }}"{% if panel|default(false) %} data-sb-panel{% endif %}{% else %} type="{{ type|default('button') }}"{% endif %}{% if title|default('') %} title="{{ title }}" aria-label="{{ title }}"{% endif %}{% if disabled|default(false) and element == 'button' %} disabled{% endif %}>
+    {% if icon|default('') %}<i class="bi {{ icon }}" aria-hidden="true"></i>{% endif %} {{ label }}
+</{{ element }}>

@@ -1,0 +1,8 @@
+<header class="app-page-header {{ class|default('') }}">
+    <div class="sb-page-heading">
+        {% if eyebrow|default('') %}<span class="app-eyebrow sb-page-eyebrow">{{ eyebrow }}</span>{% endif %}
+        <h1 class="app-page-title sb-page-title"{% if id|default('') %} id="{{ id }}"{% endif %}>{% if icon|default('') %}<i class="{{ icon }} me-2" aria-hidden="true"></i>{% endif %}{{ title }}</h1>
+        {% if description|default('') %}<p class="app-page-subtitle sb-page-description">{{ description }}</p>{% endif %}
+    </div>
+    {% if block('actions') is not empty %}<div class="app-page-actions sb-page-actions">{% block actions %}{% endblock %}</div>{% endif %}
+</header>

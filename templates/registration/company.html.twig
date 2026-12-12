@@ -6,8 +6,8 @@
 {% block registration_content %}
     <div class="sb-registration-heading">
         <span class="sb-registration-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
-        <span class="sb-page-eyebrow">Étape 2 sur 3</span>
-        <h2>Identifiez votre établissement</h2>
+        <span class="sb-page-eyebrow app-eyebrow">Étape 2 sur 3</span>
+        <h1>Identifiez votre établissement</h1>
         <p>Saisissez les 14 chiffres du SIRET. Les informations légales seront récupérées auprès du service public.</p>
     </div>
 
@@ -19,7 +19,7 @@
     {{ form_start(siretForm, {attr: {class: 'sb-registration-form', novalidate: 'novalidate'}}) }}
         {{ form_row(siretForm.siret, {row_attr: {class: 'mb-0'}}) }}
 
-        <button type="submit" class="btn btn-primary w-100" data-loading-label="Recherche en cours...">
+        <button type="submit" class="btn btn-primary w-100 app-btn" data-loading-label="Recherche en cours...">
             <i class="bi bi-search me-2" aria-hidden="true"></i>Vérifier le SIRET
         </button>
     {{ form_end(siretForm) }}

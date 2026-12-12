@@ -2,5 +2,5 @@
     {{ form_errors(form) }}
     <div class="row g-3"><div class="col-md-6">{{ form_row(form.nom) }}</div><div class="col-md-6">{{ form_row(form.discountPercentage) }}</div></div>
     <p class="text-body-secondary mt-3">Les plafonds par type se configurent dans les fiches des types de cartes.</p>
-    <div class="sb-form-actions"><a class="btn btn-secondary" href="{{ path('app_quota_index') }}" data-sb-cancel>Annuler</a><button class="btn btn-primary" type="submit">{{ button_label|default('Enregistrer') }}</button></div>
+    <div class="sb-form-actions app-form-actions"><a class="btn btn-secondary app-btn" href="{{ path('app_quota_index') }}" data-sb-cancel>Annuler</a><button class="btn btn-primary app-btn" type="submit">{{ button_label|default('Enregistrer') }}</button></div>
 {{ form_end(form) }}

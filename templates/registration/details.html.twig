@@ -5,8 +5,8 @@
 
 {% block registration_content %}
     <div class="sb-registration-heading is-compact">
-        <span class="sb-page-eyebrow">Étape 3 sur 3</span>
-        <h2>Finalisez votre demande</h2>
+        <span class="sb-page-eyebrow app-eyebrow">Étape 3 sur 3</span>
+        <h1>Finalisez votre demande</h1>
         <p>Vérifiez les données officielles, puis renseignez les coordonnées du responsable.</p>
     </div>
 
@@ -23,47 +23,47 @@
 
         <div class="sb-registration-official-grid">
             <div class="form-floating sb-field-floating sb-readonly-field sb-registration-span-2">
-                <input id="official-email" class="form-control" value="{{ registration.email }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-email" class="form-control app-form-control" value="{{ registration.email }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-email">Adresse e-mail</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field sb-registration-span-2">
-                <input id="official-company" class="form-control" value="{{ company.legalName }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-company" class="form-control app-form-control" value="{{ company.legalName }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-company">Raison sociale</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-siret" class="form-control" value="{{ company.siret }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-siret" class="form-control app-form-control" value="{{ company.siret }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-siret">Numéro SIRET</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-siren" class="form-control" value="{{ company.siren }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-siren" class="form-control app-form-control" value="{{ company.siren }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-siren">Numéro SIREN</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field sb-registration-span-2">
-                <input id="official-address" class="form-control" value="{{ company.address }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-address" class="form-control app-form-control" value="{{ company.address }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-address">Adresse de l’établissement</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-postal-code" class="form-control" value="{{ company.postalCode|default('Non renseigné') }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-postal-code" class="form-control app-form-control" value="{{ company.postalCode|default('Non renseigné') }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-postal-code">Code postal</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-city" class="form-control" value="{{ company.city|default('Non renseignée') }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-city" class="form-control app-form-control" value="{{ company.city|default('Non renseignée') }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-city">Ville</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-legal-form" class="form-control" value="{{ company.legalForm }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-legal-form" class="form-control app-form-control" value="{{ company.legalForm }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-legal-form">Forme juridique</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-country" class="form-control" value="{{ company.country|default('France') }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-country" class="form-control app-form-control" value="{{ company.country|default('France') }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-country">Pays</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-activity" class="form-control" value="{{ company.activityCode|default('Non renseigné') }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-activity" class="form-control app-form-control" value="{{ company.activityCode|default('Non renseigné') }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-activity">Code APE / NAF</label>
             </div>
             <div class="form-floating sb-field-floating sb-readonly-field">
-                <input id="official-vat" class="form-control" value="{{ company.vatNumber|default('Non renseignée') }}" placeholder=" " readonly tabindex="-1">
+                <input id="official-vat" class="form-control app-form-control" value="{{ company.vatNumber|default('Non renseignée') }}" placeholder=" " readonly tabindex="-1">
                 <label for="official-vat">TVA intracommunautaire</label>
             </div>
         </div>
@@ -88,7 +88,7 @@
             row_attr: {class: 'form-check sb-register-consent mb-0'}
         }) }}
 
-        <button type="submit" class="btn btn-primary w-100" data-loading-label="Envoi de la demande...">
+        <button type="submit" class="btn btn-primary w-100 app-btn" data-loading-label="Envoi de la demande...">
             <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Envoyer ma demande
         </button>
     {{ form_end(detailsForm) }}

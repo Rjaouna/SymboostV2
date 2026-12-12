@@ -4,14 +4,14 @@
 {% block title %}Carte de préproduction {{ pending_sim_card.serialNumber }}{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Préproduction</span>
-            <h1 class="sb-page-title"><i class="bi bi-sim me-2" aria-hidden="true"></i>Détail de la carte SIM</h1>
-            <p class="sb-page-description">Contrôle des informations avant publication dans le stock principal.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Préproduction</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-sim me-2" aria-hidden="true"></i>Détail de la carte SIM</h1>
+            <p class="sb-page-description app-page-subtitle">Contrôle des informations avant publication dans le stock principal.</p>
         </div>
-        <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('app_pending_sim_cards_index') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-secondary app-btn" href="{{ path('app_pending_sim_cards_index') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
         </div>
     </header>
 
@@ -23,11 +23,11 @@
                 <p class="sb-identity-meta">{{ entity_link('sim_type', pending_sim_card.type ? pending_sim_card.type.id : null, pending_sim_card.type|default('Type non renseigné')) }} · {{ pending_sim_card.chapelet|default('Chapelet non renseigné') }}</p>
             </div>
         </div>
-        <span class="sb-status {{ pending_sim_card.migrated ? 'sb-status-success' : 'sb-status-warning' }}">{{ pending_sim_card.migrated ? 'Publiée' : 'À publier' }}</span>
+        <span class="sb-status {{ pending_sim_card.migrated ? 'sb-status-success' : 'sb-status-warning' }} app-badge">{{ pending_sim_card.migrated ? 'Publiée' : 'À publier' }}</span>
     </section>
 
-    <section class="sb-panel">
-        <div class="sb-section-header"><h2 class="sb-section-title">Informations techniques</h2></div>
+    <section class="sb-panel app-card">
+        <div class="sb-section-header app-section-header"><h2 class="sb-section-title app-section-title">Informations techniques</h2></div>
         <dl class="sb-description-list">
             <dt>Identifiant</dt><dd>{{ pending_sim_card.id }}</dd>
             <dt>Numéro de série</dt><dd><span class="sb-code-value">{{ pending_sim_card.serialNumber }}</span></dd>

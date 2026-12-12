@@ -19,9 +19,9 @@
 
 
     {% if sim_types is not empty %}
-        <div class="sb-table-shell">
+        <div class="sb-table-shell app-card">
             <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle app-table">
                 <thead>
                     <tr>
                         <th scope="col">Nom</th>
@@ -52,9 +52,9 @@
                             </td>
                             <td class="text-center" data-order="{{ sim_type.giftOnly ? 1 : 0 }}">{% if sim_type.giftOnly %}<span class="sb-sim-gift-badge" role="img" aria-label="Réservé aux cadeaux" data-bs-toggle="tooltip" data-bs-title="Réservé aux cadeaux"><i class="bi bi-gift-fill" aria-hidden="true"></i></span>{% else %}<span class="text-body-secondary" aria-label="Type de commande classique">—</span>{% endif %}</td>
                             <td class="text-end">
-                                <div class="sb-row-actions" aria-label="Actions pour {{ sim_type.nom }}">
-                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_sim_type_show', {id: sim_type.id}) }}" aria-label="Voir {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}" aria-label="Modifier {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <div class="sb-row-actions app-table-actions" aria-label="Actions pour {{ sim_type.nom }}">
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_sim_type_show', {id: sim_type.id}) }}" aria-label="Voir {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}" aria-label="Modifier {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     {{ include('sim_type/_delete_form.html.twig', {deletion_reason: deletion_reasons[sim_type.id]|default(null)}) }}
                                 </div>
                             </td>

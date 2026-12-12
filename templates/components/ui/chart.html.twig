@@ -1,0 +1,10 @@
+<article class="app-chart {{ class|default('') }}" aria-labelledby="{{ id }}-title">
+    <header class="app-chart-header">
+        {% if icon|default('') %}<span class="app-kpi-icon" aria-hidden="true"><i class="bi {{ icon }}"></i></span>{% endif %}
+        <h3 class="app-chart-title" id="{{ id }}-title">{{ title }}</h3>
+    </header>
+    <div class="app-chart-body">
+        <canvas id="{{ id }}" data-dashboard-charts-target="{{ target }}Canvas" aria-label="{{ title }}" role="img"></canvas>
+        <p class="app-chart-empty sb-chart-feedback d-none" data-dashboard-charts-target="{{ target }}Feedback" role="status" aria-live="polite"></p>
+    </div>
+</article>

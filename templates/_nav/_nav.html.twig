@@ -85,7 +85,7 @@
         </div>
     </header>
 
-    <div class="modal fade sb-account-workspace" id="accountWorkspaceModal" tabindex="-1" aria-labelledby="accountWorkspaceTitle" aria-hidden="true">
+    <div class="modal fade sb-account-workspace app-modal" id="accountWorkspaceModal" tabindex="-1" aria-labelledby="accountWorkspaceTitle" aria-hidden="true">
         <div class="modal-dialog modal-fullscreen">
             <div class="modal-content">
                 <header class="sb-account-workspace-header">
@@ -97,7 +97,7 @@
                     </button>
                 </header>
 
-                <div class="modal-body sb-account-workspace-body {{ commercial_account or reseller_account ? 'sb-account-hub-body' : '' }}">
+                <div class="modal-body sb-account-workspace-body {{ commercial_account or reseller_account ? 'sb-account-hub-body' : '' }} app-modal-body">
                     {% if commercial_account %}
                         {{ include('_nav/_commercial_account.html.twig') }}
                     {% elseif reseller_account %}
@@ -106,7 +106,7 @@
                     <section class="sb-account-workspace-intro" aria-labelledby="accountWorkspaceTitle">
                         <span class="sb-avatar sb-account-workspace-avatar" aria-hidden="true">{{ initials }}</span>
                         <div>
-                            <span class="sb-page-eyebrow">{{ role_label }}</span>
+                            <span class="sb-page-eyebrow app-eyebrow">{{ role_label }}</span>
                             <h2 id="accountWorkspaceTitle">{{ display_name }}</h2>
                             <p>{{ company_name }}</p>
                         </div>
@@ -114,7 +114,7 @@
 
                     <section class="sb-account-workspace-section" aria-labelledby="accountLinksTitle">
                         <div class="sb-account-workspace-section-heading">
-                            <span class="sb-page-eyebrow">Compte</span>
+                            <span class="sb-page-eyebrow app-eyebrow">Compte</span>
                             <h2 id="accountLinksTitle">Mon espace</h2>
                         </div>
                         <div class="sb-account-workspace-grid">
@@ -129,7 +129,7 @@
                     {% if is_granted('ROLE_ADMIN') %}
                         <section class="sb-account-workspace-section" aria-labelledby="adminLinksTitle">
                             <div class="sb-account-workspace-section-heading">
-                                <span class="sb-page-eyebrow">Administration</span>
+                                <span class="sb-page-eyebrow app-eyebrow">Administration</span>
                                 <h2 id="adminLinksTitle">Gestion de l'application</h2>
                             </div>
                             <div class="sb-account-workspace-grid">
@@ -159,25 +159,25 @@
     </div>
 
     {% if is_granted('ROLE_ADMIN') %}
-        <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+        <div class="modal fade app-modal" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-fullscreen">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h2 class="modal-title fs-5" id="confirmModalLabel">Réinitialiser les usages mensuels</h2>
+                    <div class="modal-header app-modal-header">
+                        <h2 class="modal-title fs-5 app-modal-title" id="confirmModalLabel">Réinitialiser les usages mensuels</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
-                    <form action="{{ path('reset_user_properties') }}" method="POST">
+                    <form class="app-form" action="{{ path('reset_user_properties') }}" method="POST">
                         <input type="hidden" name="_token" value="{{ csrf_token('reset_monthly_usage') }}">
-                        <div class="modal-body">
+                        <div class="modal-body app-modal-body">
                             <p>Cette action réinitialise les usages mensuels de tous les utilisateurs et ne peut pas être annulée.</p>
                             <div class="form-floating sb-field-floating">
-                                <input type="password" class="form-control" id="passwordDom" name="password" autocomplete="current-password" placeholder="Mot de passe" required>
+                                <input type="password" class="form-control app-form-control" id="passwordDom" name="password" autocomplete="current-password" placeholder="Mot de passe" required>
                                 <label for="passwordDom">Mot de passe de confirmation</label>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                            <button type="submit" class="btn btn-danger" data-loading-label="Réinitialisation...">Réinitialiser</button>
+                        <div class="modal-footer app-modal-footer">
+                            <button type="button" class="btn btn-secondary app-btn" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-danger app-btn" data-loading-label="Réinitialisation...">Réinitialiser</button>
                         </div>
                     </form>
                 </div>

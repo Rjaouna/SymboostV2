@@ -3,9 +3,9 @@
 {% block body %}
 <section class="sb-order-wizard sb-order-client-design" data-controller="order-form" data-turbo="false">
     <div id="order-step" class="transition-order" data-step="{{ wizard_step }}">
-        {% if checkout_pending|default([]) is not empty %}<div class="alert alert-info" role="status"><p>Vous avez un paiement en attente. Le quota correspondant est réservé jusqu’à sa confirmation ou son annulation.</p>{% for checkout in checkout_pending %}<a class="btn btn-secondary" href="{{ path('reseller_checkout_status', {id: checkout.id}) }}" data-turbo="false">Reprendre ou annuler · {{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</a> {% endfor %}</div>{% endif %}
-        <header class="sb-page-header sb-order-page-heading">
-            <h1 class="sb-page-title">Nouvelle commande</h1>
+        {% if checkout_pending|default([]) is not empty %}<div class="alert alert-info app-alert app-alert-info" role="status"><p>Vous avez un paiement en attente. Le quota correspondant est réservé jusqu’à sa confirmation ou son annulation.</p>{% for checkout in checkout_pending %}<a class="btn btn-secondary app-btn" href="{{ path('reseller_checkout_status', {id: checkout.id}) }}" data-turbo="false">Reprendre ou annuler · {{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</a> {% endfor %}</div>{% endif %}
+        <header class="sb-page-header sb-order-page-heading app-page-header">
+            <h1 class="sb-page-title app-page-title">Nouvelle commande</h1>
             <a class="sb-order-close" href="{{ path('app_syma_business') }}" data-turbo="true" data-sb-cancel aria-label="Quitter la commande"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
         </header>
         <nav class="sb-order-steps" aria-label="Étapes de la commande">
@@ -24,9 +24,9 @@
             <p><strong>Quota {{ app.user.quotas.nom|default('personnalisé') }} :</strong> <span data-order-form-target="quotaSelection">{{ order_quantity }} chapelet{{ order_quantity != 1 ? 's' : '' }}</span> sur {{ quota_capacity }} sélectionnés</p>
         </div>
         {% if order_options is empty %}
-            <div class="alert alert-warning" role="alert">Aucun type de carte SIM ne peut être commandé. Contactez votre distributeur.</div>
+            <div class="alert alert-warning app-alert app-alert-warning" role="alert">Aucun type de carte SIM ne peut être commandé. Contactez votre distributeur.</div>
         {% else %}
-        <form action="{{ path('user_app_commande_new') }}" method="{{ wizard_step == 2 ? 'post' : 'get' }}" class="sb-order-design-form" data-order-form-target="form" data-action="submit->order-form#submit">
+        <form action="{{ path('user_app_commande_new') }}" method="{{ wizard_step == 2 ? 'post' : 'get' }}" class="app-form sb-order-design-form" data-order-form-target="form" data-action="submit->order-form#submit">
             <input type="hidden" name="_draft" value="{{ wizard_params._draft }}"><input type="hidden" name="step" value="2">
             <div class="sb-surprise-wizard-layout">
                 <div class="sb-surprise-form-region">
@@ -82,7 +82,7 @@
                         <div data-order-form-target="previewPricing" {{ order_discount_basis_points == 0 and order_discount == 0 ? 'hidden' : '' }}><dt data-order-form-target="previewDiscountLabel">Remise quota{% if order_discount_basis_points > 0 %} (−{{ (order_discount_basis_points / 100)|number_format(2, ',', ' ') }} %){% endif %}</dt><dd data-order-form-target="previewDiscount">−{{ order_discount|number_format(2, ',', ' ') }} €</dd></div>
                     </dl>
                     <div class="sb-order-preview-total"><span>Total TTC</span><strong data-order-form-target="previewTotal">{{ order_total|number_format(2, ',', ' ') }} €</strong></div>
-                    <button class="btn btn-primary sb-order-continue" type="submit" data-order-form-target="submit">{% if wizard_step == 2 %}<span>{{ order_total > 0 ? 'Payer et commander' : 'Confirmer la commande gratuite' }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% else %}<span>Continuer vers la confirmation</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% endif %}</button>
+                    <button class="btn btn-primary sb-order-continue app-btn" type="submit" data-order-form-target="submit">{% if wizard_step == 2 %}<span>{{ order_total > 0 ? 'Payer et commander' : 'Confirmer la commande gratuite' }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% else %}<span>Continuer vers la confirmation</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% endif %}</button>
                     <div class="sb-order-preview-stock visually-hidden"><span>{{ wizard_step == 2 ? 'Quota restant par type' : 'Votre sélection' }}</span><strong data-order-form-target="availability">{{ order_lines|length }} type(s) de cartes</strong></div>
                     {% if wizard_step == 2 %}<dl class="sb-order-quota-list">{% for line in order_lines %}<div><dt>{{ line.type.nom }}</dt><dd data-order-remaining="{{ line.type.id }}">{{ line.remaining - line.quantity }} chapelets</dd></div>{% endfor %}</dl>{% endif %}
                 </aside>
@@ -91,7 +91,7 @@
         {% endif %}
     </div>
     <template data-order-form-target="success">
-        <section class="sb-order-success" aria-labelledby="order-success-title"><span class="sb-order-success-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><h2 id="order-success-title" tabindex="-1">Votre commande est enregistrée !</h2><p data-order-success-message></p><strong data-order-success-number></strong><p>Vous pouvez suivre sa préparation dans vos commandes.</p><div class="sb-order-success-actions"><a class="btn btn-primary" data-order-success-detail data-sb-panel>Voir ma commande</a><a class="btn btn-secondary" data-order-success-list data-sb-panel>Mes commandes</a><a class="btn btn-secondary" href="{{ path('app_syma_business') }}" data-turbo="true" data-sb-cancel>Retour à l’accueil</a></div></section>
+        <section class="sb-order-success" aria-labelledby="order-success-title"><span class="sb-order-success-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><h2 id="order-success-title" tabindex="-1">Votre commande est enregistrée !</h2><p data-order-success-message></p><strong data-order-success-number></strong><p>Vous pouvez suivre sa préparation dans vos commandes.</p><div class="sb-order-success-actions"><a class="btn btn-primary app-btn" data-order-success-detail data-sb-panel>Voir ma commande</a><a class="btn btn-secondary app-btn" data-order-success-list data-sb-panel>Mes commandes</a><a class="btn btn-secondary app-btn" href="{{ path('app_syma_business') }}" data-turbo="true" data-sb-cancel>Retour à l’accueil</a></div></section>
     </template>
 </section>
 {% endblock %}

@@ -1,11 +1,11 @@
-<div class="{% if app.user and  is_granted('ROLE_COMMERCIAL') %} d-none {% endif %} mt-4 mb-2 px-2 py-3 rounded-lg shadow-sm  border border-light rounded">
+<div class="app-legacy-quota {% if app.user and  is_granted('ROLE_COMMERCIAL') %} d-none {% endif %} mt-4 mb-2 px-2 py-3 rounded-lg shadow-sm  border border-light rounded">
     <div class="d-flex align-items-center mb-3">
         <i class="bi bi-speedometer fs-4 text-primary rounded shadow-sm px-1 me-1 bg-white"></i>
-        <h4 class="mb-0 text-secondary" style=" font-weight: 100;letter-spacing: -0.5px;">Statut Quotas </h4>
+        <h4 class="app-legacy-heading mb-0 text-secondary">Statut Quotas </h4>
       
     </div>
     <div class="d-flex align-items-center mb-3">
-   <p class="quota-info" style="text-align: justify;">
+   <p class="app-legacy-description quota-info">
     Suivez l'état de vos <strong>quotas de cartes SIM en temps réel</strong> avec ce tableau de bord. 
     Les commandes sont effectuées par <span class="text-primary"><strong>chapelets, selon le conditionnement du type sélectionné</strong></span>.</p>
 </div>
@@ -16,45 +16,7 @@
 </div>
 
 <!-- Style customisé -->
-<style>
-    .progress-bar {
-        transition: width 0.5s ease-in-out;
-    }
 
-    .progress {
-        height: 1.25rem;
-        border-radius: 0.75rem;
-        background-color: #e9ecef;
-        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
-    }
-
-    .progress-bar {
-        border-radius: 0.75rem;
-    }
-
-    .progress-container {
-        margin-bottom: 1rem;
-        border-radius: 0.75rem;
-        background-color: #fff;
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-    }
-
-    .progress-bar-text {
-        font-weight: 600;
-        font-size: 0.875rem;
-    }
-
-    .quota-title {
-        font-size: 0.8rem;
-        font-weight: 900;
-        color: #6c757d;
-
-    }
-
-    .quota-info {
-        color: #6c757d;
-    }
-</style>
 
 
 <script>

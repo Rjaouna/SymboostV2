@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block title %}{{ admin ? 'Gagnants' : 'Mes cadeaux' }} | SYM Boost{% endblock %}
 {% block body %}
-    <header class="sb-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow">Cadeaux surprises</span><h1 class="sb-page-title"><i class="bi bi-trophy me-2" aria-hidden="true"></i>{{ admin ? 'Gagnants et cadeaux attribués' : 'Mes cadeaux gagnés' }}</h1><p class="sb-page-description">{{ total }} cadeau{{ total > 1 ? 'x' : '' }} attribué{{ total > 1 ? 's' : '' }}</p></div><a class="btn btn-secondary" href="{{ path(admin ? 'surprise_admin_index' : 'app_syma_business') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a></header>
+    <header class="sb-page-header app-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Cadeaux surprises</span><h1 class="sb-page-title app-page-title"><i class="bi bi-trophy me-2" aria-hidden="true"></i>{{ admin ? 'Gagnants et cadeaux attribués' : 'Mes cadeaux gagnés' }}</h1><p class="sb-page-description app-page-subtitle">{{ total }} cadeau{{ total > 1 ? 'x' : '' }} attribué{{ total > 1 ? 's' : '' }}</p></div><a class="btn btn-secondary app-btn" href="{{ path(admin ? 'surprise_admin_index' : 'app_syma_business') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a></header>
     <turbo-frame id="surprise-history" data-turbo-action="advance">
     {% include 'surprise/_wins.html.twig' %}
     {% include 'surprise/_pagination.html.twig' with {route: admin ? 'surprise_admin_winners' : 'surprise_history'} %}

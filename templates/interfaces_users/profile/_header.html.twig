@@ -1,13 +1,13 @@
 {% macro heading() %}
     <div class="sb-page-heading">
-        <span class="sb-page-eyebrow">Mon compte</span>
-        <h1 class="sb-page-title"><i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil</h1>
-        <p class="sb-page-description">Vérifiez vos coordonnées, votre société et votre adresse de référence.</p>
+        <span class="sb-page-eyebrow app-eyebrow">Mon compte</span>
+        <h1 class="sb-page-title app-page-title"><i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil</h1>
+        <p class="sb-page-description app-page-subtitle">Vérifiez vos coordonnées, votre société et votre adresse de référence.</p>
     </div>
 {% endmacro %}
 
 {% macro edit_action(user) %}
     {% if not user.mustChangePassword %}
-        <a data-sb-panel class="btn btn-primary" href="{{ path('app_profile_edit') }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le profil</a>
+        <a data-sb-panel class="btn btn-primary app-btn" href="{{ path('app_profile_edit') }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le profil</a>
     {% endif %}
 {% endmacro %}

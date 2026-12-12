@@ -1,6 +1,6 @@
-<form method="post" action="{{ path('app_syma_business_config_delete', {'id': syma_business_config.id}) }}" data-sb-confirm="Supprimer définitivement cette configuration ?">
+<form class="app-form" method="post" action="{{ path('app_syma_business_config_delete', {'id': syma_business_config.id}) }}" data-sb-confirm="Supprimer définitivement cette configuration ?">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ syma_business_config.id) }}">
-    <button class="btn btn-danger">
+    <button class="btn btn-danger app-btn">
         <i class="bi bi-trash me-2" aria-hidden="true"></i>Supprimer la configuration
     </button>
 </form>

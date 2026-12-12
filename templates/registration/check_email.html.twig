@@ -6,8 +6,8 @@
 {% block registration_content %}
     <div class="sb-registration-heading">
         <span class="sb-registration-icon is-success" aria-hidden="true"><i class="bi bi-envelope-open"></i></span>
-        <span class="sb-page-eyebrow">E-mail envoyé</span>
-        <h2>Consultez votre messagerie</h2>
+        <span class="sb-page-eyebrow app-eyebrow">E-mail envoyé</span>
+        <h1>Consultez votre messagerie</h1>
         <p>
             Si l’adresse peut être utilisée pour une inscription, un lien de continuation a été envoyé
             {% if registration_email %}à <strong>{{ registration_email }}</strong>{% endif %}.
@@ -21,7 +21,7 @@
     </ol>
 
     <div class="sb-registration-actions-stack">
-        <a class="btn btn-secondary w-100" href="{{ path('app_register') }}">
+        <a class="btn btn-secondary w-100 app-btn" href="{{ path('app_register') }}">
             <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Utiliser une autre adresse
         </a>
         <a href="{{ path('app_login') }}" data-sb-cancel>Retour à la connexion</a>

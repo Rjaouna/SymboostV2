@@ -18,7 +18,7 @@
 
     {% if users is not empty %}
         <div class="table-responsive">
-            <table id="myDataTable" class="table table-hover align-middle">
+            <table id="myDataTable" class="table table-hover align-middle app-table">
                 <thead>
                     <tr>
                         <th scope="col">Code client</th>
@@ -34,28 +34,28 @@
                         <tr>
                             <td>
                                 {% if user.codeClient %}
-                                    <span class="fw-semibold">{{ user.codeClient }}</span>
+                                    <span class="app-text-emphasis">{{ user.codeClient }}</span>
                                 {% else %}
-                                    <span class="sb-status sb-status-warning">À attribuer</span>
+                                    <span class="sb-status sb-status-warning app-badge app-badge-warning">À attribuer</span>
                                 {% endif %}
                             </td>
                             <td>
-                                <span class="fw-semibold d-block">{{ entity_link('user', user.id, user.nomResponsable) }}</span>
+                                <span class="app-text-emphasis d-block">{{ entity_link('user', user.id, user.nomResponsable) }}</span>
                                 {% if user.nomSociete %}<span class="small text-muted">{{ user.nomSociete }}</span>{% endif %}
                             </td>
                             <td><a href="mailto:{{ user.email }}">{{ user.email }}</a></td>
                             <td>{{ user.telephoneMobile|default('—') }}</td>
-                            <td><span class="sb-status sb-status-neutral">{{ user.type|default('Non défini') }}</span></td>
+                            <td><span class="sb-status sb-status-neutral app-badge">{{ user.type|default('Non défini') }}</span></td>
                             <td class="text-end">
-                                <div class="sb-row-actions" aria-label="Actions pour {{ user.nomResponsable }}">
-                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action"
+                                <div class="sb-row-actions app-table-actions" aria-label="Actions pour {{ user.nomResponsable }}">
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn"
                                        href="{{ path('app_user_show', {id: user.id}) }}"
                                        data-bs-toggle="tooltip"
                                        data-bs-title="Voir les détails"
                                        aria-label="Voir les détails de {{ user.nomResponsable }}">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </a>
-                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action"
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn"
                                        href="{{ path('app_user_edit', {id: user.id}) }}"
                                        data-bs-toggle="tooltip"
                                        data-bs-title="Modifier"
@@ -63,9 +63,9 @@
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </a>
                                     {% if is_granted('ROLE_SUPER_ADMIN') %}
-                                        <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" class="d-inline delete-form" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement cet utilisateur ?">
+                                        <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" class="app-form d-inline delete-form" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement cet utilisateur ?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
-                                            <button class="btn btn-danger btn-sm sb-row-action"
+                                            <button class="btn btn-danger btn-sm sb-row-action app-btn-icon app-btn"
                                                     type="submit"
                                                     data-bs-toggle="tooltip"
                                                     data-bs-title="Supprimer"

@@ -1,0 +1,713 @@
+{
+  "app_carte_sim_by_type": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_carte_sim_by_format": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_chapelet_stock_list": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_banner_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_banner_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_banner_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_bonus_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_bonus_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_bonus_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_carte_sim_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_cartesim05": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_cartesim10": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_cartesim15": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_cartesim20": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_cartesofferts": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_carte_sim_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_carte_sim_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_carte_sim_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_commande_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_commande_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_commande_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_commande_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "commercial_clients": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_chapelet_code_format_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_chapelet_code_format_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_chapelet_code_format_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_syma_business_config_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_syma_business_config_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_syma_business_config_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_syma_business_config_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_ui_design_system": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "error_404": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_espace_users": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "geocoding_update_coordinates": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_profile": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_profile_edit": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Adresse fictive enregistrée via Ajax ; adresse proposée ensuite dans le panier."
+  },
+  "shipping_address_index": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_Bonus_Controller": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "cartesim_purchased": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "user_app_commande_index": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "user_app_commande_attente": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "user_app_commande_encours": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "user_app_commande_new": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Catalogue et confirmation avec une sélection fictive ; aucune commande ni paiement soumis."
+  },
+  "lignes_commande_show": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "admin_invoice_delivery": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_limitation_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_limitation_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_limitation_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_limitation_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_carte_sim_types_block_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "scan_chapelet": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "biper_commande": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "advinced_api_commandes_client": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Fragment : style hérité du parent Livraison / scanner",
+    "tablet": "Fragment : vérifier dans le parent",
+    "mobile": "Fragment : vérifier dans le parent"
+  },
+  "biper_serial_number": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_facture_list": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_facture_workspace_list": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Fragment : style hérité du parent Liste des factures",
+    "tablet": "Fragment : vérifier dans le parent",
+    "mobile": "Fragment : vérifier dans le parent"
+  },
+  "app_facture_client": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "facture_client_detail": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "commercial_field_invoice": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "facture_detail": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_facture_modal": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Fragment : style hérité du parent Détail de facture",
+    "tablet": "Fragment : vérifier dans le parent",
+    "mobile": "Fragment : vérifier dans le parent"
+  },
+  "management_import_carte_sim": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "generate_serial_numbers": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "reset_consommation": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "users_with_orders": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "select_advinced_client": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "select_advinced_client_for_commercial": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "advinced_biper_commande_comptoir": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "select_client": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "biper_commande_comptoir": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "reseller_checkout_status": {
+    "functional": "HTTP 404 : fixture / jeton manquant",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Vue ouverte avec des prérequis fictifs dédiés. Aucun paiement, création de compte ou changement de mot de passe soumis."
+  },
+  "app_pending_sim_cards_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_pending_sim_cards_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_quota_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_quota_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_quota_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_quota_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_register": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_register_check_email": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_register_verify_email": {
+    "functional": "HTTP 410 : à analyser",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_register_company": {
+    "functional": "Redirection : prérequis de parcours / session",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Vue ouverte avec des prérequis fictifs dédiés. Aucun paiement, création de compte ou changement de mot de passe soumis."
+  },
+  "app_register_details": {
+    "functional": "Redirection : prérequis de parcours / session",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Vue ouverte avec des prérequis fictifs dédiés. Aucun paiement, création de compte ou changement de mot de passe soumis."
+  },
+  "app_register_complete": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_forgot_password_request": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_check_email": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_reset_password": {
+    "functional": "Redirection : prérequis de parcours / session",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Vue ouverte avec des prérequis fictifs dédiés. Aucun paiement, création de compte ou changement de mot de passe soumis."
+  },
+  "app_login": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "access_denied": {
+    "functional": "GET 200 : rendu vérifié (public)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_sim_type_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Nom conservé sur mobile ; détails et actions dépliés avec Entrée ; fiche Ajax ouverte puis fermée."
+  },
+  "app_sim_type_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_sim_type_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_sim_type_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "surprise_admin_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "surprise_admin_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "surprise_admin_winners": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "surprise_history": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_syma_business": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Admin, revendeur et commercial vérifiés."
+  },
+  "tournee_generate": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "tournee_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "tournee_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "tournee_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_revendeurs": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_commerciaux": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_new_commercial": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "app_user_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "zone_index": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "zone_show": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "zone_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "zone_edit": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "users_count_no_code_client": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "shipping_address_new": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "shipping_address_edit": {
+    "functional": "GET 200 : rendu vérifié (reseller)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "surprise_admin_new": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px"
+  },
+  "surprise_admin_step": {
+    "functional": "GET 200 : rendu vérifié (admin)",
+    "desktop": "Géométrie DOM vérifiée : 1920 / 1440 / 1280 / 1024 px",
+    "tablet": "Géométrie DOM vérifiée : 768 px",
+    "mobile": "Géométrie DOM vérifiée : 430 / 390 / 360 px",
+    "variants": "Étapes 1 à 5 vérifiées au navigateur ; aucune publication."
+  }
+}

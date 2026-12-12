@@ -2,6 +2,6 @@
 {% block title %}Quota {{ quotum.nom }} | SYM Boost{% endblock %}
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-speedometer2', section_title: quotum.nom, section_description: 'Profil de commande et réduction associée.', button_text: 'Retour aux quotas', button_link: path('app_quota_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
-    <section class="sb-panel"><dl class="sb-description-list"><dt>Réduction</dt><dd>{{ quotum.discountPercentage|number_format(2, ',', ' ') }} %</dd><dt>Application</dt><dd>Commandes et échanges de bonus à venir</dd></dl><p class="text-body-secondary">Configurez les quantités autorisées depuis les fiches des types de cartes.</p><a class="btn btn-secondary" href="{{ path('app_sim_type_index') }}">Types de cartes</a></section>
-    <div class="sb-form-actions"><a data-sb-panel class="btn btn-primary" href="{{ path('app_quota_edit', {id: quotum.id}) }}">Modifier le profil</a></div>
+    <section class="sb-panel app-card"><dl class="sb-description-list"><dt>Réduction</dt><dd>{{ quotum.discountPercentage|number_format(2, ',', ' ') }} %</dd><dt>Application</dt><dd>Commandes et échanges de bonus à venir</dd></dl><p class="text-body-secondary">Configurez les quantités autorisées depuis les fiches des types de cartes.</p><a class="btn btn-secondary app-btn" href="{{ path('app_sim_type_index') }}">Types de cartes</a></section>
+    <div class="sb-form-actions app-form-actions"><a data-sb-panel class="btn btn-primary app-btn" href="{{ path('app_quota_edit', {id: quotum.id}) }}">Modifier le profil</a></div>
 {% endblock %}

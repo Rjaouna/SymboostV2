@@ -11,7 +11,7 @@
 
     {% if is_granted('ROLE_ADMIN') %}
         <div class="sb-tournee-creation" data-controller="tournee-creation">
-            <section class="sb-panel">
+            <section class="sb-panel app-card">
                 <div data-tournee-creation-target="formContainer">
                     {{ include('tournee/_form.html.twig') }}
                 </div>

@@ -9,8 +9,8 @@
     </div>
     <div class="sb-order-product-price"><strong>{{ (option.unitPriceCents * option.type.cardsPerBundle / 100)|number_format(2, ',', ' ') }} € TTC</strong><span>par chapelet</span></div>
     <div class="sb-order-product-controls"><span>Chapelets</span><div class="sb-order-stepper">
-        <button class="btn btn-secondary" type="button" data-delta="-1" data-action="order-form#adjust" aria-label="Retirer un chapelet de {{ option.type.nom }}" {{ unavailable or quantity == 0 ? 'disabled' : '' }}><i class="bi bi-dash" aria-hidden="true"></i></button>
-        <input id="quantity-{{ id }}" class="form-control" type="number" name="quantities[{{ id }}]" min="0" max="{{ min(10000, option.remaining) }}" step="1" inputmode="numeric" value="{{ quantity }}" aria-describedby="quota-{{ id }}" data-order-quantity data-action="input->order-form#update" {{ unavailable ? 'disabled' : '' }}>
-        <button class="btn btn-secondary" type="button" data-delta="1" data-action="order-form#adjust" aria-label="Ajouter un chapelet de {{ option.type.nom }}" {{ unavailable or quantity >= option.remaining ? 'disabled' : '' }}><i class="bi bi-plus" aria-hidden="true"></i></button>
+        <button class="btn btn-secondary app-btn" type="button" data-delta="-1" data-action="order-form#adjust" aria-label="Retirer un chapelet de {{ option.type.nom }}" {{ unavailable or quantity == 0 ? 'disabled' : '' }}><i class="bi bi-dash" aria-hidden="true"></i></button>
+        <input id="quantity-{{ id }}" class="form-control app-form-control" type="number" name="quantities[{{ id }}]" min="0" max="{{ min(10000, option.remaining) }}" step="1" inputmode="numeric" value="{{ quantity }}" aria-describedby="quota-{{ id }}" data-order-quantity data-action="input->order-form#update" {{ unavailable ? 'disabled' : '' }}>
+        <button class="btn btn-secondary app-btn" type="button" data-delta="1" data-action="order-form#adjust" aria-label="Ajouter un chapelet de {{ option.type.nom }}" {{ unavailable or quantity >= option.remaining ? 'disabled' : '' }}><i class="bi bi-plus" aria-hidden="true"></i></button>
     </div></div>
 </div>

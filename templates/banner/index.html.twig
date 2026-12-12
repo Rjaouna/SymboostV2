@@ -34,11 +34,11 @@
                     </div>
                     <div class="sb-media-body">
                         <div>
-                            <span class="sb-page-eyebrow">Bannière</span>
+                            <span class="sb-page-eyebrow app-eyebrow">Bannière</span>
                             <h2 class="sb-media-title">{{ banner.nom }}</h2>
                         </div>
-                        <div class="sb-row-actions">
-                            <a data-sb-panel href="{{ path('app_banner_edit', {id: banner.id}) }}" class="btn btn-secondary btn-sm"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>
+                        <div class="sb-row-actions app-table-actions">
+                            <a data-sb-panel href="{{ path('app_banner_edit', {id: banner.id}) }}" class="btn btn-secondary btn-sm app-btn"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>
                             {{ include('banner/_delete_form.html.twig') }}
                         </div>
                     </div>

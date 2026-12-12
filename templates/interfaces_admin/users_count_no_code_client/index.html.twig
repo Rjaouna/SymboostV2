@@ -11,19 +11,19 @@
     {% if users is empty %}
         {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-check2-circle', title: 'Aucune demande en attente', description: 'Tous les comptes revendeurs ont été traités.'} %}
     {% else %}
-        <div class="sb-table-shell"><div class="table-responsive"><table id="myDataTable" class="table table-hover align-middle">
+        <div class="sb-table-shell app-card"><div class="table-responsive"><table id="myDataTable" class="table table-hover align-middle app-table">
             <thead><tr><th>Code client</th><th>Responsable</th><th>Adresse e-mail</th><th>Téléphone</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
             <tbody>{% for user in users %}<tr>
-                <td><span class="sb-status sb-status-warning">À attribuer</span></td>
+                <td><span class="sb-status sb-status-warning app-badge app-badge-warning">À attribuer</span></td>
                 <td><strong>{{ user.nomResponsable }}</strong></td>
                 <td><a href="mailto:{{ user.email }}">{{ user.email }}</a></td>
                 <td>{{ user.telephoneMobile|default('Non renseigné') }}</td>
                 <td class="text-end">
-                    <span class="sb-row-actions">
-                        <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                        <form method="post" action="{{ path('app_user_approve', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Activer ce compte et envoyer un mot de passe temporaire par e-mail ?">
+                    <span class="sb-row-actions app-table-actions">
+                        <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <form class="app-form" method="post" action="{{ path('app_user_approve', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Activer ce compte et envoyer un mot de passe temporaire par e-mail ?">
                             <input type="hidden" name="_token" value="{{ csrf_token('approve-user-' ~ user.id) }}">
-                            <button class="btn btn-primary btn-sm" type="submit">
+                            <button class="btn btn-primary btn-sm app-btn" type="submit">
                                 <i class="bi bi-person-check me-2" aria-hidden="true"></i>Valider le compte
                             </button>
                         </form>

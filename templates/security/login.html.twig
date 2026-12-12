@@ -4,19 +4,19 @@
 
 {% block public_auth_content %}
     <div class="sb-login-form-wrap">
-        <form method="post" class="sb-login-form">
+        <form method="post" class="app-form sb-login-form">
             <span class="sb-public-auth-accent" aria-hidden="true"></span>
             <h1 id="login-form-title">Connexion</h1>
 
             {% if error %}
-                <div class="alert alert-danger" role="alert">
+                <div class="alert alert-danger app-alert app-alert-danger" role="alert">
                     <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
                     {{ error.messageKey|trans(error.messageData, 'security') }}
                 </div>
             {% endif %}
 
             {% if app.user %}
-                <div class="alert alert-info" role="status">
+                <div class="alert alert-info app-alert app-alert-info" role="status">
                     Vous êtes connecté avec {{ app.user.userIdentifier }}.
                     <a href="{{ path('app_logout') }}">Changer de compte</a>
                 </div>
@@ -28,7 +28,7 @@
                        value="{{ last_username }}"
                        name="email"
                        id="inputEmail"
-                       class="form-control"
+                       class="form-control app-form-control"
                        placeholder=" "
                        autocomplete="email"
                        data-autofocus-desktop
@@ -42,7 +42,7 @@
                        value="{{ login_password }}"
                        name="password"
                        id="inputPassword"
-                       class="form-control"
+                       class="form-control app-form-control"
                        placeholder=" "
                        autocomplete="current-password"
                        data-auth-transition-target="password"

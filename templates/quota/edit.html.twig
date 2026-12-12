@@ -2,5 +2,5 @@
 {% block title %}Modifier {{ quotum.nom }} | SYM Boost{% endblock %}
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-pencil-square', section_title: 'Modifier le quota', section_description: quotum.nom, button_text: 'Retour aux quotas', button_link: path('app_quota_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
-    <section class="sb-panel" aria-label="Modification du quota {{ quotum.nom }}">{{ include('quota/_form.html.twig', {button_label: 'Mettre à jour'}) }}</section>
+    <section class="sb-panel app-card" aria-label="Modification du quota {{ quotum.nom }}">{{ include('quota/_form.html.twig', {button_label: 'Mettre à jour'}) }}</section>
 {% endblock %}

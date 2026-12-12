@@ -1,0 +1,197 @@
+.sb-delivery-page { --delivery-shadow: 0 4px 20px rgba(19, 24, 34, .04); display: grid; gap: 24px; min-width: 0; }
+
+/* A native dialog keeps keyboard focus and the scanner behind the confirmation. */
+.sb-field-invoice-dialog { width: min(660px, calc(100% - 32px)); max-width: 100%; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--app-border); border-radius: 22px; color: var(--app-text); box-shadow: 0 28px 100px color-mix(in srgb, var(--app-text) 25.1%, transparent); overflow: hidden; }
+.sb-field-invoice-dialog[open] { display: flex; flex-direction: column; }
+.sb-field-invoice-dialog > form { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+.sb-field-invoice-header, .sb-field-invoice-steps, .sb-field-invoice-footer, .sb-field-invoice-security { flex-shrink: 0; }
+.sb-field-invoice-dialog::backdrop { background: color-mix(in srgb, var(--app-text) 50.2%, transparent); backdrop-filter: blur(3px); }
+.sb-field-invoice-header { display: flex; align-items: center; gap: 16px; padding: 26px 28px 22px; background: linear-gradient(120deg, var(--app-primary-soft), var(--app-surface) 75%); }
+.sb-field-invoice-symbol { display: grid; place-items: center; flex: 0 0 52px; height: 52px; background: var(--app-surface); border: 1px solid var(--app-primary-border); border-radius: 15px; color: var(--app-primary); font-size: 1.5rem; }
+.sb-field-invoice-header h2 { margin: 0 0 5px; font-size: var(--app-font-lg); font-weight: var(--app-weight-semibold); letter-spacing: -.035em; }
+.sb-field-invoice-header p { margin: 0; color: var(--app-text-secondary); font-size: .8rem; }
+.sb-field-invoice-close { align-self: flex-start; margin-left: auto; width: 36px; height: 36px; border: 1px solid var(--app-border); border-radius: 50%; background: var(--app-surface); color: var(--app-text-secondary); flex-shrink: 0; }
+.sb-field-invoice-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; list-style: none; margin: 0; padding: 17px 28px; border-block: 1px solid var(--app-surface-muted); background: var(--app-surface); }
+.sb-field-invoice-steps li { display: flex; align-items: center; gap: 10px; color: var(--app-text-muted); font-size: .8rem; font-weight: var(--app-weight-semibold); }
+.sb-field-invoice-steps li > span { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid var(--app-border); border-radius: 50%; }
+.sb-field-invoice-steps li[aria-current] { color: var(--app-primary); }
+.sb-field-invoice-steps li[aria-current] > span { background: var(--app-primary); border-color: var(--app-primary); color: var(--app-surface); box-shadow: 0 0 0 4px var(--app-primary-soft); }
+.sb-field-invoice-step { padding: 24px 28px; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; animation: sb-field-invoice-slide .26s ease-out both; }
+.sb-field-invoice-dialog [hidden] { display: none !important; }
+.sb-field-invoice-customer { display: flex; align-items: center; gap: 13px; padding: 16px; background: var(--app-info-soft); border: 1px solid var(--app-surface-muted); border-radius: 12px; }
+.sb-field-invoice-customer > i { color: var(--app-primary); font-size: 1.4rem; }
+.sb-field-invoice-customer > div { flex: 1; min-width: 0; }
+.sb-field-invoice-customer span:not(.sb-field-invoice-count), .sb-field-invoice-customer small { display: block; color: var(--app-text-muted); font-size: .7rem; }
+.sb-field-invoice-customer strong { display: block; margin: 3px 0; font-size: .9rem; overflow-wrap: anywhere; }
+.sb-field-invoice-count { flex-shrink: 0; padding: 6px 9px; border-radius: 7px; color: var(--app-primary); background: var(--app-primary-soft); font-weight: var(--app-weight-semibold); font-size: .75rem; }
+.sb-field-invoice-lines { max-height: 180px; overflow-y: auto; margin: 12px 0; }
+.sb-field-invoice-lines > div { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--app-surface-muted); font-size: .8rem; }
+.sb-field-invoice-lines i { color: var(--app-primary); }
+.sb-field-invoice-lines strong { flex: 1; font-weight: var(--app-weight-medium); overflow-wrap: anywhere; }
+.sb-field-invoice-lines span { flex-shrink: 0; color: var(--app-text-secondary); }
+.sb-field-invoice-totals { margin: 18px 0 22px; }
+.sb-field-invoice-totals > div { display: flex; justify-content: space-between; gap: 16px; margin: 8px 0; font-size: .8rem; }
+.sb-field-invoice-totals dt { color: var(--app-text-secondary); font-weight: var(--app-weight-normal); }
+.sb-field-invoice-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.sb-field-invoice-totals .sb-field-invoice-grand-total { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--app-border); font-size: 1.45rem; font-weight: var(--app-weight-semibold); }
+.sb-field-invoice-grand-total dt { color: var(--app-text); font-weight: var(--app-weight-semibold); }
+.sb-field-invoice-consent { display: flex; align-items: center; gap: 13px; padding: 16px; border: 1px solid var(--app-primary-border); background: var(--app-primary-soft); border-radius: 12px; cursor: pointer; }
+.sb-field-invoice-consent input { flex: 0 0 21px; width: 21px; height: 21px; accent-color: var(--app-primary); }
+.sb-field-invoice-consent strong, .sb-field-invoice-consent small { display: block; }
+.sb-field-invoice-consent strong { font-size: .8rem; }
+.sb-field-invoice-consent small { margin-top: 4px; color: var(--app-text-secondary); font-size: .7rem; line-height: 1.5; }
+.sb-field-invoice-payment-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; margin-bottom: 22px; background: var(--app-info-soft); border: 1px solid var(--app-surface-muted); border-radius: 12px; }
+.sb-field-invoice-payment-total span { color: var(--app-text-secondary); font-size: .8rem; }
+.sb-field-invoice-payment-total strong { font-size: 1.7rem; font-weight: var(--app-weight-semibold); letter-spacing: -.035em; }
+.sb-field-invoice-dialog fieldset { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+.sb-field-invoice-dialog legend { float: none; width: auto; margin-bottom: 12px; font-size: .85rem; font-weight: var(--app-weight-semibold); }
+.sb-field-invoice-methods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sb-field-invoice-methods label { position: relative; min-width: 0; cursor: pointer; }
+.sb-field-invoice-methods input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sb-field-invoice-methods label > span { display: grid; justify-items: center; gap: 12px; padding: 18px 8px; border: 1px solid var(--app-border); border-radius: 12px; color: var(--app-text-secondary); background: var(--app-surface); transition: background .15s, border-color .15s; }
+.sb-field-invoice-methods label > span > i:first-child { font-size: 1.55rem; }
+.sb-field-invoice-methods strong { color: var(--app-text-secondary); font-size: .75rem; white-space: nowrap; }
+.sb-field-invoice-selected { position: absolute; right: 6px; top: 5px; opacity: 0; font-size: .8rem; }
+.sb-field-invoice-methods input:checked + span { background: var(--app-primary-soft); border-color: var(--app-primary); color: var(--app-primary); box-shadow: inset 0 0 0 1px var(--app-primary); }
+.sb-field-invoice-methods input:checked + span .sb-field-invoice-selected { opacity: 1; }
+.sb-field-invoice-methods input:focus-visible + span { outline: 3px solid var(--app-primary); outline-offset: 3px; }
+.sb-field-invoice-payment-state { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sb-field-invoice-payment-state label { display: flex; gap: 10px; align-items: center; border: 1px solid var(--app-border); padding: 14px; border-radius: 12px; cursor: pointer; }
+.sb-field-invoice-payment-state label:has(input:checked) { border-color: var(--app-primary); background: var(--app-primary-soft); }
+.sb-field-invoice-payment-state input { accent-color: var(--app-primary); width: 18px; height: 18px; flex-shrink: 0; }
+.sb-field-invoice-payment-state strong { display: block; font-size: .8rem; }
+.sb-field-invoice-payment-state small { display: block; margin-top: 4px; font-size: .68rem; line-height: 1.5; color: var(--app-text-secondary); }
+.sb-field-invoice-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--app-text-secondary); font-size: .7rem; line-height: 1.6; }
+.sb-field-invoice-zero { padding: 22px; background: var(--app-success-soft); border-radius: 12px; color: var(--app-success); font-size: .85rem; }
+.sb-field-invoice-footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 18px 28px; border-top: 1px solid var(--app-surface-muted); background: var(--app-surface); }
+.sb-field-invoice-footer .btn { min-height: 44px; border-radius: 9px; font-size: .8rem; }
+.sb-field-invoice-footer .btn-primary { --bs-btn-disabled-color: var(--app-surface); margin-left: auto; color: var(--app-surface); background: var(--app-primary); border-color: var(--app-primary); }
+.sb-field-invoice-footer .btn-primary:hover { background: var(--app-primary); }
+.sb-field-invoice-security { display: flex; justify-content: center; align-items: center; gap: 7px; padding: 13px 20px; background: var(--app-info-soft); color: var(--app-text-secondary); font-size: .65rem; line-height: 1.5; text-align: center; }
+.sb-field-invoice-security i { color: var(--app-success); }
+.sb-field-invoice-feedback { margin: 18px 28px 0; padding: 12px 14px; border: 1px solid var(--app-info-border); border-radius: 9px; background: var(--app-info-soft); color: var(--app-info); font-size: .8rem; line-height: 1.6; }
+.sb-field-invoice-feedback.is-error { border-color: var(--app-warning-border); background: var(--app-warning-soft); color: var(--app-warning); }
+@keyframes sb-field-invoice-slide { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+@media (max-width: 575px) {
+    .sb-field-invoice-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); border-radius: 17px; }
+    .sb-field-invoice-header { padding: 20px 17px; gap: 11px; }
+    .sb-field-invoice-header h2 { font-size: var(--app-font-lg); }
+    .sb-field-invoice-symbol { flex-basis: 42px; height: 42px; }
+    .sb-field-invoice-steps, .sb-field-invoice-step, .sb-field-invoice-footer { padding: 18px; }
+    .sb-field-invoice-methods { grid-template-columns: 1fr 1fr; }
+    .sb-field-invoice-methods label > span { padding: 14px; gap: 6px; }
+    .sb-field-invoice-payment-state { grid-template-columns: 1fr; }
+    .sb-field-invoice-footer .btn-primary { flex: 1; }
+    .sb-field-invoice-feedback { margin-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .sb-field-invoice-step { animation: none; } .sb-field-invoice-methods label > span { transition: none; } }
+.sb-delivery-page > .sb-page-header { margin-bottom: 0; }
+.sb-delivery-page .sb-live-order-identity { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.sb-field-gift-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--app-primary-soft); color: var(--app-primary); font-size: .95rem; flex-shrink: 0; }
+.sb-live-order.is-field-gift { border-color: var(--app-primary-border); background: linear-gradient(130deg, var(--app-surface), var(--app-surface)); }
+.sb-live-order.is-field-gift dd:last-child { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+.sb-field-gift-original { color: var(--app-text-muted); font-size: .8rem; font-weight: var(--app-weight-normal); }
+.sb-live-order.is-field-gift dd:last-child > strong { color: var(--app-success); font-size: 1rem; }
+.sb-scan-feedback.is-gift { border-color: var(--app-primary-border); border-left-color: var(--app-primary); background: var(--app-primary-soft); color: var(--app-primary); font-weight: var(--app-weight-semibold); }
+.sb-delivery-client { display: flex; align-items: center; gap: 22px; padding: 28px; border: 1px solid var(--sb-color-border); border-radius: 16px; background: var(--app-surface); box-shadow: var(--delivery-shadow); }
+.sb-delivery-client-avatar { display: grid; place-items: center; width: 70px; height: 70px; flex: 0 0 70px; border-radius: 18px; background: var(--app-primary-soft); color: var(--app-primary); font-size: 1.9rem; }
+.sb-delivery-client-copy { flex: 1; min-width: 0; }
+.sb-delivery-eyebrow { display: block; margin-bottom: 6px; color: var(--app-primary); font-size: .625rem; font-weight: var(--app-weight-semibold); letter-spacing: .07em; text-transform: uppercase; }
+.sb-delivery-client h2 { margin: 0 0 7px; font-size: var(--app-font-lg); font-weight: var(--app-weight-semibold); overflow-wrap: anywhere; }
+.sb-delivery-client p { margin: 0; color: var(--sb-color-text-muted); font-size: .8125rem; }
+.sb-delivery-client p > span { margin: 0 5px; }
+.sb-delivery-client-contact { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; color: var(--sb-color-text-muted); font-size: .75rem; line-height: 1.6; }
+.sb-delivery-client-contact > span { display: flex; align-items: flex-start; gap: 7px; overflow-wrap: anywhere; }
+.sb-delivery-client-contact i { color: var(--app-primary); }
+.sb-delivery-tour-badge { display: flex; align-items: center; gap: 12px; max-width: 30%; padding: 14px 18px; border-radius: 12px; background: var(--app-info-soft); font-size: .6875rem; color: var(--sb-color-text-muted); }
+.sb-delivery-tour-badge > i { font-size: 1.4rem; color: var(--app-success); }
+.sb-delivery-tour-badge strong { display: block; margin-top: 4px; color: var(--sb-color-text); font-size: .8125rem; overflow-wrap: anywhere; }
+.sb-delivery-workspace-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, .85fr); align-items: start; gap: 24px; }
+.sb-delivery-summary, .sb-delivery-scan-column { display: grid; gap: 20px; min-width: 0; }
+.sb-delivery-scan-column { position: sticky; top: 16px; }
+.sb-delivery-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sb-delivery-metrics > div { min-width: 0; padding: 18px 16px; border: 1px solid var(--sb-color-border); border-radius: 14px; background: var(--app-surface); box-shadow: var(--delivery-shadow); }
+.sb-delivery-metric-icon { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 13px; border-radius: 9px; background: var(--app-primary-soft); color: var(--app-primary); }
+.sb-delivery-metric-icon.is-green { color: var(--app-success); background: var(--app-success-soft); }
+.sb-delivery-metric-icon.is-neutral { color: var(--sb-color-info); background: var(--sb-color-info-soft); }
+.sb-delivery-metrics > div > span:last-child { color: var(--sb-color-text-muted); font-size: .6875rem; }
+.sb-delivery-metrics strong { display: block; margin-top: 6px; color: var(--app-text); font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.sb-delivery-metrics small { font-size: .6875rem; font-weight: var(--app-weight-medium); color: var(--sb-color-text-muted); }
+.sb-delivery-plan { min-width: 0; padding: 24px; border: 1px solid var(--sb-color-border); border-radius: 16px; background: var(--app-surface); box-shadow: var(--delivery-shadow); }
+.sb-delivery-section-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.sb-delivery-section-heading > div { flex: 1; min-width: 0; }
+.sb-delivery-section-heading h2 { margin: 0; font-size: var(--app-font-lg); font-weight: var(--app-weight-semibold); }
+.sb-delivery-section-icon, .sb-delivery-product-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 11px; background: var(--app-primary-soft); color: var(--app-primary); font-size: 1.15rem; }
+.sb-delivery-section-icon.is-neutral, .sb-delivery-product-icon.is-neutral { color: var(--sb-color-info); background: var(--sb-color-info-soft); }
+.sb-delivery-product, .sb-delivery-pending-item { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 12px; background: var(--app-info-soft); border: 1px solid var(--sb-color-border); }
+.sb-delivery-product > div:first-of-type, .sb-delivery-pending-item > div:first-of-type { flex: 1; min-width: 0; }
+.sb-delivery-product strong, .sb-delivery-pending-item strong { font-size: .875rem; overflow-wrap: anywhere; }
+.sb-delivery-product span:not([class]), .sb-delivery-pending-item span:not([class]) { display: block; margin-top: 5px; color: var(--sb-color-text-muted); font-size: .6875rem; }
+.sb-delivery-quantity { text-align: right; flex: 0 0 auto; }
+.sb-delivery-quantity > strong { font-size: 1.75rem; line-height: 1.2; color: var(--app-primary); }
+.sb-delivery-quantity small { display: block; margin-top: 5px; font-size: .6875rem; color: var(--sb-color-text-muted); }
+.sb-delivery-progress-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 20px 0 9px; font-size: .6875rem; color: var(--sb-color-text-muted); }
+.sb-delivery-progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 8px; overflow: hidden; background: var(--app-surface-muted); accent-color: var(--app-primary); }
+.sb-delivery-progress::-webkit-progress-bar { background: var(--app-surface-muted); }
+.sb-delivery-progress::-webkit-progress-value { background: var(--app-primary); border-radius: 8px; }
+.sb-delivery-progress::-moz-progress-bar { background: var(--app-primary); border-radius: 8px; }
+.sb-delivery-note { margin: 16px 0 0; color: var(--sb-color-text-muted); font-size: .6875rem; line-height: 1.7; }
+.sb-delivery-note > i { margin-right: 6px; }
+.sb-delivery-count { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 7px; background: var(--app-info-soft); border-radius: 9px; font-size: .875rem; font-weight: var(--app-weight-semibold); }
+.sb-delivery-pending-list { display: grid; gap: 10px; }
+.sb-delivery-pending-item { padding: 14px; }
+.sb-delivery-pending-item .sb-status { margin-top: 7px; }
+.sb-delivery-empty { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 1px dashed var(--sb-color-border); border-radius: 12px; color: var(--sb-color-text-muted); }
+.sb-delivery-empty > i { font-size: 1.35rem; color: var(--app-text-muted); }
+.sb-delivery-empty strong { font-size: .8125rem; color: var(--sb-color-text); }
+.sb-delivery-empty p { margin: 6px 0 0; font-size: .75rem; line-height: 1.6; }
+.sb-delivery-page .sb-delivery-scanner { max-width: none; width: 100%; margin: 0; padding: 24px; border-radius: 16px; box-shadow: var(--delivery-shadow); }
+.sb-delivery-scan-hint { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 22px; margin-bottom: 22px; border: 1px dashed var(--app-primary-border); border-radius: 12px; background: var(--app-surface); }
+.sb-delivery-scan-hint > i { font-size: 2.4rem; color: var(--app-primary); }
+.sb-delivery-scan-hint span { color: var(--sb-color-text-muted); font-size: .8125rem; }
+.sb-delivery-scan-hint strong { display: block; margin-top: 4px; color: var(--sb-color-text); font-size: .8125rem; }
+.sb-delivery-sales .sb-live-order-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sb-scan-feedback.is-tariff { position: relative; overflow: hidden; padding: 18px; border: 1px solid var(--app-info-border); border-left: 4px solid var(--app-info); background: var(--app-info-soft); color: var(--app-info); animation: sb-tariff-arrival .45s ease-out both; }
+.sb-scan-feedback.is-tariff::after { content: ''; pointer-events: none; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--app-surface) 65.1%, transparent) 48%, transparent 65%); transform: translateX(-120%); animation: sb-tariff-shine 1s ease-out .15s both; }
+.sb-field-tariff-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sb-field-tariff-heading > i { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--app-info-border); color: var(--app-info); font-size: 1.15rem; }
+.sb-field-tariff-heading strong, .sb-field-tariff-heading span { display: block; }
+.sb-field-tariff-heading strong { font-size: .9rem; }
+.sb-field-tariff-heading span { font-size: .75rem; margin-top: 3px; }
+.sb-field-tariff-prices { list-style: none; margin: 0; padding: 0; }
+.sb-field-tariff-prices li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--app-info-border); font-size: .8rem; }
+.sb-field-tariff-prices small { display: block; color: var(--app-info); font-size: .7rem; margin-top: 3px; }
+.sb-field-tariff-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; margin-top: 2px; border-top: 1px solid var(--app-info-border); font-size: .8rem; }
+.sb-field-tariff-total strong { font-size: 1.15rem; }
+.sb-live-order.is-field-tariff { border-color: var(--app-info-border); }
+.sb-field-tariff-details { margin-top: 12px; padding: 0 12px; border: 1px solid var(--app-info-border); border-radius: 9px; background: var(--app-info-soft); color: var(--app-info); }
+.sb-field-tariff-details summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 0; cursor: pointer; list-style: none; font-size: .75rem; font-weight: var(--app-weight-medium); }
+.sb-field-tariff-details summary::-webkit-details-marker { display: none; }
+.sb-field-tariff-details summary:focus-visible { outline: 2px solid var(--app-info); outline-offset: 3px; border-radius: 3px; }
+.sb-field-tariff-more { margin-left: auto; font-size: .7rem; font-weight: var(--app-weight-normal); text-decoration: underline; text-underline-offset: 2px; }
+.sb-field-tariff-details[open] .sb-field-tariff-more { display: none; }
+@keyframes sb-tariff-arrival { from { opacity: .6; transform: translateY(5px); box-shadow: 0 0 0 4px var(--app-info-border); } to { opacity: 1; transform: none; box-shadow: 0 0 0 0 transparent; } }
+@keyframes sb-tariff-shine { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .sb-scan-feedback.is-tariff, .sb-scan-feedback.is-tariff::after { animation: none; } .sb-scan-feedback.is-tariff::after { display: none; } }
+@media (max-width: 991.98px) {
+    .sb-delivery-workspace-grid { grid-template-columns: minmax(0, 1fr); }
+    .sb-delivery-scan-column { position: static; }
+    .sb-delivery-sales .sb-live-order-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .sb-delivery-page { gap: 18px; }
+    .sb-delivery-client { flex-wrap: wrap; gap: 14px; padding: 18px; }
+    .sb-delivery-client-avatar { width: 48px; height: 48px; flex-basis: 48px; border-radius: 12px; font-size: 1.4rem; }
+    .sb-delivery-client h2 { font-size: var(--app-font-lg); }
+    .sb-delivery-client-contact { margin-top: 10px; }
+    .sb-delivery-tour-badge { max-width: none; width: 100%; padding: 12px; }
+    .sb-delivery-metrics { gap: 8px; }
+    .sb-delivery-metrics > div { padding: 13px 10px; }
+    .sb-delivery-metrics strong { font-size: 1.125rem; }
+    .sb-delivery-metrics > div > span:last-child { font-size: .625rem; }
+    .sb-delivery-plan, .sb-delivery-page .sb-delivery-scanner { padding: 18px; }
+    .sb-delivery-section-heading { flex-wrap: wrap; gap: 10px; }
+    .sb-delivery-product, .sb-delivery-pending-item { padding: 12px; gap: 10px; flex-wrap: wrap; }
+    .sb-delivery-product .sb-delivery-quantity, .sb-delivery-pending-item .sb-delivery-quantity { width: 100%; text-align: left; padding-left: 52px; }
+    .sb-delivery-sales .sb-live-order-grid { grid-template-columns: minmax(0, 1fr); }
+}

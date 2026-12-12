@@ -1,0 +1,7 @@
+/**
+ * Bundled by jsDelivr using Rollup v4.62.2 and esbuild v0.28.1.
+ * Original file: /npm/delegate-it@6.4.0/index.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+const u=new WeakMap;function l(n,r,t,e){if(!n&&!u.has(r))return!1;const i=u.get(r)??new WeakMap;u.set(r,i);const s=i.get(t)??new Set;i.set(t,s);const a=s.has(e);return n?s.add(e):s.delete(e),a&&n}function A(n,r){let t=n.target;if(t instanceof Text&&(t=t.parentElement),t instanceof Element&&n.currentTarget instanceof Node){const e=t.closest(r);if(e&&n.currentTarget.contains(e))return e}}function d(n,r,t,e={}){if(Array.isArray(r)){for(const c of r)d(n,c,t,e);return}const i=r,{signal:s,base:a=document}=e;if(s?.aborted)return;const{once:f,...E}=e,o=a instanceof Document?a.documentElement:a,y=!!(typeof e=="object"?e.capture:e),L=c=>{const m=A(c,String(n));if(m){const b=Object.assign(c,{delegateTarget:m});t.call(o,b),f&&(o.removeEventListener(i,L,E),l(!1,o,t,g))}},g=JSON.stringify({selector:n,type:i,capture:y});l(!0,o,t,g)||o.addEventListener(i,L,E),s?.addEventListener("abort",()=>{l(!1,o,t,g)})}async function T(n,r,t={}){return new Promise(e=>{const{filter:i,...s}=t;if(s.signal?.aborted){e(void 0);return}if(i){const a=new AbortController;s.signal?.addEventListener("abort",()=>{a.abort(),e(void 0)}),d(n,r,f=>{i(f)&&(a.abort(),e(f))},{...s,signal:a.signal})}else s.signal?.addEventListener("abort",()=>{e(void 0)}),d(n,r,e,{...s,once:!0})})}export{d as default,T as oneEvent};

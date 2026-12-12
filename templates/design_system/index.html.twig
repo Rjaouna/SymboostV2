@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% block title %}Design System | SYM Boost{% endblock %}
+{% block body %}
+<section class="app-page" data-controller="design-system">
+    {% include 'components/ui/page_header.html.twig' with {title: 'Design System', eyebrow: 'Référence interne', description: 'Composants de production · environnement de développement et de test uniquement.'} only %}
+    <div class="app-demo-grid">
+        {% embed 'components/ui/card.html.twig' with {title: 'Palette et typographie'} %}
+            {% block content %}
+                {% for tone, label in {primary: 'Actions principales', success: 'Succès', warning: 'Attention', info: 'Information', purple: 'Analyse'} %}
+                    <div class="app-swatch app-kpi-{{ tone }}"><i aria-hidden="true"></i><span>{{ label }}</span></div>
+                {% endfor %}
+                <h1>Titre de page · 20 px</h1><h2>Titre de section · 17 px</h2><h3>Titre de bloc · 15 px</h3>
+                <p>Texte courant, lisible et sans graisse excessive.</p><p class="app-text-secondary">Texte secondaire et descriptions.</p>
+            {% endblock %}
+        {% endembed %}
+        {% embed 'components/ui/card.html.twig' with {title: 'Actions et statuts'} %}
+            {% block content %}
+                {% embed 'components/ui/toolbar.html.twig' with {label: 'Exemples de boutons'} %}{% block content %}
+                    {% include 'components/ui/button.html.twig' with {label: 'Enregistrer', variant: 'primary', icon: 'bi-check2'} only %}
+                    {% include 'components/ui/button.html.twig' with {label: 'Annuler'} only %}
+                    {% include 'components/ui/button.html.twig' with {label: 'Indisponible', disabled: true} only %}
+                    <button class="btn app-btn btn-secondary app-btn-icon" title="Consulter" aria-label="Consulter"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                {% endblock %}{% endembed %}
+                <p class="app-toolbar">{% for tone, label in {success: 'Réglée', warning: 'En attente', danger: 'Échec', info: 'En cours', neutral: 'Brouillon'} %}{% include 'components/ui/badge.html.twig' with {tone: tone, label: label} only %}{% endfor %}</p>
+                <p class="app-alert app-alert-info alert alert-info">Les informations restent lisibles au clavier et sur mobile.</p>
+                <p class="app-alert app-alert-warning alert alert-warning">Exemple d’avertissement contextuel.</p>
+                <button class="btn app-btn btn-secondary" data-action="design-system#confirm">Ouvrir la confirmation</button>
+            {% endblock %}
+        {% endembed %}
+        {% embed 'components/ui/card.html.twig' with {title: 'Formulaires et états'} %}
+            {% block content %}
+                <div class="app-form-section"><div class="form-floating sb-field-floating"><input id="ui-name" class="form-control app-form-control" placeholder=" " autocomplete="off"><label for="ui-name">Libellé flottant</label></div><p class="app-form-help">Même composant que les formulaires Symfony.</p></div>
+                <div class="app-form-section"><div class="form-floating sb-field-floating"><input id="ui-disabled" class="form-control app-form-control" value="Géré par l’administration" disabled placeholder=" "><label for="ui-disabled">Lecture seule</label></div></div>
+                <div class="app-form-section"><div class="form-floating sb-field-floating"><input id="ui-invalid" class="form-control app-form-control is-invalid" placeholder=" " aria-describedby="ui-error" aria-invalid="true"><label for="ui-invalid">Erreur de validation</label></div><p id="ui-error" class="app-form-error">Vérifiez la valeur saisie.</p></div>
+                <div class="app-skeleton app-demo-skeleton" role="status" aria-label="Chargement en cours"></div>
+            {% endblock %}
+        {% endembed %}
+        {% embed 'components/ui/card.html.twig' with {title: 'KPI et états vides'} %}
+            {% block content %}
+                {% include 'components/ui/kpi.html.twig' with {value: '—', label: 'Démonstration visuelle', description: 'Aucune donnée métier fictive.', tone: 'info', icon: 'bi-shop'} only %}
+                {% include 'partials/empty_state.html.twig' with {title: 'Aucun résultat', description: 'Essayez un autre filtre.', icon: 'bi bi-search'} only %}
+            {% endblock %}
+        {% endembed %}
+        {% embed 'components/ui/card.html.twig' with {title: 'Tableau compact'} %}
+            {% block content %}
+                <div class="table-responsive"><table class="table app-table" data-sb-table="static"><caption class="visually-hidden">Exemple de structure, sans données métier</caption><thead><tr><th>Référence</th><th>Statut</th><th class="text-end">Montant</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody><tr><td>Exemple</td><td>{% include 'components/ui/badge.html.twig' with {label: 'Brouillon'} only %}</td><td class="text-end app-numeric">—</td><td><button class="btn app-btn btn-secondary app-btn-icon" aria-label="Voir l’exemple" title="Voir l’exemple"><i class="bi bi-eye" aria-hidden="true"></i></button></td></tr></tbody></table></div>
+            {% endblock %}
+        {% endembed %}
+        <section class="app-chart"><header class="app-chart-header"><h2 class="app-chart-title">Graphiques</h2></header><div class="app-chart-empty"><p>Les graphiques de production reprennent les tokens du thème et les données réelles. Le chargement n’affiche aucune valeur inventée.</p></div></section>
+    </div>
+</section>
+{% endblock %}

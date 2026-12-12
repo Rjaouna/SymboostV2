@@ -1,9 +1,9 @@
 <section class="sb-admin-dashboard" aria-labelledby="dashboard-title" data-controller="online-clients" data-online-clients-url-value="{{ path('api_dashboard_online_clients') }}">
-    <header class="sb-dashboard-header">
+    <header class="sb-dashboard-header app-page-header">
         <div>
-            <span class="sb-page-eyebrow">SYM Boost</span>
-            <h1 class="sb-dashboard-title" id="dashboard-title">Vue d’ensemble</h1>
-            <p class="sb-dashboard-description">Suivez les opérations prioritaires et accédez rapidement aux outils de pilotage.</p>
+            <span class="sb-page-eyebrow app-eyebrow">SYM Boost</span>
+            <h1 class="sb-dashboard-title app-page-title" id="dashboard-title">Vue d’ensemble</h1>
+            <p class="sb-dashboard-description app-page-subtitle">Suivez les opérations prioritaires et accédez rapidement aux outils de pilotage.</p>
         </div>
     </header>
 
@@ -29,52 +29,30 @@
         </button>
     </section>
 
-    <div class="sb-dashboard-kpis" aria-label="Indicateurs clés">
-        <article class="sb-dashboard-kpi">
-            <span class="sb-dashboard-kpi-icon"><i class="bi bi-cart3" aria-hidden="true"></i></span>
-            <div><span>Commandes clients</span><strong>{{ dashboard_summary.orders }}</strong><small>dont {{ dashboard_summary.pending_orders }} en attente</small></div>
-        </article>
-        <article class="sb-dashboard-kpi">
-            <span class="sb-dashboard-kpi-icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
-            <div><span>Quotas attribués</span><strong>{{ dashboard_summary.assigned_quotas }}</strong><small>sur {{ dashboard_summary.quota_types }} types</small></div>
-        </article>
-        <article class="sb-dashboard-kpi">
-            <span class="sb-dashboard-kpi-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
-            <div><span>Stock cartes SIM</span><strong>{{ dashboard_summary.available_stock }}</strong><small>{{ dashboard_summary.stock_types }} types disponibles</small></div>
-        </article>
-        <article class="sb-dashboard-kpi">
-            <span class="sb-dashboard-kpi-icon"><i class="bi bi-shop" aria-hidden="true"></i></span>
-            <div><span>Ventes terrain</span><strong>{{ dashboard_summary.today_sales }}</strong><small>enregistrées aujourd’hui</small></div>
-        </article>
-        <article class="sb-dashboard-kpi sb-dashboard-kpi-alert">
-            <span class="sb-dashboard-kpi-icon"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span>
-            <div>
-                <span>Alertes</span>
-                <strong>{{ dashboard_summary.alerts }}</strong>
-                <small>
-                    {% if dashboard_summary.alerts == 0 %}
-                        Aucune alerte
-                    {% else %}
-                        {{ dashboard_summary.pending_accounts }} compte{{ dashboard_summary.pending_accounts > 1 ? 's' : '' }} à valider · {{ dashboard_summary.incomplete_registrations }} inscription{{ dashboard_summary.incomplete_registrations > 1 ? 's' : '' }} à suivre
-                    {% endif %}
-                </small>
-            </div>
-            {% if incomplete_registrations is not empty %}
-                <button type="button" class="sb-dashboard-alert-action" data-bs-toggle="modal" data-bs-target="#incompleteRegistrationsModal" aria-label="Voir les inscriptions inachevées" title="Voir les inscriptions inachevées">
-                    <i class="bi bi-list-check" aria-hidden="true"></i>
-                </button>
-            {% endif %}
-        </article>
+    <div class="sb-dashboard-kpis app-kpi-grid" aria-label="Indicateurs clés">
+        {% for item in [
+            {label: 'Commandes clients', value: dashboard_summary.orders, description: 'dont ' ~ dashboard_summary.pending_orders ~ ' en attente', icon: 'bi-cart3', tone: 'primary', href: path('app_commande_index')},
+            {label: 'Quotas attribués', value: dashboard_summary.assigned_quotas, description: 'sur ' ~ dashboard_summary.quota_types ~ ' types', icon: 'bi-bar-chart-line', tone: 'purple', href: path('app_user_revendeurs')},
+            {label: 'Stock cartes SIM', value: dashboard_summary.available_stock, description: dashboard_summary.stock_types ~ ' types disponibles', icon: 'bi-box-seam', tone: 'info', href: path('app_carte_sim_types_block_index')},
+            {label: 'Ventes terrain', value: dashboard_summary.today_sales, description: 'enregistrées aujourd’hui', icon: 'bi-shop', tone: 'success', href: path('app_facture_list')}
+        ] %}
+            {% include 'components/ui/kpi.html.twig' with item|merge({class: 'sb-dashboard-kpi', icon_class: 'sb-dashboard-kpi-icon'}) only %}
+        {% endfor %}
+        {% embed 'components/ui/kpi.html.twig' with {label: 'Alertes', value: dashboard_summary.alerts, description: dashboard_summary.alerts == 0 ? 'Aucune alerte' : dashboard_summary.pending_accounts ~ ' compte(s) à valider · ' ~ dashboard_summary.incomplete_registrations ~ ' inscription(s) à suivre', icon: 'bi-exclamation-circle', tone: 'warning', class: 'sb-dashboard-kpi sb-dashboard-kpi-alert', icon_class: 'sb-dashboard-kpi-icon'} %}
+            {% block extra %}
+                {% if incomplete_registrations is not empty %}<button type="button" class="sb-dashboard-alert-action app-btn-icon" data-bs-toggle="modal" data-bs-target="#incompleteRegistrationsModal" aria-label="Voir les inscriptions inachevées" title="Voir les inscriptions inachevées"><i class="bi bi-list-check" aria-hidden="true"></i></button>{% endif %}
+            {% endblock %}
+        {% endembed %}
     </div>
 
     {% include 'tournee/_dashboard.html.twig' %}
-    <section class="sb-dashboard-section" aria-labelledby="admin-priorities-title">
-        <div class="sb-dashboard-section-heading">
+    <section class="sb-dashboard-section app-section" aria-labelledby="admin-priorities-title">
+        <div class="sb-dashboard-section-heading app-section-header">
             <div>
-                <h2 class="sb-dashboard-section-title" id="admin-priorities-title"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Actions rapides</h2>
+                <h2 class="sb-dashboard-section-title app-section-title" id="admin-priorities-title"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Actions rapides</h2>
                 <p>Accédez aux opérations les plus fréquentes de la journée.</p>
             </div>
-            <a href="{{ path('app_commande_index') }}" class="btn btn-secondary btn-sm">Voir toutes les opérations <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a href="{{ path('app_commande_index') }}" class="btn btn-secondary btn-sm app-btn">Voir toutes les opérations <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
         <div class="sb-dashboard-action-grid">
             <a href="{{ path('app_commande_index') }}" class="sb-dashboard-action"><span class="sb-dashboard-action-icon"><i class="bi bi-cart3" aria-hidden="true"></i></span><span><strong>Commandes clients</strong><small>Voir et gérer les commandes</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
@@ -86,10 +64,10 @@
         </div>
     </section>
 
-    <section class="sb-dashboard-section" aria-labelledby="admin-analysis-title" data-controller="dashboard-charts" data-dashboard-charts-orders-url-value="{{ path('api_dashboard_order_status') }}" data-dashboard-charts-users-url-value="{{ path('api_dashboard_quota_distribution') }}" data-dashboard-charts-stock-url-value="{{ path('api_cartes_sim_stock_by_type') }}">
-        <div class="sb-dashboard-section-heading">
+    <section class="sb-dashboard-section app-section" aria-labelledby="admin-analysis-title" data-controller="dashboard-charts" data-dashboard-charts-orders-url-value="{{ path('api_dashboard_order_status') }}" data-dashboard-charts-users-url-value="{{ path('api_dashboard_quota_distribution') }}" data-dashboard-charts-stock-url-value="{{ path('api_cartes_sim_stock_by_type') }}">
+        <div class="sb-dashboard-section-heading app-section-header">
             <div>
-                <h2 class="sb-dashboard-section-title" id="admin-analysis-title"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i> Indicateurs d’activité</h2>
+                <h2 class="sb-dashboard-section-title app-section-title" id="admin-analysis-title"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i> Indicateurs d’activité</h2>
                 <p>Répartition des commandes, quotas et stocks de cartes SIM.</p>
             </div>
         </div>
@@ -99,17 +77,17 @@
             {{ include('_Sidebars/right/admin/stat_stock_cartes_sim_by_type.html.twig') }}
         </div>
     </section>
-    <div class="modal fade" id="onlineClientsModal" tabindex="-1" aria-labelledby="onlineClientsModalTitle" aria-hidden="true">
+    <div class="modal fade app-modal" id="onlineClientsModal" tabindex="-1" aria-labelledby="onlineClientsModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-fullscreen">
             <div class="modal-content sb-online-clients-modal">
-                <div class="modal-header">
+                <div class="modal-header app-modal-header">
                     <div>
-                        <span class="sb-page-eyebrow">Présence en direct</span>
-                        <h2 class="modal-title" id="onlineClientsModalTitle">Clients connectés</h2>
+                        <span class="sb-page-eyebrow app-eyebrow">Présence en direct</span>
+                        <h2 class="modal-title app-modal-title" id="onlineClientsModalTitle">Clients connectés</h2>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body app-modal-body">
                     <ul class="sb-online-clients-modal-list" data-online-clients-target="modalList">
                         {% for client in online_clients %}
                             {% set client_name = client.nomSociete ?: client.nomResponsable %}
@@ -124,17 +102,17 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="incompleteRegistrationsModal" tabindex="-1" aria-labelledby="incompleteRegistrationsModalTitle" aria-hidden="true">
+    <div class="modal fade app-modal" id="incompleteRegistrationsModal" tabindex="-1" aria-labelledby="incompleteRegistrationsModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-fullscreen">
             <div class="modal-content sb-online-clients-modal">
-                <div class="modal-header">
+                <div class="modal-header app-modal-header">
                     <div>
-                        <span class="sb-page-eyebrow">Suivi des inscriptions</span>
-                        <h2 class="modal-title" id="incompleteRegistrationsModalTitle">Inscriptions non terminées</h2>
+                        <span class="sb-page-eyebrow app-eyebrow">Suivi des inscriptions</span>
+                        <h2 class="modal-title app-modal-title" id="incompleteRegistrationsModalTitle">Inscriptions non terminées</h2>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body app-modal-body">
                     <p class="sb-registration-alert-intro">Annuler une demande désactive son lien. Le client pourra alors recommencer avec la même adresse e-mail.</p>
                     <ul class="sb-registration-alert-list">
                         {% for registration in incomplete_registrations %}
@@ -146,12 +124,12 @@
                             <li>
                                 <div class="sb-registration-alert-details">
                                     <strong>{{ registration.email }}</strong>
-                                    <span class="sb-status sb-status-warning">{{ registration_status }}</span>
+                                    <span class="sb-status sb-status-warning app-badge app-badge-warning">{{ registration_status }}</span>
                                     <small>Débutée le <time datetime="{{ registration.createdAt|date('c') }}">{{ registration.createdAt|date('d/m/Y à H:i') }}</time>{% if registration.expiresAt < date() %} · Lien expiré{% else %} · Lien valable jusqu’au <time datetime="{{ registration.expiresAt|date('c') }}">{{ registration.expiresAt|date('d/m/Y à H:i') }}</time>{% endif %}</small>
                                 </div>
-                                <form method="post" action="{{ path('app_registration_request_cancel', {id: registration.id}) }}">
+                                <form class="app-form" method="post" action="{{ path('app_registration_request_cancel', {id: registration.id}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token('cancel-registration-request-' ~ registration.id) }}">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Annuler la demande</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm app-btn">Annuler la demande</button>
                                 </form>
                             </li>
                         {% endfor %}

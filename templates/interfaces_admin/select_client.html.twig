@@ -3,14 +3,14 @@
 {% block title %}Vente comptoir · Sélection du client{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Vente comptoir</span>
-            <h1 class="sb-page-title"><i class="bi bi-person-check me-2" aria-hidden="true"></i>Sélectionner un client</h1>
-            <p class="sb-page-description">Choisissez le revendeur auquel attribuer les cartes vendues directement.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Vente comptoir</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-person-check me-2" aria-hidden="true"></i>Sélectionner un client</h1>
+            <p class="sb-page-description app-page-subtitle">Choisissez le revendeur auquel attribuer les cartes vendues directement.</p>
         </div>
-        <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('users_with_orders') }}">
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-secondary app-btn" href="{{ path('users_with_orders') }}">
                 <i class="bi bi-box-seam me-2" aria-hidden="true"></i>Commandes à livrer
             </a>
         </div>

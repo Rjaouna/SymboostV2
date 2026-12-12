@@ -3,44 +3,44 @@
 {% block title %}Modifier mon profil{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Mon compte</span>
-            <h1 class="sb-page-title"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Modifier mon profil</h1>
-            <p class="sb-page-description">Mettez à jour les coordonnées de votre contact.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Mon compte</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Modifier mon profil</h1>
+            <p class="sb-page-description app-page-subtitle">Mettez à jour les coordonnées de votre contact.</p>
         </div>
     </header>
 
     {% if company_locked %}<p class="sb-profile-locked-note"><i class="bi bi-lock" aria-hidden="true"></i>Les informations de société et l’adresse du compte sont gérées par votre administrateur.</p>{% endif %}
     {{ form_start(form) }}
         <div class="sb-detail-grid sb-detail-grid-three">
-            <section class="sb-form-section">
+            <section class="sb-form-section app-form-section">
                 <h2 class="sb-form-section-title">Contact</h2>
-                {{ form_row(form.email, {'label': false, 'attr': {'placeholder': 'Entrez votre email'}}) }}
-                {{ form_row(form.nomResponsable, {'label': false, 'attr': {'placeholder': 'Entrez votre nom'}}) }}
-                {{ form_row(form.telephoneMobile, {'label': false, 'attr': {'placeholder': 'Entrez votre téléphone mobile'}}) }}
+                {{ form_row(form.email, {'label': 'Adresse e-mail'}) }}
+                {{ form_row(form.nomResponsable, {'label': 'Nom du responsable'}) }}
+                {{ form_row(form.telephoneMobile, {'label': 'Téléphone mobile'}) }}
             </section>
 
-            <section class="sb-form-section">
+            <section class="sb-form-section app-form-section">
                 <h2 class="sb-form-section-title">Société</h2>
-                {{ form_row(form.nomSociete, {'label': false, 'attr': {'placeholder': 'Entrez le nom de la société'}}) }}
-                {{ form_row(form.numeroSiret, {'label': false, 'attr': {'placeholder': 'Entrez le numéro SIRET'}}) }}
+                {{ form_row(form.nomSociete, {'label': 'Raison sociale'}) }}
+                {{ form_row(form.numeroSiret, {'label': 'Numéro SIRET'}) }}
             </section>
 
-            <section class="sb-form-section">
+            <section class="sb-form-section app-form-section">
                 <h2 class="sb-form-section-title">Adresse</h2>
-                {{ form_row(form.adresse, {'label': false, 'attr': {'placeholder': 'Entrez votre adresse'}}) }}
-                {{ form_row(form.pays, {'label': false, 'attr': {'placeholder': 'Entrez le pays'}}) }}
-                {{ form_row(form.ville, {'label': false, 'attr': {'placeholder': 'Entrez la ville'}}) }}
+                {{ form_row(form.adresse, {'label': 'Adresse du compte'}) }}
+                {{ form_row(form.pays, {'label': 'Pays'}) }}
+                {{ form_row(form.ville, {'label': 'Ville'}) }}
                 {% if company_locked %}<details class="sb-profile-delivery"{{ form.deliveryAddress.vars.data ? ' open' : '' }}><summary><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>{{ form.deliveryAddress.vars.data ? 'Modifier l’adresse de livraison' : 'Ajouter une adresse de livraison' }}</summary><div class="mt-3">{{ form_row(form.deliveryAddress) }}</div></details>{% endif %}
             </section>
         </div>
 
-        <div class="sb-form-actions">
-            <a href="{{ path('app_profile') }}" class="btn btn-secondary" data-sb-cancel>
+        <div class="sb-form-actions app-form-actions">
+            <a href="{{ path('app_profile') }}" class="btn btn-secondary app-btn" data-sb-cancel>
                 <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler
             </a>
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-primary app-btn">
                 <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Mettre à jour
             </button>
         </div>

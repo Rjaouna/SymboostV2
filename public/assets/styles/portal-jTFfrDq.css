@@ -1,0 +1,108 @@
+/* The reseller and field workspaces use the compact red navigation rail. */
+.sb-portal { --sb-color-canvas: #f7f7f8; --sb-sidebar-width: 120px; background: #f7f7f8; }
+.sb-portal .sb-workspace { min-height: calc(100vh - 88px); margin-left: 120px; }
+.sb-portal .sb-main { max-width: 1500px; padding: 24px 48px 40px; }
+.sb-portal-rail { position: fixed; z-index: 1030; inset: 18px auto 18px 18px; display: flex; flex-direction: column; align-items: center; width: 82px; border-radius: 20px; background: #bf142a; color: #fff; box-shadow: 0 8px 28px #8b102019; }
+.sb-portal-brand { display: grid; place-items: center; flex: 0 0 88px; width: 100%; }
+.sb-portal-brand img { width: 60px; height: 36px; padding: 4px; object-fit: contain; background: #fff; border-radius: 7px; }
+.sb-portal-nav { display: grid; gap: 8px; width: 100%; padding: 8px 12px; overflow-y: auto; }
+.sb-portal-link { display: grid; place-items: center; flex: 0 0 50px; width: 56px; height: 50px; border-radius: 12px; color: #ffe2e7; text-decoration: none; font-size: 1.3rem; transition: background 140ms ease, color 140ms ease; }
+.sb-portal-link:hover, .sb-portal-link:focus-visible { background: #ffffff24; color: #fff; }
+.sb-portal-link:focus-visible { outline-color: #fff; outline-offset: -3px; }
+.sb-portal-link.is-active { background: #fff; color: #bb1429; box-shadow: 0 4px 12px #750c1b20; }
+.sb-portal-rail-footer { display: grid; gap: 2px; margin-top: auto; padding: 16px 12px; }
+.sb-portal-topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 88px; max-width: 1500px; margin-left: 120px; padding: 16px 48px; }
+.sb-portal-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sb-portal-heading > span { font-size: .75rem; font-weight: 600; color: #8c3b49; }
+.sb-portal-heading small { display: block; margin-top: 3px; color: #76767f; font-size: .6875rem; font-weight: 400; }
+.sb-portal-topbar--welcome { align-items: flex-start; padding-top: 28px; padding-bottom: 12px; }
+.sb-portal-welcome { min-width: 0; font-size: clamp(1.6rem, 2.8vw, 2.35rem); line-height: 1.25; overflow-wrap: anywhere; }
+.sb-portal-welcome h1, .sb-portal-welcome p { margin: 0; font: inherit; letter-spacing: -.035em; }
+.sb-portal-welcome h1 strong { font-weight: 750; }
+.sb-portal-welcome p { margin-top: 6px; color: var(--sb-color-text-muted); font-size: .6875rem; line-height: 1.55; letter-spacing: 0; }
+.sb-portal-topbar--page { align-items: flex-start; padding-top: 24px; padding-bottom: 8px; }
+.sb-portal-page-heading { min-width: 0; }
+.sb-portal-topbar--page .sb-portal-tools { flex-wrap: wrap; justify-content: flex-end; }
+.sb-portal-tools { display: flex; align-items: center; gap: 16px; }
+.sb-portal-menu-toggle { display: none; }
+.sb-portal-profile { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; text-align: left; color: #27262d; }
+.sb-portal-profile > span:first-child { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #eadadd; border-radius: 50%; background: #fff; color: #af1931; font-size: 1rem; font-weight: 650; }
+.sb-portal-profile-copy { font-size: .75rem; font-weight: 600; }
+.sb-portal-profile-copy small { display: block; margin-top: 2px; color: #82818a; font-weight: 400; font-size: .625rem; }
+.sb-portal-profile > i { margin-left: 8px; font-size: .625rem; }
+.sb-portal-mobile-nav { width: min(340px, 88vw); background: #fff; }
+.sb-portal-mobile-nav .offcanvas-header { padding: 24px; border-bottom: 1px solid #ece9ec; }
+.sb-portal-mobile-nav .offcanvas-header strong { color: #b7122b; font-size: 1.25rem; }
+.sb-portal-mobile-nav .offcanvas-header small { display: block; margin-top: 4px; color: #77747d; }
+.sb-portal-mobile-link { display: flex; align-items: center; gap: 16px; min-height: 50px; padding: 10px 16px; margin: 4px 0; border-radius: 10px; color: #45414a; font-size: .875rem; text-decoration: none; }
+.sb-portal-mobile-link i { font-size: 1.25rem; color: #b8142c; }
+.sb-portal-mobile-link.is-active, .sb-portal-mobile-link:hover { color: #ac152b; background: #fcf0f2; }
+.sb-portal .sb-reseller-home { gap: 28px; }
+.sb-portal .sb-reseller-welcome h1 { font-size: clamp(1.6rem, 2.8vw, 2.35rem); font-weight: 450; letter-spacing: -.035em; margin: 5px 0 8px; }
+.sb-portal .sb-reseller-welcome h1 strong { font-weight: 750; }
+.sb-portal .sb-reseller-welcome p { font-size: .875rem; }
+.sb-portal .sb-reseller-welcome > div > span { font-size: .6875rem; }
+.sb-portal .sb-reseller-banner { min-height: 200px; padding: 30px 38px; border: 0; border-radius: 16px; background: #c51b2d; box-shadow: none; }
+.sb-portal .sb-reseller-banner::before { content: ''; position: absolute; width: 70%; height: 190%; right: -18%; top: -20%; transform: rotate(-28deg); background: #8d10242b; }
+.sb-portal .sb-reseller-banner::after { content: ''; position: absolute; width: 60%; height: 120%; right: -12%; top: 10%; transform: rotate(-28deg); background: #f3484c29; }
+.sb-portal .sb-reseller-banner h2 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.16; letter-spacing: -.025em; margin: 12px 0; }
+.sb-portal .sb-reseller-banner p { max-width: 500px; color: #ffe4e7; font-size: .8125rem; }
+.sb-portal-product-art { position: relative; z-index: 1; flex: 0 0 280px; align-self: stretch; min-height: 160px; }
+.sb-portal-product-art img { position: absolute; width: 140px; height: 185px; object-fit: contain; top: -15px; right: 30px; transform: rotate(12deg); filter: drop-shadow(0 8px 10px #6c0b2633); }
+.sb-portal-product-art img:first-child { right: 125px; transform: rotate(-13deg); top: 7px; }
+.sb-portal-product-art i { position: absolute; bottom: -1px; right: 0; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #c71a30; font-size: 1.6rem; box-shadow: 0 4px 15px #7e0e2529; }
+.sb-portal .sb-reseller-primary-actions { gap: 0; padding: 10px 0; border-bottom: 1px solid #e5e3e7; }
+.sb-portal .sb-reseller-action-card { border: 0; border-radius: 0; box-shadow: none; padding: 22px 24px 28px; background: transparent; }
+.sb-portal .sb-reseller-action-card + .sb-reseller-action-card { border-left: 1px solid #e5e3e7; }
+.sb-portal .sb-reseller-action-card h2 { font-size: 1.2rem; line-height: 1.35; letter-spacing: -.02em; }
+.sb-portal .sb-reseller-action-card p { max-width: 290px; line-height: 1.65; }
+.sb-portal .sb-reseller-action-icon { background: #f9e7eb; border-radius: 20px; color: #bb172d; box-shadow: inset 0 0 0 1px #efcfd6; }
+.sb-portal-action-image { flex: 0 0 100px; width: 100px; height: 135px; object-fit: contain; transform: rotate(-7deg); }
+.sb-portal .sb-reseller-card, .sb-portal .sb-commercial-completed, .sb-portal .sb-reseller-stat-grid > a { box-shadow: none; border-color: #e7e4e8; border-radius: 14px; }
+.sb-portal .sb-reseller-service-grid { gap: 0; background: #fff; border: 1px solid #e9e6e9; border-radius: 14px; }
+.sb-portal .sb-reseller-service-grid > section { border: 0; border-radius: 0; background: transparent; padding: 26px 30px; }
+.sb-portal .sb-reseller-service-grid > section + section { border-left: 1px solid #efedf0; }
+.sb-portal .sb-reseller-card-value strong { color: #26232c; font-size: 2.75rem; letter-spacing: -.04em; font-weight: 700; }
+.sb-portal .sb-reseller-card-heading { gap: 10px; }
+.sb-portal .sb-reseller-card-heading h2 { font-size: .9375rem; }
+.sb-portal .sb-reseller-card-icon { width: 36px; height: 36px; border-radius: 9px; font-size: 1rem; }
+@media (min-width: 1700px) { .sb-portal-topbar { margin-right: auto; margin-left: max(120px, calc((100vw - 1500px) / 2 + 60px)); } }
+@media (max-width: 1199.98px) { .sb-portal .sb-main, .sb-portal-topbar { padding-left: 28px; padding-right: 28px; } .sb-portal-product-art { flex-basis: 230px; } .sb-portal .sb-reseller-service-grid > section { padding: 22px; } }
+@media (max-width: 991.98px) {
+    .sb-portal-rail { display: none; }
+    .sb-portal .sb-workspace, .sb-portal-topbar { margin-left: 0; }
+    .sb-portal-menu-toggle { display: inline-grid; place-items: center; font-size: 1.3rem; }
+    .sb-portal-topbar { min-height: 76px; }
+    .sb-portal .sb-main { padding-top: 12px; }
+    .sb-portal .sb-workspace { min-height: calc(100vh - 76px); }
+    .sb-portal-topbar--welcome { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; padding-top: 18px; padding-bottom: 8px; }
+    .sb-portal-topbar--welcome .sb-portal-heading { display: contents; }
+    .sb-portal-topbar--welcome .sb-portal-menu-toggle { grid-column: 1; grid-row: 1; justify-self: start; }
+    .sb-portal-topbar--welcome .sb-portal-tools { grid-column: 2; grid-row: 1; }
+    .sb-portal-welcome { grid-column: 1 / -1; grid-row: 2; font-size: 1.65rem; }
+    .sb-portal-topbar--page { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; padding-top: 18px; padding-bottom: 8px; }
+    .sb-portal-topbar--page .sb-portal-heading { display: contents; }
+    .sb-portal-topbar--page .sb-portal-menu-toggle { grid-column: 1; grid-row: 1; justify-self: start; }
+    .sb-portal-topbar--page .sb-portal-tools { grid-column: 2; grid-row: 1; max-width: calc(100vw - 100px); }
+    .sb-portal-page-heading { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 767.98px) {
+    .sb-portal .sb-main, .sb-portal-topbar { padding-left: 20px; padding-right: 20px; }
+    .sb-portal .sb-reseller-home { gap: 22px; }
+    .sb-portal-profile-copy, .sb-portal-profile > i { display: none; }
+    .sb-portal .sb-reseller-banner { padding: 26px; min-height: 185px; }
+    .sb-portal-product-art { flex-basis: 100px; min-height: 130px; margin-right: -14px; }
+    .sb-portal-product-art img { width: 100px; height: 140px; right: -10px; top: 0; }
+    .sb-portal-product-art img:first-child { display: none; }
+    .sb-portal-product-art i { width: 36px; height: 36px; font-size: 1.1rem; right: -5px; bottom: -10px; }
+    .sb-portal .sb-reseller-banner h2 { font-size: 1.55rem; }
+    .sb-portal .sb-reseller-banner p { font-size: .75rem; }
+    .sb-portal .sb-reseller-action-card { padding: 16px 0 22px; gap: 20px; }
+    .sb-portal .sb-reseller-action-card + .sb-reseller-action-card { border-left: 0; border-top: 1px solid #e5e3e7; padding-top: 24px; }
+    .sb-portal .sb-reseller-service-grid { background: #fff; }
+    .sb-portal .sb-reseller-service-grid > section + section { border-left: 0; border-top: 1px solid #efedf0; }
+    .sb-portal .sb-reseller-welcome h1 { font-size: 1.65rem; }
+    .sb-portal-action-image { flex-basis: 82px; width: 82px; height: 110px; }
+}
+@media (max-width: 380px) { .sb-portal .sb-main, .sb-portal-topbar { padding-left: 14px; padding-right: 14px; } .sb-portal-product-art { flex-basis: 76px; } }
+@media (prefers-reduced-motion: reduce) { .sb-portal-link { transition: none; } }

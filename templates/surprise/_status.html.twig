@@ -1,3 +1,3 @@
 {% set labels = {draft: 'Brouillon', scheduled: 'Programmée', active: 'Active', paused: 'Suspendue', ended: 'Terminée', exhausted: 'Cadeaux épuisés'} %}
 {% set classes = {draft: 'neutral', scheduled: 'info', active: 'success', paused: 'warning', ended: 'neutral', exhausted: 'neutral'} %}
-<span class="sb-status sb-status-{{ classes[status]|default('neutral') }}">{{ labels[status]|default(status) }}</span>
+{% include 'components/ui/badge.html.twig' with {label: labels[status]|default(status), tone: classes[status]|default('neutral'), class: 'sb-status sb-status-' ~ classes[status]|default('neutral')} only %}

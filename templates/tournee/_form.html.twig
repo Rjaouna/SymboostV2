@@ -11,9 +11,9 @@
         {{ form_row(form.zone) }}
     </div>
 
-    <div class="sb-form-actions">
-        <a class="btn btn-secondary" href="{{ path('tournee_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
-        <button class="btn btn-primary"{% if not can_create_tournee %} disabled aria-disabled="true"{% endif %}>
+    <div class="sb-form-actions app-form-actions">
+        <a class="btn btn-secondary app-btn" href="{{ path('tournee_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+        <button class="btn btn-primary app-btn"{% if not can_create_tournee %} disabled aria-disabled="true"{% endif %}>
             <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Créer la tournée
         </button>
     </div>

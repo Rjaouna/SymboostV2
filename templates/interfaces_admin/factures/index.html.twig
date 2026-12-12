@@ -43,7 +43,7 @@
         </div>
         <div class="sb-invoice-summary" data-invoice-workspace-target="summary">{{ invoice_summary.total }} documents · {{ invoice_summary.pending }} à encaisser · {{ invoice_summary.outstanding|number_format(2, ',', ' ') }} € à recevoir</div>
         <div data-invoice-workspace-target="tableContainer">{{ include('interfaces_admin/factures/_table.html.twig', {is_admin_view: true}) }}</div>
-        <div class="modal fade" id="invoiceWorkspaceModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-fullscreen"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5">Document de facturation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div><div class="modal-body" data-invoice-workspace-target="modalContent"></div></div></div></div>
+        <div class="modal fade app-modal" id="invoiceWorkspaceModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-fullscreen"><div class="modal-content"><div class="modal-header app-modal-header"><h2 class="modal-title fs-5 app-modal-title">Document de facturation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div><div class="modal-body app-modal-body" data-invoice-workspace-target="modalContent"></div></div></div></div>
     </section>
 </div>
 {% endblock %}

@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { parseJson } from '../lib/async_ui.js';
+import { chartTheme, drawBarChart } from '../lib/chart_theme.js';
 
 export default class extends Controller {
     static targets = ['ordersCanvas', 'ordersFeedback', 'quotaCanvas', 'quotaFeedback', 'stockCanvas', 'stockFeedback'];
@@ -18,7 +19,7 @@ export default class extends Controller {
         this.requestController = new AbortController();
         this.resizeObserver = new ResizeObserver(() => window.requestAnimationFrame(() => this.redrawCharts()));
         this.availableCanvases().forEach((canvas) => this.resizeObserver.observe(canvas.parentElement));
-        this.renderLoadingPreviews();
+        this.renderLoadingStates();
         this.loadCharts();
 
         if (this.hasOrdersCanvasTarget) {
@@ -70,7 +71,7 @@ export default class extends Controller {
             if (pendingCount) pendingCount.textContent = String(values['En attente']);
 
             this.updateBarChart(this.ordersCanvasTarget, this.ordersFeedbackTarget, {
-                labels: Object.keys(values), data: Object.values(values), colors: ['#72c59a', '#d99479', '#84a8ec'],
+                labels: Object.keys(values), data: Object.values(values), colors: [chartTheme().colors[2], chartTheme().colors[3], chartTheme().colors[0]],
                 xAxisTitle: 'Statuts des commandes', yAxisTitle: 'Nombre de commandes',
             });
         } catch (error) {
@@ -86,7 +87,7 @@ export default class extends Controller {
             const quotaOrder = ['Starter', 'Advanced', 'Premium', 'Suprême'];
             const quotaCounts = statistics?.counts || {};
             this.updateBarChart(this.quotaCanvasTarget, this.quotaFeedbackTarget, {
-                labels: quotaOrder, data: quotaOrder.map((quota) => Number(quotaCounts[quota] || 0)), colors: ['#ca68e5', '#d98a78', '#84a8ec', '#72c7e7'],
+                labels: quotaOrder, data: quotaOrder.map((quota) => Number(quotaCounts[quota] || 0)), colors: chartTheme().colors,
                 xAxisTitle: 'Types de quotas', yAxisTitle: 'Nombre de quotas',
             });
         } catch (error) {
@@ -106,7 +107,7 @@ export default class extends Controller {
                 return;
             }
 
-            const palette = ['#ca68e5', '#d98a78', '#84a8ec', '#72c7e7', '#9ecb75', '#e5a861'];
+            const palette = chartTheme().colors;
             this.updateBarChart(this.stockCanvasTarget, this.stockFeedbackTarget, {
                 labels, data, colors: labels.map((_, index) => palette[index % palette.length]),
                 xAxisTitle: 'Types de cartes SIM', yAxisTitle: 'Nombre de cartes en stock', wrapLabels: true,
@@ -122,53 +123,24 @@ export default class extends Controller {
         return parseJson(response);
     }
 
-    renderLoadingPreviews() {
-        if (this.hasOrdersCanvasTarget) {
-            this.setBarChart(this.ordersCanvasTarget, this.ordersFeedbackTarget, {
-                labels: ['Validées', 'En attente', 'En cours'],
-                data: this.previewValues(3, 1, 4),
-                colors: ['#72c59a', '#d99479', '#84a8ec'],
-                xAxisTitle: 'Statuts des commandes',
-                yAxisTitle: 'Nombre de commandes',
-            });
-        }
-
-        if (this.hasQuotaCanvasTarget) {
-            this.setBarChart(this.quotaCanvasTarget, this.quotaFeedbackTarget, {
-                labels: ['Starter', 'Advanced', 'Premium', 'Suprême'],
-                data: this.previewValues(4, 1, 5),
-                colors: ['#ca68e5', '#d98a78', '#84a8ec', '#72c7e7'],
-                xAxisTitle: 'Types de quotas',
-                yAxisTitle: 'Nombre de quotas',
-            });
-        }
-
-        if (this.hasStockCanvasTarget) {
-            this.setBarChart(this.stockCanvasTarget, this.stockFeedbackTarget, {
-                labels: ['Carte SIM 5', 'Carte SIM 10', 'Carte SIM 20'],
-                data: this.previewValues(3, 3, 12),
-                colors: ['#ca68e5', '#d98a78', '#84a8ec'],
-                xAxisTitle: 'Types de cartes SIM',
-                yAxisTitle: 'Nombre de cartes en stock',
-                wrapLabels: true,
-            });
-        }
-    }
-
-    previewValues(count, minimum, maximum) {
-        const safeMinimum = Math.max(0, Math.min(Number(minimum) || 0, 9999));
-        const safeMaximum = Math.max(safeMinimum, Math.min(Number(maximum) || safeMinimum, 9999));
-
-        return Array.from(
-            { length: count },
-            () => safeMinimum + Math.floor(Math.random() * (safeMaximum - safeMinimum + 1)),
-        );
+    renderLoadingStates() {
+        this.availableCanvases().forEach((canvas) => {
+            canvas.hidden = true;
+            const feedback = canvas.parentElement.querySelector('[role="status"]');
+            if (feedback) {
+                feedback.textContent = 'Chargement des données…';
+                feedback.classList.remove('d-none', 'is-warning');
+                feedback.setAttribute('aria-busy', 'true');
+            }
+        });
     }
 
     setBarChart(canvas, feedback, options) {
         canvas.hidden = false;
         feedback.textContent = '';
         feedback.classList.add('d-none');
+        feedback.removeAttribute('aria-busy');
+        feedback.classList.remove('is-warning');
         this.chartStates.set(canvas, options);
         this.drawings.set(canvas, () => this.drawBarChart(canvas, options));
         this.drawings.get(canvas)();
@@ -185,16 +157,18 @@ export default class extends Controller {
         canvas.hidden = false;
         feedback.textContent = '';
         feedback.classList.add('d-none');
+        feedback.removeAttribute('aria-busy');
+        feedback.classList.remove('is-warning');
 
-        const startingData = options.data.map((_, index) => Number(previous.data[index] ?? this.previewValues(1, 1, 5)[0]));
+        const startingData = options.data.map((_, index) => Number(previous.data[index] ?? 0));
         const scaleMax = Math.max(...startingData, ...options.data, 1);
         const startedAt = performance.now();
-        const duration = 560;
+        const duration = chartTheme().reducedMotion ? 0 : chartTheme().duration;
 
         const animate = (timestamp) => {
             if (!this.connected) return;
 
-            const progress = Math.min((timestamp - startedAt) / duration, 1);
+            const progress = (duration === 0 ? 1 : Math.min((timestamp - startedAt) / duration, 1));
             const easedProgress = 1 - ((1 - progress) ** 3);
             const data = options.data.map((value, index) => {
                 const interpolated = startingData[index] + ((Number(value) - startingData[index]) * easedProgress);
@@ -223,97 +197,8 @@ export default class extends Controller {
         if (this.connected) this.drawings.forEach((draw) => draw());
     }
 
-    drawBarChart(canvas, { labels, data, colors, xAxisTitle, yAxisTitle, scaleMax = null, wrapLabels = false }) {
-        const bounds = canvas.getBoundingClientRect();
-        const width = Math.max(Math.floor(bounds.width), 240);
-        const height = Math.max(Math.floor(bounds.height), 220);
-        const pixelRatio = window.devicePixelRatio || 1;
-        canvas.width = width * pixelRatio;
-        canvas.height = height * pixelRatio;
-
-        const context = canvas.getContext('2d');
-        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        context.clearRect(0, 0, width, height);
-
-        const margin = { top: 12, right: 12, bottom: wrapLabels ? 66 : 46, left: 42 };
-        const chartWidth = width - margin.left - margin.right;
-        const chartHeight = height - margin.top - margin.bottom;
-        const maximum = Math.max(scaleMax ?? 0, ...data, 0);
-        const yMax = Math.max(1, Math.ceil(maximum / 5) * 5);
-        const ticks = 5;
-
-        context.strokeStyle = 'rgba(96, 96, 103, 0.16)';
-        context.lineWidth = 1;
-        context.fillStyle = '#6d6d73';
-        context.textAlign = 'right';
-        context.font = '11px Arial, sans-serif';
-        for (let tick = 0; tick <= ticks; tick += 1) {
-            const value = (yMax / ticks) * tick;
-            const y = margin.top + chartHeight - (chartHeight / ticks) * tick;
-            context.beginPath();
-            context.moveTo(margin.left, y);
-            context.lineTo(margin.left + chartWidth, y);
-            context.stroke();
-            context.fillText(String(Math.round(value)), margin.left - 8, y + 4);
-        }
-
-        context.save();
-        context.translate(13, margin.top + chartHeight / 2);
-        context.rotate(-Math.PI / 2);
-        context.textAlign = 'center';
-        context.fillText(yAxisTitle, 0, 0);
-        context.restore();
-
-        const step = chartWidth / Math.max(labels.length, 1);
-        const barWidth = Math.max(12, Math.min(72, step - Math.max(10, chartWidth * 0.045)));
-        context.textAlign = 'center';
-        labels.forEach((label, index) => {
-            const value = Math.max(0, Number(data[index] || 0));
-            const barHeight = (value / yMax) * chartHeight;
-            const x = margin.left + step * index + (step - barWidth) / 2;
-            const y = margin.top + chartHeight - barHeight;
-            context.fillStyle = colors[index] || '#ef233c';
-            context.fillRect(x, y, barWidth, barHeight);
-
-            context.fillStyle = '#16161a';
-            context.font = '600 11px Arial, sans-serif';
-            context.fillText(String(Math.round(value)), x + barWidth / 2, Math.max(margin.top + 11, y - 6));
-            context.fillStyle = '#6d6d73';
-            context.font = '11px Arial, sans-serif';
-            const labelLines = wrapLabels ? this.wrapLabel(label) : [this.truncateLabel(label, 14)];
-            labelLines.forEach((line, lineIndex) => {
-                context.fillText(line, x + barWidth / 2, margin.top + chartHeight + 18 + (lineIndex * 13));
-            });
-        });
-
-        context.fillStyle = '#6d6d73';
-        context.font = '11px Arial, sans-serif';
-        context.fillText(xAxisTitle, margin.left + chartWidth / 2, height - 7);
-    }
-
-    truncateLabel(label, length) {
-        return label.length > length ? `${label.slice(0, length - 1)}…` : label;
-    }
-
-    wrapLabel(label, lineLength = 11) {
-        const words = String(label).trim().split(/\s+/).filter(Boolean);
-        if (words.length === 0) return [''];
-
-        const lines = [''];
-        words.forEach((word) => {
-            const currentLine = lines[lines.length - 1];
-            const nextLine = currentLine ? `${currentLine} ${word}` : word;
-
-            if (nextLine.length <= lineLength || currentLine === '') {
-                lines[lines.length - 1] = nextLine;
-            } else if (lines.length < 2) {
-                lines.push(word);
-            } else {
-                lines[1] = `${lines[1]} ${word}`;
-            }
-        });
-
-        return lines.map((line) => this.truncateLabel(line, lineLength));
+    drawBarChart(canvas, options) {
+        drawBarChart(canvas, options);
     }
 
     showUnavailable(canvas, feedback, message, error = null) {
@@ -321,8 +206,9 @@ export default class extends Controller {
         this.drawings.delete(canvas);
         canvas.hidden = true;
         feedback.textContent = message;
+        feedback.removeAttribute('aria-busy');
         feedback.classList.remove('d-none');
-        feedback.classList.add('is-warning');
+        feedback.classList.toggle('is-warning', Boolean(error));
         if (error) console.error(message, error);
     }
 

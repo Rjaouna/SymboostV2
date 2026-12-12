@@ -4,5 +4,5 @@
 
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-pencil-square', section_title: 'Modifier le format de chapelet', section_description: format.nom, button_text: 'Retour aux formats', button_link: path('app_chapelet_code_format_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
-    <section class="sb-panel" aria-label="Modification du format {{ format.nom }}">{{ include('chapelet_code_format/_form.html.twig', {button_label: 'Mettre à jour'}) }}</section>
+    <section class="sb-panel app-card" aria-label="Modification du format {{ format.nom }}">{{ include('chapelet_code_format/_form.html.twig', {button_label: 'Mettre à jour'}) }}</section>
 {% endblock %}

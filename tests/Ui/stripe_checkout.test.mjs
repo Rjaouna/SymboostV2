@@ -10,11 +10,14 @@ function environment(payload = {status: 'pending', clientSecret: 'cs_test_offlin
     const sdk = {createEmbeddedCheckoutPage: async options => {initializations.push(options); return checkout;}};
     const window = {location: {href: 'https://symboost.test/paiement/offline', origin: 'https://symboost.test', replace: value => redirects.push(value)}, Stripe: () => sdk};
     const context = vm.createContext({Controller: class {}, URL, URLSearchParams, AbortController, window,
+        getComputedStyle: () => ({getPropertyValue: () => ''}),
         document: {addEventListener() {}, removeEventListener() {}},
         fetch: async (url, options) => {requests.push({url, options}); return {ok: true, json: async () => payload};},
     });
     const source = readFileSync(new URL('../../assets/controllers/stripe_checkout_controller.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace('export default class', 'globalThis.Checkout = class');
+    const themeSource = readFileSync(new URL('../../assets/lib/chart_theme.js', import.meta.url), 'utf8').replace(/^export /gm, '');
+    vm.runInContext(themeSource, context);
     vm.runInContext(source, context);
     const controller = new context.Checkout();
     controller.connected = true;

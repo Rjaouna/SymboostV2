@@ -1,10 +1,1 @@
-<article class="sb-chart-panel" aria-labelledby="stock-chart-title">
-    <div class="sb-chart-heading">
-        <span class="sb-chart-title-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
-        <h3 class="sb-chart-title" id="stock-chart-title">Stock des cartes SIM par type</h3>
-    </div>
-    <div class="sb-chart-canvas-wrap">
-        <canvas id="stockParTypeChart" data-dashboard-charts-target="stockCanvas" aria-label="Graphique du stock de cartes SIM par type" role="img"></canvas>
-        <p class="sb-chart-feedback d-none" id="stockChartFeedback" data-dashboard-charts-target="stockFeedback" role="status"></p>
-    </div>
-</article>
+{% include 'components/ui/chart.html.twig' with {title: 'Stock des cartes SIM par type', id: 'stockParTypeChart', target: 'stock', icon: 'bi-box-seam', class: 'sb-chart-panel'} only %}

@@ -3,17 +3,17 @@
 {% block body %}
     <section id="surprise-campaign-workspace" data-controller="surprise-admin">
         {% set status = campaign.effectiveStatus %}
-        <header class="sb-page-header">
-            <div class="sb-page-heading"><span class="sb-page-eyebrow">Cadeaux surprises · Campagne #{{ campaign.id }}</span><h1 class="sb-page-title">{{ campaign.name }}</h1><div class="mt-2">{% include 'surprise/_status.html.twig' with {status: status} %}</div></div>
-            <div class="sb-page-actions">
-                <a class="btn btn-secondary sb-row-action" href="{{ path('surprise_admin_index') }}" title="Retour aux campagnes" aria-label="Retour aux campagnes"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-                {% if status in ['draft', 'paused', 'scheduled'] %}<a class="btn btn-secondary" href="{{ path('surprise_admin_step', {id: campaign.id, step: 1}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>{% endif %}
+        <header class="sb-page-header app-page-header">
+            <div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Cadeaux surprises · Campagne #{{ campaign.id }}</span><h1 class="sb-page-title app-page-title">{{ campaign.name }}</h1><div class="mt-2">{% include 'surprise/_status.html.twig' with {status: status} %}</div></div>
+            <div class="sb-page-actions app-page-actions">
+                <a class="btn btn-secondary sb-row-action app-btn-icon app-btn" href="{{ path('surprise_admin_index') }}" title="Retour aux campagnes" aria-label="Retour aux campagnes"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+                {% if status in ['draft', 'paused', 'scheduled'] %}<a class="btn btn-secondary app-btn" href="{{ path('surprise_admin_step', {id: campaign.id, step: 1}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>{% endif %}
                 {% if status in ['active', 'scheduled'] %}
-                    <form action="{{ path('surprise_admin_action', {id: campaign.id, action: 'pause'}) }}" method="post" data-action="submit->surprise-admin#action"><input type="hidden" name="_token" value="{{ csrf_token('surprise_campaign') }}"><button class="btn btn-secondary"><i class="bi bi-pause-fill me-2" aria-hidden="true"></i>Suspendre</button></form>
+                    <form class="app-form" action="{{ path('surprise_admin_action', {id: campaign.id, action: 'pause'}) }}" method="post" data-action="submit->surprise-admin#action"><input type="hidden" name="_token" value="{{ csrf_token('surprise_campaign') }}"><button class="btn btn-secondary app-btn"><i class="bi bi-pause-fill me-2" aria-hidden="true"></i>Suspendre</button></form>
                 {% elseif status == 'paused' %}
-                    <form action="{{ path('surprise_admin_action', {id: campaign.id, action: 'resume'}) }}" method="post" data-action="submit->surprise-admin#action"><input type="hidden" name="_token" value="{{ csrf_token('surprise_campaign') }}"><button class="btn btn-primary"><i class="bi bi-play-fill me-2" aria-hidden="true"></i>Reprendre</button></form>
-                {% elseif status == 'draft' %}<a class="btn btn-primary" href="{{ path('surprise_admin_step', {id: campaign.id, step: min(5, campaign.completedStep + 1)}) }}"><i class="bi bi-arrow-right me-2" aria-hidden="true"></i>Continuer la programmation</a>{% endif %}
-                {% if status not in ['ended', 'exhausted'] %}<form action="{{ path('surprise_admin_action', {id: campaign.id, action: 'end'}) }}" method="post" data-action="submit->surprise-admin#action" data-confirm="Terminer définitivement cette campagne ?"><input type="hidden" name="_token" value="{{ csrf_token('surprise_campaign') }}"><button class="btn btn-secondary sb-row-action" title="Terminer la campagne" aria-label="Terminer la campagne"><i class="bi bi-stop-circle" aria-hidden="true"></i></button></form>{% endif %}
+                    <form class="app-form" action="{{ path('surprise_admin_action', {id: campaign.id, action: 'resume'}) }}" method="post" data-action="submit->surprise-admin#action"><input type="hidden" name="_token" value="{{ csrf_token('surprise_campaign') }}"><button class="btn btn-primary app-btn"><i class="bi bi-play-fill me-2" aria-hidden="true"></i>Reprendre</button></form>
+                {% elseif status == 'draft' %}<a class="btn btn-primary app-btn" href="{{ path('surprise_admin_step', {id: campaign.id, step: min(5, campaign.completedStep + 1)}) }}"><i class="bi bi-arrow-right me-2" aria-hidden="true"></i>Continuer la programmation</a>{% endif %}
+                {% if status not in ['ended', 'exhausted'] %}<form class="app-form" action="{{ path('surprise_admin_action', {id: campaign.id, action: 'end'}) }}" method="post" data-action="submit->surprise-admin#action" data-confirm="Terminer définitivement cette campagne ?"><input type="hidden" name="_token" value="{{ csrf_token('surprise_campaign') }}"><button class="btn btn-secondary sb-row-action app-btn-icon app-btn" title="Terminer la campagne" aria-label="Terminer la campagne"><i class="bi bi-stop-circle" aria-hidden="true"></i></button></form>{% endif %}
             </div>
         </header>
         <p class="sb-surprise-error" role="status" aria-live="polite" data-surprise-admin-target="feedback"></p>
@@ -27,14 +27,14 @@
             <dl><dt>Cadeau</dt><dd>{{ campaign.quantity }} chapelet{{ campaign.quantity > 1 ? 's' : '' }} de {{ campaign.simType ? campaign.simType.nom : 'À sélectionner' }}<small class="d-block text-muted">{{ campaign.simQuantity }} SIM · Hors quota · Facture et avoir intégral</small></dd><dt>Période</dt><dd>{% if campaign.startsAt %}{{ campaign.startsAt|date('d/m/Y', campaign.timezone) }} au {{ campaign.endsAt|date_modify('-1 second')|date('d/m/Y', campaign.timezone) }}{% else %}À définir{% endif %}</dd><dt>Plage quotidienne</dt><dd>{{ campaign.dailyStart }} – {{ campaign.dailyEnd }} · Paris</dd></dl>
             <dl><dt>Apparitions</dt><dd>{{ campaign.appearancesPerDay }} / jour / revendeur</dd><dt>Affichage / réclamation</dt><dd>{{ campaign.displayMinutes }} min / {{ campaign.claimMinutes }} min</dd><dt>Participation</dt><dd>{{ campaign.audience == 'all' ? 'Tous les revendeurs actifs' : campaign.resellers|length ~ ' revendeur(s) sélectionné(s)' }}<small class="d-block text-muted">{{ campaign.maxWinsPerReseller }} gain{{ campaign.maxWinsPerReseller > 1 ? 's' : '' }} maximum par revendeur</small></dd></dl>
         </section>
-        <h2 class="sb-section-title">Participation et connexions</h2>
+        <h2 class="sb-section-title app-section-title">Participation et connexions</h2>
         <section class="sb-surprise-analytics" aria-label="Statistiques de participation">
             <div><span>Connexions</span><strong>{{ stats.logins }}</strong><small>{{ stats.connected }} revendeur{{ stats.connected > 1 ? 's' : '' }} connecté{{ stats.connected > 1 ? 's' : '' }}</small></div>
             <div><span>Fréquence moyenne</span><strong>{{ stats.averageLogins|number_format(1, ',', ' ') }}</strong><small>connexion(s) / revendeur connecté</small></div>
             <div><span>Visites du tableau de bord</span><strong>{{ stats.visits }}</strong><small>Sur la période de la campagne</small></div>
             <div><span>Taux de réclamation</span><strong>{{ stats.conversion|number_format(1, ',', ' ') }} %</strong><small>Gains / apparitions vues</small></div>
         </section>
-        <div class="sb-section-header"><h2 class="sb-section-title">Gagnants et commandes cadeaux</h2></div>
+        <div class="sb-section-header app-section-header"><h2 class="sb-section-title app-section-title">Gagnants et commandes cadeaux</h2></div>
         <turbo-frame id="surprise-history" data-turbo-action="advance">
     {% include 'surprise/_wins.html.twig' with {admin: true} %}
         {% include 'surprise/_pagination.html.twig' with {route: 'surprise_admin_show', route_params: {id: campaign.id}} %}

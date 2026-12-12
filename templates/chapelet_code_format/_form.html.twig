@@ -13,7 +13,7 @@
                 {{ form_label(form.prefixe) }}
                 {{ form_errors(form.prefixe) }}
             </div>
-            <div class="form-text">{{ form.prefixe.vars.help }}</div>
+            <div class="form-text app-form-help">{{ form.prefixe.vars.help }}</div>
         </div>
         <div class="col-md-6">
             <div class="form-floating sb-field-floating">
@@ -30,12 +30,12 @@
         </div>
     </div>
 
-    <div class="sb-form-actions mt-4">
+    <div class="sb-form-actions mt-4 app-form-actions">
         {% if modal|default(false) %}
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-secondary app-btn" data-bs-dismiss="modal">Annuler</button>
         {% else %}
-            <a class="btn btn-secondary" href="{{ path('app_chapelet_code_format_index') }}" data-sb-cancel>Annuler</a>
+            <a class="btn btn-secondary app-btn" href="{{ path('app_chapelet_code_format_index') }}" data-sb-cancel>Annuler</a>
         {% endif %}
-        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer le format') }}</button>
+        <button class="btn btn-primary app-btn" type="submit"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer le format') }}</button>
     </div>
 {{ form_end(form) }}

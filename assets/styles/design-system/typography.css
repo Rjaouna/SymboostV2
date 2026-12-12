@@ -1,0 +1,15 @@
+.app-ui { font-family: var(--app-font-family); font-size: var(--app-font-base); color: var(--app-text); line-height: 1.5; }
+.app-ui :is(h1, h2, h3, h4, h5, h6) { font-family: inherit; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.app-ui h1, .app-ui .app-page-title { font-size: var(--app-font-xl); font-weight: var(--app-weight-semibold); line-height: 1.35; }
+.app-ui h2, .app-ui .app-section-title { font-size: var(--app-font-lg); font-weight: var(--app-weight-medium); line-height: 1.4; }
+.app-ui h3, .app-ui .app-card-title { font-size: var(--app-font-md); font-weight: var(--app-weight-medium); line-height: 1.4; }
+.app-ui h4 { font-size: var(--app-font-base); font-weight: var(--app-weight-medium); }
+.app-ui h5 { font-size: var(--app-font-control); font-weight: var(--app-weight-medium); }
+.app-ui h6 { font-size: var(--app-font-sm); font-weight: var(--app-weight-medium); }
+.app-ui strong, .app-ui b, .app-text-emphasis { font-weight: var(--app-weight-semibold); }
+.app-text-secondary, .app-page-subtitle, .app-section-description { color: var(--app-text-secondary); font-size: var(--app-font-control); }
+.app-text-muted { color: var(--app-text-muted); }
+.app-ui .app-display-compact { font-size: var(--app-font-xl); font-weight: var(--app-weight-semibold); }
+.app-numeric { font-variant-numeric: tabular-nums; }
+.app-eyebrow { color: var(--app-primary); font-size: var(--app-font-xs); font-weight: var(--app-weight-medium); letter-spacing: .04em; text-transform: uppercase; }
+.app-ui .app-kpi-value { font-size: var(--app-font-kpi); font-weight: var(--app-weight-medium); line-height: 1.2; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }

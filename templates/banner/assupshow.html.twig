@@ -4,14 +4,14 @@
 
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-image', section_title: banner.nom, section_description: 'Aperçu et informations du visuel.'} %}
-    <section class="sb-panel">
+    <section class="sb-panel app-card">
         <div class="sb-media-detail">
             <img src="{{ asset('uploads/banners/' ~ banner.image) }}" alt="{{ banner.nom }}">
             <dl class="sb-description-list"><dt>Identifiant</dt><dd>{{ banner.id }}</dd><dt>Nom</dt><dd>{{ banner.nom }}</dd><dt>Fichier</dt><dd>{{ banner.image }}</dd></dl>
         </div>
     </section>
-    <div class="sb-form-actions">
-        <a class="btn btn-secondary" href="{{ path('app_banner_index') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
-        <a class="btn btn-primary" href="{{ path('app_banner_edit', {id: banner.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>
+    <div class="sb-form-actions app-form-actions">
+        <a class="btn btn-secondary app-btn" href="{{ path('app_banner_index') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour</a>
+        <a class="btn btn-primary app-btn" href="{{ path('app_banner_edit', {id: banner.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a>
     </div>
 {% endblock %}

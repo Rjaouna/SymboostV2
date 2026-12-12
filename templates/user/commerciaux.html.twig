@@ -37,12 +37,12 @@
             </article>
         </section>
 
-        <section class="sb-table-shell sb-commercial-list" data-controller="commercial-list" aria-labelledby="commercial-list-title">
+        <section class="sb-table-shell sb-commercial-list app-card" data-controller="commercial-list" aria-labelledby="commercial-list-title">
             <header class="sb-commercial-toolbar">
                 <h2 id="commercial-list-title">Équipe commerciale <span>{{ users|length }}</span></h2>
                 <div class="sb-commercial-filter">
                     <label for="commercial-status">Statut terrain</label>
-                    <select id="commercial-status" data-sb-preserve class="form-select form-select-sm" data-commercial-list-target="status" data-action="change->commercial-list#refresh">
+                    <select id="commercial-status" data-sb-preserve class="form-select form-select-sm app-form-select" data-commercial-list-target="status" data-action="change->commercial-list#refresh">
                         <option value="">Tous les statuts</option>
                         <option value="active">En tournée</option>
                         <option value="available">Disponible</option>
@@ -50,7 +50,7 @@
                 </div>
             </header>
             <div class="table-responsive">
-                <table id="myDataTable" class="table table-hover align-middle" data-commercial-list-target="table">
+                <table id="myDataTable" class="table table-hover align-middle app-table" data-commercial-list-target="table">
                     <caption class="visually-hidden">Commerciaux, coordonnées et activité des tournées</caption>
                     <thead>
                         <tr>
@@ -73,7 +73,7 @@
                                     <div>
                                         <a data-sb-panel href="{{ path('app_user_show', {id: user.id}) }}">{{ user.nomResponsable|default('Commercial') }}</a>
                                         <small class="sb-commercial-role">{{ user.type|default('Commercial') }}</small>
-                                        <span class="sb-commercial-mobile-status sb-status {{ is_on_tour ? 'sb-status-info' : 'sb-status-success' }}">{{ is_on_tour ? 'En tournée' : 'Disponible' }}</span>
+                                        <span class="sb-commercial-mobile-status sb-status {{ is_on_tour ? 'sb-status-info' : 'sb-status-success' }} app-badge">{{ is_on_tour ? 'En tournée' : 'Disponible' }}</span>
                                     </div>
                                 </div>
                             </td>
@@ -95,7 +95,7 @@
                             </td>
                             <td>
                                 <div class="sb-commercial-terrain">
-                                    <span class="sb-status {{ is_on_tour ? 'sb-status-info' : 'sb-status-success' }}">{{ is_on_tour ? 'En tournée' : 'Disponible' }}</span>
+                                    <span class="sb-status {{ is_on_tour ? 'sb-status-info' : 'sb-status-success' }} app-badge">{{ is_on_tour ? 'En tournée' : 'Disponible' }}</span>
                                     <small>{{ is_on_tour ? tournee_metrics.active ~ ' tournée' ~ (tournee_metrics.active > 1 ? 's' : '') ~ ' en cours' : 'Aucune tournée en cours' }}</small>
                                 </div>
                             </td>
@@ -111,13 +111,13 @@
                                 {% endif %}
                             </td>
                             <td class="text-end">
-                                <span class="sb-row-actions">
-                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Voir le compte"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <span class="sb-row-actions app-table-actions">
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Voir le compte"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     {% if is_granted('ROLE_SUPER_ADMIN') %}
-                                        <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce commercial ?">
+                                        <form class="app-form" method="post" action="{{ path('app_user_delete', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce commercial ?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
-                                            <button class="btn btn-danger btn-sm sb-row-action" title="Supprimer" aria-label="Supprimer {{ user.nomResponsable }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                            <button class="btn btn-danger btn-sm sb-row-action app-btn-icon app-btn" title="Supprimer" aria-label="Supprimer {{ user.nomResponsable }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                         </form>
                                     {% endif %}
                                 </span>

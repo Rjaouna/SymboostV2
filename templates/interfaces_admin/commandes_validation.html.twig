@@ -3,14 +3,14 @@
 {% block title %}Validation des commandes{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Pointage</span>
-            <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Validation des commandes</h1>
-            <p class="sb-page-description">Scannez les cartes puis contrôlez les quantités restant à valider.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Pointage</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Validation des commandes</h1>
+            <p class="sb-page-description app-page-subtitle">Scannez les cartes puis contrôlez les quantités restant à valider.</p>
         </div>
-        <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('users_with_orders') }}">
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-secondary app-btn" href="{{ path('users_with_orders') }}">
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Commandes à traiter
             </a>
         </div>
@@ -20,22 +20,22 @@
         <div class="sb-scan-workspace-heading">
             <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
             <div>
-                <h2 class="sb-section-title" id="manual-scan-title">Scanner une carte SIM</h2>
-                <p class="sb-section-description">Le numéro lu sera rattaché à la prochaine ligne disponible.</p>
+                <h2 class="sb-section-title app-section-title" id="manual-scan-title">Scanner une carte SIM</h2>
+                <p class="sb-section-description app-section-description">Le numéro lu sera rattaché à la prochaine ligne disponible.</p>
             </div>
         </div>
         {{ form_start(form) }}
             {{ form_widget(form) }}
-            <button type="submit" class="btn btn-primary w-100">
+            <button type="submit" class="btn btn-primary w-100 app-btn">
                 <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider le scan
             </button>
         {{ form_end(form) }}
     </section>
 
-    <div class="sb-section-header">
+    <div class="sb-section-header app-section-header">
         <div>
-            <h2 class="sb-section-title">Commandes du client</h2>
-            <p class="sb-section-description">État courant des quantités demandées et pointées.</p>
+            <h2 class="sb-section-title app-section-title">Commandes du client</h2>
+            <p class="sb-section-description app-section-description">État courant des quantités demandées et pointées.</p>
         </div>
     </div>
 
@@ -46,9 +46,9 @@
             description: 'Ce client ne possède aucune commande ouverte.'
         } %}
     {% else %}
-        <div class="sb-table-shell">
+        <div class="sb-table-shell app-card">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle app-table">
                     <thead>
                         <tr>
                             <th>Commande</th>
@@ -68,15 +68,15 @@
                             <td><strong class="sb-code-value">{{ commande.numero }}</strong></td>
                             <td>{{ commande.user.nomResponsable }}</td>
                             <td>{{ commande.productSummary }}{% for line in commande.preparationLines %}<small class="d-block text-body-secondary">{{ line.type.nom }} : {{ line.validated }} / {{ line.quantity }} SIM</small>{% endfor %}</td>
-                            <td><span class="sb-status {{ commande.status == 'en_cours' ? 'sb-status-info' : 'sb-status-warning' }}">{{ commande.status == 'en_cours' ? 'En cours' : commande.status }}</span></td>
+                            <td><span class="sb-status {{ commande.status == 'en_cours' ? 'sb-status-info' : 'sb-status-warning' }} app-badge">{{ commande.status == 'en_cours' ? 'En cours' : commande.status }}</span></td>
                             <td class="text-end">{{ commande.qte }}</td>
                             <td class="text-end"><strong>{{ commande.qte - commande.qtevalidee }}</strong></td>
                             <td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                             <td>{{ commande.updatedAt ? commande.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                             <td class="text-end">
-                                <form method="post" action="{{ path('Commande_Ligne_Auto_Validato', {'numeroCommande': commande.numero}) }}" class="d-inline">
+                                <form method="post" action="{{ path('Commande_Ligne_Auto_Validato', {'numeroCommande': commande.numero}) }}" class="app-form d-inline">
                                 <input type="hidden" name="_token" value="{{ csrf_token('prepare_all_' ~ commande.numero) }}">
-                                <button type="submit" class="btn btn-secondary btn-sm sb-row-action"
+                                <button type="submit" class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn"
                                    title="Validation automatique"
                                    aria-label="Valider automatiquement la commande {{ commande.numero }}">
                                     <i class="bi bi-lightning-charge" aria-hidden="true"></i>

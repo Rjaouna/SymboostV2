@@ -3,14 +3,14 @@
 {% block title %}{{ syma_business_config.raisonSociale|default('Entreprise') }} | SYM Boost{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Configuration</span>
-            <h1 class="sb-page-title">Fiche entreprise</h1>
-            <p class="sb-page-description">Identité, coordonnées et informations légales utilisées dans l’application.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Configuration</span>
+            <h1 class="sb-page-title app-page-title">Fiche entreprise</h1>
+            <p class="sb-page-description app-page-subtitle">Identité, coordonnées et informations légales utilisées dans l’application.</p>
         </div>
-        <div class="sb-page-actions">
-            <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-secondary" data-sb-cancel>
+        <div class="sb-page-actions app-page-actions">
+            <a href="{{ path('app_syma_business_config_index') }}" class="btn btn-secondary app-btn" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux configurations
             </a>
         </div>
@@ -32,19 +32,19 @@
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <span class="sb-status sb-status-success">Configuration active</span>
-            <span class="sb-status {{ syma_business_config.logoFilename ? 'sb-status-info' : 'sb-status-neutral' }}">
+            <span class="sb-status sb-status-success app-badge app-badge-success">Configuration active</span>
+            <span class="sb-status {{ syma_business_config.logoFilename ? 'sb-status-info' : 'sb-status-neutral' }} app-badge">
                 {{ syma_business_config.logoFilename ? 'Logo personnalisé' : 'Logo par défaut' }}
             </span>
         </div>
     </section>
 
     <div class="sb-detail-grid">
-        <section class="sb-panel" aria-labelledby="company-contact-title">
-            <div class="sb-section-header">
+        <section class="sb-panel app-card" aria-labelledby="company-contact-title">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title" id="company-contact-title">Responsable et contact</h2>
-                    <p class="sb-section-description">Coordonnées principales de l’entreprise.</p>
+                    <h2 class="sb-section-title app-section-title" id="company-contact-title">Responsable et contact</h2>
+                    <p class="sb-section-description app-section-description">Coordonnées principales de l’entreprise.</p>
                 </div>
             </div>
 
@@ -88,11 +88,11 @@
             </dl>
         </section>
 
-        <section class="sb-panel" aria-labelledby="company-legal-title">
-            <div class="sb-section-header">
+        <section class="sb-panel app-card" aria-labelledby="company-legal-title">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title" id="company-legal-title">Informations légales</h2>
-                    <p class="sb-section-description">Références administratives et fiscales.</p>
+                    <h2 class="sb-section-title app-section-title" id="company-legal-title">Informations légales</h2>
+                    <p class="sb-section-description app-section-description">Références administratives et fiscales.</p>
                 </div>
             </div>
 
@@ -108,11 +108,11 @@
         </section>
     </div>
 
-    <div class="sb-form-actions">
+    <div class="sb-form-actions app-form-actions">
         {% if is_granted('ROLE_SUPER_ADMIN') %}
             {{ include('syma_business_config/_delete_form.html.twig') }}
         {% endif %}
-        <a data-sb-panel href="{{ path('app_syma_business_config_edit', {id: syma_business_config.id}) }}" class="btn btn-primary">
+        <a data-sb-panel href="{{ path('app_syma_business_config_edit', {id: syma_business_config.id}) }}" class="btn btn-primary app-btn">
             <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier la configuration
         </a>
     </div>

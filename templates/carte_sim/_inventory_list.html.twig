@@ -10,7 +10,7 @@
 } %}
 
 {% if hasMissingSerialNumbers %}
-    <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">
+    <div class="alert alert-warning d-flex align-items-start gap-3 app-alert app-alert-warning" role="alert">
         <i class="bi bi-exclamation-triangle mt-1" aria-hidden="true"></i>
         <div><strong>Synchronisation en attente</strong><p class="mb-0">Des numéros de série doivent encore être publiés. {% include 'partials/_stock_sync_form.html.twig' with {form_class: 'd-inline', button_class: 'btn btn-link alert-link p-0 border-0 align-baseline', button_label: 'Synchroniser le stock'} %}</p></div>
     </div>
@@ -19,9 +19,9 @@
 {% if carte_sims is empty %}
     {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-sim', title: 'Aucune carte SIM', description: 'Aucune carte n’est enregistrée pour ce type.'} %}
 {% else %}
-    <div class="sb-table-shell">
+    <div class="sb-table-shell app-card">
         <div class="table-responsive">
-            <table id="myDataTable" class="table table-hover align-middle">
+            <table id="myDataTable" class="table table-hover align-middle app-table">
                 <thead>
                     <tr>
                         <th>Numéro de série</th>
@@ -111,7 +111,7 @@
                                 <div class="sb-inventory-cell is-muted"><strong>Non affectée</strong><small>Aucun client associé</small></div>
                             {% endif %}
                         </td>
-                        <td class="text-end"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_carte_sim_show', {id: carte_sim.id}) }}" title="Voir les détails" aria-label="Voir la carte {{ carte_sim.serialNumber }}"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+                        <td class="text-end"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_carte_sim_show', {id: carte_sim.id}) }}" title="Voir les détails" aria-label="Voir la carte {{ carte_sim.serialNumber }}"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>

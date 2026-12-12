@@ -6,8 +6,8 @@
 {% block registration_content %}
     <div class="sb-registration-heading">
         <span class="sb-registration-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
-        <span class="sb-page-eyebrow">Étape 1 sur 3</span>
-        <h2>Commencez avec votre e-mail</h2>
+        <span class="sb-page-eyebrow app-eyebrow">Étape 1 sur 3</span>
+        <h1>Commencez avec votre e-mail</h1>
         <p>Nous vous enverrons un lien sécurisé pour poursuivre la création de votre compte.</p>
     </div>
 
@@ -20,7 +20,7 @@
             {{ form_row(emailForm.humanCheck, {row_attr: {class: 'mb-0'}}) }}
         </div>
 
-        <button type="submit" class="btn btn-primary w-100" data-loading-label="Envoi du lien...">
+        <button type="submit" class="btn btn-primary w-100 app-btn" data-loading-label="Envoi du lien...">
             <i class="bi bi-arrow-right-circle me-2" aria-hidden="true"></i>Vérifier mon e-mail
         </button>
     {{ form_end(emailForm) }}

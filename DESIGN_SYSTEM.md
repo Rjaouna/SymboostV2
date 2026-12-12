@@ -1,3 +1,5 @@
+> Référence actuelle : [Design System global](docs/DESIGN_SYSTEM.md). Les conventions ci-dessous décrivent le socle historique ; les tokens et composants actuels du document lié font référence pour les nouveaux écrans.
+
 # Design system - SYM Boost
 
 ## 1. Intention

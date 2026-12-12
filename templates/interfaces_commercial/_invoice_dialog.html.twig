@@ -9,7 +9,7 @@
         <li data-field-invoice-target="stepTwo"><span>2</span>Le règlement</li>
     </ol>
     <div class="sb-field-invoice-feedback" data-field-invoice-target="feedback" role="status" aria-live="polite" hidden></div>
-    <form data-action="submit->field-invoice#submit" novalidate>
+    <form class="app-form" data-action="submit->field-invoice#submit" novalidate>
         <section class="sb-field-invoice-step" data-field-invoice-target="review">
             <div class="sb-field-invoice-customer"><i class="bi bi-shop" aria-hidden="true"></i><div><span>Point de vente</span><strong data-field-invoice-target="clientName"></strong><small data-field-invoice-target="clientCode"></small></div><span class="sb-field-invoice-count" data-field-invoice-target="quantity"></span></div>
             <div class="sb-field-invoice-lines" data-field-invoice-target="lines"></div>
@@ -33,9 +33,9 @@
             <p class="sb-field-invoice-zero" data-field-invoice-target="zeroMessage" hidden><i class="bi bi-gift" aria-hidden="true"></i>Aucun règlement à encaisser. La facture sera émise à 0,00 €.</p>
         </section>
         <footer class="sb-field-invoice-footer">
-            <button type="button" class="btn btn-secondary" data-field-invoice-target="backButton" data-action="field-invoice#back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour</button>
-            <button type="button" class="btn btn-secondary" data-field-invoice-target="verifyButton" data-action="field-invoice#verify" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Vérifier le résultat</button>
-            <button type="submit" class="btn btn-primary" data-field-invoice-target="submitButton" disabled>Continuer vers le règlement <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-secondary app-btn" data-field-invoice-target="backButton" data-action="field-invoice#back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour</button>
+            <button type="button" class="btn btn-secondary app-btn" data-field-invoice-target="verifyButton" data-action="field-invoice#verify" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Vérifier le résultat</button>
+            <button type="submit" class="btn btn-primary app-btn" data-field-invoice-target="submitButton" disabled>Continuer vers le règlement <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
         </footer>
     </form>
     <div class="sb-field-invoice-security"><i class="bi bi-shield-check" aria-hidden="true"></i><span data-field-invoice-target="connection">Vérification de la connexion au serveur…</span></div>

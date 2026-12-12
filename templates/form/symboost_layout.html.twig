@@ -20,7 +20,7 @@
     {%- if not floating -%}
         {{- block('bootstrap_form_row') -}}
     {%- else -%}
-        {%- set widget_attr = {attr: attr|default({})} -%}
+        {%- set widget_attr = {attr: attr|default({})|merge({class: attr.class|default('') ~ ('choice' in prefixes ? ' app-form-select' : ' app-form-control')})} -%}
         {%- if 'choice' not in prefixes and widget_attr.attr.placeholder is not defined -%}
             {%- set widget_attr = {attr: widget_attr.attr|merge({placeholder: ' '})} -%}
         {%- endif -%}

@@ -1,0 +1,60 @@
+.sb-account-workspace-body.sb-account-hub-body { width: min(1240px, 100%); padding: 28px clamp(20px, 4vw, 48px) 32px; }
+.sb-account-hub-welcome { padding: var(--app-space-6) var(--app-space-6); }
+.sb-account-hub-welcome h2 { font-size: var(--app-font-lg); }
+.sb-account-hub-welcome p { max-width: 560px; line-height: 1.6; }
+.sb-account-hub-home { display: inline-flex; align-items: center; gap: var(--app-space-2); margin-top: var(--app-space-4); padding: var(--app-space-2) var(--app-space-3); border: 1px solid rgb(255 255 255 / 40%); border-radius: var(--app-radius-md); color: var(--app-surface); font-size: var(--app-font-control); font-weight: var(--app-weight-semibold); text-decoration: none; }
+.sb-account-hub-home:hover { background: rgb(255 255 255 / 12%); color: var(--app-surface); border-color: var(--app-surface); }
+.sb-account-hub-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--app-space-6); }
+.sb-account-hub-grid > section { display: flex; flex-direction: column; min-width: 0; }
+.sb-account-hub-heading { margin: 6px 0 18px; }
+.sb-account-hub-heading h2 { margin: 0 0 6px; font-size: var(--app-font-lg); font-weight: var(--app-weight-semibold); }
+.sb-account-hub-heading p { margin: 0; color: var(--sb-color-text-muted); font-size: var(--app-font-control); line-height: 1.5; }
+.sb-account-hub-actions { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-space-5); }
+.sb-account-hub-action.sb-reseller-action-card { flex-direction: column; align-items: stretch; gap: var(--app-space-5); padding: var(--app-space-6); height: 100%; }
+.sb-account-hub-action-top { display: flex; align-items: center; justify-content: space-between; gap: var(--app-space-3); }
+.sb-account-hub-action-top > .bi { color: var(--sb-color-text-muted); }
+.sb-account-hub-action .sb-reseller-action-icon { flex-basis: 54px; width: 54px; height: 58px; border-radius: var(--app-radius-lg); font-size: 2rem; }
+.sb-account-hub-action h3 { margin: 0 0 10px; font-size: var(--app-font-md); font-weight: var(--app-weight-semibold); }
+.sb-account-hub-action p { margin: 0; line-height: 1.7; }
+.sb-account-hub-action .sb-reseller-card-button { justify-content: space-between; margin-top: auto; }
+.sb-account-hub-account { flex: 1; padding: var(--app-space-6); }
+.sb-account-hub-identity { display: flex; align-items: center; gap: var(--app-space-3); min-width: 0; }
+.sb-account-hub-identity .sb-avatar { flex: 0 0 46px; width: 46px; height: 46px; border-radius: var(--app-radius-lg); background: var(--app-primary-soft); color: var(--app-primary); }
+.sb-account-hub-identity > div { min-width: 0; }
+.sb-account-hub-identity strong { display: block; font-size: var(--app-font-base); line-height: 1.5; overflow-wrap: anywhere; }
+.sb-account-hub-identity > div > span { display: block; margin-top: 3px; color: var(--sb-color-text-muted); font-size: var(--app-font-sm); overflow-wrap: anywhere; }
+.sb-account-hub-email { margin: 16px 0; padding: var(--app-space-3) 0; border-block: 1px solid var(--sb-color-border); }
+.sb-account-hub-email > span { display: block; margin-bottom: var(--app-space-1); color: var(--sb-color-text-muted); font-size: var(--app-font-xs); }
+.sb-account-hub-email > strong { display: block; font-size: var(--app-font-sm); font-weight: var(--app-weight-medium); overflow-wrap: anywhere; }
+.sb-account-hub-profile { display: flex; align-items: center; gap: var(--app-space-3); min-height: 48px; color: var(--sb-color-text); text-decoration: none; }
+.sb-account-hub-profile > span:nth-child(2) { flex: 1; min-width: 0; }
+.sb-account-hub-profile strong, .sb-account-hub-profile small { display: block; }
+.sb-account-hub-profile strong { font-size: var(--app-font-control); }
+.sb-account-hub-profile small { margin-top: var(--app-space-1); color: var(--sb-color-text-muted); font-size: var(--app-font-xs); }
+.sb-account-hub-profile > .bi { color: var(--sb-color-text-muted); font-size: var(--app-font-sm); }
+.sb-account-hub-profile:hover { color: var(--app-primary); }
+.sb-account-hub-logout { display: flex; align-items: center; gap: var(--app-space-2); margin-top: var(--app-space-4); padding-top: var(--app-space-3); border-top: 1px solid var(--sb-color-border); color: var(--app-primary); font-size: var(--app-font-control); font-weight: var(--app-weight-semibold); text-decoration: none; }
+.sb-account-hub-logout:hover { color: var(--app-primary); text-decoration: underline; }
+.sb-account-hub a:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 4px; }
+.sb-account-hub-welcome a:focus-visible { outline-color: var(--app-surface); }
+.sb-account-hub-services { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--app-space-4); }
+.sb-account-hub-service { display: flex; align-items: center; gap: var(--app-space-3); min-width: 0; padding: var(--app-space-5); border: 1px solid var(--sb-color-border); border-radius: var(--reseller-card-radius); background: var(--app-surface); color: var(--sb-color-text); box-shadow: var(--app-shadow-sm); text-decoration: none; }
+.sb-account-hub-service > span:nth-child(2) { flex: 1; min-width: 0; }
+.sb-account-hub-service strong { display: block; font-size: var(--app-font-control); line-height: 1.5; }
+.sb-account-hub-service small { display: block; margin-top: var(--app-space-1); color: var(--sb-color-text-muted); font-size: var(--app-font-xs); line-height: 1.6; }
+.sb-account-hub-service > .bi { color: var(--sb-color-text-muted); font-size: var(--app-font-xs); }
+.sb-account-hub-service:hover { color: var(--sb-color-text); border-color: var(--app-primary); box-shadow: var(--app-shadow-sm); }
+@media (max-width: 991.98px) {
+    .sb-account-hub-grid { grid-template-columns: minmax(0, 1fr); }
+    .sb-account-hub-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .sb-account-workspace-body.sb-account-hub-body { padding: var(--app-space-5) var(--app-space-4) var(--app-space-6); }
+    .sb-account-hub { gap: var(--app-space-5); }
+    .sb-account-hub-welcome { padding: var(--app-space-6); }
+    .sb-account-hub-welcome .sb-reseller-banner-art { display: none; }
+    .sb-account-hub-actions { grid-template-columns: minmax(0, 1fr); gap: var(--app-space-4); }
+    .sb-account-hub-action.sb-reseller-action-card { gap: var(--app-space-4); padding: var(--app-space-5); }
+    .sb-account-hub-grid { gap: var(--app-space-5); }
+    .sb-account-hub-services { grid-template-columns: minmax(0, 1fr); gap: var(--app-space-3); }
+}

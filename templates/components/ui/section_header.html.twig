@@ -1,0 +1,7 @@
+<header class="app-section-header {{ class|default('') }}">
+    <div>
+        <h2 class="app-section-title"{% if id|default('') %} id="{{ id }}"{% endif %}>{% if icon|default('') %}<i class="bi {{ icon }}" aria-hidden="true"></i> {% endif %}{{ title }}</h2>
+        {% if description|default('') %}<p class="app-section-description">{{ description }}</p>{% endif %}
+    </div>
+    {% block actions %}{% endblock %}
+</header>

@@ -1,0 +1,346 @@
+{
+    "app": {
+        "path": "\/assets\/app-8bN1jM3.js",
+        "type": "js"
+    },
+    "\/assets\/bootstrap.js": {
+        "path": "\/assets\/bootstrap-545DhCk.js",
+        "type": "js"
+    },
+    "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-yJlJ1Ui.js",
+        "type": "js"
+    },
+    "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
+        "path": "\/assets\/@symfony\/ux-turbo\/turbo_controller-bFCo5ub.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/account_notifications_controller.js": {
+        "path": "\/assets\/controllers\/account_notifications_controller-SOLWqZ1.js",
+        "type": "js"
+    },
+    "\/assets\/lib\/async_ui.js": {
+        "path": "\/assets\/lib\/async_ui-0jXT5AS.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/account_status_controller.js": {
+        "path": "\/assets\/controllers\/account_status_controller-zuwUX_V.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/admin_navigation_controller.js": {
+        "path": "\/assets\/controllers\/admin_navigation_controller-FssXREP.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/ajax_action_controller.js": {
+        "path": "\/assets\/controllers\/ajax_action_controller-eb5Ulse.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/auth_transition_controller.js": {
+        "path": "\/assets\/controllers\/auth_transition_controller-hSPHJ0D.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/bonus_redemption_controller.js": {
+        "path": "\/assets\/controllers\/bonus_redemption_controller-1lxUwrb.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/chapelet_code_format_list_controller.js": {
+        "path": "\/assets\/controllers\/chapelet_code_format_list_controller-ieGZh3u.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/client_map_controller.js": {
+        "path": "\/assets\/controllers\/client_map_controller-qo5wvcW.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/client_search_controller.js": {
+        "path": "\/assets\/controllers\/client_search_controller-IToy0Bx.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/commercial_dashboard_controller.js": {
+        "path": "\/assets\/controllers\/commercial_dashboard_controller-A-wV6JJ.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/commercial_list_controller.js": {
+        "path": "\/assets\/controllers\/commercial_list_controller-N7Vr6GV.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/company_lookup_controller.js": {
+        "path": "\/assets\/controllers\/company_lookup_controller-eCV9Afw.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/dashboard_charts_controller.js": {
+        "path": "\/assets\/controllers\/dashboard_charts_controller-LVRbDWh.js",
+        "type": "js"
+    },
+    "\/assets\/lib\/chart_theme.js": {
+        "path": "\/assets\/lib\/chart_theme-9Ee6fPZ.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/database_reset_controller.js": {
+        "path": "\/assets\/controllers\/database_reset_controller-oHLhKm6.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/delivery_list_controller.js": {
+        "path": "\/assets\/controllers\/delivery_list_controller-tI6NRDb.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/delivery_scanner_controller.js": {
+        "path": "\/assets\/controllers\/delivery_scanner_controller-BcX0nV3.js",
+        "type": "js"
+    },
+    "\/assets\/lib\/gift_celebration.js": {
+        "path": "\/assets\/lib\/gift_celebration-23gWzG2.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/design_system_controller.js": {
+        "path": "\/assets\/controllers\/design_system_controller-Q7aN5nH.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/field_invoice_controller.js": {
+        "path": "\/assets\/controllers\/field_invoice_controller-JSLYB6u.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/hello_controller.js": {
+        "path": "\/assets\/controllers\/hello_controller-VYgvytJ.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/image_preview_controller.js": {
+        "path": "\/assets\/controllers\/image_preview_controller-dPyNwks.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/invoice_payment_controller.js": {
+        "path": "\/assets\/controllers\/invoice_payment_controller-KsCxryL.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/invoice_workspace_controller.js": {
+        "path": "\/assets\/controllers\/invoice_workspace_controller-Og5F22u.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/legacy_scan_controller.js": {
+        "path": "\/assets\/controllers\/legacy_scan_controller-KEuecP6.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/online_clients_controller.js": {
+        "path": "\/assets\/controllers\/online_clients_controller-vf4e6Ia.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/orders_filter_controller.js": {
+        "path": "\/assets\/controllers\/orders_filter_controller-O669rE4.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/order_form_controller.js": {
+        "path": "\/assets\/controllers\/order_form_controller-01Um47m.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/password_tools_controller.js": {
+        "path": "\/assets\/controllers\/password_tools_controller-fWqzAbX.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/portal_navigation_controller.js": {
+        "path": "\/assets\/controllers\/portal_navigation_controller-u6vTWU3.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/reseller_dashboard_controller.js": {
+        "path": "\/assets\/controllers\/reseller_dashboard_controller--EXZIOI.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/reseller_quota_controller.js": {
+        "path": "\/assets\/controllers\/reseller_quota_controller-0pnQIYK.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sensitive_field_controller.js": {
+        "path": "\/assets\/controllers\/sensitive_field_controller-LkTE19A.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sensitive_section_controller.js": {
+        "path": "\/assets\/controllers\/sensitive_section_controller-t2W06QQ.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sim_card_form_controller.js": {
+        "path": "\/assets\/controllers\/sim_card_form_controller-idmWqLM.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sim_card_import_controller.js": {
+        "path": "\/assets\/controllers\/sim_card_import_controller-ym58Qj7.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sim_card_publication_controller.js": {
+        "path": "\/assets\/controllers\/sim_card_publication_controller-a2I_bth.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/sim_type_settings_controller.js": {
+        "path": "\/assets\/controllers\/sim_type_settings_controller-YBrncLd.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/stock_quantity_controller.js": {
+        "path": "\/assets\/controllers\/stock_quantity_controller-yXxdXcg.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/stock_scanner_controller.js": {
+        "path": "\/assets\/controllers\/stock_scanner_controller-86rLzfB.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/stripe_checkout_controller.js": {
+        "path": "\/assets\/controllers\/stripe_checkout_controller-KPgFhzs.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/surprise_admin_controller.js": {
+        "path": "\/assets\/controllers\/surprise_admin_controller-1I_vaa6.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/surprise_gift_controller.js": {
+        "path": "\/assets\/controllers\/surprise_gift_controller-Qo5QMvx.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/surprise_wizard_controller.js": {
+        "path": "\/assets\/controllers\/surprise_wizard_controller-pi-z-Zm.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/tournee_creation_controller.js": {
+        "path": "\/assets\/controllers\/tournee_creation_controller-Fj2kLmN.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/tournee_position_controller.js": {
+        "path": "\/assets\/controllers\/tournee_position_controller--FO11ny.js",
+        "type": "js"
+    },
+    "\/assets\/styles\/design-system\/tokens.css": {
+        "path": "\/assets\/styles\/design-system\/tokens-fB0CAlu.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/design-system\/legacy-fragments.css": {
+        "path": "\/assets\/styles\/design-system\/legacy-fragments-P_htaqi.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/app.css": {
+        "path": "\/assets\/styles\/app-waszdrz.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/surprises.css": {
+        "path": "\/assets\/styles\/surprises-9pwxVai.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/reseller_home.css": {
+        "path": "\/assets\/styles\/reseller_home-OGKkWTK.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/commercial_home.css": {
+        "path": "\/assets\/styles\/commercial_home-4fB4llp.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/account_workspace.css": {
+        "path": "\/assets\/styles\/account_workspace-AktpjNP.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/commercial_delivery.css": {
+        "path": "\/assets\/styles\/commercial_delivery-W8TNLn8.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/order_wizard.css": {
+        "path": "\/assets\/styles\/order_wizard-6tyV0Pb.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/async_workspace.css": {
+        "path": "\/assets\/styles\/async_workspace-dIL9XGG.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/portal.css": {
+        "path": "\/assets\/styles\/portal-2hMEsj2.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/reseller_quota.css": {
+        "path": "\/assets\/styles\/reseller_quota-Ot24yrK.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/admin_navigation.css": {
+        "path": "\/assets\/styles\/admin_navigation-Ls5T8LC.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/sim_catalog.css": {
+        "path": "\/assets\/styles\/sim_catalog-d7p2hVH.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/maintenance.css": {
+        "path": "\/assets\/styles\/maintenance-UB24G-X.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/delivery_orders.css": {
+        "path": "\/assets\/styles\/delivery_orders--5a_BFK.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/order_detail.css": {
+        "path": "\/assets\/styles\/order_detail-n8L_tkj.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/feedback.css": {
+        "path": "\/assets\/styles\/feedback-PiOZgL4.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/shipping_address.css": {
+        "path": "\/assets\/styles\/shipping_address-Hk6bVLG.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/territory_workspace.css": {
+        "path": "\/assets\/styles\/territory_workspace-xYo_MO2.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/tour_pilot.css": {
+        "path": "\/assets\/styles\/tour_pilot-5zX10Iz.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/design-system\/typography.css": {
+        "path": "\/assets\/styles\/design-system\/typography-N56TWKv.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/design-system\/components.css": {
+        "path": "\/assets\/styles\/design-system\/components-O1rYS3h.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/design-system\/layout.css": {
+        "path": "\/assets\/styles\/design-system\/layout-EbZ0FKa.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/design-system\/charts.css": {
+        "path": "\/assets\/styles\/design-system\/charts-RIxEJio.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/design-system\/responsive.css": {
+        "path": "\/assets\/styles\/design-system\/responsive-LUEHuWq.css",
+        "type": "css"
+    },
+    "\/assets\/lib\/async_workspace.js": {
+        "path": "\/assets\/lib\/async_workspace-YL6wSJv.js",
+        "type": "js"
+    },
+    "\/assets\/lib\/feedback.js": {
+        "path": "\/assets\/lib\/feedback-jYtQfrI.js",
+        "type": "js"
+    },
+    "@hotwired\/stimulus": {
+        "path": "\/assets\/vendor\/@hotwired\/stimulus\/stimulus.index-tbHQDkJ.js",
+        "type": "js"
+    },
+    "@symfony\/stimulus-bundle": {
+        "path": "\/assets\/@symfony\/stimulus-bundle\/loader-IOzBDLu.js",
+        "type": "js"
+    },
+    "@hotwired\/turbo": {
+        "path": "\/assets\/vendor\/@hotwired\/turbo\/turbo.index-gQ9E7xo.js",
+        "type": "js"
+    },
+    "swup": {
+        "path": "\/assets\/vendor\/swup\/swup.index-LstTbxo.js",
+        "type": "js"
+    },
+    "canvas-confetti": {
+        "path": "\/assets\/vendor\/canvas-confetti\/canvas-confetti.index-tpd1LBT.js",
+        "type": "js"
+    },
+    "delegate-it": {
+        "path": "\/assets\/vendor\/delegate-it\/delegate-it.index-uJVt-Tb.js",
+        "type": "js"
+    },
+    "path-to-regexp": {
+        "path": "\/assets\/vendor\/path-to-regexp\/path-to-regexp.index-PKT606E.js",
+        "type": "js"
+    }
+}

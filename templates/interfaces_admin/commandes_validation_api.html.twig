@@ -10,14 +10,14 @@
          data-legacy-scan-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}"
          data-legacy-scan-orders-url-value="{{ path('api_commandes_client', {clientId: clientId, orders: selected_order_ids|default([])}) }}"
          data-legacy-scan-initial-orders-value="{{ initial_commandes|json_encode|e('html_attr') }}">
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Pointage</span>
-            <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Scanner un chapelet</h1>
-            <p class="sb-page-description">{{ selected_order_ids|default([]) is not empty ? 'Le scan pointe uniquement les commandes sélectionnées pour ce client.' : 'Le scan valide automatiquement les cartes sur les commandes ouvertes du client.' }}</p>
+            <span class="sb-page-eyebrow app-eyebrow">Pointage</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Scanner un chapelet</h1>
+            <p class="sb-page-description app-page-subtitle">{{ selected_order_ids|default([]) is not empty ? 'Le scan pointe uniquement les commandes sélectionnées pour ce client.' : 'Le scan valide automatiquement les cartes sur les commandes ouvertes du client.' }}</p>
         </div>
-        <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('users_with_orders') }}" data-sb-cancel>
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-secondary app-btn" href="{{ path('users_with_orders') }}" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour
             </a>
         </div>
@@ -27,8 +27,8 @@
         <div class="sb-scan-workspace-heading">
             <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
             <div>
-                <h2 class="sb-section-title" id="scan-chapelet-title">Poste de scan</h2>
-                <p class="sb-section-description">Client : <strong id="clientEnCours" data-legacy-scan-target="client">chargement en cours</strong></p>
+                <h2 class="sb-section-title app-section-title" id="scan-chapelet-title">Poste de scan</h2>
+                <p class="sb-section-description app-section-description">Client : <strong id="clientEnCours" data-legacy-scan-target="client">chargement en cours</strong></p>
             </div>
         </div>
 
@@ -36,9 +36,9 @@
             Prêt à scanner un chapelet.
         </div>
 
-        <form id="biperForm" data-action="submit->legacy-scan#submit">
+        <form class="app-form" id="biperForm" data-action="submit->legacy-scan#submit">
             <div class="form-floating sb-field-floating mb-3 position-relative">
-                <input class="form-control"
+                <input class="form-control app-form-control"
                        type="text"
                        id="chapeletCode" data-legacy-scan-target="input" data-action="input->legacy-scan#input"
                        name="chapeletCode"
@@ -55,10 +55,10 @@
     {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details', legacy_scan: true} %}
 
     <section class="mt-4" aria-labelledby="open-orders-title">
-        <div class="sb-section-header">
+        <div class="sb-section-header app-section-header">
             <div>
-                <h2 class="sb-section-title" id="open-orders-title">Commandes ouvertes</h2>
-                <p class="sb-section-description">La liste se met à jour automatiquement après chaque scan.</p>
+                <h2 class="sb-section-title app-section-title" id="open-orders-title">Commandes ouvertes</h2>
+                <p class="sb-section-description app-section-description">La liste se met à jour automatiquement après chaque scan.</p>
             </div>
         </div>
         <div id="commandes-list" data-legacy-scan-target="orders" class="sb-live-order-grid" aria-live="polite"></div>

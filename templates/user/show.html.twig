@@ -11,14 +11,14 @@
         data-account-status-deactivate-url-value="{{ path('app_user_deactivate', {id: user.id}) }}"
         data-account-status-activate-token-value="{{ csrf_token('approve-user-' ~ user.id) }}"
         data-account-status-deactivate-token-value="{{ csrf_token('deactivate-user-' ~ user.id) }}"{% endif %}>
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Utilisateurs</span>
-            <h1 class="sb-page-title">Détail du compte</h1>
-            <p class="sb-page-description">Informations d’identité, coordonnées et paramètres attribués.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Utilisateurs</span>
+            <h1 class="sb-page-title app-page-title">Détail du compte</h1>
+            <p class="sb-page-description app-page-subtitle">Informations d’identité, coordonnées et paramètres attribués.</p>
         </div>
-        <div class="sb-page-actions">
-            <a href="{{ path('app_user_index') }}" class="btn btn-secondary" data-sb-cancel>
+        <div class="sb-page-actions app-page-actions">
+            <a href="{{ path('app_user_index') }}" class="btn btn-secondary app-btn" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour à la liste
             </a>
         </div>
@@ -33,17 +33,17 @@
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <span class="sb-status {{ account_active ? 'sb-status-success' : 'sb-status-warning' }}"{% if user.type == 'Revendeur' %} data-account-status-target="status"{% endif %}>
+            <span class="sb-status {{ account_active ? 'sb-status-success' : 'sb-status-warning' }} app-badge"{% if user.type == 'Revendeur' %} data-account-status-target="status"{% endif %}>
                 <i class="bi {{ account_active ? 'bi-unlock-fill' : 'bi-lock-fill' }} me-1" aria-hidden="true"></i>{{ account_active ? 'Actif' : 'À activer' }}
             </span>
-            <span class="sb-status sb-status-neutral">{{ user.type|default('Type non défini') }}</span>
+            <span class="sb-status sb-status-neutral app-badge">{{ user.type|default('Type non défini') }}</span>
         </div>
     </section>
 
     <div class="sb-detail-grid">
-        <section class="sb-panel" aria-labelledby="personal-information-title">
-            <div class="sb-section-header">
-                <h2 class="sb-section-title" id="personal-information-title">Informations personnelles</h2>
+        <section class="sb-panel app-card" aria-labelledby="personal-information-title">
+            <div class="sb-section-header app-section-header">
+                <h2 class="sb-section-title app-section-title" id="personal-information-title">Informations personnelles</h2>
             </div>
             <dl class="sb-description-list">
                 <dt>Responsable</dt><dd>{{ user.nomResponsable }}</dd>
@@ -60,9 +60,9 @@
         </section>
 
         {% if user.type != 'Commercial' %}
-            <section class="sb-panel" aria-labelledby="company-information-title">
-                <div class="sb-section-header">
-                    <h2 class="sb-section-title" id="company-information-title">Société et adresse</h2>
+            <section class="sb-panel app-card" aria-labelledby="company-information-title">
+                <div class="sb-section-header app-section-header">
+                    <h2 class="sb-section-title app-section-title" id="company-information-title">Société et adresse</h2>
                 </div>
                 <dl class="sb-description-list">
                     <dt>Raison sociale</dt><dd>{{ user.nomSociete|default('Non renseignée') }}</dd>
@@ -81,31 +81,31 @@
     </div>
 
     {% if user.type != 'Commercial' %}
-        <section class="sb-panel mt-3" aria-labelledby="quota-information-title">
-            <div class="sb-section-header">
+        <section class="sb-panel mt-3 app-card" aria-labelledby="quota-information-title">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title" id="quota-information-title">Quota attribué</h2>
-                    <p class="sb-section-description">Offre actuellement appliquée à ce compte.</p>
+                    <h2 class="sb-section-title app-section-title" id="quota-information-title">Quota attribué</h2>
+                    <p class="sb-section-description app-section-description">Offre actuellement appliquée à ce compte.</p>
                 </div>
-                <span class="sb-status {{ user.quotas ? 'sb-status-info' : 'sb-status-warning' }}">{{ entity_link('quota', user.quotas ? user.quotas.id : null, user.quotas|default('Aucun quota')) }}</span>
+                <span class="sb-status {{ user.quotas ? 'sb-status-info' : 'sb-status-warning' }} app-badge">{{ entity_link('quota', user.quotas ? user.quotas.id : null, user.quotas|default('Aucun quota')) }}</span>
             </div>
         </section>
     {% endif %}
 
-    <div class="sb-form-actions">
+    <div class="sb-form-actions app-form-actions">
         {% if user.type == 'Revendeur' %}
-            <form method="post" action="{{ account_active ? path('app_user_deactivate', {id: user.id}) : path('app_user_approve', {id: user.id}) }}" data-account-status-target="form" data-action="submit->account-status#submit">
+            <form class="app-form" method="post" action="{{ account_active ? path('app_user_deactivate', {id: user.id}) : path('app_user_approve', {id: user.id}) }}" data-account-status-target="form" data-action="submit->account-status#submit">
                 <input type="hidden" name="_token" value="{{ account_active ? csrf_token('deactivate-user-' ~ user.id) : csrf_token('approve-user-' ~ user.id) }}" data-account-status-target="token">
-                <button type="submit" class="btn {{ account_active ? 'btn-success' : 'btn-danger' }}" title="{{ account_active ? 'Désactiver le compte' : 'Activer le compte et envoyer les accès' }}" data-account-status-target="button">
+                <button type="submit" class="btn {{ account_active ? 'btn-success' : 'btn-danger' }} app-btn" title="{{ account_active ? 'Désactiver le compte' : 'Activer le compte et envoyer les accès' }}" data-account-status-target="button">
                     <i class="bi {{ account_active ? 'bi-unlock-fill' : 'bi-lock-fill' }} me-2" aria-hidden="true" data-account-status-target="icon"></i><span data-account-status-target="label">{{ account_active ? 'Désactiver le compte' : 'Activer le compte' }}</span>
                 </button>
             </form>
             <span class="visually-hidden" role="status" data-account-status-target="feedback"></span>
         {% endif %}
-        <a data-sb-download href="{{ path('app_generate_qrcode', {id: user.id}) }}" class="btn btn-secondary">
+        <a data-sb-download href="{{ path('app_generate_qrcode', {id: user.id}) }}" class="btn btn-secondary app-btn">
             <i class="bi bi-qr-code me-2" aria-hidden="true"></i>Télécharger le QR code
         </a>
-        <a data-sb-panel href="{{ path('app_user_edit', {id: user.id}) }}" class="btn btn-primary">
+        <a data-sb-panel href="{{ path('app_user_edit', {id: user.id}) }}" class="btn btn-primary app-btn">
             <i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier le compte
         </a>
     </div>

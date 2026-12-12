@@ -1,0 +1,5 @@
+<section class="app-card {{ class|default('') }}"{% if id|default('') %} id="{{ id }}"{% endif %}>
+    {% if title|default('') %}<header class="app-card-header"><h2 class="app-card-title">{{ title }}</h2>{% block actions %}{% endblock %}</header>{% endif %}
+    <div class="app-card-body">{% block content %}{% endblock %}</div>
+    {% if block('footer') is not empty %}<footer class="app-card-footer">{% block footer %}{% endblock %}</footer>{% endif %}
+</section>

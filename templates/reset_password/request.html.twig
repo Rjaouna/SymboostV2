@@ -6,12 +6,12 @@
     <div class="sb-login-form-wrap">
         {{ form_start(requestForm, {'attr': {'class': 'sb-login-form'}}) }}
             <span class="sb-public-auth-accent" aria-hidden="true"></span>
-            <span class="sb-page-eyebrow">Accès sécurisé</span>
+            <span class="sb-page-eyebrow app-eyebrow">Accès sécurisé</span>
             <h1 id="forgot-password-title">Mot de passe oublié</h1>
             <p class="sb-auth-intro">Saisissez votre adresse e-mail. Un lien de réinitialisation vous sera envoyé si le compte existe.</p>
 
             {% for flash_error in app.flashes('reset_password_error') %}
-                <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>{{ flash_error }}</div>
+                <div class="alert alert-danger app-alert app-alert-danger" role="alert"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>{{ flash_error }}</div>
             {% endfor %}
 
             <div class="sb-login-input sb-login-input-floating form-floating sb-field-floating">

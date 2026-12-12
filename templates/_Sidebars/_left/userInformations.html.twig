@@ -3,13 +3,13 @@
     <div class="d-flex flex-column align-items-center mb-3">
         <a href="{{ path('app_syma_business') }}">
             <img src="/assets/img/profil.png" alt="Photo de profil" 
-                 class="rounded-circle border" 
-                 style="width: 80px; height: 80px; object-fit: cover;">
+                 class="app-avatar-image rounded-circle border"
+                >
         </a>
         <h5 class="mt-2 text-dark text-center user-name">
             <strong>{{ app.user.nomResponsable }}</strong>
         </h5>
-        <h6 class="mb-0 text-secondary text-center" style="font-weight: 100; letter-spacing: -0.5px;">
+        <h6 class="app-legacy-heading mb-0 text-secondary text-center">
             {{ app.user.email }}
         </h6>
     </div>

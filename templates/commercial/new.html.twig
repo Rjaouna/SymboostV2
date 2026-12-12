@@ -9,7 +9,7 @@
         section_description: 'Créez un compte commercial ou revendeur et envoyez automatiquement ses accès.'
     } %}
 
-    <section class="sb-panel">
+    <section class="sb-panel app-card">
         {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
             <div class="row g-3">
                 <div class="col-md-6">
@@ -50,9 +50,9 @@
                 <div><strong>Envoi des accès</strong><p>Un mot de passe sécurisé est généré puis envoyé à l’adresse e-mail renseignée.</p></div>
             </div>
 
-            <div class="sb-form-actions">
-                <a href="{{ path('app_user_index') }}" class="btn btn-secondary" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
-                <button type="submit" class="btn btn-primary" data-loading-label="Création en cours..."><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Créer le compte</button>
+            <div class="sb-form-actions app-form-actions">
+                <a href="{{ path('app_user_index') }}" class="btn btn-secondary app-btn" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <button type="submit" class="btn btn-primary app-btn" data-loading-label="Création en cours..."><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Créer le compte</button>
             </div>
         {{ form_end(form) }}
     </section>

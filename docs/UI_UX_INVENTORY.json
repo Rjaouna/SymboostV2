@@ -1,0 +1,5510 @@
+{
+    "routes": [
+        {
+            "name": "app_carte_sim_by_type",
+            "path": "/carte/sim/type/{code}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::byType",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/by_type.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_carte_sim_by_format",
+            "path": "/carte/sim/stock/{prefix}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::byFormat",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/by_format.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_chapelet_stock_list",
+            "path": "/carte/sim/chapelets/{prefix}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::chapeletStockList",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "chapelet/stock_list.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "api_commandes_statistics",
+            "path": "/api/commandes/statistiques",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getCommandesStatistics",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_banner_index",
+            "path": "/banner",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\BannerController::index",
+            "file": "src/Controller/BannerController.php",
+            "templates": [
+                "banner/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_banner_new",
+            "path": "/banner/banner/new",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\BannerController::new",
+            "file": "src/Controller/BannerController.php",
+            "templates": [
+                "banner/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_banner_edit",
+            "path": "/banner/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\BannerController::edit",
+            "file": "src/Controller/BannerController.php",
+            "templates": [
+                "banner/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_banner_delete",
+            "path": "/banner/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\BannerController::delete",
+            "file": "src/Controller/BannerController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_bonus_index",
+            "path": "/management/bonus/",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\BonusController::index",
+            "file": "src/Controller/BonusController.php",
+            "templates": [
+                "bonus/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_bonus_new",
+            "path": "/management/bonus/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\BonusController::new",
+            "file": "src/Controller/BonusController.php",
+            "templates": [
+                "bonus/new.html.twig",
+                "emails/bonus/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_bonus_show",
+            "path": "/management/bonus/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\BonusController::show",
+            "file": "src/Controller/BonusController.php",
+            "templates": [
+                "bonus/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_bonus_delete",
+            "path": "/management/bonus/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\BonusController::delete",
+            "file": "src/Controller/BonusController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_carte_sim_index",
+            "path": "/carte/sim",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::index",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_cartesim05",
+            "path": "/carte/sim/cartesim05",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::cartesim05",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/cartesim05.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_cartesim10",
+            "path": "/carte/sim/cartesim10",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::cartesim10",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/cartesim10.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_cartesim15",
+            "path": "/carte/sim/cartesim15",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::cartesim15",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/cartesim15.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_cartesim20",
+            "path": "/carte/sim/cartesim20",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::cartesim20",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/cartesim20.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_cartesofferts",
+            "path": "/carte/sim/cartesofferts",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::cartesofferts",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/cartesofferts.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_carte_sim_new",
+            "path": "/carte/sim/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\CarteSimController::new",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_carte_sim_legacy_type",
+            "path": "/carte/sim/{legacyCode}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::legacyType",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_carte_sim_show",
+            "path": "/carte/sim/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CarteSimController::show",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_carte_sim_edit",
+            "path": "/carte/sim/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\CarteSimController::edit",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [
+                "carte_sim/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_carte_sim_delete",
+            "path": "/carte/sim/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\CarteSimController::delete",
+            "file": "src/Controller/CarteSimController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_commande_index",
+            "path": "/commande",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CommandeController::index",
+            "file": "src/Controller/CommandeController.php",
+            "templates": [
+                "commande/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_commande_new",
+            "path": "/commande/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\CommandeController::new",
+            "file": "src/Controller/CommandeController.php",
+            "templates": [
+                "commande/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_commande_show",
+            "path": "/commande/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CommandeController::show",
+            "file": "src/Controller/CommandeController.php",
+            "templates": [
+                "commande/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_commande_edit",
+            "path": "/commande/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\CommandeController::edit",
+            "file": "src/Controller/CommandeController.php",
+            "templates": [
+                "commande/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_commande_delete",
+            "path": "/commande/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\CommandeController::delete",
+            "file": "src/Controller/CommandeController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "commercial_clients",
+            "path": "/commercial/clients",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\CommercialWorkspaceController::clients",
+            "file": "src/Controller/CommercialWorkspaceController.php",
+            "templates": [
+                "interfaces_commercial/clients.html.twig"
+            ],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_chapelet_code_format_index",
+            "path": "/configuration/formats-chapelets",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Configuration\\ChapeletCodeFormatController::index",
+            "file": "src/Controller/Configuration/ChapeletCodeFormatController.php",
+            "templates": [
+                "chapelet_code_format/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_chapelet_code_format_new",
+            "path": "/configuration/formats-chapelets/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\ChapeletCodeFormatController::new",
+            "file": "src/Controller/Configuration/ChapeletCodeFormatController.php",
+            "templates": [
+                "chapelet_code_format/new.html.twig",
+                "chapelet_code_format/_row.html.twig",
+                "chapelet_code_format/_modal_form.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_chapelet_code_format_edit",
+            "path": "/configuration/formats-chapelets/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\ChapeletCodeFormatController::edit",
+            "file": "src/Controller/Configuration/ChapeletCodeFormatController.php",
+            "templates": [
+                "chapelet_code_format/edit.html.twig",
+                "chapelet_code_format/_row.html.twig",
+                "chapelet_code_format/_modal_form.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_chapelet_code_format_toggle",
+            "path": "/configuration/formats-chapelets/{id}/activation",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\ChapeletCodeFormatController::toggle",
+            "file": "src/Controller/Configuration/ChapeletCodeFormatController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_chapelet_code_format_delete",
+            "path": "/configuration/formats-chapelets/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\ChapeletCodeFormatController::delete",
+            "file": "src/Controller/Configuration/ChapeletCodeFormatController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_syma_business_config_index",
+            "path": "/syma/business/config/",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Configuration\\SymaBusinessConfigController::index",
+            "file": "src/Controller/Configuration/SymaBusinessConfigController.php",
+            "templates": [
+                "syma_business_config/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_syma_business_config_new",
+            "path": "/syma/business/config/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\SymaBusinessConfigController::new",
+            "file": "src/Controller/Configuration/SymaBusinessConfigController.php",
+            "templates": [
+                "syma_business_config/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_syma_business_config_lookup_company",
+            "path": "/syma/business/config/lookup-company",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Configuration\\SymaBusinessConfigController::lookupCompany",
+            "file": "src/Controller/Configuration/SymaBusinessConfigController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_syma_business_config_show",
+            "path": "/syma/business/config/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Configuration\\SymaBusinessConfigController::show",
+            "file": "src/Controller/Configuration/SymaBusinessConfigController.php",
+            "templates": [
+                "syma_business_config/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_syma_business_config_edit",
+            "path": "/syma/business/config/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\SymaBusinessConfigController::edit",
+            "file": "src/Controller/Configuration/SymaBusinessConfigController.php",
+            "templates": [
+                "syma_business_config/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_syma_business_config_import_sim_types",
+            "path": "/syma/business/config/{id}/sim-types/import",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\SymaBusinessConfigController::importSimTypes",
+            "file": "src/Controller/Configuration/SymaBusinessConfigController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_syma_business_config_delete",
+            "path": "/syma/business/config/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Configuration\\SymaBusinessConfigController::delete",
+            "file": "src/Controller/Configuration/SymaBusinessConfigController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_database_reset",
+            "path": "/reset-database",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\DatabaseResetController::resetDatabase",
+            "file": "src/Controller/DatabaseResetController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_ui_design_system",
+            "path": "/_ui/design-system",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\DesignSystemController::index",
+            "file": "src/Controller/DesignSystemController.php",
+            "templates": [
+                "design_system/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "error_404",
+            "path": "/404",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\ErrorController::notFound",
+            "file": "src/Controller/ErrorController.php",
+            "templates": [
+                "bundles/TwigBundle/Exception/error404.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_espace_users",
+            "path": "/espace/users",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\EspaceUsers\\EspaceUsersController::index",
+            "file": "src/Controller/EspaceUsers/EspaceUsersController.php",
+            "templates": [
+                "Espace_users/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "generate_all_invoices_fac",
+            "path": "/generate-invoices-fac",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\FactureController::generateInvoices",
+            "file": "src/Controller/FactureController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_invoice_pdf_processor",
+            "path": "/invoice/pdf/{id}/processor",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\FactureToPdfController::downloadFacturePdf",
+            "file": "src/Controller/FactureToPdfController.php",
+            "templates": [
+                "interfaces_users/factures/etats/factures_etat.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "commercial_invoice_preview",
+            "path": "/advinced/api/commandes/{clientId}/facturation",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\FieldSaleInvoiceController::preview",
+            "file": "src/Controller/FieldSaleInvoiceController.php",
+            "templates": [],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "commercial_invoice_status",
+            "path": "/advinced/api/commandes/{clientId}/facturation/{operationId}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\FieldSaleInvoiceController::status",
+            "file": "src/Controller/FieldSaleInvoiceController.php",
+            "templates": [],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "advinced_api_commandes_valider_livraison",
+            "path": "/advinced/api/commandes/{clientId}/valider-livraison",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\FieldSaleInvoiceController::issue",
+            "file": "src/Controller/FieldSaleInvoiceController.php",
+            "templates": [],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "geocoding_update_coordinates",
+            "path": "/geocoding/update-coordinates",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\GeocodingController::updateCoordinates",
+            "file": "src/Controller/GeocodingController.php",
+            "templates": [
+                "maintenance/confirm.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "geoloc_save",
+            "path": "/geoloc/save",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\GeolocController::save",
+            "file": "src/Controller/GeolocController.php",
+            "templates": [],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_profile",
+            "path": "/client/profile",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\ProfileController::index",
+            "file": "src/Controller/InterfacesUsers/ProfileController.php",
+            "templates": [
+                "interfaces_users/profile/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_profile_change_password",
+            "path": "/client/profile/password",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\ProfileController::changePassword",
+            "file": "src/Controller/InterfacesUsers/ProfileController.php",
+            "templates": [
+                "interfaces_users/profile/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_profile_edit",
+            "path": "/client/profile/edit",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\ProfileController::edit",
+            "file": "src/Controller/InterfacesUsers/ProfileController.php",
+            "templates": [
+                "interfaces_users/profile/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "shipping_address_index",
+            "path": "/client/adresses-livraison",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\ShippingAddressController::index",
+            "file": "src/Controller/InterfacesUsers/ShippingAddressController.php",
+            "templates": [
+                "shipping_address/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "shipping_address_new",
+            "path": "/client/adresses-livraison/nouvelle",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\ShippingAddressController::create",
+            "file": "src/Controller/InterfacesUsers/ShippingAddressController.php",
+            "templates": [
+                "shipping_address/form.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "shipping_address_edit",
+            "path": "/client/adresses-livraison/{id}/modifier",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\ShippingAddressController::edit",
+            "file": "src/Controller/InterfacesUsers/ShippingAddressController.php",
+            "templates": [
+                "shipping_address/form.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "shipping_address_delete",
+            "path": "/client/adresses-livraison/{id}/supprimer",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\ShippingAddressController::delete",
+            "file": "src/Controller/InterfacesUsers/ShippingAddressController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_user_Bonus_Controller",
+            "path": "/userbonus/app/user/Bonus",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\UserBonusController::gestion",
+            "file": "src/Controller/InterfacesUsers/UserBonusController.php",
+            "templates": [
+                "interfaces_users/bonus/bonus_manager.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "cartesim_purchased",
+            "path": "/cartesim/purchased",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\UserCarteSimController::listPurchasedCards",
+            "file": "src/Controller/InterfacesUsers/UserCarteSimController.php",
+            "templates": [
+                "interfaces_users/carte_sim/list.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "user_app_commande_index",
+            "path": "/user/commande",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\UserCommandeController::index",
+            "file": "src/Controller/InterfacesUsers/UserCommandeController.php",
+            "templates": [
+                "interfaces_users/commande/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "user_app_commande_attente",
+            "path": "/user/commande/attente",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\UserCommandeController::attente",
+            "file": "src/Controller/InterfacesUsers/UserCommandeController.php",
+            "templates": [
+                "interfaces_users/commande/attente.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "user_app_commande_encours",
+            "path": "/user/commande/encours",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\UserCommandeController::encours",
+            "file": "src/Controller/InterfacesUsers/UserCommandeController.php",
+            "templates": [
+                "interfaces_users/commande/encours.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "user_app_commande_new",
+            "path": "/user/commande/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\UserCommandeController::new",
+            "file": "src/Controller/InterfacesUsers/UserCommandeController.php",
+            "templates": [
+                "interfaces_users/commande/new.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "lignes_commande_show",
+            "path": "/commandes/{numeroCommande}/lignes",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\InterfacesUsers\\UserLignesCommande::showLignesCommande",
+            "file": "src/Controller/InterfacesUsers/UserLignesCommande.php",
+            "templates": [
+                "interfaces_users/lignes_commande/show.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "generate_all_invoices_avv",
+            "path": "/generate-invoices-avv",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\InvoiceController::generateAllInvoices",
+            "file": "src/Controller/InvoiceController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "admin_invoice_delivery",
+            "path": "/facture/{id}/livraison",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\InvoiceDeliveryController::delivery",
+            "file": "src/Controller/InvoiceDeliveryController.php",
+            "templates": [
+                "interfaces_admin/factures/delivery.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_limitation_index",
+            "path": "/limitation",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\LimitationController::index",
+            "file": "src/Controller/LimitationController.php",
+            "templates": [
+                "limitation/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_limitation_new",
+            "path": "/limitation/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\LimitationController::new",
+            "file": "src/Controller/LimitationController.php",
+            "templates": [
+                "limitation/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_limitation_show",
+            "path": "/limitation/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\LimitationController::show",
+            "file": "src/Controller/LimitationController.php",
+            "templates": [
+                "limitation/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_limitation_edit",
+            "path": "/limitation/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\LimitationController::edit",
+            "file": "src/Controller/LimitationController.php",
+            "templates": [
+                "limitation/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_limitation_delete",
+            "path": "/limitation/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\LimitationController::delete",
+            "file": "src/Controller/LimitationController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "send_email",
+            "path": "/email",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\MailerController::sendEmail",
+            "file": "src/Controller/MailerController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_carte_sim_types_block_index",
+            "path": "/stock/cartes/sim",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Management\\BlockTypeCartesSimController::index",
+            "file": "src/Controller/Management/BlockTypeCartesSimController.php",
+            "templates": [
+                "carte_sim/_block_sim_type.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_bonus_management_redeem",
+            "path": "/management/bonus/management/redeem",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\BonusManagementController::redeem",
+            "file": "src/Controller/Management/BonusManagementController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "scan_chapelet",
+            "path": "/scan-chapelet",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\ChapeletController::scanChapeletView",
+            "file": "src/Controller/Management/ChapeletController.php",
+            "templates": [
+                "chapelet/scan.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "api_scan_chapelet",
+            "path": "/api/scan-chapelet",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\ChapeletController::scanChapelet",
+            "file": "src/Controller/Management/ChapeletController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "biper_commande",
+            "path": "/management/list/commande/{clientId}",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\CommandeBipApiController::showBiperCommande",
+            "file": "src/Controller/Management/CommandeBipApiController.php",
+            "templates": [
+                "interfaces_admin/commandes_validation_api.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "api_commandes_client",
+            "path": "/api/commandes/{clientId}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Management\\CommandeBipApiController::getCommandesClient",
+            "file": "src/Controller/Management/CommandeBipApiController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "advinced_api_commandes_client",
+            "path": "/advinced/api/commandes/{clientId}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Management\\CommandeBipApiController::getAdvincedCommandesClient",
+            "file": "src/Controller/Management/CommandeBipApiController.php",
+            "templates": [
+                "interfaces_commercial/_delivery_summary.html.twig"
+            ],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "api_biper",
+            "path": "/api/biper/{clientId}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\CommandeBipApiController::biperChaplet",
+            "file": "src/Controller/Management/CommandeBipApiController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "biper_serial_number",
+            "path": "/management/biper/{clientId}/serial-number",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\CommandeBipController::biperSerialNumber",
+            "file": "src/Controller/Management/CommandeBipController.php",
+            "templates": [
+                "interfaces_admin/commandes_validation.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "Commande_Ligne_Auto_Validato",
+            "path": "/management/commande/{numeroCommande}/ajouter-lignes",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\CommandeLigneAutoValidatorController::ajouterLignesCommande",
+            "file": "src/Controller/Management/CommandeLigneAutoValidatorController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_facture_list",
+            "path": "/app/factures",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::factureList",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [
+                "interfaces_admin/factures/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_facture_workspace_list",
+            "path": "/app/factures/liste",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::workspaceList",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [
+                "interfaces_admin/factures/_table.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "facture_update_paiement",
+            "path": "/facture/{id}/update-paiement",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::factureUpdatePaiement",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_facture_client",
+            "path": "/factures/client",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::factureClient",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [
+                "interfaces_users/factures/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "facture_client_detail",
+            "path": "/facture/client/{id}",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::factureClientDetail",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [
+                "interfaces_users/factures/show.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "commercial_field_invoice",
+            "path": "/commercial/factures/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::fieldSaleInvoice",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [
+                "interfaces_admin/factures/show.html.twig"
+            ],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "facture_detail",
+            "path": "/facture/{id}",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::factureDetail",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [
+                "interfaces_admin/factures/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_facture_modal",
+            "path": "/app/factures/{id}/modal",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\Management\\Factures::factureModal",
+            "file": "src/Controller/Management/Factures.php",
+            "templates": [
+                "interfaces_admin/factures/_detail.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "management_import_carte_sim",
+            "path": "/management/import/carte-sim",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\ImportCarteSimController::import",
+            "file": "src/Controller/Management/ImportCarteSimController.php",
+            "templates": [
+                "interfaces_admin/import/import.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "reset_user_properties",
+            "path": "/management/reset-user-properties",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\ResetUserPropertiesController::resetUserProperties",
+            "file": "src/Controller/Management/ResetUserPropertiesController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "generate_serial_numbers",
+            "path": "/management/generate-serial-numbers",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\SerialGeneratorController::generateSerialNumbers",
+            "file": "src/Controller/Management/SerialGeneratorController.php",
+            "templates": [
+                "serial_generator/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "migrate_sim_cards",
+            "path": "/management/migrate-sim-cards",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\SimCardMigrationController::migrate",
+            "file": "src/Controller/Management/SimCardMigrationController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "reset_consommation",
+            "path": "/admin/usages/reset-consommation",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\UsageController::resetConsommation",
+            "file": "src/Controller/Management/UsageController.php",
+            "templates": [
+                "maintenance/confirm.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "users_with_orders",
+            "path": "/management/admin/users-with-orders",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\UserCommandeWithOrdersController::index",
+            "file": "src/Controller/Management/UserCommandeWithOrdersController.php",
+            "templates": [
+                "interfaces_admin/user_commande_with_orders/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "select_advinced_client",
+            "path": "/advinced/select-client",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\VentesComptoirAdvindedApiController::selectClient",
+            "file": "src/Controller/Management/VentesComptoirAdvindedApiController.php",
+            "templates": [
+                "interfaces_admin/advinced/select_client.html.twig"
+            ],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "select_advinced_client_for_commercial",
+            "path": "/commercial/advinced/select-client",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\VentesComptoirAdvindedApiController::selectClientForCommercial",
+            "file": "src/Controller/Management/VentesComptoirAdvindedApiController.php",
+            "templates": [
+                "interfaces_commercial/select_client.html.twig"
+            ],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "advinced_biper_commande_comptoir",
+            "path": "/management/advinced/list/commande/comptoir/s45{clientId}214",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\VentesComptoirAdvindedApiController::showBiperCommande",
+            "file": "src/Controller/Management/VentesComptoirAdvindedApiController.php",
+            "templates": [
+                "interfaces_admin/advinced/ventes_comptoir.html.twig"
+            ],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "advinced_api_comptoir",
+            "path": "/advinced/api/comptoir/{clientId}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\VentesComptoirAdvindedApiController::comptoirChaplet",
+            "file": "src/Controller/Management/VentesComptoirAdvindedApiController.php",
+            "templates": [],
+            "access": [
+                "ROLE_COMMERCIAL"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "select_client",
+            "path": "/management/select-client",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\VentesComptoirApiController::selectClient",
+            "file": "src/Controller/Management/VentesComptoirApiController.php",
+            "templates": [
+                "interfaces_admin/select_client.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "biper_commande_comptoir",
+            "path": "/management/list/commande/comptoir/{clientId}",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\Management\\VentesComptoirApiController::showBiperCommande",
+            "file": "src/Controller/Management/VentesComptoirApiController.php",
+            "templates": [
+                "interfaces_admin/ventes_comptoir.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "api_comptoir",
+            "path": "/api/comptoir/{clientId}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\Management\\VentesComptoirApiController::comptoirChaplet",
+            "file": "src/Controller/Management/VentesComptoirApiController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "reseller_checkout_status",
+            "path": "/paiement/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\OrderCheckoutController::status",
+            "file": "src/Controller/OrderCheckoutController.php",
+            "templates": [
+                "checkout/status.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "reseller_checkout_session",
+            "path": "/paiement/{id}/session",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\OrderCheckoutController::session",
+            "file": "src/Controller/OrderCheckoutController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "reseller_checkout_cancel",
+            "path": "/paiement/{id}/annuler",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\OrderCheckoutController::cancel",
+            "file": "src/Controller/OrderCheckoutController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "reseller_checkout_resume",
+            "path": "/paiement/{id}/reprendre",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\OrderCheckoutController::resume",
+            "file": "src/Controller/OrderCheckoutController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "stripe_webhook",
+            "path": "/stripe/webhook",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\OrderCheckoutController::webhook",
+            "file": "src/Controller/OrderCheckoutController.php",
+            "templates": [],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_pending_sim_cards_index",
+            "path": "/pending/sim/cards",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\PendingSimCardsController::index",
+            "file": "src/Controller/PendingSimCardsController.php",
+            "templates": [
+                "pending_sim_cards/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_pending_sim_cards_show",
+            "path": "/pending/sim/cards/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\PendingSimCardsController::show",
+            "file": "src/Controller/PendingSimCardsController.php",
+            "templates": [
+                "pending_sim_cards/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_pending_sim_cards_delete",
+            "path": "/pending/sim/cards/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\PendingSimCardsController::delete",
+            "file": "src/Controller/PendingSimCardsController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_generate_qrcode",
+            "path": "/qrcode/generate-qrcode/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\QrcodeController::generateQRCode",
+            "file": "src/Controller/QrcodeController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_quota_index",
+            "path": "/quota",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\QuotaController::index",
+            "file": "src/Controller/QuotaController.php",
+            "templates": [
+                "quota/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_quota_new",
+            "path": "/quota/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\QuotaController::new",
+            "file": "src/Controller/QuotaController.php",
+            "templates": [
+                "quota/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_quota_show",
+            "path": "/quota/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\QuotaController::show",
+            "file": "src/Controller/QuotaController.php",
+            "templates": [
+                "quota/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_quota_edit",
+            "path": "/quota/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\QuotaController::edit",
+            "file": "src/Controller/QuotaController.php",
+            "templates": [
+                "quota/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_quota_delete",
+            "path": "/quota/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\QuotaController::delete",
+            "file": "src/Controller/QuotaController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_register",
+            "path": "/register",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\RegistrationController::register",
+            "file": "src/Controller/RegistrationController.php",
+            "templates": [
+                "registration/email_verification.html.twig",
+                "registration/register.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_register_check_email",
+            "path": "/register/check-email",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\RegistrationController::checkEmail",
+            "file": "src/Controller/RegistrationController.php",
+            "templates": [
+                "registration/check_email.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_register_verify_email",
+            "path": "/register/continue/{token}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\RegistrationController::verifyEmail",
+            "file": "src/Controller/RegistrationController.php",
+            "templates": [
+                "registration/invalid_link.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_register_company",
+            "path": "/register/company",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\RegistrationController::company",
+            "file": "src/Controller/RegistrationController.php",
+            "templates": [
+                "registration/company.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_register_details",
+            "path": "/register/details",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\RegistrationController::details",
+            "file": "src/Controller/RegistrationController.php",
+            "templates": [
+                "registration/details.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_register_complete",
+            "path": "/register/complete",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\RegistrationController::complete",
+            "file": "src/Controller/RegistrationController.php",
+            "templates": [
+                "registration/complete.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_verify_email",
+            "path": "/verify/email",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\RegistrationController::legacyVerifyEmail",
+            "file": "src/Controller/RegistrationController.php",
+            "templates": [],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_registration_request_cancel",
+            "path": "/app/inscriptions/{id}/annuler",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\RegistrationRequestAdminController::cancel",
+            "file": "src/Controller/RegistrationRequestAdminController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_forgot_password_request",
+            "path": "/reset-password",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\ResetPasswordController::request",
+            "file": "src/Controller/ResetPasswordController.php",
+            "templates": [
+                "reset_password/request.html.twig",
+                "reset_password/email.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_check_email",
+            "path": "/reset-password/check-email",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\ResetPasswordController::checkEmail",
+            "file": "src/Controller/ResetPasswordController.php",
+            "templates": [
+                "reset_password/check_email.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_reset_password",
+            "path": "/reset-password/reset/{token}",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\ResetPasswordController::reset",
+            "file": "src/Controller/ResetPasswordController.php",
+            "templates": [
+                "reset_password/reset.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_login",
+            "path": "/login",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\SecurityController::login",
+            "file": "src/Controller/SecurityController.php",
+            "templates": [
+                "security/login.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_logout",
+            "path": "/logout",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\SecurityController::logout",
+            "file": "src/Controller/SecurityController.php",
+            "templates": [],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "access_denied",
+            "path": "/access-denied",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\SecurityController::accessDenied",
+            "file": "src/Controller/SecurityController.php",
+            "templates": [
+                "security/access_denied.html.twig"
+            ],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_add_session",
+            "path": "/add-session",
+            "methods": [
+                "POST",
+                "GET"
+            ],
+            "controller": "App\\Controller\\SessionController::addSession",
+            "file": "src/Controller/SessionController.php",
+            "templates": [],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_remove_session",
+            "path": "/remove-session",
+            "methods": [
+                "POST",
+                "GET"
+            ],
+            "controller": "App\\Controller\\SessionController::removeSession",
+            "file": "src/Controller/SessionController.php",
+            "templates": [],
+            "access": [
+                "Contexte / ownership / security.yaml"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_sim_type_index",
+            "path": "/sim/type",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SimTypeController::index",
+            "file": "src/Controller/SimTypeController.php",
+            "templates": [
+                "sim_type/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_sim_type_new",
+            "path": "/sim/type/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\SimTypeController::new",
+            "file": "src/Controller/SimTypeController.php",
+            "templates": [
+                "sim_type/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_sim_type_show",
+            "path": "/sim/type/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SimTypeController::show",
+            "file": "src/Controller/SimTypeController.php",
+            "templates": [
+                "sim_type/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_sim_type_edit",
+            "path": "/sim/type/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\SimTypeController::edit",
+            "file": "src/Controller/SimTypeController.php",
+            "templates": [
+                "sim_type/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_sim_type_delete",
+            "path": "/sim/type/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\SimTypeController::delete",
+            "file": "src/Controller/SimTypeController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "surprise_admin_index",
+            "path": "/admin/cadeaux",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::index",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [
+                "surprise/admin/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "surprise_admin_new",
+            "path": "/admin/cadeaux/nouvelle",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::new",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [
+                "surprise/admin/wizard.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "surprise_admin_create",
+            "path": "/admin/cadeaux/brouillon",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::create",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "surprise_admin_step",
+            "path": "/admin/cadeaux/{id}/etape/{step}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::step",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [
+                "surprise/admin/wizard.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "surprise_admin_save",
+            "path": "/admin/cadeaux/{id}/enregistrer/{step}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::save",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "surprise_admin_show",
+            "path": "/admin/cadeaux/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::show",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [
+                "surprise/admin/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "surprise_admin_winners",
+            "path": "/admin/cadeaux/gagnants",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::winners",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [
+                "surprise/history.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "surprise_admin_action",
+            "path": "/admin/cadeaux/{id}/action/{action}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\SurpriseCampaignController::action",
+            "file": "src/Controller/SurpriseCampaignController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "surprise_gift_available",
+            "path": "/api/cadeaux/disponible",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SurpriseGiftController::available",
+            "file": "src/Controller/SurpriseGiftController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "surprise_gift_claim",
+            "path": "/api/cadeaux/{id}/reclamer",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\SurpriseGiftController::claim",
+            "file": "src/Controller/SurpriseGiftController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "surprise_history",
+            "path": "/mes-cadeaux",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\SurpriseHistoryController::history",
+            "file": "src/Controller/SurpriseHistoryController.php",
+            "templates": [
+                "surprise/history.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_syma_business",
+            "path": "/",
+            "methods": [
+                "ANY"
+            ],
+            "controller": "App\\Controller\\SymaBusinessController::index",
+            "file": "src/Controller/SymaBusinessController.php",
+            "templates": [
+                "syma_business/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "tournee_generate",
+            "path": "/tournee/gestion/generer",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\TourManagementController::generate",
+            "file": "src/Controller/TourManagementController.php",
+            "templates": [
+                "tournee/generate.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "tournee_close_all",
+            "path": "/tournee/gestion/cloturer",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\TourManagementController::closeAll",
+            "file": "src/Controller/TourManagementController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "tournee_cancel_all",
+            "path": "/tournee/gestion/annuler",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\TourManagementController::closeAll",
+            "file": "src/Controller/TourManagementController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "tournee_index",
+            "path": "/tournee/",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\TourneeController::index",
+            "file": "src/Controller/TourneeController.php",
+            "templates": [
+                "tournee/index.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "tournee_new",
+            "path": "/tournee/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\TourneeController::new",
+            "file": "src/Controller/TourneeController.php",
+            "templates": [
+                "tournee/_form.html.twig",
+                "tournee/_active_tournees.html.twig",
+                "tournee/new.html.twig"
+            ],
+            "access": [
+                "ROLE_USER",
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "tournee_livrer",
+            "path": "/tournee/{id}/livrer",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\TourneeController::livrer",
+            "file": "src/Controller/TourneeController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "tournee_show",
+            "path": "/tournee/tournee/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\TourneeController::show",
+            "file": "src/Controller/TourneeController.php",
+            "templates": [
+                "tournee/show.html.twig"
+            ],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "tournee_delete",
+            "path": "/tournee/tournee/{id}/delete",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\TourneeController::delete",
+            "file": "src/Controller/TourneeController.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "Action / redirection / document"
+        },
+        {
+            "name": "app_user_index",
+            "path": "/app/utilisateurs",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\UserController::index",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "user/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_revendeurs",
+            "path": "/app/utilisateurs/revendeurs",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\UserController::revendeurs",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "user/revendeurs.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_commerciaux",
+            "path": "/app/utilisateurs/commeciaux",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\UserController::commerciaux",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "user/commerciaux.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "switch_role",
+            "path": "/app/utilisateurs/switch-role",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::switchRole",
+            "file": "src/Controller/UserController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_user_new",
+            "path": "/app/utilisateurs/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::new",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "user/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_new_commercial",
+            "path": "/app/utilisateurs/nouveau/commercial",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::newcommercial",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "commercial/new.html.twig",
+                "commercial/emails/welcome.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_show",
+            "path": "/app/utilisateurs/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\UserController::show",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "user/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_approve",
+            "path": "/app/utilisateurs/{id}/approve",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::approve",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "registration/account_approved_credentials_email.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_deactivate",
+            "path": "/app/utilisateurs/{id}/deactivate",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::deactivate",
+            "file": "src/Controller/UserController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "app_user_edit",
+            "path": "/app/utilisateurs/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::edit",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "user/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_reset_password",
+            "path": "/app/utilisateurs/{id}/reset-password",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::resetPassword",
+            "file": "src/Controller/UserController.php",
+            "templates": [
+                "user/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "app_user_delete",
+            "path": "/app/utilisateurs/{id}",
+            "methods": [
+                "POST"
+            ],
+            "controller": "App\\Controller\\UserController::delete",
+            "file": "src/Controller/UserController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "zone_index",
+            "path": "/zone/",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\ZoneController::index",
+            "file": "src/Controller/ZoneController.php",
+            "templates": [
+                "zone/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "zone_show",
+            "path": "/zone/{id}",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\ZoneController::show",
+            "file": "src/Controller/ZoneController.php",
+            "templates": [
+                "zone/show.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "zone_new",
+            "path": "/zone/new",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\ZoneController::new",
+            "file": "src/Controller/ZoneController.php",
+            "templates": [
+                "zone/new.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "zone_edit",
+            "path": "/zone/{id}/edit",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "controller": "App\\Controller\\ZoneController::edit",
+            "file": "src/Controller/ZoneController.php",
+            "templates": [
+                "zone/edit.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        },
+        {
+            "name": "api_commandes_information",
+            "path": "/api/commande",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\CommandInformationController::getCommandes",
+            "file": "src/Controller/api/CommandInformationController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_dashboard_order_status",
+            "path": "/api/dashboard/commandes",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\CommandInformationController::getOrderStatusCounts",
+            "file": "src/Controller/api/CommandInformationController.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_user_information",
+            "path": "/api/user",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getUserInformation",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_reseller_quota",
+            "path": "/api/user/quota",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getQuota",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_USER"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_users_list",
+            "path": "/api/users",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getUsersList",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_users_count_no_code_client",
+            "path": "/api/users/count/no-code-client",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getUsersCountWithoutCodeClientApi",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_dashboard_quota_distribution",
+            "path": "/api/dashboard/quotas",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getQuotaDistribution",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_dashboard_online_clients",
+            "path": "/api/dashboard/clients-connectes",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getOnlineClients",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "api_cartes_sim_stock_by_type",
+            "path": "/api/cartes-sim/stock-par-type",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getCarteSimStockByType",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "JSON"
+        },
+        {
+            "name": "users_count_no_code_client",
+            "path": "/users/count/no-code-client",
+            "methods": [
+                "GET"
+            ],
+            "controller": "App\\Controller\\api\\UserInformations::getUsersCountWithoutCodeClient",
+            "file": "src/Controller/api/UserInformations.php",
+            "templates": [
+                "interfaces_admin/users_count_no_code_client/index.html.twig"
+            ],
+            "access": [
+                "ROLE_ADMIN"
+            ],
+            "response": "HTML"
+        }
+    ],
+    "templates": {
+        "_Sidebars/_banner/_header.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/_left/_user_informations.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/_left/formCommandes.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/_left/quotaInformations.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 1,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/_left/userInformations.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "_nav/_nav_laterale.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/right/admin/stat_commande_by_status.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/ui/chart.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/right/admin/stat_quotas_by_client.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/ui/chart.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/right/admin/stat_stock_cartes_sim_by_type.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/ui/chart.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/right/statistics.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "_Sidebars/right/admin/stat_quotas_by_client.html.twig",
+                "_Sidebars/right/admin/stat_stock_cartes_sim_by_type.html.twig",
+                "_Sidebars/right/video.html.twig",
+                "_Sidebars/right/user/stat_stack.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "dashboard-charts"
+            ]
+        },
+        "_Sidebars/right/user/stat_stack.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_Sidebars/right/video.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_nav/_account_hub.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_nav/_admin_portal.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "_nav/_portal_topbar.html.twig",
+                "_nav/_monthly_usage_confirmation.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "admin-navigation"
+            ]
+        },
+        "_nav/_commercial_account.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "_nav/_account_hub.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_nav/_monthly_usage_confirmation.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_nav/_nav.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "_nav/_navigation_items.html.twig",
+                "_nav/_commercial_account.html.twig",
+                "_nav/_reseller_account.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "account-notifications"
+            ]
+        },
+        "_nav/_nav_laterale.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_nav/_navigation_items.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "_nav/_portal.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "_nav/_portal_topbar.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "portal-navigation"
+            ]
+        },
+        "_nav/_portal_topbar.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/_reseller_quota.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "account-notifications"
+            ]
+        },
+        "_nav/_reseller_account.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "_nav/_account_hub.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "auth/layout.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "auth-transition"
+            ]
+        },
+        "banner/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "banner/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "banner/assupshow.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "banner/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "banner/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "banner/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/empty_state.html.twig",
+                "banner/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "banner/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "banner/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "base.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "partials/_flash_messages.html.twig",
+                "_Sidebars/_banner/_header.html.twig",
+                "components/_async_workspace.html.twig",
+                "components/_reseller_quota_dialog.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "reseller-quota"
+            ]
+        },
+        "bonus/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "bonus/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bonus/_status.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bonus/asuppedit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "bonus/_form.html.twig",
+                "bonus/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bonus/asuppshow.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bonus/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "bonus/_status.html.twig",
+                "bonus/_delete_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bonus/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "bonus/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bonus/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "bonus/_status.html.twig",
+                "bonus/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bundles/EasyAdminBundle/crud/index.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bundles/TwigBundle/Exception/error403.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "bundles/TwigBundle/Exception/error404.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/_block_sim_type.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "stock-quantity"
+            ]
+        },
+        "carte_sim/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "carte_sim/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/_inventory_list.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "partials/header_card.html.twig",
+                "partials/_stock_sync_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/by_format.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "carte_sim/_inventory_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/by_type.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "carte_sim/_inventory_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/cartesim05.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "carte_sim/_inventory_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/cartesim10.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "carte_sim/_inventory_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/cartesim15.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "carte_sim/_inventory_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/cartesim20.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "carte_sim/_inventory_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/cartesofferts.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "carte_sim/_inventory_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "carte_sim/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/_stock_sync_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "carte_sim/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "carte_sim/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "chapelet/scan.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/empty_state.html.twig",
+                "partials/last_scan_details.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "stock-scanner"
+            ]
+        },
+        "chapelet/stock_list.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "chapelet_code_format/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "chapelet_code_format/_modal_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "chapelet_code_format/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "chapelet_code_format/_row.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "chapelet_code_format/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "chapelet_code_format/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "chapelet_code_format/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "chapelet_code_format/_row.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "chapelet-code-format-list"
+            ]
+        },
+        "chapelet_code_format/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "chapelet_code_format/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "checkout/_actions.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "checkout/_card.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "interfaces_users/commande/_card_image.html.twig",
+                "shipping_address/_snapshot.html.twig",
+                "checkout/_actions.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "stripe-checkout"
+            ]
+        },
+        "checkout/status.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "shipping_address/_snapshot.html.twig",
+                "checkout/_card.html.twig",
+                "checkout/_actions.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commande/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "commande/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commande/_requested_items.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commande/assupedit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "commande/_form.html.twig",
+                "commande/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commande/assupnew.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "commande/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commande/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "commande/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commande/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "surprise/_badge.html.twig",
+                "commande/_delete_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "orders-filter"
+            ]
+        },
+        "commande/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "commande/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commande/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "shipping_address/_snapshot.html.twig",
+                "commande/_delete_form.html.twig"
+            ],
+            "inlineStyles": 1,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commercial/emails/welcome.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "commercial/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/_async_workspace.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/_reseller_quota.html.twig",
+                "components/ui/confirm_modal.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/_entity_links.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/_portal_product_art.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/_reseller_quota.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/_reseller_quota_card.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/_reseller_quota_dialog.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/_reseller_quota_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/badge.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/button.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/card.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/chart.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/confirm_modal.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/kpi.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/page_header.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/section_header.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "components/ui/toolbar.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "cookie/register_cookie.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "design_system/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "components/ui/page_header.html.twig",
+                "components/ui/card.html.twig",
+                "components/ui/toolbar.html.twig",
+                "components/ui/button.html.twig",
+                "components/ui/badge.html.twig",
+                "components/ui/kpi.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "design-system"
+            ]
+        },
+        "emails/bonus/index.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 2,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "emails/quotas/quota_assigned.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 5,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "emails/quotas/quota_changed.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "emails/quotas/quota_increased.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 2,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "emails/quotas/quota_reduced.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 2,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "emails/usages/usage_reset.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 8,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "espace_users/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "form/symboost_layout.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "bootstrap_5_layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "geoloc/index.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/_select_client_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "client-search"
+            ]
+        },
+        "interfaces_admin/accueil/index.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/ui/kpi.html.twig",
+                "tournee/_dashboard.html.twig",
+                "_Sidebars/right/admin/stat_commande_by_status.html.twig",
+                "_Sidebars/right/admin/stat_quotas_by_client.html.twig",
+                "_Sidebars/right/admin/stat_stock_cartes_sim_by_type.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "online-clients",
+                "dashboard-charts"
+            ]
+        },
+        "interfaces_admin/advinced/select_client.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_admin/_select_client_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/advinced/ventes_comptoir.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_commercial/_delivery_summary.html.twig",
+                "partials/last_scan_details.html.twig",
+                "interfaces_commercial/_invoice_dialog.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "delivery-scanner field-invoice"
+            ]
+        },
+        "interfaces_admin/commandes_validation.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/commandes_validation_api.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/last_scan_details.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "legacy-scan"
+            ]
+        },
+        "interfaces_admin/factures/_detail.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "surprise/_badge.html.twig",
+                "interfaces_admin/factures/_payment_method.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/factures/_generation_unavailable.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/factures/_payment_method.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/factures/_table.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "partials/empty_state.html.twig",
+                "surprise/_badge.html.twig"
+            ],
+            "inlineStyles": 2,
+            "styleBlocks": 0,
+            "controllers": [
+                "invoice-payment"
+            ]
+        },
+        "interfaces_admin/factures/delivery.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/factures/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "interfaces_admin/factures/_generation_unavailable.html.twig",
+                "interfaces_admin/factures/_table.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "invoice-workspace"
+            ]
+        },
+        "interfaces_admin/factures/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "interfaces_admin/factures/_detail.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/import/import.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "sim-card-import"
+            ]
+        },
+        "interfaces_admin/select_client.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_admin/_select_client_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_admin/user_commande_with_orders/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "delivery-list"
+            ]
+        },
+        "interfaces_admin/users_count_no_code_client/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "interfaces_admin/ventes_comptoir.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/last_scan_details.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "legacy-scan"
+            ]
+        },
+        "interfaces_commercial/_delivery_summary.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_commercial/_invoice_dialog.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_commercial/accueil/index.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/_portal_product_art.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "commercial-dashboard"
+            ]
+        },
+        "interfaces_commercial/clients.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_commercial/select_client.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_admin/_select_client_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/accueil/index.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/_portal_product_art.html.twig",
+                "surprise/_gift.html.twig",
+                "surprise/_badge.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "reseller-dashboard"
+            ]
+        },
+        "interfaces_users/bonus/bonus_manager.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "bonus-redemption"
+            ]
+        },
+        "interfaces_users/carte_sim/list.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/commande/_card_image.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/commande/_list.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "partials/empty_state.html.twig",
+                "surprise/_badge.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/commande/_product.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "interfaces_users/commande/_card_image.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/commande/attente.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_users/commande/_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/commande/encours.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_users/commande/_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/commande/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_users/commande/_list.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/commande/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_users/commande/_product.html.twig",
+                "interfaces_users/commande/_card_image.html.twig",
+                "shipping_address/_order_choice.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "order-form"
+            ]
+        },
+        "interfaces_users/factures/etats/factures_etat.html.twig": {
+            "kind": "PDF",
+            "dependencies": [
+                "interfaces_admin/factures/_payment_method.html.twig"
+            ],
+            "inlineStyles": 2,
+            "styleBlocks": 1,
+            "controllers": []
+        },
+        "interfaces_users/factures/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_admin/factures/_table.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/factures/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_admin/factures/_detail.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/lignes_commande/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "shipping_address/_snapshot.html.twig",
+                "surprise/_badge.html.twig",
+                "commande/_requested_items.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/profile/_header.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/profile/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "interfaces_users/profile/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "limitation/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "limitation/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "limitation/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "limitation/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "limitation/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "limitation/_delete_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "limitation/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "limitation/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "limitation/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "limitation/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "maintenance/confirm.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "map/map.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "client-map"
+            ]
+        },
+        "partials/_flash_messages.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "partials/_stock_sync_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "sim-card-publication"
+            ]
+        },
+        "partials/empty_state.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "partials/header_card.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "partials/last_scan_details.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "pending_sim_cards/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "pending_sim_cards/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "pending_sim_cards/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "pending_sim_cards/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "pending_sim_cards/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/_stock_sync_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "pending_sim_cards/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "pending_sim_cards/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "pending_sim_cards/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "pending_sim_cards/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "quota/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "quota/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "quota/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "quota/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "quota/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "quota/_delete_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "quota/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "quota/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "quota/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/_stepper.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/account_activation_email.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 12,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/account_approved_credentials_email.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 18,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/check_email.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "registration/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/company.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "registration/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/complete.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "registration/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/confirmation_email.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/details.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "registration/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/email_verification.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 18,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/invalid_link.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "registration/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/layout.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "auth/layout.html.twig",
+                "registration/_stepper.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "registration/register.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "registration/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "reset_password/check_email.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "auth/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "reset_password/email.html.twig": {
+            "kind": "Email",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "reset_password/request.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "auth/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "reset_password/reset.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "auth/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "security/access_denied.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "security/login.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "auth/layout.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "serial_generator/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "shipping_address/_order_choice.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "shipping_address/_snapshot.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "shipping_address/_snapshot.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "shipping_address/form.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "shipping_address/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "shipping_address/_snapshot.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "sim_type/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "sim_type/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "image-preview"
+            ]
+        },
+        "sim_type/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "sim_type/_form.html.twig",
+                "sim_type/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "sim_type/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "sim_type/_delete_form.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "sim_type/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "sim_type/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "sim_type/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "sim_type/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "surprise/_badge.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "surprise/_gift.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "surprise-gift"
+            ]
+        },
+        "surprise/_pagination.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "surprise/_status.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "surprise/_wins.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "partials/empty_state.html.twig",
+                "surprise/_badge.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "surprise/admin/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/empty_state.html.twig",
+                "surprise/_status.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "surprise/admin/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "surprise/_status.html.twig",
+                "surprise/_wins.html.twig",
+                "surprise/_pagination.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "surprise-admin"
+            ]
+        },
+        "surprise/admin/wizard.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "surprise/_status.html.twig"
+            ],
+            "inlineStyles": 1,
+            "styleBlocks": 0,
+            "controllers": [
+                "surprise-wizard"
+            ]
+        },
+        "surprise/history.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "surprise/_wins.html.twig",
+                "surprise/_pagination.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "syma_business/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "interfaces_admin/accueil/index.html.twig",
+                "map/map.html.twig",
+                "interfaces_commercial/accueil/index.html.twig",
+                "interfaces_users/accueil/index.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "syma_business_config/_database_reset.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "database-reset"
+            ]
+        },
+        "syma_business_config/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "syma_business_config/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "image-preview",
+                "company-lookup"
+            ]
+        },
+        "syma_business_config/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "syma_business_config/_form.html.twig",
+                "syma_business_config/_database_reset.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "syma_business_config/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "syma_business_config/_database_reset.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "syma_business_config/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "syma_business_config/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "syma_business_config/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "syma_business_config/_delete_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/_active_tournees.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/_dashboard.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/ui/kpi.html.twig",
+                "tournee/_management_actions.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/_management_actions.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/_metrics.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [
+                "components/ui/kpi.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/generate.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "tournee/_metrics.html.twig",
+                "tournee/_management_actions.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "tournee/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "tournee/_form.html.twig",
+                "tournee/_active_tournees.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "tournee-creation"
+            ]
+        },
+        "tournee/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "tournee-position"
+            ]
+        },
+        "user/_delete_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "user/_form.html.twig": {
+            "kind": "Fragment / composant",
+            "dependencies": [],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "sensitive-field",
+                "sensitive-section"
+            ]
+        },
+        "user/commerciaux.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "commercial-list",
+                "ajax-action"
+            ]
+        },
+        "user/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "user/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "user/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "ajax-action"
+            ]
+        },
+        "user/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "user/_form.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "user/revendeurs.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig",
+                "partials/empty_state.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "account-status",
+                "ajax-action"
+            ]
+        },
+        "user/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": [
+                "account-status"
+            ]
+        },
+        "zone/edit.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "zone/index.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "components/ui/kpi.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "zone/new.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig",
+                "partials/header_card.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        },
+        "zone/show.html.twig": {
+            "kind": "Écran / layout",
+            "dependencies": [
+                "base.html.twig"
+            ],
+            "inlineStyles": 0,
+            "styleBlocks": 0,
+            "controllers": []
+        }
+    },
+    "assets": {
+        "assets/app.js": {
+            "bytes": 7592,
+            "vendor": false
+        },
+        "assets/bootstrap-icons/bootstrap-icons.css": {
+            "bytes": 85875,
+            "vendor": false
+        },
+        "assets/bootstrap.js": {
+            "bytes": 6433,
+            "vendor": false
+        },
+        "assets/controllers/account_notifications_controller.js": {
+            "bytes": 1821,
+            "vendor": false
+        },
+        "assets/controllers/account_status_controller.js": {
+            "bytes": 4170,
+            "vendor": false
+        },
+        "assets/controllers/admin_navigation_controller.js": {
+            "bytes": 2542,
+            "vendor": false
+        },
+        "assets/controllers/ajax_action_controller.js": {
+            "bytes": 3748,
+            "vendor": false
+        },
+        "assets/controllers/auth_transition_controller.js": {
+            "bytes": 1367,
+            "vendor": false
+        },
+        "assets/controllers/bonus_redemption_controller.js": {
+            "bytes": 7531,
+            "vendor": false
+        },
+        "assets/controllers/chapelet_code_format_list_controller.js": {
+            "bytes": 6509,
+            "vendor": false
+        },
+        "assets/controllers/client_map_controller.js": {
+            "bytes": 8268,
+            "vendor": false
+        },
+        "assets/controllers/client_search_controller.js": {
+            "bytes": 4144,
+            "vendor": false
+        },
+        "assets/controllers/commercial_dashboard_controller.js": {
+            "bytes": 2551,
+            "vendor": false
+        },
+        "assets/controllers/commercial_list_controller.js": {
+            "bytes": 1169,
+            "vendor": false
+        },
+        "assets/controllers/company_lookup_controller.js": {
+            "bytes": 2785,
+            "vendor": false
+        },
+        "assets/controllers/dashboard_charts_controller.js": {
+            "bytes": 9905,
+            "vendor": false
+        },
+        "assets/controllers/database_reset_controller.js": {
+            "bytes": 5463,
+            "vendor": false
+        },
+        "assets/controllers/delivery_list_controller.js": {
+            "bytes": 2034,
+            "vendor": false
+        },
+        "assets/controllers/delivery_scanner_controller.js": {
+            "bytes": 20194,
+            "vendor": false
+        },
+        "assets/controllers/design_system_controller.js": {
+            "bytes": 429,
+            "vendor": false
+        },
+        "assets/controllers/field_invoice_controller.js": {
+            "bytes": 15502,
+            "vendor": false
+        },
+        "assets/controllers/hello_controller.js": {
+            "bytes": 500,
+            "vendor": false
+        },
+        "assets/controllers/image_preview_controller.js": {
+            "bytes": 1853,
+            "vendor": false
+        },
+        "assets/controllers/invoice_payment_controller.js": {
+            "bytes": 2629,
+            "vendor": false
+        },
+        "assets/controllers/invoice_workspace_controller.js": {
+            "bytes": 7368,
+            "vendor": false
+        },
+        "assets/controllers/legacy_scan_controller.js": {
+            "bytes": 7056,
+            "vendor": false
+        },
+        "assets/controllers/online_clients_controller.js": {
+            "bytes": 3954,
+            "vendor": false
+        },
+        "assets/controllers/order_form_controller.js": {
+            "bytes": 20595,
+            "vendor": false
+        },
+        "assets/controllers/orders_filter_controller.js": {
+            "bytes": 9913,
+            "vendor": false
+        },
+        "assets/controllers/password_tools_controller.js": {
+            "bytes": 2934,
+            "vendor": false
+        },
+        "assets/controllers/portal_navigation_controller.js": {
+            "bytes": 343,
+            "vendor": false
+        },
+        "assets/controllers/reseller_dashboard_controller.js": {
+            "bytes": 3091,
+            "vendor": false
+        },
+        "assets/controllers/reseller_quota_controller.js": {
+            "bytes": 8834,
+            "vendor": false
+        },
+        "assets/controllers/sensitive_field_controller.js": {
+            "bytes": 1657,
+            "vendor": false
+        },
+        "assets/controllers/sensitive_section_controller.js": {
+            "bytes": 1765,
+            "vendor": false
+        },
+        "assets/controllers/sim_card_form_controller.js": {
+            "bytes": 479,
+            "vendor": false
+        },
+        "assets/controllers/sim_card_import_controller.js": {
+            "bytes": 4479,
+            "vendor": false
+        },
+        "assets/controllers/sim_card_publication_controller.js": {
+            "bytes": 6231,
+            "vendor": false
+        },
+        "assets/controllers/sim_type_settings_controller.js": {
+            "bytes": 614,
+            "vendor": false
+        },
+        "assets/controllers/stock_quantity_controller.js": {
+            "bytes": 1352,
+            "vendor": false
+        },
+        "assets/controllers/stock_scanner_controller.js": {
+            "bytes": 10855,
+            "vendor": false
+        },
+        "assets/controllers/stripe_checkout_controller.js": {
+            "bytes": 11643,
+            "vendor": false
+        },
+        "assets/controllers/surprise_admin_controller.js": {
+            "bytes": 2050,
+            "vendor": false
+        },
+        "assets/controllers/surprise_gift_controller.js": {
+            "bytes": 7489,
+            "vendor": false
+        },
+        "assets/controllers/surprise_wizard_controller.js": {
+            "bytes": 3221,
+            "vendor": false
+        },
+        "assets/controllers/tournee_creation_controller.js": {
+            "bytes": 2424,
+            "vendor": false
+        },
+        "assets/controllers/tournee_position_controller.js": {
+            "bytes": 2980,
+            "vendor": false
+        },
+        "assets/js/charts.js": {
+            "bytes": 205909,
+            "vendor": true
+        },
+        "assets/lib/async_ui.js": {
+            "bytes": 5195,
+            "vendor": false
+        },
+        "assets/lib/async_workspace.js": {
+            "bytes": 24829,
+            "vendor": false
+        },
+        "assets/lib/chart_theme.js": {
+            "bytes": 5514,
+            "vendor": false
+        },
+        "assets/lib/feedback.js": {
+            "bytes": 7461,
+            "vendor": false
+        },
+        "assets/lib/gift_celebration.js": {
+            "bytes": 1032,
+            "vendor": false
+        },
+        "assets/styles/account_workspace.css": {
+            "bytes": 6438,
+            "vendor": false
+        },
+        "assets/styles/admin_navigation.css": {
+            "bytes": 4185,
+            "vendor": false
+        },
+        "assets/styles/app.css": {
+            "bytes": 183899,
+            "vendor": false
+        },
+        "assets/styles/async_workspace.css": {
+            "bytes": 3142,
+            "vendor": false
+        },
+        "assets/styles/checkout.css": {
+            "bytes": 25391,
+            "vendor": false
+        },
+        "assets/styles/commercial_delivery.css": {
+            "bytes": 25965,
+            "vendor": false
+        },
+        "assets/styles/commercial_home.css": {
+            "bytes": 5791,
+            "vendor": false
+        },
+        "assets/styles/delivery_orders.css": {
+            "bytes": 10528,
+            "vendor": false
+        },
+        "assets/styles/design-system/charts.css": {
+            "bytes": 1405,
+            "vendor": false
+        },
+        "assets/styles/design-system/components.css": {
+            "bytes": 9014,
+            "vendor": false
+        },
+        "assets/styles/design-system/layout.css": {
+            "bytes": 6315,
+            "vendor": false
+        },
+        "assets/styles/design-system/legacy-fragments.css": {
+            "bytes": 1660,
+            "vendor": false
+        },
+        "assets/styles/design-system/responsive.css": {
+            "bytes": 1700,
+            "vendor": false
+        },
+        "assets/styles/design-system/tokens.css": {
+            "bytes": 4641,
+            "vendor": false
+        },
+        "assets/styles/design-system/typography.css": {
+            "bytes": 1638,
+            "vendor": false
+        },
+        "assets/styles/feedback.css": {
+            "bytes": 9051,
+            "vendor": false
+        },
+        "assets/styles/maintenance.css": {
+            "bytes": 13962,
+            "vendor": false
+        },
+        "assets/styles/order_detail.css": {
+            "bytes": 17077,
+            "vendor": false
+        },
+        "assets/styles/order_wizard.css": {
+            "bytes": 32719,
+            "vendor": false
+        },
+        "assets/styles/portal.css": {
+            "bytes": 12784,
+            "vendor": false
+        },
+        "assets/styles/reseller_home.css": {
+            "bytes": 12640,
+            "vendor": false
+        },
+        "assets/styles/reseller_quota.css": {
+            "bytes": 13037,
+            "vendor": false
+        },
+        "assets/styles/shipping_address.css": {
+            "bytes": 2935,
+            "vendor": false
+        },
+        "assets/styles/sim_catalog.css": {
+            "bytes": 10749,
+            "vendor": false
+        },
+        "assets/styles/surprises.css": {
+            "bytes": 14821,
+            "vendor": false
+        },
+        "assets/styles/territory_workspace.css": {
+            "bytes": 6243,
+            "vendor": false
+        },
+        "assets/styles/tour_pilot.css": {
+            "bytes": 6832,
+            "vendor": false
+        },
+        "assets/vendor/@hotwired/stimulus/stimulus.index.js": {
+            "bytes": 45804,
+            "vendor": true
+        },
+        "assets/vendor/@hotwired/turbo/turbo.index.js": {
+            "bytes": 76547,
+            "vendor": true
+        },
+        "assets/vendor/canvas-confetti/canvas-confetti.index.js": {
+            "bytes": 10965,
+            "vendor": true
+        },
+        "assets/vendor/chart.umd.min.js": {
+            "bytes": 205889,
+            "vendor": true
+        },
+        "assets/vendor/delegate-it/delegate-it.index.js": {
+            "bytes": 1538,
+            "vendor": true
+        },
+        "assets/vendor/path-to-regexp/path-to-regexp.index.js": {
+            "bytes": 6368,
+            "vendor": true
+        },
+        "assets/vendor/sweetalert2/sweetalert2.index.js": {
+            "bytes": 70901,
+            "vendor": true
+        },
+        "assets/vendor/swup/swup.index.js": {
+            "bytes": 21612,
+            "vendor": true
+        },
+        "assets/vendor/symboost-charts.js": {
+            "bytes": 205889,
+            "vendor": true
+        }
+    }
+}

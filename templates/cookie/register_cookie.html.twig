@@ -1,68 +1,8 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Bienvenue!{% endblock %}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+{% extends 'base.html.twig' %}
+{% set public_auth_shell = true %}
+{% block title %}Connecteur | SYM Boost{% endblock %}
+{% block body %}
 
-        <!-- Icône de la page -->
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-
-        <!-- Bibliothèque Bootstrap Icons -->
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css">
-
-        {% block stylesheets %}
-            <!-- Feuille de style Bootstrap -->
-            <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.css') }}">
-            <!-- Styles personnalisés -->
-            <style>
-                body {
-                    background-color: #f8f9fa;
-                }
-                .footer-fixed {
-                    background-color: #6c757d; /* Couleur de fond du footer */
-                }
-                .card-custom {
-                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                    border: none;
-                    border-radius: 10px;
-                }
-                .btn-custom {
-                    border-radius: 50px;
-                    transition: background-color 0.3s ease;
-                }
-                .btn-custom:hover {
-                    opacity: 0.9;
-                }
-                .message-alert {
-                    font-size: 1.2rem;
-                    color: #fff;
-                }
-                .alert-success {
-                    background-color: #eee;
-                    border-left: 5px solid #28a745;
-					color: #000
-
-                }
-                .alert-primary {
-                    background-color: #eee;
-                    border-left: 5px solid #cc210e;
-					color: #000
-                }
-                /* Ajustement pour le footer fixé */
-                html, body {
-                    height: 100%;
-                }
-            </style>
-        {% endblock %}
-
-        {% block javascripts %}
-            <!-- Scripts Bootstrap -->
-            <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}" defer></script>
-        {% endblock %}
-    </head>
-    
-    <body>
         <!-- Conteneur principal flexbox -->
         <div class="d-flex flex-column min-vh-100">
             <!-- Contenu principal centré -->
@@ -71,8 +11,8 @@
                     <div class="row justify-content-center">
                         <div class="col-md-6">
                             <!-- Carte pour le message et les boutons -->
-                            <div class="card card-custom p-4">
-                                <div class="card-body text-center">
+                            <div class="card card-custom p-4 app-card">
+                                <div class="card-body text-center app-card-body">
                                     {% if not cookie_present %}
                                         <h1 class="mb-4">
                                             <i class="bi bi-unlock-fill me-2"></i>Connecteur
@@ -91,7 +31,7 @@
                                             {% else %}
                                                 alert-success
                                             {% endif %} 
-                                            py-3 rounded message-alert">
+                                            py-3 rounded message-alert app-alert">
                                             {{ message }}
                                         </h3>
                                     </div>
@@ -99,11 +39,11 @@
                                     <!-- Boutons de connexion/déconnexion -->
                                     <div>
                                         {% if not cookie_present %}
-                                            <a href="{{ path('app_add_cookie') }}" class="btn btn-success btn-lg btn-custom w-100 mb-2">
+                                            <a href="{{ path('app_add_cookie') }}" class="btn btn-success btn-lg btn-custom w-100 mb-2 app-btn">
                                                 <i class="bi bi-box-arrow-in-right me-2"></i>Connexion
                                             </a>
                                         {% else %}
-                                            <a href="{{ path('app_remove_cookie') }}" class="btn btn-primary btn-lg btn-custom w-100 mb-2">
+                                            <a href="{{ path('app_remove_cookie') }}" class="btn btn-primary btn-lg btn-custom w-100 mb-2 app-btn">
                                                 <i class="bi bi-box-arrow-left me-2"></i>Déconnexion
                                             </a>
                                         {% endif %}
@@ -114,11 +54,6 @@
                     </div>
                 </div>
             </main>
-            
             <!-- Footer fixé en bas de la page -->
-            <footer class="footer-fixed bg-secondary text-white text-center py-3">
-                <p class="mb-0">© 2005-2024 Sym boost, Tous droits réservés.</p>
-            </footer>
         </div>
-    </body>
-</html>
+{% endblock %}

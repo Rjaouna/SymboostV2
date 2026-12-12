@@ -1,5 +1,5 @@
-<div class="sb-territory-kpis" aria-label="Suivi des tournées">
-    {% for item in [{value: tour_metrics.active, label: 'Tournées en cours', icon: 'truck', tone: 'red'}, {value: tour_metrics.awaiting, label: 'En attente de clôture', icon: 'archive', tone: 'amber'}, {value: tour_metrics.clients, label: 'Revendeurs à visiter', icon: 'shop', tone: 'blue'}, {value: tour_metrics.unbilled, label: 'Ventes restant à facturer', icon: 'receipt', tone: 'violet'}] %}
-    <article class="sb-territory-kpi"><span class="sb-territory-mark is-{{ item.tone }}"><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i></span><div><strong>{{ item.value }}</strong><span>{{ item.label }}</span></div></article>
+<div class="sb-territory-kpis app-kpi-grid" aria-label="Suivi des tournées">
+    {% for item in [{value: tour_metrics.active, label: 'Tournées en cours', icon: 'bi-truck', tone: 'primary'}, {value: tour_metrics.awaiting, label: 'En attente de clôture', icon: 'bi-archive', tone: 'warning'}, {value: tour_metrics.clients, label: 'Revendeurs à visiter', icon: 'bi-shop', tone: 'info'}, {value: tour_metrics.unbilled, label: 'Ventes restant à facturer', icon: 'bi-receipt', tone: 'purple'}] %}
+        {% include 'components/ui/kpi.html.twig' with item only %}
     {% endfor %}
 </div>

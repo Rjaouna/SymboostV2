@@ -4,14 +4,14 @@
 
 {% block body %}
 <turbo-frame id="reseller-orders" data-turbo-action="advance" data-sb-refresh-region="reseller-orders">
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Commandes</span>
-            <h1 class="sb-page-title"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Historique des commandes</h1>
-            <p class="sb-page-description">Retrouvez toutes vos commandes et consultez leur progression.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Commandes</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Historique des commandes</h1>
+            <p class="sb-page-description app-page-subtitle">Retrouvez toutes vos commandes et consultez leur progression.</p>
         </div>
-        <div class="sb-page-actions">
-            <a data-sb-panel class="btn btn-primary" href="{{ path('user_app_commande_new') }}">
+        <div class="sb-page-actions app-page-actions">
+            <a data-sb-panel class="btn btn-primary app-btn" href="{{ path('user_app_commande_new') }}">
                 <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Nouvelle commande
             </a>
         </div>

@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 {% block title %}Cadeaux surprises | SYM Boost{% endblock %}
 {% block body %}
-    <header class="sb-page-header">
-        <div class="sb-page-heading"><span class="sb-page-eyebrow">Animation du réseau</span><h1 class="sb-page-title"><i class="bi bi-gift me-2" aria-hidden="true"></i>Cadeaux surprises</h1></div>
-        <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('surprise_admin_winners') }}"><i class="bi bi-trophy me-2" aria-hidden="true"></i>Gagnants</a>
-            <a class="btn btn-primary" href="{{ path('surprise_admin_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Nouvelle campagne</a>
+    <header class="sb-page-header app-page-header">
+        <div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Animation du réseau</span><h1 class="sb-page-title app-page-title"><i class="bi bi-gift me-2" aria-hidden="true"></i>Cadeaux surprises</h1></div>
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-secondary app-btn" href="{{ path('surprise_admin_winners') }}"><i class="bi bi-trophy me-2" aria-hidden="true"></i>Gagnants</a>
+            <a class="btn btn-primary app-btn" href="{{ path('surprise_admin_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Nouvelle campagne</a>
         </div>
     </header>
     {% set running = 0 %}{% set won = 0 %}{% set remaining = 0 %}
@@ -22,8 +22,8 @@
     {% if campaigns is empty %}
         {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-gift', title: 'Votre première campagne', description: 'Aucune campagne de cadeaux surprises pour le moment.', action_label: 'Programmer des cadeaux', action_url: path('surprise_admin_new'), action_icon: 'bi bi-plus-lg'} %}
     {% else %}
-        <div class="sb-table-shell sb-surprise-list"><div class="table-responsive">
-            <table class="table align-middle table-hover">
+        <div class="sb-table-shell sb-surprise-list app-card"><div class="table-responsive">
+            <table class="table align-middle table-hover app-table">
                 <thead><tr><th data-priority="1">Campagne</th><th data-priority="5">Cadeau par gagnant</th><th data-priority="6">Période</th><th data-priority="2">Statut</th><th data-priority="4">Attributions</th><th data-priority="3" data-orderable="false"><span class="visually-hidden">Actions</span></th></tr></thead>
                 <tbody>{% for campaign in campaigns %}
                     <tr>
@@ -32,7 +32,7 @@
                         <td>{% if campaign.startsAt %}{{ campaign.startsAt|date('d/m/Y', campaign.timezone) }} <span class="text-muted">au</span> {{ campaign.endsAt|date_modify('-1 second')|date('d/m/Y', campaign.timezone) }}<small class="d-block text-muted">{{ campaign.dailyStart }} – {{ campaign.dailyEnd }}</small>{% else %}<span class="text-muted">À programmer</span>{% endif %}</td>
                         <td>{% include 'surprise/_status.html.twig' with {status: campaign.effectiveStatus} %}</td>
                         <td data-order="{{ campaign.winsCount }}"><strong>{{ campaign.winsCount }}</strong><span class="text-muted"> / {{ campaign.maxWinners }}</span></td>
-                        <td><div class="sb-row-actions"><a class="btn btn-secondary sb-row-action" href="{{ path('surprise_admin_show', {id: campaign.id}) }}" title="Consulter la campagne" aria-label="Consulter {{ campaign.name }}"><i class="bi bi-eye" aria-hidden="true"></i></a>{% if campaign.effectiveStatus in ['draft', 'paused', 'scheduled'] %}<a class="btn btn-primary sb-row-action" href="{{ path('surprise_admin_step', {id: campaign.id, step: 1}) }}" title="Modifier la campagne" aria-label="Modifier {{ campaign.name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}</div></td>
+                        <td><div class="sb-row-actions app-table-actions"><a class="btn btn-secondary sb-row-action app-btn-icon app-btn" href="{{ path('surprise_admin_show', {id: campaign.id}) }}" title="Consulter la campagne" aria-label="Consulter {{ campaign.name }}"><i class="bi bi-eye" aria-hidden="true"></i></a>{% if campaign.effectiveStatus in ['draft', 'paused', 'scheduled'] %}<a class="btn btn-primary sb-row-action app-btn-icon app-btn" href="{{ path('surprise_admin_step', {id: campaign.id, step: 1}) }}" title="Modifier la campagne" aria-label="Modifier {{ campaign.name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}</div></td>
                     </tr>
                 {% endfor %}</tbody>
             </table>

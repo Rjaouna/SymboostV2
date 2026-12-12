@@ -1,3 +1,4 @@
+import { paymentAppearance } from '../lib/chart_theme.js';
 import { Controller } from '@hotwired/stimulus';
 
 let stripeScript;
@@ -139,10 +140,7 @@ export default class extends Controller {
             clientSecret: payload.clientSecret,
             // customer_email is already fixed on the server; the SDK must not update it.
             elementsOptions: {
-                appearance: {theme: 'stripe', variables: {
-                    colorPrimary: '#b4072f', colorText: '#17181b', colorDanger: '#b4072f',
-                    colorTextSecondary: '#62656c', fontFamily: 'Arial, Helvetica, sans-serif', fontSizeBase: '16px', borderRadius: '6px', spacingUnit: '5px',
-                }, rules: {'.Input': {borderColor: '#d5d8df', boxShadow: 'none'}, '.Input:focus': {borderColor: '#b4072f', boxShadow: '0 0 0 2px #b4072f15'}, '.Label': {color: '#454950', fontSize: '14px', fontWeight: '500'}}},
+                appearance: paymentAppearance(),
                 savedPaymentMethod: {enableSave: 'never', enableRedisplay: 'never'},
             },
         });

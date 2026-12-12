@@ -16,11 +16,11 @@
          data-bonus-redemption-endpoint-value="{{ path('app_bonus_management_redeem') }}"
          data-bonus-redemption-csrf-token-value="{{ csrf_token('bonus_redeem') }}"
          data-bonus-redemption-balance-cents-value="{{ balanceCents }}">
-        <header class="sb-page-header">
+        <header class="sb-page-header app-page-header">
             <div class="sb-page-heading">
-                <span class="sb-page-eyebrow">Mon activité</span>
-                <h1 class="sb-page-title"><i class="bi bi-gift me-2" aria-hidden="true"></i>Utiliser mes bonus</h1>
-                <p class="sb-page-description">Transformez vos points en chapelets de cartes SIM depuis votre catalogue éligible.</p>
+                <span class="sb-page-eyebrow app-eyebrow">Mon activité</span>
+                <h1 class="sb-page-title app-page-title"><i class="bi bi-gift me-2" aria-hidden="true"></i>Utiliser mes bonus</h1>
+                <p class="sb-page-description app-page-subtitle">Transformez vos points en chapelets de cartes SIM depuis votre catalogue éligible.</p>
             </div>
         </header>
 
@@ -40,10 +40,10 @@
 
         <div class="sb-workspace-grid">
             <section aria-labelledby="bonus-catalog-title">
-                <div class="sb-section-header">
+                <div class="sb-section-header app-section-header">
                     <div>
-                        <h2 class="sb-section-title" id="bonus-catalog-title">Catalogue éligible</h2>
-                        <p class="sb-section-description">Sélectionnez les chapelets à ajouter à votre prochaine régularisation.</p>
+                        <h2 class="sb-section-title app-section-title" id="bonus-catalog-title">Catalogue éligible</h2>
+                        <p class="sb-section-description app-section-description">Sélectionnez les chapelets à ajouter à votre prochaine régularisation.</p>
                     </div>
                 </div>
 
@@ -54,9 +54,9 @@
                         description: 'Les types de cartes standards doivent être configurés avant de pouvoir utiliser les bonus.'
                     } %}
                 {% else %}
-                    <div class="sb-table-shell">
+                    <div class="sb-table-shell app-card">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle">
+                            <table class="table table-hover align-middle app-table">
                                 <thead>
                                     <tr>
                                         <th>Type de carte</th>
@@ -77,14 +77,14 @@
                                         <td>{{ item.quota is null ? 'Aucun quota disponible' : item.quota ~ ' chapelets' }}</td>
                                         <td>
                                             {% if item.usage < 0 %}
-                                                <span class="sb-status sb-status-success">{{ item.usage * -1 }} offert{{ item.usage * -1 > 1 ? 's' : '' }}</span>
+                                                <span class="sb-status sb-status-success app-badge app-badge-success">{{ item.usage * -1 }} offert{{ item.usage * -1 > 1 ? 's' : '' }}</span>
                                             {% else %}
                                                 {{ item.usage }}
                                             {% endif %}
                                         </td>
                                         <td class="text-end">
                                             <button type="button"
-                                                    class="btn btn-secondary btn-sm"
+                                                    class="btn btn-secondary btn-sm app-btn"
                                                     data-action="bonus-redemption#add"
                                                     data-type-id="{{ item.id }}"
                                                     data-type-name="{{ item.name }}"
@@ -101,11 +101,11 @@
                 {% endif %}
             </section>
 
-            <aside class="sb-panel sb-order-selection" aria-labelledby="bonus-selection-title">
-                <div class="sb-section-header">
+            <aside class="sb-panel sb-order-selection app-card" aria-labelledby="bonus-selection-title">
+                <div class="sb-section-header app-section-header">
                     <div>
-                        <h2 class="sb-section-title" id="bonus-selection-title">Sélection</h2>
-                        <p class="sb-section-description">Votre opération est contrôlée avant enregistrement.</p>
+                        <h2 class="sb-section-title app-section-title" id="bonus-selection-title">Sélection</h2>
+                        <p class="sb-section-description app-section-description">Votre opération est contrôlée avant enregistrement.</p>
                     </div>
                 </div>
 
@@ -118,7 +118,7 @@
                 </dl>
 
                 <p class="sb-inline-feedback" data-bonus-redemption-target="feedback" role="status" aria-live="polite" hidden></p>
-                <button type="button" class="btn btn-primary w-100" data-bonus-redemption-target="submit" data-action="bonus-redemption#submit" disabled>
+                <button type="button" class="btn btn-primary w-100 app-btn" data-bonus-redemption-target="submit" data-action="bonus-redemption#submit" disabled>
                     <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider l’opération
                 </button>
             </aside>

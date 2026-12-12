@@ -1,4 +1,4 @@
-<form method="post" action="{{ path('app_quota_delete', {'id': quotum.id}) }}" class="d-inline" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement ce quota ?">
+<form method="post" action="{{ path('app_quota_delete', {'id': quotum.id}) }}" class="app-form d-inline" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement ce quota ?">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ quotum.id) }}">
-    <button class="btn btn-danger btn-sm sb-row-action" type="submit" aria-label="Supprimer {{ quotum.nom }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
+    <button class="btn btn-danger btn-sm sb-row-action app-btn-icon app-btn" type="submit" aria-label="Supprimer {{ quotum.nom }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
 </form>

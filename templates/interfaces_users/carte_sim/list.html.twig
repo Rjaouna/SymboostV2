@@ -3,11 +3,11 @@
 {% block title %}Mes cartes SIM{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Mon activité</span>
-            <h1 class="sb-page-title"><i class="bi bi-sim me-2" aria-hidden="true"></i>Mes cartes SIM</h1>
-            <p class="sb-page-description">Consultez les cartes attribuées à votre compte et leur état d’utilisation.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Mon activité</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-sim me-2" aria-hidden="true"></i>Mes cartes SIM</h1>
+            <p class="sb-page-description app-page-subtitle">Consultez les cartes attribuées à votre compte et leur état d’utilisation.</p>
         </div>
     </header>
 
@@ -18,9 +18,9 @@
             description: 'Les cartes livrées et rattachées à votre compte apparaîtront ici.'
         } %}
     {% else %}
-        <div class="sb-table-shell">
+        <div class="sb-table-shell app-card">
             <div class="table-responsive">
-                <table id="myDataTable" class="table table-hover align-middle">
+                <table id="myDataTable" class="table table-hover align-middle app-table">
                     <thead>
                         <tr>
                             <th>Numéro de série</th>
@@ -38,7 +38,7 @@
                             <td><strong class="sb-code-value">{{ carte.serialNumber }}</strong></td>
                             <td>{{ carte.type.nom }}</td>
                             <td>
-                                <span class="sb-status {{ carte.isReserved ? 'sb-status-warning' : 'sb-status-success' }}">
+                                <span class="sb-status {{ carte.isReserved ? 'sb-status-warning' : 'sb-status-success' }} app-badge">
                                     {{ carte.isReserved ? 'Réservée' : 'Disponible' }}
                                 </span>
                             </td>

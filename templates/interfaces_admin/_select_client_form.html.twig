@@ -1,8 +1,8 @@
-<section class="sb-panel sb-centered-form" aria-labelledby="client-selection-title">
-    <div class="sb-section-header">
+<section class="sb-panel sb-centered-form app-card" aria-labelledby="client-selection-title">
+    <div class="sb-section-header app-section-header">
         <div>
-            <h2 class="sb-section-title" id="client-selection-title">Client concerné</h2>
-            <p class="sb-section-description">Recherchez puis sélectionnez le compte à traiter.</p>
+            <h2 class="sb-section-title app-section-title" id="client-selection-title">Client concerné</h2>
+            <p class="sb-section-description app-section-description">Recherchez puis sélectionnez le compte à traiter.</p>
         </div>
     </div>
 
@@ -13,7 +13,7 @@
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <input type="search"
                        id="{{ form.client.vars.id }}_search"
-                       class="form-control"
+                       class="form-control app-form-control"
                        placeholder="Rechercher par boutique, nom, code ou téléphone"
                        autocomplete="off"
                        role="combobox"
@@ -35,8 +35,8 @@
             <div class="sb-client-search-results" id="{{ form.client.vars.id }}_results" role="listbox" data-client-search-target="results" hidden></div>
             {{ form_errors(form.client) }}
         </div>
-        <div class="sb-form-actions mt-0">
-            <button type="submit" class="btn btn-primary">
+        <div class="sb-form-actions mt-0 app-form-actions">
+            <button type="submit" class="btn btn-primary app-btn">
                 <i class="bi bi-arrow-right me-2" aria-hidden="true"></i>{{ submit_label|default('Continuer') }}
             </button>
         </div>

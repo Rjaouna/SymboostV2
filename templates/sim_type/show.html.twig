@@ -4,8 +4,8 @@
 {% block body %}
 <article class="sb-sim-detail">
     <header class="sb-sim-detail-header">
-        <div><span class="sb-page-eyebrow">Catalogue · Type de carte SIM</span><h1 class="sb-page-title">{{ sim_type.nom }}</h1><p>{{ sim_type.operator|default('Opérateur non renseigné') }}</p></div>
-        <div class="sb-form-actions"><a class="btn btn-secondary" href="{{ path('app_sim_type_index') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux types</a><a data-sb-panel class="btn btn-primary" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a></div>
+        <div><span class="sb-page-eyebrow app-eyebrow">Catalogue · Type de carte SIM</span><h1 class="sb-page-title app-page-title">{{ sim_type.nom }}</h1><p>{{ sim_type.operator|default('Opérateur non renseigné') }}</p></div>
+        <div class="sb-form-actions app-form-actions"><a class="btn btn-secondary app-btn" href="{{ path('app_sim_type_index') }}" data-sb-cancel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux types</a><a data-sb-panel class="btn btn-primary app-btn" href="{{ path('app_sim_type_edit', {id: sim_type.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier</a></div>
     </header>
 
     <section class="sb-sim-detail-hero" aria-label="Présentation de la carte">

@@ -33,17 +33,17 @@
                 <div class="tab-pane fade {{ loop.first ? 'show active' : '' }}" id="{{ tab_id }}" role="tabpanel" aria-labelledby="{{ tab_id }}-tab" tabindex="0">
                     {% if limitations is not empty %}
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle">
+                            <table class="table table-hover align-middle app-table">
                                 <thead><tr><th scope="col">Type de carte</th><th scope="col" class="text-end">Palier</th><th scope="col" class="text-end">Prix unitaire</th><th scope="col">Règle appliquée</th><th scope="col" class="text-end">Actions</th></tr></thead>
                                 <tbody>
                                     {% set previous = 0 %}
                                     {% for limitation in limitations %}
                                         <tr>
-                                            <td class="fw-semibold">{{ entity_link('sim_type', group.type ? group.type.id : null, group.label) }}{% if not group.type %}<small class="d-block text-danger">Rattachez ce palier à un type existant.</small>{% endif %}</td>
+                                            <td class="app-text-emphasis">{{ entity_link('sim_type', group.type ? group.type.id : null, group.label) }}{% if not group.type %}<small class="d-block text-danger">Rattachez ce palier à un type existant.</small>{% endif %}</td>
                                             <td class="text-end">{{ limitation.limite }} cartes</td>
-                                            <td class="text-end fw-semibold">{{ limitation.prix|number_format(2, ',', ' ') }} €</td>
+                                            <td class="text-end app-text-emphasis">{{ limitation.prix|number_format(2, ',', ' ') }} €</td>
                                             <td class="text-muted">Cartes {{ previous + 1 }} à {{ limitation.limite }} par client ({{ max(0, limitation.limite - previous) }} SIM).</td>
-                                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour la limitation {{ limitation.id }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_limitation_show', {id: limitation.id}) }}" aria-label="Voir la limitation" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_limitation_edit', {id: limitation.id}) }}" aria-label="Modifier la limitation" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('limitation/_delete_form.html.twig') }}{% endif %}</div></td>
+                                            <td class="text-end"><div class="sb-row-actions app-table-actions" aria-label="Actions pour la limitation {{ limitation.id }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_limitation_show', {id: limitation.id}) }}" aria-label="Voir la limitation" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_limitation_edit', {id: limitation.id}) }}" aria-label="Modifier la limitation" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') %}{{ include('limitation/_delete_form.html.twig') }}{% endif %}</div></td>
                                         </tr>
                                         {% set previous = limitation.limite %}
                                     {% endfor %}

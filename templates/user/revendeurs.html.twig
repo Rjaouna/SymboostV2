@@ -18,9 +18,9 @@
     {% if users is empty %}
         {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-shop', title: 'Aucun revendeur', description: 'Créez un premier compte revendeur pour commencer.', action_label: 'Ajouter un revendeur', action_url: path('app_user_new_commercial'), action_icon: 'bi bi-plus-lg'} %}
     {% else %}
-        <div class="sb-table-shell">
+        <div class="sb-table-shell app-card">
             <div class="table-responsive">
-                <table id="myDataTable" class="table table-hover align-middle">
+                <table id="myDataTable" class="table table-hover align-middle app-table">
                     <thead>
                         <tr><th>Code client</th><th>Boutique</th><th>Contact</th><th>Zone</th><th>Dernière visite</th><th>Accès</th><th>Suivi</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr>
                     </thead>
@@ -33,7 +33,7 @@
                             data-account-status-deactivate-url-value="{{ path('app_user_deactivate', {id: user.id}) }}"
                             data-account-status-activate-token-value="{{ csrf_token('approve-user-' ~ user.id) }}"
                             data-account-status-deactivate-token-value="{{ csrf_token('deactivate-user-' ~ user.id) }}">
-                            <td>{% if user.codeClient %}<strong class="sb-code-value">{{ user.codeClient }}</strong>{% else %}<span class="sb-status sb-status-warning">À attribuer</span>{% endif %}</td>
+                            <td>{% if user.codeClient %}<strong class="sb-code-value">{{ user.codeClient }}</strong>{% else %}<span class="sb-status sb-status-warning app-badge app-badge-warning">À attribuer</span>{% endif %}</td>
                             <td><strong>{{ user.nomSociete|default('Société non renseignée') }}</strong><span class="d-block text-muted small">{{ user.nomResponsable }}</span></td>
                             <td><a href="mailto:{{ user.email }}">{{ user.email }}</a><span class="d-block text-muted small">{{ user.telephoneMobile|default('Téléphone non renseigné') }}</span></td>
                             <td>{{ user.codeZone|default('Non attribuée') }}</td>
@@ -78,20 +78,20 @@
                                 </div>
                             </td>
                             <td class="text-end">
-                                <div class="sb-row-actions">
-                                    <form method="post" action="{{ account_active ? path('app_user_deactivate', {id: user.id}) : path('app_user_approve', {id: user.id}) }}" class="d-inline" data-account-status-target="form" data-action="submit->account-status#submit">
+                                <div class="sb-row-actions app-table-actions">
+                                    <form method="post" action="{{ account_active ? path('app_user_deactivate', {id: user.id}) : path('app_user_approve', {id: user.id}) }}" class="app-form d-inline" data-account-status-target="form" data-action="submit->account-status#submit">
                                         <input type="hidden" name="_token" value="{{ account_active ? csrf_token('deactivate-user-' ~ user.id) : csrf_token('approve-user-' ~ user.id) }}" data-account-status-target="token">
-                                        <button type="submit" class="btn {{ account_active ? 'btn-success' : 'btn-danger' }} btn-sm sb-row-action" title="{{ account_active ? 'Désactiver le compte' : 'Activer le compte et envoyer les accès' }}" aria-label="{{ account_active ? 'Désactiver' : 'Activer' }} {{ user.nomResponsable }}" data-account-status-target="button">
+                                        <button type="submit" class="btn {{ account_active ? 'btn-success' : 'btn-danger' }} btn-sm sb-row-action app-btn-icon app-btn" title="{{ account_active ? 'Désactiver le compte' : 'Activer le compte et envoyer les accès' }}" aria-label="{{ account_active ? 'Désactiver' : 'Activer' }} {{ user.nomResponsable }}" data-account-status-target="button">
                                             <i class="bi {{ account_active ? 'bi-unlock-fill' : 'bi-lock-fill' }}" aria-hidden="true" data-account-status-target="icon"></i><span class="visually-hidden" data-account-status-target="label">{{ account_active ? 'Désactiver le compte' : 'Activer le compte' }}</span>
                                         </button>
                                     </form>
                                     <span class="visually-hidden" role="status" data-account-status-target="feedback"></span>
-                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_user_show', {id: user.id}) }}" title="Voir le compte" aria-label="Voir {{ user.nomResponsable }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_user_edit', {id: user.id}) }}" title="Modifier" aria-label="Modifier {{ user.nomResponsable }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     {% if is_granted('ROLE_SUPER_ADMIN') %}
-                                        <form method="post" action="{{ path('app_user_delete', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce revendeur ?">
+                                        <form class="app-form" method="post" action="{{ path('app_user_delete', {id: user.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce revendeur ?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
-                                            <button class="btn btn-danger btn-sm sb-row-action" title="Supprimer" aria-label="Supprimer {{ user.nomResponsable }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                            <button class="btn btn-danger btn-sm sb-row-action app-btn-icon app-btn" title="Supprimer" aria-label="Supprimer {{ user.nomResponsable }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                         </form>
                                     {% endif %}
                                 </div>

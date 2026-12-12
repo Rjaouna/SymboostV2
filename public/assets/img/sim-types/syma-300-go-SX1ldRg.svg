@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="120" viewBox="0 0 90 120">
+  <title>Kit SYMA 300 Go</title>
+  <defs>
+    <linearGradient id="red" x2=".85" y2="1"><stop stop-color="#df2c48"/><stop offset="1" stop-color="#b5072d"/></linearGradient>
+    <linearGradient id="paper" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaecee"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b9"/><stop offset="1" stop-color="#c5a14f"/></linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="135%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-opacity=".23"/></filter>
+    <clipPath id="pack"><rect x="3" y="2" width="84" height="114" rx="6"/></clipPath>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="3" y="2" width="84" height="114" rx="6" fill="url(#paper)" stroke="#bfc2c7"/>
+    <g clip-path="url(#pack)">
+      <path d="M3 2h84v68L3 94Z" fill="url(#red)"/>
+      <path d="m3 94 84-24v9L3 103Z" fill="#d2d5d9" opacity=".55"/>
+      <path d="m3 95 84-25v5L3 100Z" fill="#fff" opacity=".8"/>
+    </g>
+    <path d="M35 10h6a4 4 0 0 1 8 0h6a3 3 0 0 1 0 6H35a3 3 0 0 1 0-6" fill="#e8e8ed"/>
+    <text x="45" y="41" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-style="italic" font-weight="800" text-anchor="middle" letter-spacing="-.8">SYMA</text>
+    <rect x="17" y="52" width="34" height="29" rx="4" fill="#fdfcf8" stroke="#b6a780"/>
+    <rect x="21" y="56" width="26" height="21" rx="3" fill="url(#gold)" stroke="#b08e40" stroke-width=".8"/>
+    <path d="M29 56v5l-3 3v5l3 3v5m10-21v5l3 3v5l-3 3v5M21 63h7m12 0h7M21 70h7m12 0h7M34 56v21M29 62h10v9H29Z" fill="none" stroke="#a98843" stroke-width=".7"/>
+    <text x="45" y="106" fill="#bd0b31" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle">300 Go</text>
+  </g>
+</svg>

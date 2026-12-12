@@ -6,8 +6,8 @@
 {% block registration_content %}
     <div class="sb-registration-heading">
         <span class="sb-registration-icon is-success" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
-        <span class="sb-page-eyebrow">Demande transmise</span>
-        <h2>Votre compte attend la validation</h2>
+        <span class="sb-page-eyebrow app-eyebrow">Demande transmise</span>
+        <h1>Votre compte attend la validation</h1>
         <p>
             Votre demande a bien été enregistrée
             {% if registration_email %}pour <strong>{{ registration_email }}</strong>{% endif %}.
@@ -21,7 +21,7 @@
         <li><span>3</span><p><strong>Activation</strong><small>Vous recevrez un lien pour définir votre mot de passe.</small></p></li>
     </ol>
 
-    <a class="btn btn-secondary w-100" href="{{ path('app_login') }}" data-sb-cancel>
+    <a class="btn btn-secondary w-100 app-btn" href="{{ path('app_login') }}" data-sb-cancel>
         <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour à la connexion
     </a>
 {% endblock %}

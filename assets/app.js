@@ -1,4 +1,6 @@
 import './bootstrap.js';
+import './styles/design-system/tokens.css';
+import './styles/design-system/legacy-fragments.css';
 import "./styles/app.css";
 import './styles/surprises.css';
 import './styles/reseller_home.css';
@@ -17,6 +19,12 @@ import './styles/order_detail.css';
 import './styles/feedback.css';
 import './styles/shipping_address.css';
 import './styles/territory_workspace.css';
+import './styles/tour_pilot.css';
+import './styles/design-system/typography.css';
+import './styles/design-system/components.css';
+import './styles/design-system/layout.css';
+import './styles/design-system/charts.css';
+import './styles/design-system/responsive.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
 import { initializeFeedback } from './lib/feedback.js';
@@ -126,15 +134,24 @@ function initializeDataTables() {
         if (table.tBodies[0].rows.length === 1 && table.tBodies[0].rows[0].querySelector('td[colspan]')) {
             table.tBodies[0].replaceChildren();
         }
+        const headers = Array.from(table.tHead.rows[0]?.cells || []);
+        // Keep the row's identity visible before its actions on narrow screens.
+        // An explicit marker supports tables whose first column is a selection checkbox.
+        const markedColumn = headers.findIndex((header) => header.hasAttribute('data-sb-column-primary'));
+        const firstLabel = headers.findIndex((header) => header.textContent.trim() && !/^actions?$/i.test(header.textContent.trim()));
+        const primaryColumn = markedColumn >= 0 ? markedColumn : Math.max(0, firstLabel);
+        const hasActions = /actions/i.test(headers[headers.length - 1]?.textContent || '');
+
         $(table).DataTable({
             responsive: table.dataset.sbResponsive !== 'false' && typeof $.fn.dataTable.Responsive !== 'undefined',
             autoWidth: false,
             pageLength: 25,
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
             order: [],
-            columnDefs: /actions/i.test(table.tHead.rows[0]?.cells[table.tHead.rows[0].cells.length - 1]?.textContent || '')
-                ? [{ targets: -1, orderable: false, searchable: false, responsivePriority: 1 }, { targets: 0, responsivePriority: 2 }]
-                : [],
+            columnDefs: [
+                {targets: primaryColumn, responsivePriority: 1, className: 'all'},
+                ...(hasActions ? [{targets: -1, orderable: false, searchable: false, responsivePriority: 2}] : []),
+            ],
             language: {
                 search: 'Rechercher :',
                 searchPlaceholder: table.dataset.sbSearchPlaceholder || '',

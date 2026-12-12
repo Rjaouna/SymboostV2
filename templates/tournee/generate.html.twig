@@ -1,19 +1,19 @@
 {% extends 'base.html.twig' %}
 {% block title %}Générer les tournées{% endblock %}
 {% block body %}
-<header class="sb-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow">Nouveau cycle</span><h1 class="sb-page-title">Une tournée par zone de revendeurs</h1><p class="sb-page-description">Vérifiez les zones et le commercial de chaque tournée avant de lancer le cycle.</p></div></header>
+<header class="sb-page-header app-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Nouveau cycle</span><h1 class="sb-page-title app-page-title">Une tournée par zone de revendeurs</h1><p class="sb-page-description app-page-subtitle">Vérifiez les zones et le commercial de chaque tournée avant de lancer le cycle.</p></div></header>
 {% if open > 0 %}
-    <div class="alert alert-warning" role="status">{{ open }} tournée(s) sont encore ouvertes. Terminez et clôturez toutes les tournées avant de générer un nouveau cycle.</div>
-    <a data-sb-panel class="btn btn-secondary" href="{{ path('tournee_index') }}">Voir les tournées à terminer</a>
+    <div class="alert alert-warning app-alert app-alert-warning" role="status">{{ open }} tournée(s) sont encore ouvertes. Terminez et clôturez toutes les tournées avant de générer un nouveau cycle.</div>
+    <a data-sb-panel class="btn btn-secondary app-btn" href="{{ path('tournee_index') }}">Voir les tournées à terminer</a>
 {% elseif zones is empty or sellers is empty %}
-    <div class="alert alert-info" role="status">{{ sellers is empty ? 'Ajoutez un commercial disponible avant de générer les tournées.' : 'Aucune zone ne contient de revendeur activé à desservir.' }}</div>
+    <div class="alert alert-info app-alert app-alert-info" role="status">{{ sellers is empty ? 'Ajoutez un commercial disponible avant de générer les tournées.' : 'Aucune zone ne contient de revendeur activé à desservir.' }}</div>
 {% else %}
-<form action="{{ path('tournee_generate') }}" method="post" data-sb-confirm="Générer toutes les tournées avec ces affectations ? Chaque revendeur activé sera rattaché à la tournée de sa zone.">
+<form class="app-form" action="{{ path('tournee_generate') }}" method="post" data-sb-confirm="Générer toutes les tournées avec ces affectations ? Chaque revendeur activé sera rattaché à la tournée de sa zone.">
     <input type="hidden" name="_token" value="{{ csrf_token('tournee_generate') }}">
     <input type="hidden" name="_scope" value="{{ revision }}">
     <div class="sb-territory-plan-intro"><span class="sb-territory-mark is-red"><i class="bi bi-map" aria-hidden="true"></i></span><div><strong>{{ zones|length }} tournée(s) à générer</strong><p>Le dernier commercial de chaque zone est proposé ; les nouvelles zones sont réparties selon le nombre de revendeurs. Vous pouvez ajuster chaque affectation.</p></div></div>
-    <div class="sb-territory-plan">{% for zone in zones %}<section><div><h2>{{ zone.nom }}</h2><span>{{ zone.eligible }} revendeur{{ zone.eligible != 1 ? 's' : '' }} activé{{ zone.eligible != 1 ? 's' : '' }}</span></div><input type="hidden" name="counts[{{ zone.id }}]" value="{{ zone.eligible }}"><div class="form-floating sb-field-floating"><select id="tour-seller-{{ zone.id }}" class="form-select" name="assignments[{{ zone.id }}]" required>{% for seller in sellers %}<option value="{{ seller.id }}"{{ zone.seller == seller.id ? ' selected' : '' }}>{{ seller.nom }}</option>{% endfor %}</select><label for="tour-seller-{{ zone.id }}">Commercial de la tournée</label></div></section>{% endfor %}</div>
-    <div class="sb-form-actions"><a class="btn btn-secondary" href="{{ path('tournee_index') }}" data-sb-cancel>Annuler</a><button type="submit" class="btn btn-primary"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Générer {{ zones|length }} tournée(s)</button></div>
+    <div class="sb-territory-plan">{% for zone in zones %}<section><div><h2>{{ zone.nom }}</h2><span>{{ zone.eligible }} revendeur{{ zone.eligible != 1 ? 's' : '' }} activé{{ zone.eligible != 1 ? 's' : '' }}</span></div><input type="hidden" name="counts[{{ zone.id }}]" value="{{ zone.eligible }}"><div class="form-floating sb-field-floating"><select id="tour-seller-{{ zone.id }}" class="form-select app-form-select" name="assignments[{{ zone.id }}]" required>{% for seller in sellers %}<option value="{{ seller.id }}"{{ zone.seller == seller.id ? ' selected' : '' }}>{{ seller.nom }}</option>{% endfor %}</select><label for="tour-seller-{{ zone.id }}">Commercial de la tournée</label></div></section>{% endfor %}</div>
+    <div class="sb-form-actions app-form-actions"><a class="btn btn-secondary app-btn" href="{{ path('tournee_index') }}" data-sb-cancel>Annuler</a><button type="submit" class="btn btn-primary app-btn"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Générer {{ zones|length }} tournée(s)</button></div>
 </form>
 {% endif %}
 {% endblock %}

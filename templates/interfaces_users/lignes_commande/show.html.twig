@@ -3,19 +3,19 @@
 {% block title %}Commande {{ numeroCommande }}{% endblock %}
 
 {% block body %}
-    {% if commande.shippingAddressSnapshot %}<section class="sb-panel mb-4"><h2 class="sb-section-title mb-3"><i class="bi bi-truck me-2" aria-hidden="true"></i>Adresse de livraison de la commande</h2>{% include 'shipping_address/_snapshot.html.twig' with {address: commande.shippingAddressSnapshot} only %}</section>{% endif %}
+    {% if commande.shippingAddressSnapshot %}<section class="sb-panel mb-4 app-card"><h2 class="sb-section-title mb-3 app-section-title"><i class="bi bi-truck me-2" aria-hidden="true"></i>Adresse de livraison de la commande</h2>{% include 'shipping_address/_snapshot.html.twig' with {address: commande.shippingAddressSnapshot} only %}</section>{% endif %}
     {% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}
     {% set status_labels = {'en_attente': 'En attente', 'validee': 'Validée', 'en_cours': 'En cours', 'livree': 'Livrée', 'annulee': 'Annulée'} %}
     {% set status_classes = {'en_attente': 'sb-status-warning', 'validee': 'sb-status-success', 'en_cours': 'sb-status-info', 'livree': 'sb-status-success', 'annulee': 'sb-status-danger'} %}
 
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Commande {{ numeroCommande }}</span>
-            <h1 class="sb-page-title"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Détail de la commande</h1>
-            <p class="sb-page-description">Informations générales et cartes SIM rattachées à cette commande.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Commande {{ numeroCommande }}</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Détail de la commande</h1>
+            <p class="sb-page-description app-page-subtitle">Informations générales et cartes SIM rattachées à cette commande.</p>
         </div>
-        <div class="sb-page-actions">
-            <a data-turbo-frame="reseller-orders" class="btn btn-secondary" href="{{ path('user_app_commande_index') }}" data-sb-cancel>
+        <div class="sb-page-actions app-page-actions">
+            <a data-turbo-frame="reseller-orders" class="btn btn-secondary app-btn" href="{{ path('user_app_commande_index') }}" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour
             </a>
         </div>
@@ -29,17 +29,17 @@
                 <p class="sb-identity-meta">Envoyée le {{ commande.createdAt ? commande.createdAt|date('d/m/Y à H:i') : 'date non renseignée' }}</p>
             </div>
         </div>
-        <span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">
+        <span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }} app-badge">
             {{ status_labels[commande.status]|default(commande.status|default('Non renseigné')) }}
         </span>
     </section>
 
     <div class="sb-detail-grid mb-4">
-        <section class="sb-panel">
-            <div class="sb-section-header">
+        <section class="sb-panel app-card">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title">Informations de commande</h2>
-                    <p class="sb-section-description">Référence, type et quantités validées.</p>
+                    <h2 class="sb-section-title app-section-title">Informations de commande</h2>
+                    <p class="sb-section-description app-section-description">Référence, type et quantités validées.</p>
                 </div>
             </div>
             <dl class="sb-description-list">
@@ -52,11 +52,11 @@
             </dl>
         </section>
 
-        <section class="sb-panel">
-            <div class="sb-section-header">
+        <section class="sb-panel app-card">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title">Synthèse financière</h2>
-                    <p class="sb-section-description">{{ commande.gift ? 'Cadeau hors quota, intégralement compensé par avoir.' : 'Montant actuellement associé à la commande.' }}</p>
+                    <h2 class="sb-section-title app-section-title">Synthèse financière</h2>
+                    <p class="sb-section-description app-section-description">{{ commande.gift ? 'Cadeau hors quota, intégralement compensé par avoir.' : 'Montant actuellement associé à la commande.' }}</p>
                 </div>
             </div>
             <dl class="sb-description-list">
@@ -73,10 +73,10 @@
 
     {% include 'commande/_requested_items.html.twig' %}
     <section aria-labelledby="order-lines-title">
-        <div class="sb-section-header">
+        <div class="sb-section-header app-section-header">
             <div>
-                <h2 class="sb-section-title" id="order-lines-title">Cartes SIM de la commande</h2>
-                <p class="sb-section-description">Détail des lignes effectivement rattachées.</p>
+                <h2 class="sb-section-title app-section-title" id="order-lines-title">Cartes SIM de la commande</h2>
+                <p class="sb-section-description app-section-description">Détail des lignes effectivement rattachées.</p>
             </div>
         </div>
 
@@ -87,9 +87,9 @@
                 description: 'Les cartes validées apparaîtront ici dès leur attribution.'
             } %}
         {% else %}
-            <div class="sb-table-shell">
+            <div class="sb-table-shell app-card">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table class="table table-hover align-middle app-table">
                         <thead>
                             <tr>
                                 <th>Commande</th>

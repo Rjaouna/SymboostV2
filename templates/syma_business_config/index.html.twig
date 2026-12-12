@@ -14,24 +14,24 @@
     } %}
 
     {% if syma_business_configs is empty %}
-        <section class="sb-empty-state" aria-labelledby="business-config-empty-title">
+        <section class="sb-empty-state app-empty-state" aria-labelledby="business-config-empty-title">
             <i class="bi bi-building-gear" aria-hidden="true"></i>
             <h2 id="business-config-empty-title">Configuration à compléter</h2>
             <p>Ajoutez les informations de la société et son logo.</p>
         </section>
     {% else %}
-        <section class="sb-panel mb-4" aria-labelledby="code-format-config-title">
-            <div class="sb-section-header">
+        <section class="sb-panel mb-4 app-card" aria-labelledby="code-format-config-title">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <span class="sb-page-eyebrow">Règles de scan</span>
-                    <h2 class="sb-section-title" id="code-format-config-title">Formats de chapelets</h2>
-                    <p class="sb-section-description">Gérez les préfixes et les longueurs autorisés pour l’alimentation du stock et les imports.</p>
+                    <span class="sb-page-eyebrow app-eyebrow">Règles de scan</span>
+                    <h2 class="sb-section-title app-section-title" id="code-format-config-title">Formats de chapelets</h2>
+                    <p class="sb-section-description app-section-description">Gérez les préfixes et les longueurs autorisés pour l’alimentation du stock et les imports.</p>
                 </div>
-                <a class="btn btn-secondary" href="{{ path('app_chapelet_code_format_index') }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Gérer les formats</a>
+                <a class="btn btn-secondary app-btn" href="{{ path('app_chapelet_code_format_index') }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Gérer les formats</a>
             </div>
         </section>
-        <div class="table-responsive sb-table-shell">
-            <table class="table align-middle mb-0">
+        <div class="table-responsive sb-table-shell app-card">
+            <table class="table align-middle mb-0 app-table">
                 <thead>
                     <tr>
                         <th scope="col">Logo</th>
@@ -57,13 +57,13 @@
                                 <div class="text-body-secondary small">{{ config.numeroDeTelephone }}</div>
                             </td>
                             <td>
-                                <div class="sb-row-actions justify-content-end" aria-label="Actions pour {{ config.raisonSociale }}">
-                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action"
+                                <div class="sb-row-actions justify-content-end app-table-actions" aria-label="Actions pour {{ config.raisonSociale }}">
+                                    <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn"
                                        href="{{ path('app_syma_business_config_show', {id: config.id}) }}"
                                        aria-label="Voir les détails">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </a>
-                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action"
+                                    <a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn"
                                        href="{{ path('app_syma_business_config_edit', {id: config.id}) }}"
                                        aria-label="Modifier la configuration">
                                         <i class="bi bi-pencil" aria-hidden="true"></i>

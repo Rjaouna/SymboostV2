@@ -7,10 +7,10 @@
 
 {% block body %}
     {% if not profile_header_in_topbar %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         {{ heading() }}
         {% if not user.mustChangePassword %}
-            <div class="sb-page-actions">
+            <div class="sb-page-actions app-page-actions">
                 {{ edit_action(user) }}
             </div>
         {% endif %}
@@ -18,7 +18,7 @@
     {% endif %}
 
     {% if user.mustChangePassword %}
-        <div class="alert alert-warning d-flex align-items-start gap-3" role="alert">
+        <div class="alert alert-warning d-flex align-items-start gap-3 app-alert app-alert-warning" role="alert">
             <i class="bi bi-shield-exclamation fs-5" aria-hidden="true"></i>
             <div>
                 <strong>Mot de passe temporaire</strong><br>
@@ -27,11 +27,11 @@
         </div>
     {% endif %}
 
-    <section class="sb-form-section mb-4" aria-labelledby="profile-password-title">
-        <div class="sb-section-header">
+    <section class="sb-form-section mb-4 app-form-section" aria-labelledby="profile-password-title">
+        <div class="sb-section-header app-section-header">
             <div>
-                <h2 class="sb-section-title" id="profile-password-title"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Sécurité du compte</h2>
-                <p class="sb-section-description">{% if user.mustChangePassword %}Cette étape est obligatoire avant de poursuivre.{% else %}Modifiez votre mot de passe régulièrement si nécessaire.{% endif %}</p>
+                <h2 class="sb-section-title app-section-title" id="profile-password-title"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Sécurité du compte</h2>
+                <p class="sb-section-description app-section-description">{% if user.mustChangePassword %}Cette étape est obligatoire avant de poursuivre.{% else %}Modifiez votre mot de passe régulièrement si nécessaire.{% endif %}</p>
             </div>
         </div>
 
@@ -48,8 +48,8 @@
                     {{ form_row(password_form.plainPassword.second, {row_attr: {class: 'mb-0'}}) }}
                 </div>
             </div>
-            <div class="sb-form-actions">
-                <button type="submit" class="btn btn-primary" data-loading-label="Mise à jour...">
+            <div class="sb-form-actions app-form-actions">
+                <button type="submit" class="btn btn-primary app-btn" data-loading-label="Mise à jour...">
                     <i class="bi bi-key me-2" aria-hidden="true"></i>Mettre à jour mon mot de passe
                 </button>
             </div>
@@ -67,18 +67,18 @@
             </div>
         </div>
         {% if is_granted('ROLE_ADMIN') %}
-            <span class="sb-status sb-status-neutral">Administrateur</span>
+            <span class="sb-status sb-status-neutral app-badge">Administrateur</span>
         {% else %}
-            <span class="sb-status sb-status-success">Compte actif</span>
+            <span class="sb-status sb-status-success app-badge app-badge-success">Compte actif</span>
         {% endif %}
     </section>
 
     <div class="sb-detail-grid sb-detail-grid-three">
-        <section class="sb-panel">
-            <div class="sb-section-header">
+        <section class="sb-panel app-card">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title">Contact</h2>
-                    <p class="sb-section-description">Coordonnées du responsable.</p>
+                    <h2 class="sb-section-title app-section-title">Contact</h2>
+                    <p class="sb-section-description app-section-description">Coordonnées du responsable.</p>
                 </div>
             </div>
             <dl class="sb-description-list sb-description-list-stacked">
@@ -88,11 +88,11 @@
             </dl>
         </section>
 
-        <section class="sb-panel">
-            <div class="sb-section-header">
+        <section class="sb-panel app-card">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title">Société</h2>
-                    <p class="sb-section-description">Identifiants commerciaux.</p>
+                    <h2 class="sb-section-title app-section-title">Société</h2>
+                    <p class="sb-section-description app-section-description">Identifiants commerciaux.</p>
                 </div>
             </div>
             <dl class="sb-description-list sb-description-list-stacked">
@@ -102,11 +102,11 @@
             </dl>
         </section>
 
-        <section class="sb-panel">
-            <div class="sb-section-header">
+        <section class="sb-panel app-card">
+            <div class="sb-section-header app-section-header">
                 <div>
-                    <h2 class="sb-section-title">Adresse</h2>
-                    <p class="sb-section-description">Adresse utilisée pour le compte.</p>
+                    <h2 class="sb-section-title app-section-title">Adresse</h2>
+                    <p class="sb-section-description app-section-description">Adresse utilisée pour le compte.</p>
                 </div>
             </div>
             <dl class="sb-description-list sb-description-list-stacked">

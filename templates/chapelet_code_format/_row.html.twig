@@ -1,30 +1,30 @@
 <tr data-chapelet-code-format-list-target="row" data-format-id="{{ format.id }}">
-    <td class="fw-semibold">{{ format.nom }}</td>
+    <td class="app-text-emphasis">{{ format.nom }}</td>
     <td><span class="sb-code-value">{{ format.prefixe }}</span></td>
     <td class="text-end">{{ format.nombreChiffres }}</td>
     <td><span class="sb-code-value">{{ format.example }}</span></td>
     <td>
-        <span class="sb-status {{ format.actif ? 'sb-status-success' : 'sb-status-neutral' }}" data-chapelet-code-format-list-target="status">
+        <span class="sb-status {{ format.actif ? 'sb-status-success' : 'sb-status-neutral' }} app-badge" data-chapelet-code-format-list-target="status">
             {{ format.actif ? 'Actif' : 'Inactif' }}
         </span>
     </td>
     <td>{{ format.updatedAt ? format.updatedAt|date('d/m/Y H:i') : '—' }}</td>
     <td class="text-end">
-        <div class="sb-row-actions justify-content-end" aria-label="Actions pour le format {{ format.nom }}">
-            <form method="post" action="{{ path('app_chapelet_code_format_toggle', {id: format.id}) }}" data-action="submit->chapelet-code-format-list#toggle">
+        <div class="sb-row-actions justify-content-end app-table-actions" aria-label="Actions pour le format {{ format.nom }}">
+            <form class="app-form" method="post" action="{{ path('app_chapelet_code_format_toggle', {id: format.id}) }}" data-action="submit->chapelet-code-format-list#toggle">
                 <input type="hidden" name="_token" value="{{ csrf_token('toggle_chapelet_code_format_' ~ format.id) }}">
-                <button type="submit" class="btn btn-secondary btn-sm sb-row-action" aria-label="{{ format.actif ? 'Désactiver' : 'Activer' }} {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="{{ format.actif ? 'Désactiver' : 'Activer' }}">
+                <button type="submit" class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" aria-label="{{ format.actif ? 'Désactiver' : 'Activer' }} {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="{{ format.actif ? 'Désactiver' : 'Activer' }}">
                     <i class="bi {{ format.actif ? 'bi-toggle-on' : 'bi-toggle-off' }}" aria-hidden="true"></i>
                 </button>
             </form>
-            <a class="btn btn-primary btn-sm sb-row-action" href="{{ path('app_chapelet_code_format_edit', {id: format.id}) }}" data-action="click->chapelet-code-format-list#open" data-modal-title="Modifier le format de chapelet" aria-label="Modifier {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <a class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_chapelet_code_format_edit', {id: format.id}) }}" data-action="click->chapelet-code-format-list#open" data-modal-title="Modifier le format de chapelet" aria-label="Modifier {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
             {% set deletion_reason = deletion_reason|default(deletion_reasons[format.id]|default(null)) %}
             {% if deletion_reason %}
-                <span class="sb-disabled-row-action" tabindex="0" title="{{ deletion_reason }}" aria-label="{{ deletion_reason }}"><button type="button" class="btn btn-secondary btn-sm sb-row-action" disabled aria-label="Suppression indisponible pour {{ format.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></button></span>
+                <span class="sb-disabled-row-action" tabindex="0" title="{{ deletion_reason }}" aria-label="{{ deletion_reason }}"><button type="button" class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" disabled aria-label="Suppression indisponible pour {{ format.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></button></span>
             {% else %}
-            <form method="post" action="{{ path('app_chapelet_code_format_delete', {id: format.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce format ?">
+            <form class="app-form" method="post" action="{{ path('app_chapelet_code_format_delete', {id: format.id}) }}" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer ce format ?">
                 <input type="hidden" name="_token" value="{{ csrf_token('delete_chapelet_code_format_' ~ format.id) }}">
-                <button type="submit" class="btn btn-danger btn-sm sb-row-action" aria-label="Supprimer {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-danger btn-sm sb-row-action app-btn-icon app-btn" aria-label="Supprimer {{ format.nom }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </form>
             {% endif %}
         </div>

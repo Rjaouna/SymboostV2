@@ -1,19 +1,12 @@
-<dialog class="sb-entity-dialog" id="sb-entity-dialog" aria-labelledby="sb-entity-title" data-turbo-temporary>
-    <div class="sb-entity-heading">
+<dialog class="sb-entity-dialog app-modal" id="sb-entity-dialog" aria-labelledby="sb-entity-title" data-turbo-temporary>
+    <div class="sb-entity-heading app-modal-header">
         <h2 id="sb-entity-title" data-entity-title>Consultation et modification</h2>
         <div class="sb-entity-heading-tools">
-            <button type="button" class="btn btn-secondary btn-sm" data-sb-panel-back hidden title="Revenir à la fiche précédente" aria-label="Revenir à la fiche précédente"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Retour</button>
+            <button type="button" class="btn btn-secondary btn-sm app-btn" data-sb-panel-back hidden title="Revenir à la fiche précédente" aria-label="Revenir à la fiche précédente"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Retour</button>
             {% if uses_reseller_quota|default(false) %}{{ include('components/_reseller_quota.html.twig', {quota: quota_summary, context: 'dialog'}) }}{% endif %}
-            <button type="button" class="btn btn-secondary sb-row-action" data-sb-panel-close aria-label="Fermer la fiche"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-secondary sb-row-action app-btn-icon app-btn" data-sb-panel-close aria-label="Fermer la fiche"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>
     </div>
-    <div class="sb-entity-content" data-entity-content tabindex="-1"></div>
+    <div class="sb-entity-content app-page" data-entity-content tabindex="-1"></div>
 </dialog>
-<dialog class="sb-confirm-dialog" id="sb-confirm-dialog" aria-labelledby="sb-confirm-title" aria-describedby="sb-confirm-message" data-turbo-temporary>
-    <h2 id="sb-confirm-title">Confirmer l’action</h2>
-    <p id="sb-confirm-message" data-confirm-message></p>
-    <form method="dialog" class="sb-form-actions">
-        <button class="btn btn-secondary" value="cancel" data-confirm-cancel>Annuler</button>
-        <button class="btn btn-danger" value="confirm" data-confirm-accept>Confirmer</button>
-    </form>
-</dialog>
+{% include 'components/ui/confirm_modal.html.twig' %}

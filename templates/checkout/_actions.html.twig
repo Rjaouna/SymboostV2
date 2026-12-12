@@ -1,4 +1,4 @@
 <div class="sb-checkout-help" aria-label="Suivi du paiement">
-    <a class="btn btn-secondary" href="{{ path('reseller_checkout_status', {id: checkout.id}) }}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Vérifier le paiement</a>
-    <form method="post" data-sb-async="false" action="{{ path('reseller_checkout_cancel', {id: checkout.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('cancel_checkout_' ~ checkout.id) }}"><button class="btn btn-secondary sb-checkout-cancel" type="submit"><i class="bi bi-x-lg" aria-hidden="true"></i>Annuler cette tentative</button></form>
+    <a class="btn btn-secondary app-btn" href="{{ path('reseller_checkout_status', {id: checkout.id}) }}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Vérifier le paiement</a>
+    <form class="app-form" method="post" data-sb-async="false" action="{{ path('reseller_checkout_cancel', {id: checkout.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('cancel_checkout_' ~ checkout.id) }}"><button class="btn btn-secondary sb-checkout-cancel app-btn" type="submit"><i class="bi bi-x-lg" aria-hidden="true"></i>Annuler cette tentative</button></form>
 </div>

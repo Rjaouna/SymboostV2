@@ -1,0 +1,16 @@
+.app-chart { min-width: 0; padding: var(--app-space-4); border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface); }
+.app-chart-header { display: flex; align-items: center; flex-wrap: wrap; gap: var(--app-space-2); margin-bottom: var(--app-space-3); }
+.app-chart-title { margin: 0; font-size: var(--app-font-md); font-weight: var(--app-weight-medium); }
+.app-chart-subtitle, .app-chart-legend { color: var(--app-text-secondary); font-size: var(--app-font-sm); }
+.app-chart-body { position: relative; min-width: 0; min-height: var(--app-chart-height); }
+.app-chart-body canvas { width: 100%; height: var(--app-chart-height); }
+.app-chart-empty { display: grid; min-height: var(--app-chart-height); place-items: center; padding: var(--app-space-4); color: var(--app-text-secondary); text-align: center; }
+.app-chart-compact { --app-chart-height: 160px; }
+.app-chart-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--app-space-2); }
+.app-chart-value { font-size: var(--app-font-kpi); font-weight: var(--app-weight-medium); }
+.app-chart-gridline { stroke: var(--app-border); }
+.app-chart-axis { stroke: var(--app-border-strong); }
+.app-chart-primary { stroke: var(--app-primary); }
+.app-chart-track { stroke: var(--app-neutral-border); }
+.app-chart-fill-info { fill: var(--app-info); }
+.app-chart-fill-purple { fill: var(--app-purple); }

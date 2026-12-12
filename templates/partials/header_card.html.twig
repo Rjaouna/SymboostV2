@@ -1,31 +1,15 @@
 {% if show_card is not defined or show_card %}
     {% set resolved_title = section_title|default(page_title|default('')) %}
     {% set has_action = button_text|default(null) and button_link|default(null) %}
-
-    <header class="sb-page-header">
-        <div class="sb-page-heading">
-            {% if app.user.nomSociete|default(null) %}
-                <span class="sb-page-eyebrow">{{ app.user.nomSociete }}</span>
-            {% endif %}
-            {% if resolved_title %}
-                <h1 class="sb-page-title">
-                    {% if icon_class|default(null) %}<i class="{{ icon_class }} me-2" aria-hidden="true"></i>{% endif %}
-                    {{ resolved_title }}
-                </h1>
-            {% endif %}
-            {% if section_description|default(null) %}
-                <p class="sb-page-description">{{ section_description }}</p>
-            {% endif %}
-        </div>
-
-        {% if has_action %}
-            <div class="sb-page-actions">
+    {% embed 'components/ui/page_header.html.twig' with {title: resolved_title, eyebrow: app.user.nomSociete|default(null), icon: icon_class|default(null), description: section_description|default(null), class: 'sb-page-header'} %}
+        {% block actions %}
+            {% if has_action %}
                 {% if is_granted('ROLE_ADMIN') %}
                     {% if button_disabled|default(false) %}
                         <span class="sb-disabled-action"
                               {% if button_disabled_reason|default(null) %}data-bs-toggle="tooltip" data-bs-title="{{ button_disabled_reason }}" tabindex="0"{% endif %}>
                             <button type="button"
-                                    class="btn btn-{{ button_style|default('primary') }}"
+                                    class="btn btn-{{ button_style|default('primary') }} app-btn"
                                     disabled
                                     aria-disabled="true"
                                     data-invoice-generation-disabled>
@@ -36,29 +20,29 @@
                     {% else %}
                         {% if button_action|default(null) %}
                             <button type="button"
-                                    class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }}"
+                                    class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }} app-btn"
                                     data-action="{{ button_action }}">
                                 {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
                                 {{ button_text }}
                             </button>
                         {% else %}
-                            <a href="{{ button_link }}" class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }}"{% if button_panel|default(false) %} data-sb-panel{% endif %}>
+                            <a href="{{ button_link }}" class="btn btn-{{ button_style|default('primary') }} {{ button_extra_class|default('') }} app-btn"{% if button_panel|default(false) %} data-sb-panel{% endif %}>
                                 {% if button_icon_class|default(null) %}<i class="{{ button_icon_class }} me-2" aria-hidden="true"></i>{% endif %}
                                 {{ button_text }}
                             </a>
                         {% endif %}
                     {% endif %}
                 {% else %}
-                    <a href="{{ path('app_logout') }}" class="btn btn-secondary">
+                    <a href="{{ path('app_logout') }}" class="btn btn-secondary app-btn">
                         <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
                         Déconnexion
                     </a>
                 {% endif %}
-            </div>
-        {% endif %}
-    </header>
 
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
     {% if card_body|default(null) %}
-        <div class="sb-panel mb-4">{{ card_body }}</div>
+        <div class="sb-panel mb-4 app-card">{{ card_body }}</div>
     {% endif %}
 {% endif %}

@@ -1,8 +1,8 @@
 {% if wins is empty %}
     {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-gift', title: 'Aucun cadeau attribué', description: admin ? 'Les gains confirmés apparaîtront ici avec leurs commandes et documents.' : 'Vos cadeaux gagnés apparaîtront ici.'} %}
 {% else %}
-    <div class="sb-table-shell sb-surprise-history"><div class="table-responsive">
-        <table class="table align-middle table-hover" data-sb-table="static">
+    <div class="sb-table-shell sb-surprise-history app-card"><div class="table-responsive">
+        <table class="table align-middle table-hover app-table" data-sb-table="static">
             <thead><tr><th>Date du gain</th><th>Campagne</th>{% if admin %}<th>Revendeur</th>{% endif %}<th>Cadeau</th><th>Commande</th><th>Documents</th></tr></thead>
             <tbody>{% for win in wins %}<tr>
                 <td>{{ win.createdAt|date('d/m/Y', 'Europe/Paris') }}<small>{{ win.createdAt|date('H:i', 'Europe/Paris') }}</small></td>

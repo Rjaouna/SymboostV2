@@ -16,9 +16,9 @@
     } %}
 
     {% if chapelets is not empty %}
-        <section class="sb-panel p-0 overflow-hidden" aria-label="Liste des chapelets">
+        <section class="sb-panel p-0 overflow-hidden app-card" aria-label="Liste des chapelets">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" data-sb-table="static">
+                <table class="table table-hover align-middle mb-0 app-table" data-sb-table="static">
                     <thead>
                         <tr><th scope="col">Numéro de chapelet</th><th scope="col">Type SIM</th><th scope="col">État</th><th scope="col">Dernier mouvement</th></tr>
                     </thead>
@@ -27,7 +27,7 @@
                             <tr>
                                 <td><strong class="sb-code-value">{{ chapelet.codeChapelet }}</strong></td>
                                 <td>{{ entity_link('sim_type', chapelet.typeCartes ? chapelet.typeCartes.id : null, chapelet.typeCartes ? chapelet.typeCartes.nom : 'Type non renseigné') }}</td>
-                                <td><span class="sb-status {{ chapelet.reserved ? 'sb-status-warning' : 'sb-status-success' }}">{{ chapelet.reserved ? 'Réservé / vendu' : 'Disponible' }}</span></td>
+                                <td><span class="sb-status {{ chapelet.reserved ? 'sb-status-warning' : 'sb-status-success' }} app-badge">{{ chapelet.reserved ? 'Réservé / vendu' : 'Disponible' }}</span></td>
                                 <td>{% if chapelet.updatedAt %}<time datetime="{{ chapelet.updatedAt|date('c') }}">{{ chapelet.updatedAt|date('d/m/Y H:i') }}</time>{% else %}-{% endif %}</td>
                             </tr>
                         {% endfor %}

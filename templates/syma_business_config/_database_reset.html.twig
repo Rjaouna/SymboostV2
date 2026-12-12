@@ -12,7 +12,7 @@
             <p>Effacez l’activité, le catalogue, les cadeaux et les bonus en conservant les comptes et les profils de quota.</p>
         </div>
     </div>
-    <button type="button" class="btn btn-secondary sb-maintenance-open" data-action="database-reset#open"
+    <button type="button" class="btn btn-secondary sb-maintenance-open app-btn" data-action="database-reset#open"
             aria-haspopup="dialog" aria-controls="database-reset-dialog{{ reset_suffix }}">
         Réinitialiser les données <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
     </button>
@@ -33,7 +33,7 @@
                     data-action="database-reset#close" aria-label="Fermer la réinitialisation"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </header>
 
-        <form class="sb-reset-form" data-action="submit->database-reset#submit">
+        <form class="app-form sb-reset-form" data-action="submit->database-reset#submit">
             <div class="sb-reset-body" data-database-reset-target="body">
                 <div class="sb-reset-overview">
                     <section aria-labelledby="database-reset-removed{{ reset_suffix }}">
@@ -98,7 +98,7 @@
                     <p>Les données supprimées ne pourront pas être récupérées depuis l’application.</p>
                     <div class="sb-reset-confirm-field">
                         <label for="database-reset-confirmation{{ reset_suffix }}">Pour confirmer, saisissez <strong>VIDER</strong></label>
-                        <input id="database-reset-confirmation{{ reset_suffix }}" class="form-control" type="text" name="confirmation"
+                        <input id="database-reset-confirmation{{ reset_suffix }}" class="form-control app-form-control" type="text" name="confirmation"
                                autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="5"
                                aria-describedby="database-reset-confirm-help{{ reset_suffix }}"
                                data-database-reset-target="confirmation" data-action="input->database-reset#updateConfirmationState:stop change->database-reset#updateConfirmationState:stop"{% if not database_reset_available %} disabled{% endif %}>
@@ -115,8 +115,8 @@
             <footer class="sb-reset-footer">
                 <span class="sb-reset-footer-note"><i class="bi bi-shield-lock" aria-hidden="true"></i><span data-database-reset-target="footerLabel">Confirmation requise</span></span>
                 <div class="sb-reset-actions">
-                    <button type="button" class="btn btn-secondary" data-database-reset-target="closeButton" data-action="database-reset#close"><span data-database-reset-target="cancelLabel">Annuler</span></button>
-                    <button type="submit" class="btn btn-danger" data-database-reset-target="confirmButton" disabled>
+                    <button type="button" class="btn btn-secondary app-btn" data-database-reset-target="closeButton" data-action="database-reset#close"><span data-database-reset-target="cancelLabel">Annuler</span></button>
+                    <button type="submit" class="btn btn-danger app-btn" data-database-reset-target="confirmButton" disabled>
                         <i class="bi bi-trash3" aria-hidden="true"></i><span data-database-reset-target="buttonLabel">Supprimer les données</span>
                     </button>
                 </div>

@@ -43,7 +43,7 @@
                         <div class="sb-stock-format-identification">
                             <span class="sb-stock-format-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
                             <div>
-                                <span class="sb-page-eyebrow">Format de chapelet</span>
+                                <span class="sb-page-eyebrow app-eyebrow">Format de chapelet</span>
                                 <h2 id="stock-format-{{ format.prefix|lower }}"><span class="sb-code-value">{{ format.prefix }}</span> <small>{{ format.label }}</small></h2>
                             </div>
                         </div>
@@ -64,8 +64,8 @@
                                     {{ stock.stock_metric('Réservées / vendues', type.reservedCount, path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix, availability: 'reserved'}), 'reserved', type.name ~ ' du format ' ~ format.prefix) }}
                                     {{ stock.chapelet_metric(type.chapelets, path('app_chapelet_stock_list', {prefix: format.prefix, type: type.code}), type.name ~ ' du format ' ~ format.prefix) }}
                                 </dl>
-                                <span class="sb-status {{ low_stock ? 'sb-status-warning' : 'sb-status-success' }}">{{ low_stock ? 'Stock faible' : 'Disponible' }}</span>
-                                <a href="{{ path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix}) }}" class="btn btn-secondary btn-sm sb-row-action" aria-label="Voir les cartes {{ type.name }} du format {{ format.prefix }}" data-bs-toggle="tooltip" data-bs-title="Voir les cartes {{ format.prefix }}"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                                <span class="sb-status {{ low_stock ? 'sb-status-warning' : 'sb-status-success' }} app-badge">{{ low_stock ? 'Stock faible' : 'Disponible' }}</span>
+                                <a href="{{ path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix}) }}" class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" aria-label="Voir les cartes {{ type.name }} du format {{ format.prefix }}" data-bs-toggle="tooltip" data-bs-title="Voir les cartes {{ format.prefix }}"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                             </article>
                         {% endfor %}
                     </div>
@@ -75,15 +75,15 @@
     {% else %}
         {{ include('partials/empty_state.html.twig', {icon: 'bi bi-sim', title: 'Aucune carte en stock', description: 'Les types de cartes sont configurés. Scannez un premier chapelet pour alimenter la base de production.', action_label: 'Alimenter le stock', action_url: path('scan_chapelet'), action_icon: 'bi bi-upc-scan'}) }}
     {% endif %}
-        <div class="modal fade" id="stockQuantityEmptyModal" tabindex="-1" aria-labelledby="stockQuantityEmptyModalTitle" aria-hidden="true" data-stock-quantity-target="modal">
+        <div class="modal fade app-modal" id="stockQuantityEmptyModal" tabindex="-1" aria-labelledby="stockQuantityEmptyModalTitle" aria-hidden="true" data-stock-quantity-target="modal">
             <div class="modal-dialog modal-fullscreen">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h2 class="modal-title fs-5" id="stockQuantityEmptyModalTitle" data-stock-quantity-target="modalTitle">Aucune carte disponible</h2>
+                    <div class="modal-header app-modal-header">
+                        <h2 class="modal-title fs-5 app-modal-title" id="stockQuantityEmptyModalTitle" data-stock-quantity-target="modalTitle">Aucune carte disponible</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
-                    <div class="modal-body"><p class="mb-0" data-stock-quantity-target="modalMessage"></p></div>
-                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button></div>
+                    <div class="modal-body app-modal-body"><p class="mb-0" data-stock-quantity-target="modalMessage"></p></div>
+                    <div class="modal-footer app-modal-footer"><button type="button" class="btn btn-secondary app-btn" data-bs-dismiss="modal">Fermer</button></div>
                 </div>
             </div>
         </div>

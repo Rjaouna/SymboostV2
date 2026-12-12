@@ -1,0 +1,62 @@
+/* Shared feedback language; contextual messages retain their controls and placement. */
+:where(.sb-notification, .alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback) {
+    --feedback-color: var(--app-info); --feedback-bg: var(--app-info-soft); --feedback-border: var(--app-info-border);
+    --feedback-symbol-bg: var(--app-info-border); --feedback-icon: "\f430";
+}
+.sb-notification[data-level="success"], :is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):is(.alert-success, .is-success) {
+    --feedback-color: var(--app-success); --feedback-bg: var(--app-success-soft); --feedback-border: var(--app-success-border);
+    --feedback-symbol-bg: var(--app-success-border); --feedback-icon: "\f26a";
+}
+.sb-notification[data-level="error"], :is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):is(.alert-danger, .is-error), .sb-surprise-error, .sb-checkout-payment-error, .sb-checkout-error {
+    --feedback-color: var(--app-danger); --feedback-bg: var(--app-danger-soft); --feedback-border: var(--app-danger-border);
+    --feedback-symbol-bg: var(--app-primary-border); --feedback-icon: "\f622";
+}
+.sb-notification[data-level="warning"], :is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):is(.alert-warning, .is-warning) {
+    --feedback-color: var(--app-warning); --feedback-bg: var(--app-warning-soft); --feedback-border: var(--app-warning-border);
+    --feedback-symbol-bg: var(--app-warning-border); --feedback-icon: "\f33a";
+}
+:is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback).is-pending { --feedback-icon: "\f41f"; }
+#sb-notifications, .sb-flash-stack {
+    position: fixed; inset: auto max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) auto;
+    z-index: 1095; display: flex; flex-direction: column; gap: 12px; width: min(440px, calc(100% - 32px));
+    max-height: min(65dvh, 640px); overflow-y: auto; padding: 4px; pointer-events: auto; scrollbar-width: thin;
+}
+#sb-notifications.is-in-dialog { position: absolute; right: 16px; bottom: 16px; max-width: calc(100% - 32px); }
+#sb-notifications[hidden], .sb-notification[hidden] { display: none !important; }
+.sb-notification {
+    position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr) 30px; gap: 12px; align-items: start;
+    flex: 0 0 auto; margin: 0; padding: 16px; border: 1px solid var(--feedback-border); border-left: 4px solid var(--feedback-color);
+    border-radius: 13px; background: var(--app-surface); color: var(--app-text); box-shadow: 0 8px 26px color-mix(in srgb, var(--app-text) 10.2%, transparent);
+    pointer-events: auto; animation: sb-feedback-arrive .2s ease-out both; text-align: left;
+}
+.sb-feedback-symbol { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--feedback-symbol-bg); color: var(--feedback-color); font-size: 1.1rem; }
+.sb-feedback-content { min-width: 0; padding-top: 1px; }
+.sb-feedback-title { display: block; margin-bottom: 4px; color: var(--feedback-color); font-size: .8125rem; font-weight: var(--app-weight-semibold); line-height: 1.4; }
+.sb-feedback-message { font-size: .8125rem; font-weight: var(--app-weight-normal); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.sb-feedback-close { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--app-text-secondary); font-size: .75rem; }
+.sb-feedback-close:hover { background: var(--app-info-soft); color: var(--app-text); }
+.sb-feedback-close:focus-visible { outline: 2px solid var(--feedback-color); outline-offset: 2px; }
+:is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):not(.sb-notification):not(.is-tariff):not(.is-gift) {
+    position: relative; display: block; min-width: 0; min-height: 48px; margin-block: 12px; padding: 14px 16px 14px 54px;
+    color: var(--feedback-color); background: var(--feedback-bg); border: 1px solid var(--feedback-border);
+    border-left: 3px solid var(--feedback-color); border-radius: 10px; font-size: .8125rem; font-weight: var(--app-weight-normal); line-height: 1.6;
+    text-align: left; overflow-wrap: anywhere; white-space: normal;
+}
+:is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):not(.sb-notification):not(.is-tariff):not(.is-gift)::before {
+    content: var(--feedback-icon) / ""; position: absolute; left: 13px; top: 13px; width: 28px; height: 28px;
+    display: grid; place-items: center; font-family: bootstrap-icons !important; font-size: .95rem;
+    color: var(--feedback-color); background: var(--feedback-symbol-bg); border-radius: 8px;
+}
+:is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):not(.sb-notification):not(.is-tariff):not(.is-gift) > i.bi:first-child { display: none; }
+:is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):not(.sb-notification):not(.is-tariff):not(.is-gift) > p:last-child { margin-bottom: 0; }
+:is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):not(.sb-notification):not(.is-tariff):not(.is-gift) .alert-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+:is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):not(.sb-notification):not(.is-tariff):not(.is-gift):empty, :is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):not(.sb-notification):not(.is-tariff):not(.is-gift)[hidden] { display: none !important; }
+.sb-field-invoice-feedback { margin-inline: 28px; }
+@keyframes sb-feedback-arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@media (max-width: 575.98px) {
+    #sb-notifications, .sb-flash-stack { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100% - 24px); max-height: 55dvh; }
+    .sb-notification { grid-template-columns: 32px minmax(0, 1fr) 30px; gap: 9px; padding: 13px; }
+    .sb-feedback-symbol { width: 32px; height: 32px; border-radius: 9px; }
+    .sb-field-invoice-feedback { margin-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .sb-notification { animation: none; } }

@@ -44,46 +44,46 @@
         </article>
     </section>
 
-    <section class="sb-panel sb-orders-filter mb-4" aria-labelledby="orders-filters-title">
-        <div class="sb-section-header">
+    <section class="sb-panel sb-orders-filter mb-4 app-card" aria-labelledby="orders-filters-title">
+        <div class="sb-section-header app-section-header">
             <div>
-                <h2 class="sb-section-title" id="orders-filters-title">Filtrer les commandes</h2>
-                <p class="sb-section-description">Les résultats et les indicateurs s’actualisent dès qu’un critère change.</p>
+                <h2 class="sb-section-title app-section-title" id="orders-filters-title">Filtrer les commandes</h2>
+                <p class="sb-section-description app-section-description">Les résultats et les indicateurs s’actualisent dès qu’un critère change.</p>
             </div>
-            <button class="btn btn-secondary btn-sm" type="button" data-action="orders-filter#reset">
+            <button class="btn btn-secondary btn-sm app-btn" type="button" data-action="orders-filter#reset">
                 <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Réinitialiser
             </button>
         </div>
 
-        <form method="get" action="{{ path('app_commande_index') }}" class="sb-orders-filter-grid" data-orders-filter-target="form" data-action="submit->orders-filter#submit">
+        <form method="get" action="{{ path('app_commande_index') }}" class="app-form sb-orders-filter-grid" data-orders-filter-target="form" data-action="submit->orders-filter#submit">
             <div class="sb-orders-filter-search">
-                <label class="form-label" for="order-search">Recherche</label>
+                <label class="form-label app-form-label" for="order-search">Recherche</label>
                 <div class="sb-orders-search-control">
                     <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                    <input class="form-control" id="order-search" data-sb-preserve name="search" type="search" value="{{ filters.search }}" placeholder="N° de commande, client ou code client" autocomplete="off" data-action="input->orders-filter#schedule">
+                    <input class="form-control app-form-control" id="order-search" data-sb-preserve name="search" type="search" value="{{ filters.search }}" placeholder="N° de commande, client ou code client" autocomplete="off" data-action="input->orders-filter#schedule">
                 </div>
             </div>
             <div class="sb-orders-filter-date">
-                <label class="form-label" for="order-date-range">Période</label>
-                <button class="form-control sb-date-range-trigger" id="order-date-range" type="button" aria-haspopup="dialog" aria-expanded="false" data-orders-filter-target="rangeButton" data-action="orders-filter#toggleRange">
+                <label class="form-label app-form-label" for="order-date-range">Période</label>
+                <button class="form-control sb-date-range-trigger app-form-control" id="order-date-range" type="button" aria-haspopup="dialog" aria-expanded="false" data-orders-filter-target="rangeButton" data-action="orders-filter#toggleRange">
                     <i class="bi bi-calendar-range" aria-hidden="true"></i>
                     <span data-orders-filter-target="rangeLabel">Toutes les dates</span>
                     <i class="bi bi-chevron-down ms-auto" aria-hidden="true"></i>
                 </button>
                 <div class="sb-date-range-panel" role="dialog" aria-label="Choisir une plage de dates" hidden data-orders-filter-target="rangePanel">
                     <div>
-                        <label class="form-label" for="order-date-from">Du</label>
-                        <input class="form-control" id="order-date-from" data-sb-preserve name="date_from" type="date" value="{{ filters.dateFrom ? filters.dateFrom|date('Y-m-d') : '' }}" data-orders-filter-target="from" data-action="change->orders-filter#updateRange">
+                        <label class="form-label app-form-label" for="order-date-from">Du</label>
+                        <input class="form-control app-form-control" id="order-date-from" data-sb-preserve name="date_from" type="date" value="{{ filters.dateFrom ? filters.dateFrom|date('Y-m-d') : '' }}" data-orders-filter-target="from" data-action="change->orders-filter#updateRange">
                     </div>
                     <div>
-                        <label class="form-label" for="order-date-to">Au</label>
-                        <input class="form-control" id="order-date-to" data-sb-preserve name="date_to" type="date" value="{{ filters.dateTo ? filters.dateTo|date('Y-m-d') : '' }}" data-orders-filter-target="to" data-action="change->orders-filter#updateRange">
+                        <label class="form-label app-form-label" for="order-date-to">Au</label>
+                        <input class="form-control app-form-control" id="order-date-to" data-sb-preserve name="date_to" type="date" value="{{ filters.dateTo ? filters.dateTo|date('Y-m-d') : '' }}" data-orders-filter-target="to" data-action="change->orders-filter#updateRange">
                     </div>
                 </div>
             </div>
             <div class="sb-orders-filter-zone">
-                <label class="form-label" for="order-zone">Zone</label>
-                <select class="form-select" id="order-zone" data-sb-preserve name="zone" data-action="change->orders-filter#apply">
+                <label class="form-label app-form-label" for="order-zone">Zone</label>
+                <select class="form-select app-form-select" id="order-zone" data-sb-preserve name="zone" data-action="change->orders-filter#apply">
                     <option value="">Toutes les zones</option>
                     {% for zone in filter_options.zones %}
                         <option value="{{ zone.id }}" {{ filters.zone == zone.id ? 'selected' : '' }}>{{ zone.nom }}</option>
@@ -91,8 +91,8 @@
                 </select>
             </div>
             <div class="sb-orders-filter-status">
-                <label class="form-label" for="order-status">Statut</label>
-                <select class="form-select" id="order-status" data-sb-preserve name="status" data-action="change->orders-filter#apply">
+                <label class="form-label app-form-label" for="order-status">Statut</label>
+                <select class="form-select app-form-select" id="order-status" data-sb-preserve name="status" data-action="change->orders-filter#apply">
                     <option value="">Tous les statuts</option>
                     <option value="en_attente" {{ filters.status == 'en_attente' ? 'selected' : '' }}>En attente</option>
                     <option value="en_cours" {{ filters.status == 'en_cours' ? 'selected' : '' }}>En cours</option>
@@ -102,8 +102,8 @@
                 </select>
             </div>
             <div class="sb-orders-filter-channel">
-                <label class="form-label" for="order-channel">Canal</label>
-                <select class="form-select" id="order-channel" data-sb-preserve name="canal" data-action="change->orders-filter#apply">
+                <label class="form-label app-form-label" for="order-channel">Canal</label>
+                <select class="form-select app-form-select" id="order-channel" data-sb-preserve name="canal" data-action="change->orders-filter#apply">
                     <option value="">Tous les canaux</option>
                     <option value="client" {{ filters.canal == 'client' ? 'selected' : '' }}>Commande client</option>
                     <option value="terrain" {{ filters.canal == 'terrain' ? 'selected' : '' }}>Terrain</option>
@@ -111,16 +111,16 @@
                 </select>
             </div>
             <div class="sb-orders-filter-billing">
-                <label class="form-label" for="order-billed">Facturation</label>
-                <select class="form-select" id="order-billed" data-sb-preserve name="billed" data-action="change->orders-filter#apply">
+                <label class="form-label app-form-label" for="order-billed">Facturation</label>
+                <select class="form-select app-form-select" id="order-billed" data-sb-preserve name="billed" data-action="change->orders-filter#apply">
                     <option value="">Tous les états</option>
                     <option value="no" {{ filters.billed == 'no' ? 'selected' : '' }}>À facturer</option>
                     <option value="yes" {{ filters.billed == 'yes' ? 'selected' : '' }}>Déjà facturée</option>
                 </select>
             </div>
             <div class="sb-orders-filter-commercial">
-                <label class="form-label" for="order-commercial">Commercial</label>
-                <select class="form-select" id="order-commercial" data-sb-preserve name="commercial" data-action="change->orders-filter#apply">
+                <label class="form-label app-form-label" for="order-commercial">Commercial</label>
+                <select class="form-select app-form-select" id="order-commercial" data-sb-preserve name="commercial" data-action="change->orders-filter#apply">
                     <option value="">Tous les commerciaux</option>
                     {% for commercial in filter_options.commercials %}
                         <option value="{{ commercial }}" {{ filters.commercial == commercial ? 'selected' : '' }}>{{ commercial }}</option>
@@ -132,18 +132,18 @@
         <p class="visually-hidden" role="status" data-orders-filter-target="status"></p>
     </section>
 
-    <section class="sb-panel p-0 overflow-hidden" aria-labelledby="orders-table-title">
-        <div class="sb-section-header p-3 mb-0">
+    <section class="sb-panel p-0 overflow-hidden app-card" aria-labelledby="orders-table-title">
+        <div class="sb-section-header p-3 mb-0 app-section-header">
             <div>
-                <h2 class="sb-section-title" id="orders-table-title">Résultats</h2>
-                <p class="sb-section-description mb-0">{{ pagination.total }} commande{{ pagination.total > 1 ? 's' : '' }} trouvée{{ pagination.total > 1 ? 's' : '' }}.</p>
+                <h2 class="sb-section-title app-section-title" id="orders-table-title">Résultats</h2>
+                <p class="sb-section-description mb-0 app-section-description">{{ pagination.total }} commande{{ pagination.total > 1 ? 's' : '' }} trouvée{{ pagination.total > 1 ? 's' : '' }}.</p>
             </div>
-            <span class="sb-status sb-status-info" data-orders-filter-target="resultCount">{{ pagination.loaded }} / {{ pagination.total }}</span>
+            <span class="sb-status sb-status-info app-badge app-badge-info" data-orders-filter-target="resultCount">{{ pagination.loaded }} / {{ pagination.total }}</span>
         </div>
 
         {% if commandes is not empty %}
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" data-sb-table="static">
+                <table class="table table-hover align-middle mb-0 app-table" data-sb-table="static">
                     <thead>
                         <tr>
                             <th scope="col">Numéro</th><th scope="col">Client</th><th scope="col">Zone</th><th scope="col">Type SIM</th><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Facturation</th><th scope="col" class="text-end">Commandé</th><th scope="col" class="text-end">Validé</th><th scope="col" class="text-end">Total</th><th scope="col">Création</th><th scope="col" class="text-end">Actions</th>
@@ -159,11 +159,11 @@
                                 <td><strong>{{ entity_link('user', client ? client.id : null, client ? client.nomResponsable|default('Client non renseigné') : 'Client non renseigné') }}</strong>{% if client and client.codeClient %}<small class="d-block text-body-secondary">{{ client.codeClient }}</small>{% endif %}</td>
                                 <td>{{ client and client.codeZone ? client.codeZone.nom : 'Non attribuée' }}</td>
                                 <td>{{ entity_link('sim_type', commande.requestedItems.empty and commande.typeSim ? commande.typeSim.id : null, commande.productSummary|default('-')) }}</td>
-                                <td><span class="sb-status {{ commande.venteTerrain ? 'sb-status-info' : (commande.canalVente == 'client' ? 'sb-status-success' : 'sb-status-neutral') }}">{{ commande.venteTerrain ? 'Terrain' : (commande.canalVente == 'client' ? 'Commande client' : 'Comptoir') }}</span></td>
-                                <td><span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">{{ status_labels[commande.status]|default(commande.status) }}</span></td>
-                                <td><span class="sb-status {{ commande.factured ? 'sb-status-success' : 'sb-status-warning' }}">{{ commande.factured ? 'Facturée' : 'À facturer' }}</span></td>
-                                <td class="text-end">{{ commande.qte }}</td><td class="text-end">{{ commande.qtevalidee|default(0) }}</td><td class="text-end fw-semibold">{{ commande.total|number_format(2, ',', ' ') }} €</td><td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : '-' }}</td>
-                                <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour la commande {{ commande.numero }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_commande_show', {id: commande.id}) }}" aria-label="Voir la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm sb-row-action" href="{{ path('lignes_commande_show', {numeroCommande: commande.numero}) }}" aria-label="Voir les lignes de la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les lignes"><i class="bi bi-list-check" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') and commande.status == 'en_attente' %}{{ include('commande/_delete_form.html.twig') }}{% endif %}</div></td>
+                                <td><span class="sb-status {{ commande.venteTerrain ? 'sb-status-info' : (commande.canalVente == 'client' ? 'sb-status-success' : 'sb-status-neutral') }} app-badge">{{ commande.venteTerrain ? 'Terrain' : (commande.canalVente == 'client' ? 'Commande client' : 'Comptoir') }}</span></td>
+                                <td><span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }} app-badge">{{ status_labels[commande.status]|default(commande.status) }}</span></td>
+                                <td><span class="sb-status {{ commande.factured ? 'sb-status-success' : 'sb-status-warning' }} app-badge">{{ commande.factured ? 'Facturée' : 'À facturer' }}</span></td>
+                                <td class="text-end">{{ commande.qte }}</td><td class="text-end">{{ commande.qtevalidee|default(0) }}</td><td class="text-end app-text-emphasis">{{ commande.total|number_format(2, ',', ' ') }} €</td><td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : '-' }}</td>
+                                <td class="text-end"><div class="sb-row-actions app-table-actions" aria-label="Actions pour la commande {{ commande.numero }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_commande_show', {id: commande.id}) }}" aria-label="Voir la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('lignes_commande_show', {numeroCommande: commande.numero}) }}" aria-label="Voir les lignes de la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les lignes"><i class="bi bi-list-check" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') and commande.status == 'en_attente' %}{{ include('commande/_delete_form.html.twig') }}{% endif %}</div></td>
                             </tr>
                         {% endfor %}
                     </tbody>

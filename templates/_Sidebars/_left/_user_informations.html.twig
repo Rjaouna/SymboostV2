@@ -2,7 +2,7 @@
 <!-- Conteneur pour le graphe -->
 <div class="mt-4 mb-2 px-1  rounded shadow-sm bg-white">
     <h6 class="mb-0">Niveau des consomations</h6>
-    <div class="card-body card-body px-3 pt-lg-6 pb-lg-5">
+    <div class="card-body card-body px-3 pt-lg-6 pb-lg-5 app-card-body">
         <div class="row h-100">
             <div class="col-lg-12 my-auto text-center d-lg-block d-flex justify-content-center">
                 <div id="chart-bar-stacked" class="chart-bar-stacked"></div>
@@ -12,11 +12,11 @@
 </div>
 
 <!-- Formulaire pour commander des cartes SIM -->
-<form action="/commande" method="POST">
+<form class="app-form" action="/commande" method="POST">
     <div class="form-group">
         <div class="d-flex align-items-center mt-4 mb-2">
             <i class="fas fa-tachometer-alt text-secondary fa-1x"></i>
-            <h6 class="fw-bold mb-0 ml-2">Passer une commande :</h6>
+            <h6 class="app-text-emphasis mb-0 ml-2">Passer une commande :</h6>
         </div>
         <select id="simType" class="form-control-sm w-100" name="simType">
             <option value="0" selected>Sélectionnez le type de carte SIM</option>
@@ -27,7 +27,7 @@
         </select>
     </div>
 
-    <div class="badge badge-primary align-items-center my-1" id="quotaepuise" style="display:none;">Le quota pour ce type de carte est épuisé</div>
+    <div class="app-initially-hidden badge badge-primary align-items-center my-1" id="quotaepuise">Le quota pour ce type de carte est épuisé</div>
 
     <div class="form-group">
         <select id="quantity" class="form-control-sm w-100" name="quantity" disabled>
@@ -35,7 +35,7 @@
         </select>
     </div>
 
-    <button type="submit" id="orderButton" class="btn btn-primary w-100 btn-sm" disabled>Commander</button>
+    <button type="submit" id="orderButton" class="btn btn-primary w-100 btn-sm app-btn" disabled>Commander</button>
 </form>
 
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>

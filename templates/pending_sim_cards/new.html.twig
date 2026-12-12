@@ -2,5 +2,5 @@
 {% block title %}Ajouter une carte de préproduction{% endblock %}
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-sim', section_title: 'Ajouter une carte de préproduction', section_description: 'Renseignez les informations techniques de la carte à contrôler.'} %}
-    <section class="sb-panel">{{ include('pending_sim_cards/_form.html.twig') }}</section>
+    <section class="sb-panel app-card">{{ include('pending_sim_cards/_form.html.twig') }}</section>
 {% endblock %}

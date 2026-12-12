@@ -2,5 +2,5 @@
 {% block title %}Attribuer un bonus | SYM Boost{% endblock %}
 {% block body %}
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-gift', section_title: 'Attribuer un bonus', section_description: 'Créditez le compte d’un revendeur et documentez le motif.', button_text: 'Retour aux bonus', button_link: path('app_bonus_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
-    <section class="sb-panel" aria-label="Attribution d’un bonus">{{ include('bonus/_form.html.twig') }}</section>
+    <section class="sb-panel app-card" aria-label="Attribution d’un bonus">{{ include('bonus/_form.html.twig') }}</section>
 {% endblock %}

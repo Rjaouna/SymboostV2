@@ -14,20 +14,20 @@
         <div><strong>Format attendu</strong><p>Le fichier CSV doit contenir deux colonnes : le numero de serie de 19 chiffres puis le code du chapelet. Les separateurs <code>;</code> et <code>,</code> sont acceptes, avec ou sans ligne d'en-tete. Selectionnez le type avant de lancer l'import.</p></div>
     </div>
 
-    <section class="sb-panel sb-centered-form" data-controller="sim-card-import">
-        <div class="alert alert-info mb-3" role="status" hidden data-sim-card-import-target="feedback"></div>
+    <section class="sb-panel sb-centered-form app-card" data-controller="sim-card-import">
+        <div class="alert alert-info mb-3 app-alert app-alert-info" role="status" hidden data-sim-card-import-target="feedback"></div>
         <div class="mb-3" role="status" aria-live="polite" hidden data-sim-card-import-target="progress">
             <div class="d-flex justify-content-between align-items-center mb-2"><strong class="small" data-sim-card-import-target="progressLabel">Preparation de l'import...</strong><span class="small text-body-secondary" data-sim-card-import-target="progressValue">0 %</span></div>
-            <div class="progress" style="height: 0.5rem;">
-                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="width: 0%" data-sim-card-import-target="progressBar"></div>
+            <div class="app-progress-thin progress">
+                <div class="app-progress-initial progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-sim-card-import-target="progressBar"></div>
             </div>
         </div>
         {{ form_start(form, {'attr': {'data-sim-card-import-target': 'form', 'data-action': 'submit->sim-card-import#submit'}}) }}
             {{ form_row(form.csvFile, {'label': 'Fichier CSV', 'attr': {'class': 'form-control'}}) }}
             {{ form_row(form.simType, {'label': 'Type de carte SIM', 'attr': {'class': 'form-select'}}) }}
-            <div class="sb-form-actions">
-                <a class="btn btn-secondary" href="{{ path('app_carte_sim_types_block_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
-                <button type="submit" class="btn btn-primary" data-sim-card-import-target="submit"><i class="bi bi-upload me-2" aria-hidden="true"></i>Lancer l’importation</button>
+            <div class="sb-form-actions app-form-actions">
+                <a class="btn btn-secondary app-btn" href="{{ path('app_carte_sim_types_block_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <button type="submit" class="btn btn-primary app-btn" data-sim-card-import-target="submit"><i class="bi bi-upload me-2" aria-hidden="true"></i>Lancer l’importation</button>
             </div>
         {{ form_end(form) }}
     </section>

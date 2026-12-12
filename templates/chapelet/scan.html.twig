@@ -3,14 +3,14 @@
 {% block title %}Alimenter le stock{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header">
+    <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
-            <span class="sb-page-eyebrow">Stock</span>
-            <h1 class="sb-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Alimenter le stock</h1>
-            <p class="sb-page-description">Sélectionnez le type de carte puis scannez chaque chapelet à intégrer.</p>
+            <span class="sb-page-eyebrow app-eyebrow">Stock</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Alimenter le stock</h1>
+            <p class="sb-page-description app-page-subtitle">Sélectionnez le type de carte puis scannez chaque chapelet à intégrer.</p>
         </div>
-        <div class="sb-page-actions">
-            <a class="btn btn-secondary" href="{{ path('app_carte_sim_index') }}" data-sb-cancel>
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-secondary app-btn" href="{{ path('app_carte_sim_index') }}" data-sb-cancel>
                 <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour au stock
             </a>
         </div>
@@ -46,9 +46,9 @@
                 <div class="sb-scan-workspace-heading sb-stock-scan-heading">
                     <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
                     <div>
-                        <h2 class="sb-section-title" id="stock-scan-title">Scanner un chapelet</h2>
+                        <h2 class="sb-section-title app-section-title" id="stock-scan-title">Scanner un chapelet</h2>
                         <div class="sb-scan-type-summary">
-                            <p class="sb-section-description" id="selectedCardTypeInfo" data-stock-scanner-target="typeInfo">Sélectionnez un type de carte.</p>
+                            <p class="sb-section-description app-section-description" id="selectedCardTypeInfo" data-stock-scanner-target="typeInfo">Sélectionnez un type de carte.</p>
                             <button class="sb-scan-type-trigger"
                                     type="button"
                                     data-bs-toggle="modal"
@@ -81,9 +81,9 @@
 
                 <div class="sb-scan-feedback" id="responseMessage" role="status" aria-live="polite" data-stock-scanner-target="feedback"></div>
 
-                <form id="biperForm" novalidate data-action="submit->stock-scanner#submit">
+                <form class="app-form" id="biperForm" novalidate data-action="submit->stock-scanner#submit">
                     <div class="form-floating sb-field-floating mb-3 position-relative">
-                        <input class="form-control"
+                        <input class="form-control app-form-control"
                                type="text"
                                id="chapeletCode"
                                name="chapeletCode"
@@ -99,7 +99,7 @@
                         <label for="chapeletCode">Code chapelet</label>
                     </div>
                     <div class="d-flex justify-content-end">
-                        <button class="btn btn-primary" type="submit" data-stock-scanner-target="submit">
+                        <button class="btn btn-primary app-btn" type="submit" data-stock-scanner-target="submit">
                             <i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Ajouter au stock
                         </button>
                     </div>
@@ -108,9 +108,9 @@
 
             {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details', last_scan_target: 'data-stock-scanner-target="lastScan"'} %}
 
-            <section class="sb-panel sb-scan-history" aria-labelledby="recent-scans-title">
+            <section class="sb-panel sb-scan-history app-card" aria-labelledby="recent-scans-title">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table class="table table-hover align-middle app-table">
                         <thead>
                             <tr>
                                 <th scope="col">Chapelet</th>
@@ -127,7 +127,7 @@
                                         <strong>{{ chapelet.typeCartes.nom|default('Type non renseigné') }}</strong>
                                         <small>{{ chapelet.typeCartes.code|default('—') }}</small>
                                     </td>
-                                    <td><span class="sb-status sb-status-success">{{ chapelet.cardsPerBundle }} cartes</span></td>
+                                    <td><span class="sb-status sb-status-success app-badge app-badge-success">{{ chapelet.cardsPerBundle }} cartes</span></td>
                                     <td><time datetime="{{ chapelet.createdAt ? chapelet.createdAt|date('c') : '' }}">{{ chapelet.createdAt ? chapelet.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</time></td>
                                 </tr>
                             {% else %}
@@ -140,7 +140,7 @@
                 </div>
             </section>
 
-            <div class="modal fade"
+            <div class="modal fade app-modal"
                  id="simTypeModal"
                  tabindex="-1"
                  aria-labelledby="simTypeModalLabel"
@@ -149,14 +149,14 @@
                  data-action="hidden.bs.modal->stock-scanner#focusInput">
                 <div class="modal-dialog modal-fullscreen">
                     <div class="modal-content">
-                        <div class="modal-header">
+                        <div class="modal-header app-modal-header">
                             <div>
-                                <h2 class="modal-title fs-5" id="simTypeModalLabel">Choisir le type de carte SIM</h2>
-                                <p class="sb-section-description mt-1">Le type choisi restera actif pour les scans suivants.</p>
+                                <h2 class="modal-title fs-5 app-modal-title" id="simTypeModalLabel">Choisir le type de carte SIM</h2>
+                                <p class="sb-section-description mt-1 app-section-description">Le type choisi restera actif pour les scans suivants.</p>
                             </div>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                         </div>
-                        <div class="modal-body">
+                        <div class="modal-body app-modal-body">
                             <div class="sb-choice-list">
                                 {% for simType in simTypes %}
                                     <label class="sb-choice-row" for="typeCarteOption{{ simType.id }}">
@@ -173,10 +173,10 @@
                                 {% endfor %}
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <div class="modal-footer app-modal-footer">
+                            <button type="button" class="btn btn-secondary app-btn" data-bs-dismiss="modal">Annuler</button>
                             <button type="button"
-                                    class="btn btn-primary"
+                                    class="btn btn-primary app-btn"
                                     data-bs-dismiss="modal"
                                     data-action="stock-scanner#confirmType">
                                 <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider ce type

@@ -3,15 +3,15 @@
 {% block title %}Commandes à livrer{% endblock %}
 {% block body %}
 <section class="sb-delivery-board">
-    <header class="sb-page-header sb-delivery-board-header">
+    <header class="sb-page-header sb-delivery-board-header app-page-header">
         <div class="sb-delivery-board-title">
             <span class="sb-delivery-board-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
             <div class="sb-page-heading">
-                <h1 class="sb-page-title">Commandes à livrer</h1>
-                <p class="sb-page-description">Les commandes ouvertes sont regroupées par client pour faciliter le pointage.</p>
+                <h1 class="sb-page-title app-page-title">Commandes à livrer</h1>
+                <p class="sb-page-description app-page-subtitle">Les commandes ouvertes sont regroupées par client pour faciliter le pointage.</p>
             </div>
         </div>
-        <div class="sb-page-actions"><a data-sb-panel class="btn btn-primary" href="{{ path('select_client') }}"><i class="bi bi-shop me-2" aria-hidden="true"></i>Vente comptoir</a></div>
+        <div class="sb-page-actions app-page-actions"><a data-sb-panel class="btn btn-primary app-btn" href="{{ path('select_client') }}"><i class="bi bi-shop me-2" aria-hidden="true"></i>Vente comptoir</a></div>
     </header>
     <div data-sb-refresh-region="interfaces_admin-user_commande_with_orders-index">
     {% if usersWithOrders is empty %}
@@ -19,7 +19,7 @@
     {% else %}
         <div class="sb-delivery-board-shell" data-controller="delivery-list">
             {# Client groups share one DataTable search and pagination, including their nested orders. #}
-            <table id="delivery-clients" class="table sb-data-table sb-delivery-groups-table" data-sb-responsive="false" data-sb-search-placeholder="Rechercher un client, une commande…">
+            <table id="delivery-clients" class="table sb-data-table sb-delivery-groups-table app-table" data-sb-responsive="false" data-sb-search-placeholder="Rechercher un client, une commande…">
                 <caption class="visually-hidden">Clients et commandes à livrer</caption>
                 <thead><tr><th scope="col">Clients et commandes à livrer</th></tr></thead>
                 <tbody>
@@ -38,10 +38,10 @@
                             <div class="sb-delivery-group-body">
                                 <div class="sb-delivery-selection" data-delivery-selection hidden>
                                     <span data-delivery-selection-count role="status" aria-live="polite"></span>
-                                    <a class="btn btn-primary btn-sm" data-sb-panel data-delivery-selection-link href="{{ path('biper_commande', {clientId: item.user.codeClient}) }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Scanner la sélection</a>
+                                    <a class="btn btn-primary btn-sm app-btn" data-sb-panel data-delivery-selection-link href="{{ path('biper_commande', {clientId: item.user.codeClient}) }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Scanner la sélection</a>
                                 </div>
                                 <div class="sb-delivery-orders-scroll" role="region" aria-label="Commandes de {{ clientName }}" tabindex="0">
-                                    <table class="table sb-delivery-orders-table" data-sb-table="static">
+                                    <table class="table sb-delivery-orders-table app-table" data-sb-table="static">
                                         <caption class="visually-hidden">Commandes ouvertes de {{ clientName }}</caption>
                                         <thead><tr>
                                             <th class="sb-delivery-check" scope="col"><input class="form-check-input" type="checkbox" aria-label="Sélectionner toutes les commandes de {{ clientName }}" data-delivery-select-all data-action="delivery-list#selectAll"></th>
@@ -55,7 +55,7 @@
                                                 <td><span class="sb-delivery-order-description"><i class="bi bi-tag" aria-hidden="true"></i>{{ commande.details }}</span>{% if commande.shippingAddress %}<small class="d-block sb-table-subtext"><i class="bi bi-truck me-1" aria-hidden="true"></i>{{ commande.shippingAddress.addressLine1 }} · {{ commande.shippingAddress.postalCode }} {{ commande.shippingAddress.city }}</small>{% endif %}</td>
                                                 <td>{{ commande.qte }} carte{{ commande.qte > 1 ? 's' : '' }}</td>
                                                 <td><span class="sb-delivery-state{{ commande.status == 'en_cours' ? ' is-progress' : '' }}"><i class="bi {{ commande.status == 'en_cours' ? 'bi-arrow-repeat' : 'bi-hourglass-split' }}" aria-hidden="true"></i>{{ commande.status == 'en_cours' ? 'En cours' : 'En attente' }}</span></td>
-                                                <td><div class="sb-row-actions"><a data-sb-panel href="{{ path('biper_commande', {clientId: item.user.codeClient, orders: [commande.id]}) }}" class="sb-row-action sb-delivery-scan-action" aria-label="Scanner la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Scanner cette commande"><i class="bi bi-upc-scan" aria-hidden="true"></i></a></div></td>
+                                                <td><div class="sb-row-actions app-table-actions"><a data-sb-panel href="{{ path('biper_commande', {clientId: item.user.codeClient, orders: [commande.id]}) }}" class="sb-row-action sb-delivery-scan-action app-btn-icon" aria-label="Scanner la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Scanner cette commande"><i class="bi bi-upc-scan" aria-hidden="true"></i></a></div></td>
                                             </tr>
                                         {% endfor %}
                                         </tbody>

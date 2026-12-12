@@ -1,21 +1,11 @@
 <!-- Styles pour le menu -->
-<style>
-    .menu .btn {
-        font-size: 0.8rem;
-        padding: 0rem 0;
-        text-decoration: none !important; /* Retirer le soulignement */
-    }
 
-    .menu hr {
-        margin: 0.5rem 0 !important;
-    }
-</style>
 
-<div class="mt-4 mb-3 px-2 py-3 rounded shadow-sm bg-light border">
+<div class="app-legacy-menu mt-4 mb-3 px-2 py-3 rounded shadow-sm bg-light border">
 <div class="menu ">
         <!-- Menu Accueil -->
         <a  href="{{ path('app_syma_business') }}" 
-           class="btn btn-link w-100 text-start  mb-1 {{ app.request.attributes.get('_route') == 'app_syma_business' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start  mb-1 {{ app.request.attributes.get('_route') == 'app_syma_business' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-house-door me-2 "></i> Accueil
         </a>
     </div>
@@ -23,7 +13,7 @@
     <div class="menu">
         <!-- Menu 1 -->
         <a href="{{ path('app_commande_index') }}" 
-           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'app_commande_index' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'app_commande_index' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-card-list me-2"></i> Commandes clients
         </a>
     </div>
@@ -32,7 +22,7 @@
     <div class="menu">
         <!-- Menu 2 -->
         <a href="{{ path('users_with_orders') }}" 
-           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'users_with_orders' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'users_with_orders' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-check-square me-2"></i> Valider une commande
         </a>
     </div>
@@ -41,7 +31,7 @@
     <div class="menu">
         <!-- Menu 3 -->
         <a data-sb-panel href="{{ path('select_client') }}"
-           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'select_client' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'select_client' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-bag-check me-2"></i> Vente directe (comptoir)
         </a>
     </div>
@@ -50,7 +40,7 @@
     <div class="menu">
         <!-- Menu 4 -->
         <a data-sb-panel href="{{ path('select_advinced_client') }}"
-           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'select_advinced_client' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'select_advinced_client' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-bag-check-fill me-2"></i> Vente Terrain (Limitations)
         </a>
     </div>
@@ -58,49 +48,49 @@
 
     <div class="menu">
         <!-- Menu 5 -->
-        <button class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') in ['app_sim_type_index','app_quota_index', 'app_bonus_index', 'app_limitation_index', 'app_banner_index', 'management_import_carte_sim'] ? 'text-primary' : 'text-secondary' }}" 
+        <button class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') in ['app_sim_type_index','app_quota_index', 'app_bonus_index', 'app_limitation_index', 'app_banner_index', 'management_import_carte_sim'] ? 'text-primary' : 'text-secondary' }} app-btn"
                 data-bs-toggle="collapse" data-bs-target="#submenu3" aria-expanded="{{ app.request.attributes.get('_route') in ['app_quota_index', 'app_bonus_index', 'app_limitation_index', 'app_banner_index', 'management_import_carte_sim'] ? 'true' : 'false' }}" aria-controls="submenu3">
             <i class="bi bi-sliders me-2"></i> Gestion & Programmation <i class="bi bi-chevron-down" id="submenu3Icon"></i>
         </button>
         <div id="submenu3" class="collapse {{ app.request.attributes.get('_route') in ['app_sim_type_index','app_quota_index', 'app_bonus_index', 'app_limitation_index', 'app_banner_index', 'management_import_carte_sim'] ? 'show' : '' }}">
             <hr>
             <a href="{{ path('app_sim_type_index') }}" 
-               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_sim_type_index' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_sim_type_index' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-sim me-2"></i> Gestion de type de cartes SIM
             </a>
     <hr>
      <a href="{{ path('app_quota_index') }}" 
-               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_quota_index' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_quota_index' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-speedometer2 me-2"></i> Gestion des Quotas
             </a>
     <hr>
 
             <a href="{{ path('app_bonus_index') }}" 
-               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_bonus_index' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_bonus_index' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-gift me-2"></i> Gestion des Bonus
             </a>
     <hr>
 
             <a href="{{ path('app_limitation_index') }}" 
-               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_limitation_index' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_limitation_index' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-exclamation-triangle me-2"></i> Gestion des Limitations
             </a>
     <hr>
 
             <a href="{{ path('app_banner_index') }}" 
-               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_banner_index' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_banner_index' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-image me-2"></i> Gestion des Bannières
             </a>
     <hr>
 
             <a href="{{ path('management_import_carte_sim') }}" 
-               class="btn btn-link text-start w-100 ps-4 {{ app.request.attributes.get('_route') == 'management_import_carte_sim' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 {{ app.request.attributes.get('_route') == 'management_import_carte_sim' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-cloud-upload me-2"></i> Importation des cartes SIM (CSV)
             </a>
     <hr>
 
             <a href="{{ path('scan_chapelet') }}" 
-               class="btn btn-link text-start w-100 ps-4 {{ app.request.attributes.get('_route') == 'scan_chapelet' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 {{ app.request.attributes.get('_route') == 'scan_chapelet' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-upc-scan me-2"></i> Alimenter le stock (Scan)
             </a>
         </div>
@@ -110,7 +100,7 @@
     <div class="menu">
         <!-- Menu 6 -->
         <a href="{{ path('app_user_index') }}" 
-           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'app_user_index' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'app_user_index' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-people me-2"></i> Liste des revendeurs
         </a>
     </div>
@@ -118,19 +108,19 @@
 
     <div class="menu">
         <!-- Menu 7 -->
-        <button class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') in ['app_carte_sim_types_block_index', 'app_pending_sim_cards_index'] ? 'text-primary' : 'text-secondary' }}" 
+        <button class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') in ['app_carte_sim_types_block_index', 'app_pending_sim_cards_index'] ? 'text-primary' : 'text-secondary' }} app-btn"
                 data-bs-toggle="collapse" data-bs-target="#submenu5" aria-expanded="{{ app.request.attributes.get('_route') in ['app_carte_sim_types_block_index', 'app_pending_sim_cards_index'] ? 'true' : 'false' }}" aria-controls="submenu5">
             <i class="bi bi-hdd-stack me-2"></i> Base de données <i class="bi bi-chevron-down" id="submenu5Icon"></i>
         </button>
         <div id="submenu5" class="collapse {{ app.request.attributes.get('_route') in ['app_carte_sim_types_block_index', 'app_pending_sim_cards_index'] ? 'show' : '' }}">
            <hr>
             <a href="{{ path('app_carte_sim_types_block_index') }}" 
-               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_carte_sim_types_block_index' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 mb-1 {{ app.request.attributes.get('_route') == 'app_carte_sim_types_block_index' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-hdd-stack me-2"></i> Base de production
             </a>
            <hr>
             <a href="{{ path('app_pending_sim_cards_index') }}" 
-               class="btn btn-link text-start w-100 ps-4 {{ app.request.attributes.get('_route') == 'app_pending_sim_cards_index' ? 'text-primary' : 'text-secondary' }}">
+               class="btn btn-link text-start w-100 ps-4 {{ app.request.attributes.get('_route') == 'app_pending_sim_cards_index' ? 'text-primary' : 'text-secondary' }} app-btn">
                 <i class="bi bi-hdd-network me-2"></i> Base préproduction
             </a>
         </div>
@@ -140,7 +130,7 @@
     <div class="menu">
         <!-- Menu 8 -->
         <a href="{{ path('app_facture_list') }}" 
-           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'app_facture_list' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'app_facture_list' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-receipt me-2"></i> Gestion des factures
         </a>
     </div>
@@ -148,40 +138,40 @@
 <div class="menu">
         <!-- Menu 8 -->
         <a href="{{ path('reset_consommation') }}" 
-           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'reset_consommation' ? 'text-primary' : 'text-secondary' }}">
+           class="btn btn-link w-100 text-start mb-1 {{ app.request.attributes.get('_route') == 'reset_consommation' ? 'text-primary' : 'text-secondary' }} app-btn">
             <i class="bi bi-arrow-clockwise me-2"></i> Réinitialiser l'usage (Beta)
         </a>
     </div>
     <hr>
     <div class="menu">
         <!-- Menu 9 -->
-        <a href="#" class="btn btn-link w-100 text-start mb-1 text-secondary" data-bs-toggle="modal" data-bs-target="#confirmModal">
+        <a href="#" class="btn btn-link w-100 text-start mb-1 text-secondary app-btn" data-bs-toggle="modal" data-bs-target="#confirmModal">
             <i class="bi bi-arrow-clockwise me-2"></i> Réinitialiser l'usage mensuel
         </a>
     </div>
 </div>
 
 <!-- Modal pour la réinitialisation -->
-<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+<div class="modal fade app-modal" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
     <!-- Contenu du modal -->
     <div class="modal-dialog modal-fullscreen">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirmer la réinitialisation</h5>
+            <div class="modal-header app-modal-header">
+                <h5 class="modal-title app-modal-title">Confirmer la réinitialisation</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body app-modal-body">
                 <p>Êtes-vous sûr de vouloir réinitialiser les usages mensuels de tous les utilisateurs ? Cette action est irréversible.</p>
-                <form action="{{ path('reset_user_properties') }}" method="POST">
+                <form class="app-form" action="{{ path('reset_user_properties') }}" method="POST">
                     <input type="hidden" name="_token" value="{{ csrf_token('reset_monthly_usage') }}">
                     <div class="mb-3">
                         <div class="form-floating sb-field-floating">
-                            <input type="password" class="form-control" id="passwordDom" name="password" placeholder="Mot de passe secret" required>
+                            <input type="password" class="form-control app-form-control" id="passwordDom" name="password" placeholder="Mot de passe secret" required>
                             <label for="passwordDom">Mot de passe de confirmation</label>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100 my-1">Confirmer la réinitialisation pour tous les utilisateurs</button>
-                    <button type="button" class="btn btn-secondary w-100 my-1" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary w-100 my-1 app-btn">Confirmer la réinitialisation pour tous les utilisateurs</button>
+                    <button type="button" class="btn btn-secondary w-100 my-1 app-btn" data-bs-dismiss="modal">Annuler</button>
                 </form>
             </div>
         </div>

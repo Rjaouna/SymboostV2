@@ -11,7 +11,7 @@
 {% import _self as fields %}
 
 {{ form_start(form, {attr: {class: 'needs-validation', novalidate: 'novalidate'}}) }}
-    <section class="sb-form-section mb-3" aria-labelledby="business-branding-title">
+    <section class="sb-form-section mb-3 app-form-section" aria-labelledby="business-branding-title">
         <h2 class="sb-form-section-title" id="business-branding-title">Identité visuelle</h2>
 
         <div class="sb-branding-editor" data-controller="image-preview">
@@ -29,7 +29,7 @@
 
     <div class="row g-3">
         <div class="col-12 col-xl-6">
-            <section class="sb-form-section h-100" aria-labelledby="business-contact-title">
+            <section class="sb-form-section h-100 app-form-section" aria-labelledby="business-contact-title">
                 <h2 class="sb-form-section-title" id="business-contact-title">Responsable et contact</h2>
 
                 {{ fields.floating_field(form.nomDuResponsable, 'Nom du responsable') }}
@@ -40,7 +40,7 @@
         </div>
 
         <div class="col-12 col-xl-6">
-            <section class="sb-form-section h-100" aria-labelledby="business-legal-title">
+            <section class="sb-form-section h-100 app-form-section" aria-labelledby="business-legal-title">
                 <h2 class="sb-form-section-title" id="business-legal-title">Informations de la société</h2>
 
                 <div class="sb-company-lookup"
@@ -55,7 +55,7 @@
                             'autocomplete': 'off',
                             'aria-describedby': 'company-lookup-status'
                         }}) }}
-                        <button class="btn btn-outline-primary" type="button" data-company-lookup-target="button" data-action="company-lookup#lookup">
+                        <button class="btn btn-outline-primary app-btn" type="button" data-company-lookup-target="button" data-action="company-lookup#lookup">
                             <i class="bi bi-search" aria-hidden="true"></i><span>Rechercher</span>
                         </button>
                     </div>
@@ -74,7 +74,7 @@
         </div>
     </div>
 
-    <section class="sb-form-section mt-3" aria-labelledby="invoice-numbering-title">
+    <section class="sb-form-section mt-3 app-form-section" aria-labelledby="invoice-numbering-title">
         <h2 class="sb-form-section-title" id="invoice-numbering-title">Facturation et téléchargement PDF</h2>
         <p class="text-body-secondary small mb-3">Le compteur repart chaque jour par type de document. Les numéros déjà émis restent définitifs, même après annulation.</p>
 
@@ -98,9 +98,9 @@
         </div>
     </section>
 
-    <div class="sb-form-actions">
-        <a class="btn btn-secondary" href="{{ cancel_path|default(path('app_syma_business_config_index')) }}" data-sb-cancel>Annuler</a>
-        <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement...">
+    <div class="sb-form-actions app-form-actions">
+        <a class="btn btn-secondary app-btn" href="{{ cancel_path|default(path('app_syma_business_config_index')) }}" data-sb-cancel>Annuler</a>
+        <button type="submit" class="btn btn-primary app-btn" data-loading-label="Enregistrement...">
             <i class="bi bi-check-lg me-2" aria-hidden="true"></i>{{ button_label|default('Enregistrer') }}
         </button>
     </div>

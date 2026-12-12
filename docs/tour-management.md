@@ -8,6 +8,8 @@ Les formulaires globaux conservent une empreinte du cycle affiché (dernier iden
 
 L’administration affiche les tournées en cours, les tournées terminées à clôturer, les revendeurs restant à visiter, les ventes terrain restant à facturer, le nombre de commerciaux mobilisés et de zones. Ces indicateurs utilisent des projections SQL, sans hydratation des collections pour les compter.
 
+Le bloc « Pilotage des tournées » reprend le visuel client avec quatre cartes colorées, un anneau des tournées ouvertes et un histogramme des actions restantes. Les pourcentages des deux premières cartes représentent la part des tournées ouvertes ; les deux autres représentent la répartition des actions restantes entre visites et facturation. Ce sont des proportions, sans objectif ou progression inventé. Les graphiques SVG sont rendus avec les valeurs serveur et remplacés avec le bloc AJAX, sans requête ni bibliothèque graphique supplémentaire. Les états vides affichent zéro et restent lisibles.
+
 Les zones présentent le nombre de revendeurs rattachés, le nombre de comptes activés et la tournée ouverte éventuelle. La fiche de zone contient uniquement ses revendeurs, avec recherche et pagination de 20 lignes, ainsi que des raccourcis vers leurs fiches. Le nom et le périmètre restent modifiables dans les formulaires Symfony communs.
 
 ## Génération d’un cycle

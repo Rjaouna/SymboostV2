@@ -1,11 +1,11 @@
 {% if deletion_reason|default(null) %}
     <span class="sb-disabled-row-action" tabindex="0" role="group" aria-label="{{ deletion_reason }}"
           title="{{ deletion_reason }}" data-bs-toggle="tooltip" data-bs-title="{{ deletion_reason }}">
-        <button class="btn btn-secondary btn-sm sb-row-action" type="button" disabled aria-label="Supprimer {{ sim_type.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        <button class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" type="button" disabled aria-label="Supprimer {{ sim_type.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
     </span>
 {% else %}
-    <form method="post" action="{{ path('app_sim_type_delete', {'id': sim_type.id}) }}" class="d-inline" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement le type « {{ sim_type.nom }} » ?">
+    <form method="post" action="{{ path('app_sim_type_delete', {'id': sim_type.id}) }}" class="app-form d-inline" data-controller="ajax-action" data-action="submit->ajax-action#submit" data-ajax-action-confirmation-value="Supprimer définitivement le type « {{ sim_type.nom }} » ?">
         <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ sim_type.id) }}">
-        <button class="btn btn-danger btn-sm sb-row-action" type="submit" aria-label="Supprimer {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        <button class="btn btn-danger btn-sm sb-row-action app-btn-icon app-btn" type="submit" aria-label="Supprimer {{ sim_type.nom }}" data-bs-toggle="tooltip" data-bs-title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
     </form>
 {% endif %}

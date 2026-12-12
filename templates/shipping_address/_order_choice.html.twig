@@ -2,7 +2,7 @@
     <h2 id="order-shipping-title"><i class="bi bi-truck" aria-hidden="true"></i>Adresse de livraison</h2>
     {% if wizard_step == 1 %}
         <div class="form-floating sb-field-floating">
-            <select class="form-select" id="orderShippingAddress" name="shippingAddress" required data-action="change->order-form#update">
+            <select class="form-select app-form-select" id="orderShippingAddress" name="shippingAddress" required data-action="change->order-form#update">
                 <option value="" disabled{{ not shipping_choice ? ' selected' : '' }}>Choisissez une adresse</option>
                 {% for option in shipping_options %}
                     {% set summary = [option.snapshot.recipient, option.snapshot.addressLine1, (option.snapshot.postalCode ~ ' ' ~ option.snapshot.city)|trim, option.snapshot.country]|filter(part => part is not empty)|join(' · ') %}

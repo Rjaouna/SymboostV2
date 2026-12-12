@@ -1,6 +1,81 @@
-<section class="sb-territory-dashboard" aria-labelledby="admin-tours-title" data-sb-tour-summary>
-    <header><div><span class="sb-page-eyebrow">Opérations terrain</span><h2 id="admin-tours-title">Les tournées, en un regard</h2><p>{{ tour_metrics.commercials }} {{ tour_metrics.commercials == 1 ? 'commercial mobilisé' : 'commerciaux mobilisés' }} · {{ tour_metrics.zones }} zone{{ tour_metrics.zones != 1 ? 's' : '' }} de revendeurs</p></div><a data-sb-panel class="btn btn-secondary" href="{{ path('tournee_index') }}">Gérer les tournées<i class="bi bi-arrow-up-right ms-2" aria-hidden="true"></i></a></header>
-    {% include 'tournee/_metrics.html.twig' %}
-    {% include 'tournee/_management_actions.html.twig' %}
-    {% if tour_metrics.open > 0 %}<p class="sb-territory-hint"><i class="bi bi-info-circle" aria-hidden="true"></i>Terminez et clôturez toutes les tournées ouvertes avant de générer un nouveau cycle.</p>{% endif %}
+{% set open_tours = tour_metrics.active + tour_metrics.awaiting %}
+{% set remaining_actions = tour_metrics.clients + tour_metrics.unbilled %}
+{% set active_share = open_tours > 0 ? tour_metrics.active * 100 / open_tours : 0 %}
+{% set awaiting_share = open_tours > 0 ? tour_metrics.awaiting * 100 / open_tours : 0 %}
+{% set visits_share = remaining_actions > 0 ? tour_metrics.clients * 100 / remaining_actions : 0 %}
+{% set billing_share = remaining_actions > 0 ? tour_metrics.unbilled * 100 / remaining_actions : 0 %}
+{% set chart_ceiling = max(4, (max(tour_metrics.clients, tour_metrics.unbilled) / 4)|round(0, 'ceil') * 4) %}
+{% set visits_height = tour_metrics.clients * 124 / chart_ceiling %}
+{% set billing_height = tour_metrics.unbilled * 124 / chart_ceiling %}
+<section class="sb-territory-dashboard sb-tour-pilot app-card" aria-labelledby="admin-tours-title" data-sb-tour-summary>
+    <header class="sb-tour-pilot-heading">
+        <div class="sb-tour-pilot-identity">
+            <span class="sb-page-eyebrow app-eyebrow">Opérations terrain</span>
+            <h2 id="admin-tours-title">Pilotage des tournées</h2>
+            <p>{{ tour_metrics.commercials }} {{ tour_metrics.commercials == 1 ? 'commercial mobilisé' : 'commerciaux mobilisés' }} · {{ tour_metrics.zones }} zone{{ tour_metrics.zones != 1 ? 's' : '' }} de revendeurs</p>
+        </div>
+        <img class="sb-tour-pilot-art" src="{{ asset('img/portal/tour-planning-photo.jpg') }}" width="768" height="384" alt="" aria-hidden="true" decoding="async">
+        {% include 'components/ui/button.html.twig' with {label: 'Gérer les tournées', href: path('tournee_index'), panel: true, icon: 'bi-box-arrow-up-right', class: 'sb-tour-pilot-manage'} only %}
+    </header>
+
+    <div class="sb-tour-pilot-body">
+        <div class="sb-tour-pilot-kpis" aria-label="Suivi des tournées">
+            {% for item in [
+                {value: tour_metrics.active, label: 'Tournées en cours', icon: 'truck', tone: 'red', share: active_share, context: 'des tournées ouvertes'},
+                {value: tour_metrics.awaiting, label: 'En attente de clôture', icon: 'archive', tone: 'amber', share: awaiting_share, context: 'des tournées ouvertes'},
+                {value: tour_metrics.clients, label: 'Revendeurs à visiter', icon: 'shop', tone: 'blue', share: visits_share, context: 'des actions restantes'},
+                {value: tour_metrics.unbilled, label: 'Ventes restant à facturer', icon: 'receipt', tone: 'violet', share: billing_share, context: 'des actions restantes'}
+            ] %}
+                {% embed 'components/ui/kpi.html.twig' with {label: item.label, value: item.value, icon: 'bi-' ~ item.icon, tone: {red: 'primary', amber: 'warning', blue: 'info', violet: 'purple'}[item.tone], class: 'sb-tour-pilot-kpi is-' ~ item.tone, value_class: 'sb-tour-pilot-value'} %}
+                    {% block extra %}
+                        <div class="sb-tour-pilot-share" title="{{ item.context }}">
+                            <progress class="app-kpi-progress" value="{{ item.share|round(2) }}" max="100" aria-label="{{ item.context }} : {{ item.share|round }} %">{{ item.share|round }} %</progress>
+                            <span>{{ item.share|round }} %</span>
+                        </div>
+                    {% endblock %}
+                {% endembed %}
+            {% endfor %}
+        </div>
+
+        <figure class="sb-tour-pilot-state" aria-labelledby="tour-state-title">
+            <h3 id="tour-state-title"><i class="bi bi-bar-chart" aria-hidden="true"></i>État des tournées</h3>
+            <div class="sb-tour-pilot-state-content">
+                <div class="sb-tour-pilot-ring" role="img" aria-label="{{ open_tours }} tournée(s) ouverte(s) : {{ tour_metrics.active }} en cours, {{ tour_metrics.awaiting }} à clôturer.">
+                    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                        <circle cx="60" cy="60" r="48" fill="none" class="app-chart-track" stroke-width="11"/>
+                        {% if tour_metrics.active > 0 %}<circle cx="60" cy="60" r="48" fill="none" class="app-chart-primary" stroke-width="11" pathLength="100" stroke-dasharray="{{ active_share }} 100" stroke-linecap="round" transform="rotate(-90 60 60)"/>{% endif %}
+                    </svg>
+                    <div aria-hidden="true"><strong>{{ open_tours }}</strong><span>{{ open_tours == 1 ? 'Tournée' : 'Tournées' }}<br>{{ open_tours == 1 ? 'ouverte' : 'ouvertes' }}</span></div>
+                </div>
+                <ul class="sb-tour-pilot-legend"><li><span class="is-active" aria-hidden="true"></span>En cours : <strong>{{ tour_metrics.active }}</strong></li><li><span class="is-awaiting" aria-hidden="true"></span>À clôturer : <strong>{{ tour_metrics.awaiting }}</strong></li></ul>
+            </div>
+        </figure>
+
+        <figure class="sb-tour-pilot-remaining" aria-labelledby="tour-actions-title">
+            <h3 id="tour-actions-title"><i class="bi bi-bullseye" aria-hidden="true"></i>Actions restantes</h3>
+            <svg class="sb-tour-pilot-bars" viewBox="0 0 230 180" role="img" aria-label="{{ tour_metrics.clients }} revendeur(s) à visiter et {{ tour_metrics.unbilled }} vente(s) à facturer." focusable="false">
+                <defs>
+                    <clipPath id="tour-bars-plot"><rect x="30" y="20" width="192" height="124"/></clipPath>
+                </defs>
+                {% for tick in 0..4 %}
+                    {% set tick_y = 144 - tick * 31 %}
+                    <line x1="30" y1="{{ tick_y }}" x2="222" y2="{{ tick_y }}" class="app-chart-gridline" stroke-dasharray="3 3"/>
+                    <text x="22" y="{{ tick_y + 4 }}" text-anchor="end" class="sb-tour-pilot-axis">{{ chart_ceiling * tick / 4 }}</text>
+                {% endfor %}
+                <path d="M30 20V144H222" class="app-chart-axis" stroke-width="1.2" fill="none"/>
+                {% if visits_height > 0 %}<rect x="46" y="{{ 144 - visits_height }}" width="65" height="{{ visits_height + 8 }}" rx="8" class="app-chart-fill-info" clip-path="url(#tour-bars-plot)"/>{% endif %}
+                {% if billing_height > 0 %}<rect x="135" y="{{ 144 - billing_height }}" width="65" height="{{ billing_height + 8 }}" rx="8" class="app-chart-fill-purple" clip-path="url(#tour-bars-plot)"/>{% endif %}
+                <text x="78.5" y="{{ 136 - visits_height }}" text-anchor="middle" class="sb-tour-pilot-bar-value">{{ tour_metrics.clients }}</text>
+                <text x="167.5" y="{{ 136 - billing_height }}" text-anchor="middle" class="sb-tour-pilot-bar-value">{{ tour_metrics.unbilled }}</text>
+                <text x="78.5" y="166" text-anchor="middle" class="sb-tour-pilot-bar-label">Visites</text>
+                <text x="167.5" y="166" text-anchor="middle" class="sb-tour-pilot-bar-label">Facturation</text>
+            </svg>
+        </figure>
+
+        <div class="sb-tour-pilot-actions">
+            {% include 'tournee/_management_actions.html.twig' %}
+        </div>
+    </div>
+
+    <p class="sb-tour-pilot-note"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ tour_metrics.open > 0 ? 'Terminez et clôturez toutes les tournées ouvertes avant de générer un nouveau cycle.' : 'Toutes les tournées sont clôturées. Vous pouvez générer un nouveau cycle.' }}</p>
 </section>

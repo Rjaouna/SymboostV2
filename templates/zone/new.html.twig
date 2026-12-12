@@ -9,7 +9,7 @@
         section_description: 'Définissez un secteur géographique destiné aux tournées commerciales.'
     } %}
 
-    <section class="sb-panel">
+    <section class="sb-panel app-card">
         {{ form_start(form) }}
             <div class="row g-3">
                 <div class="col-md-6">
@@ -27,9 +27,9 @@
                     </div>
                 </div>
             </div>
-            <div class="sb-form-actions">
-                <a class="btn btn-secondary" href="{{ path('zone_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
-                <button class="btn btn-primary"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Enregistrer</button>
+            <div class="sb-form-actions app-form-actions">
+                <a class="btn btn-secondary app-btn" href="{{ path('zone_index') }}" data-sb-cancel><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Annuler</a>
+                <button class="btn btn-primary app-btn"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Enregistrer</button>
             </div>
         {{ form_end(form) }}
     </section>

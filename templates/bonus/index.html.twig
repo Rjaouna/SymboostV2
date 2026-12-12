@@ -7,17 +7,17 @@
     <div data-sb-refresh-region="bonus-index">
     {% if bonuses is not empty %}
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle app-table">
                 <thead><tr><th scope="col">Attribué</th><th scope="col">Revendeur</th><th scope="col" class="text-end">Utilisé sur ce bonus</th><th scope="col" class="text-end">Restant sur ce bonus</th><th scope="col">Statut</th><th scope="col">Motif</th><th scope="col">Date d’attribution</th><th scope="col" class="text-end">Actions</th></tr></thead>
                 <tbody>
                     {% for bonu in bonuses %}
                         <tr data-bonus-id="{{ bonu.id }}">
-                            <td class="fw-semibold">{{ bonu.valeur|number_format(2, ',', ' ') }} €</td>
-                            <td><span class="fw-semibold">{{ bonu.user.nomResponsable }}</span>{% if bonu.user.nomSociete %}<span class="d-block small text-muted">{{ bonu.user.nomSociete }}</span>{% endif %}</td>
+                            <td class="app-text-emphasis">{{ bonu.valeur|number_format(2, ',', ' ') }} €</td>
+                            <td><span class="app-text-emphasis">{{ bonu.user.nomResponsable }}</span>{% if bonu.user.nomSociete %}<span class="d-block small text-muted">{{ bonu.user.nomSociete }}</span>{% endif %}</td>
                             <td class="text-end">{{ bonu.consumedCents is not null ? (bonu.consumedCents / 100)|number_format(2, ',', ' ') ~ ' €' : 'Non détaillé' }}</td>
                             <td class="text-end">{{ bonu.remainingCents is not null ? (bonu.remainingCents / 100)|number_format(2, ',', ' ') ~ ' €' : 'Non vérifiable' }}</td>
                             <td>{{ include('bonus/_status.html.twig') }}</td><td>{{ bonu.motif }}</td><td>{{ bonu.createdAt ? bonu.createdAt|date('d/m/Y H:i') : '—' }}</td>
-                            <td class="text-end"><div class="sb-row-actions" aria-label="Actions pour le bonus de {{ bonu.user.nomResponsable }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action" href="{{ path('app_bonus_show', {id: bonu.id}) }}" aria-label="Voir le bonus" title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>{{ include('bonus/_delete_form.html.twig', {compact: true}) }}</div></td>
+                            <td class="text-end"><div class="sb-row-actions app-table-actions" aria-label="Actions pour le bonus de {{ bonu.user.nomResponsable }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_bonus_show', {id: bonu.id}) }}" aria-label="Voir le bonus" title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a>{{ include('bonus/_delete_form.html.twig', {compact: true}) }}</div></td>
                         </tr>
                     {% endfor %}
                 </tbody>

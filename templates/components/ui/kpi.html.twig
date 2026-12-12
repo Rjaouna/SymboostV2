@@ -1,0 +1,13 @@
+{% set tone = tone|default('primary') %}
+{% set is_link = href|default('') is not empty %}
+{% set element = is_link ? 'a' : 'article' %}
+<{{ element }} class="app-kpi app-kpi-{{ tone }} {{ class|default('') }}{% if is_link %} app-kpi-interactive{% endif %}"{% if is_link %} href="{{ href }}" title="Ouvrir {{ label|lower }}" aria-label="Ouvrir {{ label }}"{% endif %}>
+    <span class="app-kpi-icon {{ icon_class|default('') }}" aria-hidden="true"><i class="bi {{ icon }}"></i></span>
+    <div class="app-kpi-copy">
+        <span class="app-kpi-label">{{ label }}</span>
+        <strong class="app-kpi-value {{ value_class|default('') }}">{{ value }}</strong>
+        {% if description|default('') %}<small class="app-kpi-description">{{ description }}</small>{% endif %}
+    </div>
+    {% if is_link %}<span class="app-kpi-link-indicator" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>{% endif %}
+    {% block extra %}{% endblock %}
+</{{ element }}>

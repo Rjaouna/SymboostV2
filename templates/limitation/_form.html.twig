@@ -19,7 +19,7 @@
         <label for="{{ form.prix.vars.id }}">Prix unitaire de la SIM (€)</label>
     </div>
     {{ form_errors(form.prix) }}
-    <a class="btn btn-secondary" href="{{ path('app_limitation_index') }}" data-sb-cancel>Annuler</a>
-    <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+    <a class="btn btn-secondary app-btn" href="{{ path('app_limitation_index') }}" data-sb-cancel>Annuler</a>
+    <button class="btn btn-primary app-btn">{{ button_label|default('Enregistrer') }}</button>
 
 {{ form_end(form) }}

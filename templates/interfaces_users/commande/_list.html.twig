@@ -25,9 +25,9 @@
         action_icon: 'bi bi-plus-lg'
     } %}
 {% else %}
-    <div class="sb-table-shell">
+    <div class="sb-table-shell app-card">
         <div class="table-responsive">
-            <table id="myDataTable" class="table table-hover align-middle">
+            <table id="myDataTable" class="table table-hover align-middle app-table">
                 <thead>
                     <tr>
                         <th>Commande</th>
@@ -50,14 +50,14 @@
                         <td>{{ commande.qtevalidee|default(0) }}</td>
                         <td data-order="{{ commande.gift ? 0 : commande.total }}"><strong>{{ commande.gift ? 'Offert' : commande.total|number_format(2, ',', ' ') ~ ' €' }}</strong>{% if commande.gift %}<small class="d-block text-muted">Avoir intégral · 0,00 € à payer</small>{% endif %}</td>
                         <td>
-                            <span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }}">
+                            <span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }} app-badge">
                                 {{ status_labels[commande.status]|default(commande.status|default('Non renseigné')) }}
                             </span>
                         </td>
                         <td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                         <td>{{ commande.updatedAt ? commande.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                         <td class="text-end">
-                            <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action"
+                            <a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn"
                                href="{{ path('lignes_commande_show', {'numeroCommande': commande.numero}) }}"
                                title="Voir la commande {{ commande.numero }}"
                                aria-label="Voir la commande {{ commande.numero }}">

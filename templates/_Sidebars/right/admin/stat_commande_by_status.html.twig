@@ -1,10 +1,1 @@
-<article class="sb-chart-panel" aria-labelledby="orders-chart-title">
-    <div class="sb-chart-heading">
-        <span class="sb-chart-title-icon" aria-hidden="true"><i class="bi bi-graph-up"></i></span>
-        <h3 class="sb-chart-title" id="orders-chart-title">Commandes par statut</h3>
-    </div>
-    <div class="sb-chart-canvas-wrap">
-        <canvas id="commandesChart" data-dashboard-charts-target="ordersCanvas" aria-label="Graphique des commandes par statut" role="img"></canvas>
-        <p class="sb-chart-feedback d-none" id="commandesChartFeedback" data-dashboard-charts-target="ordersFeedback" role="status"></p>
-    </div>
-</article>
+{% include 'components/ui/chart.html.twig' with {title: 'Commandes par statut', id: 'commandesChart', target: 'orders', icon: 'bi-graph-up', class: 'sb-chart-panel'} only %}
