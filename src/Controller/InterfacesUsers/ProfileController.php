@@ -6,6 +6,7 @@ namespace App\Controller\InterfacesUsers;
 use App\Entity\User;
 use App\Form\ProfileType;
 use App\Form\ProfilePasswordFormType;
+use App\Security\PasswordPolicy;
 use App\Service\GeocodingService;
 use App\Service\ShippingAddressBook;
 use Doctrine\ORM\EntityManagerInterface;
@@ -122,6 +123,7 @@ class ProfileController extends AbstractController
 			'action' => $this->generateUrl('app_profile_change_password'),
 			'method' => 'POST',
 			'csrf_token_id' => 'profile-password-change',
+			'require_strong_password' => PasswordPolicy::requiresStrength($this->getUser()),
 		]);
 	}
 }

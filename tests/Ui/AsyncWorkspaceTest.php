@@ -132,6 +132,48 @@ final class AsyncWorkspaceTest extends WebTestCase
         self::assertSame($originalHash, $this->manager->find(User::class, $id)->getPassword());
     }
 
+    public function testResellerCanChooseASimplePasswordFromTheProfile(): void
+    {
+        $this->enablePasswordCheck(new \Symfony\Component\HttpClient\MockHttpClient(new \Symfony\Component\HttpClient\Response\MockResponse('')));
+        $this->browser->loginUser($this->fixture['reseller']);
+        $page = $this->browser->request('GET', '/client/profile');
+        self::assertSelectorTextContains('#profile_password_form_plainPassword_first_help', 'Aucun symbole');
+        $this->browser->submit($page->filter('form[action="/client/profile/password"]')->form([
+            'profile_password_form[currentPassword]' => 'Ajax-test-local-2026!',
+            'profile_password_form[plainPassword][first]' => 'Rido26',
+            'profile_password_form[plainPassword][second]' => 'Rido26',
+        ]));
+        self::assertResponseRedirects('/client/profile');
+        $this->manager->clear();
+        $target = $this->manager->find(User::class, $this->fixture['reseller']->getId());
+        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Rido26'));
+    }
+
+    public function testActivationLinkUsesTheResellerPolicyAndConsumesItsToken(): void
+    {
+        $this->enablePasswordCheck(new \Symfony\Component\HttpClient\MockHttpClient(new \Symfony\Component\HttpClient\Response\MockResponse('')));
+        $targetId = $this->fixture['reseller']->getId();
+        $this->manager->find(User::class, $targetId)->setMustChangePassword(true);
+        $this->manager->flush();
+        $helper = $this->createMock(\SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface::class);
+        $helper->method('validateTokenAndFetchUser')->with('offline-client-token')->willReturnCallback(fn () => $this->manager->find(User::class, $targetId));
+        $helper->expects(self::once())->method('removeResetRequest')->with('offline-client-token');
+        static::getContainer()->set(\SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface::class, $helper);
+        $this->browser->request('GET', '/reset-password/reset/offline-client-token');
+        $page = $this->browser->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#change_password_form_plainPassword_first_help', 'Aucun symbole');
+        $this->browser->submit($page->filter('form[name="change_password_form"]')->form([
+            'change_password_form[plainPassword][first]' => 'Rido26',
+            'change_password_form[plainPassword][second]' => 'Rido26',
+        ]));
+        self::assertResponseRedirects('/login');
+        $this->manager->clear();
+        $target = $this->manager->find(User::class, $targetId);
+        self::assertFalse($target->mustChangePassword());
+        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Rido26'));
+    }
+
     private function enablePasswordCheck(\Symfony\Contracts\HttpClient\HttpClientInterface $client): void
     {
         static::getContainer()->set(\App\Validator\NotCompromisedPasswordValidator::class, new \App\Validator\NotCompromisedPasswordValidator(
@@ -141,7 +183,7 @@ final class AsyncWorkspaceTest extends WebTestCase
     }
 
     /** @dataProvider resettableAccounts */
-    public function testAdminPasswordResetReturnsAnHtmlConfirmationAndChangesOnlyTheTargetAccount(string $email): void
+    public function testAdminPasswordResetReturnsAnHtmlConfirmationAndChangesOnlyTheTargetAccount(string $email, string $newPassword): void
     {
         $target = $this->manager->getRepository(User::class)->findOneBy(['email' => $email]);
         $adminHash = $this->fixture['admin']->getPassword();
@@ -149,8 +191,8 @@ final class AsyncWorkspaceTest extends WebTestCase
         $crawler = $this->browser->request('GET', $editUrl);
         self::assertResponseIsSuccessful();
         $form = $crawler->filter('#sb-password-reset form')->form([
-            'change_password_form[plainPassword][first]' => 'Isolated-reset-9V!2026',
-            'change_password_form[plainPassword][second]' => 'Isolated-reset-9V!2026',
+            'change_password_form[plainPassword][first]' => $newPassword,
+            'change_password_form[plainPassword][second]' => $newPassword,
         ]);
 
         $this->browser->submit($form, [], ['HTTP_X_SB_ASYNC' => '1', 'HTTP_ACCEPT' => 'text/html']);
@@ -161,16 +203,16 @@ final class AsyncWorkspaceTest extends WebTestCase
         self::assertSelectorTextContains('#sb-password-reset [data-sb-form-feedback][role="status"]', 'réinitialisé');
         self::assertSelectorExists('#sb-password-reset [data-action="password-tools#generate"]');
         self::assertSelectorExists('#sb-password-reset [aria-label="Copier le mot de passe"]');
-        self::assertStringNotContainsString('Isolated-reset-9V!2026', $this->browser->getResponse()->getContent());
+        self::assertStringNotContainsString($newPassword, $this->browser->getResponse()->getContent());
         self::assertStringContainsString('no-store', $this->browser->getResponse()->headers->get('Cache-Control'));
         $target = $this->manager->find(User::class, $target->getId());
-        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, 'Isolated-reset-9V!2026'));
+        self::assertTrue(static::getContainer()->get(\Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface::class)->isPasswordValid($target, $newPassword));
         self::assertSame($adminHash, $this->manager->find(User::class, $this->fixture['admin']->getId())->getPassword());
     }
 
     public function resettableAccounts(): array
     {
-        return [['client-ajax@example.test'], ['commercial-ajax@example.test']];
+        return [['client-ajax@example.test', 'Rido26'], ['commercial-ajax@example.test', 'Isolated-reset-9V!2026']];
     }
 
     public function testAdminPasswordResetWithoutJavascriptReturnsToItsBlockAndShowsTheLocalResult(): void

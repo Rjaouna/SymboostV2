@@ -8,7 +8,7 @@
             <span class="sb-public-auth-accent" aria-hidden="true"></span>
             <span class="sb-page-eyebrow">Sécurité du compte</span>
             <h1 id="reset-password-title">Définir un nouveau mot de passe</h1>
-            <p class="sb-auth-intro">Choisissez un mot de passe robuste et différent de vos anciens accès.</p>
+            <p class="sb-auth-intro">Choisissez votre nouveau mot de passe pour accéder à votre compte.</p>
 
             <div class="sb-login-input sb-login-input-floating form-floating sb-field-floating">
                 <i class="bi bi-lock" aria-hidden="true"></i>
@@ -16,6 +16,7 @@
                 {{ form_label(resetForm.plainPassword.first) }}
             </div>
             {{ form_errors(resetForm.plainPassword.first) }}
+            {{ form_help(resetForm.plainPassword.first) }}
 
             <div class="sb-login-input sb-login-input-floating form-floating sb-field-floating">
                 <i class="bi bi-shield-check" aria-hidden="true"></i>
