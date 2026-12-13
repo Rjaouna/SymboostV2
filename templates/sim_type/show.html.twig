@@ -19,18 +19,32 @@
                 <div><dt>Prix du chapelet</dt><dd>{{ (sim_type.prix * sim_type.cardsPerBundle)|number_format(2, ',', ' ') }} <span>€ TTC</span></dd></div>
                 <div><dt>Cartes par chapelet</dt><dd>{{ sim_type.cardsPerBundle }} <span>SIM</span></dd></div>
             </dl>
+            {% set offeredBundles = sim_type.quotaSimOffertes|default(0) %}
+            <div class="sb-sim-offer-highlight{{ offeredBundles > 0 ? ' is-active' : ' is-inactive' }}" aria-label="Offre de chapelets par tournée">
+                <span class="sb-sim-offer-highlight-icon"><i class="bi bi-gift{{ offeredBundles > 0 ? '-fill' : '' }}" aria-hidden="true"></i></span>
+                <div class="sb-sim-offer-highlight-copy">
+                    <span class="sb-sim-offer-eyebrow">Offre terrain · par tournée</span>
+                    {% if offeredBundles > 0 %}
+                        <strong>{{ offeredBundles }} chapelet{{ offeredBundles > 1 ? 's' : '' }} offert{{ offeredBundles > 1 ? 's' : '' }} par client</strong>
+                        <p>{% if sim_type.giftOnly %}Ce type est réservé aux cadeaux : le quota indique le maximum offert à chaque client pendant la tournée.{% else %}Les {{ offeredBundles }} premiers chapelets sont gratuits pour chaque client pendant la tournée. Les suivants sont facturés au tarif terrain habituel.{% endif %}</p>
+                    {% else %}
+                        <strong>Aucun chapelet offert</strong>
+                        <p>Les ventes terrain suivent le tarif habituel. Aucun quota d’offre n’est configuré pour ce type.</p>
+                    {% endif %}
+                </div>
+                <span class="sb-sim-offer-count" aria-label="{{ offeredBundles }} chapelet{{ offeredBundles > 1 ? 's' : '' }} offert{{ offeredBundles > 1 ? 's' : '' }}">{{ offeredBundles }}</span>
+            </div>
         </div>
     </section>
 
     <section class="sb-sim-detail-section" aria-labelledby="sim-type-quotas-title">
         <div class="sb-sim-detail-section-heading"><div><h2 id="sim-type-quotas-title">Quotas de commande</h2><p>Plafonds autorisés par profil, exprimés en chapelets.</p></div><span class="sb-sim-detail-unit">1 chapelet = {{ sim_type.cardsPerBundle }} SIM</span></div>
         {% if sim_type.giftOnly %}
-            <div class="sb-sim-detail-gift-note"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Une carte dédiée aux cadeaux</strong><p>Ce type n’apparaît pas dans les commandes des revendeurs. Les quotas de commande ne s’appliquent pas.</p>{% if sim_type.quotaSimOffertes %}<span>Plafond de cadeaux : {{ sim_type.quotaSimOffertes }} chapelets par client et par tournée.</span>{% endif %}</div></div>
+            <div class="sb-sim-detail-gift-note"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Type réservé aux cadeaux</strong><p>Ce type n’apparaît pas dans les commandes des revendeurs. Le quota d’offre par tournée est indiqué juste au-dessus; aucun tarif de vente ne s’applique à ce type.</p></div></div>
         {% else %}
             <div class="sb-sim-detail-quotas">{% for limit in sim_type.orderedQuotaLimits %}
                 <div class="sb-sim-quota-card{{ limit.chapelets == 0 ? ' is-disabled' : '' }}" data-quota-profile="{{ limit.quota.nom }}"><span class="sb-sim-quota-card-name">{{ entity_link('quota', limit.quota.id, limit.quota.nom) }}</span><p><strong>{{ limit.chapelets|number_format(0, ',', ' ') }}</strong> chapelets</p><span>{{ (limit.chapelets * sim_type.cardsPerBundle)|number_format(0, ',', ' ') }} cartes SIM</span><footer>{{ limit.chapelets == 0 ? 'Commande désactivée' : 'Remise du profil : ' ~ limit.quota.discountPercentage|number_format(2, ',', ' ') ~ ' %' }}</footer></div>
             {% else %}<div class="sb-sim-detail-empty"><i class="bi bi-speedometer2" aria-hidden="true"></i><div><strong>Aucun quota de commande configuré</strong><p>Attribuez un plafond à un profil pour rendre ce type disponible à ses revendeurs.</p></div></div>{% endfor %}</div>
-            {% if sim_type.quotaSimOffertes > 0 %}<div class="sb-sim-detail-gift-note"><i class="bi bi-gift" aria-hidden="true"></i><div><strong>Offre terrain par tournée</strong><p>Les {{ sim_type.quotaSimOffertes }} premiers chapelets sont offerts à chaque client. Les suivants sont facturés au tarif terrain habituel.</p></div></div>{% endif %}
         {% endif %}
     </section>
 

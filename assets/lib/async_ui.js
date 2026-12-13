@@ -1,6 +1,9 @@
 // Shared lifecycle for HTML fragments and the existing JSON actions.
+import { httpRequestError, safeFetch, userErrorMessage } from './error_state.js';
+
 export function announce(message, isError = false, level = null) {
-    document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message, isError, ...(level ? { level } : {}) } }));
+    const text = isError ? userErrorMessage(message) : message;
+    document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message: text, isError, ...(level ? { level } : {}) } }));
 }
 
 export function mutation(detail = {}) {
@@ -10,16 +13,21 @@ export function mutation(detail = {}) {
 
 export async function parseJson(response) {
     if (response.redirected || response.status === 401) {
-        throw new Error('Votre session a expiré. Reconnectez-vous dans un autre onglet avant de réessayer.');
+        throw httpRequestError({ status: 401 }, null, 'Votre session a expiré.');
     }
     if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error('Le serveur n’a pas pu confirmer la demande. Vérifiez son résultat avant de réessayer.');
+        if (!response.ok) throw httpRequestError(response);
+        throw new Error('La réponse reçue est indisponible. Vérifiez le résultat avant de réessayer.');
     }
-    return response.json();
+    let payload;
+    try { payload = await response.json(); }
+    catch { throw new Error('La réponse reçue est indisponible. Vérifiez le résultat avant de réessayer.'); }
+    if (!response.ok && response.status !== 422) throw httpRequestError(response, payload);
+    return payload;
 }
 
 export async function fetchHtml(url, options = {}) {
-    const response = await fetch(url, {
+    const response = await safeFetch(url, {
         credentials: 'same-origin',
         cache: 'no-store',
         ...options,
@@ -34,14 +42,8 @@ export async function fetchHtml(url, options = {}) {
     }
     const html = await response.text();
     const page = new DOMParser().parseFromString(html, 'text/html');
-    if (!response.ok && response.status !== 422) {
-        const error = new Error(response.status === 403
-            ? 'Cette action n’est pas autorisée ou sa confirmation a expiré.'
-            : response.status === 404 ? 'Cet élément n’est plus disponible.' : 'Le serveur n’a pas pu terminer la demande.');
-        error.status = response.status;
-        throw error;
-    }
-    if (!page.getElementById('main-content')) throw new Error('L’écran reçu est incomplet.');
+    if (!response.ok && response.status !== 422) throw httpRequestError(response);
+    if (!page.getElementById('main-content')) throw new Error('L’écran reçu est indisponible.');
     return { response, html, page };
 }
 

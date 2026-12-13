@@ -17,7 +17,7 @@ final class TourneeOverview
         $row['revision'] = hash('sha256', $row['highest'].'/'.$row['open'].'/'.$row['awaiting']);
         unset($row['highest']);
         $row['clients'] = (int) $db->fetchOne("SELECT COUNT(*) FROM user u JOIN tournee t ON t.id = u.tournee_id WHERE u.type = 'Revendeur' AND t.completed = 0 AND (t.status IS NULL OR t.status <> 'closed') AND (u.delivered = 0 OR u.delivered IS NULL)");
-        $row['unbilled'] = (int) $db->fetchOne("SELECT COUNT(*) FROM commande o LEFT JOIN tournee t ON t.id = o.field_tour_id LEFT JOIN user u ON u.id = o.user_id LEFT JOIN tournee assigned ON assigned.id = u.tournee_id WHERE o.canal_vente = ? AND (o.factured = 0 OR o.factured IS NULL) AND ((t.id IS NOT NULL AND (t.status IS NULL OR t.status <> 'closed')) OR (o.field_tour_id IS NULL AND assigned.id IS NOT NULL AND (assigned.status IS NULL OR assigned.status <> 'closed')))", [Commande::CANAL_TERRAIN]);
+        $row['unbilled'] = (int) $db->fetchOne("SELECT COUNT(*) FROM commande o LEFT JOIN tournee t ON t.id = o.field_tour_id LEFT JOIN user u ON u.id = o.user_id LEFT JOIN tournee assigned ON assigned.id = u.tournee_id WHERE o.canal_vente = ? AND o.status <> 'annulee' AND (o.factured = 0 OR o.factured IS NULL) AND ((t.id IS NOT NULL AND (t.status IS NULL OR t.status <> 'closed')) OR (o.field_tour_id IS NULL AND assigned.id IS NOT NULL AND (assigned.status IS NULL OR assigned.status <> 'closed')))", [Commande::CANAL_TERRAIN]);
         $row['zones'] = (int) $db->fetchOne('SELECT COUNT(*) FROM zone');
         return $row;
     }
@@ -40,7 +40,20 @@ final class TourneeOverview
             ->from(Zone::class, 'z')->leftJoin('z.users', 'u', 'WITH', "u.type = 'Revendeur'")->groupBy('z.id, z.nom, z.codeZone, z.description')->orderBy('z.nom', 'ASC')->getQuery()->getArrayResult();
         $open = [];
         foreach ($this->tours() as $tour) $open[$tour['zoneId']] = $tour;
-        foreach ($rows as &$row) { $row['resellers'] = (int) $row['resellers']; $row['eligible'] = (int) $row['eligible']; $row['tour'] = $open[$row['id']] ?? null; }
+        $tourCounts = $this->manager->createQueryBuilder()
+            ->select('IDENTITY(t.zone) AS zoneId, COUNT(t.id) AS tourCount')
+            ->from(Tournee::class, 't')
+            ->groupBy('zoneId')
+            ->getQuery()
+            ->getArrayResult();
+        $history = [];
+        foreach ($tourCounts as $tourCount) $history[$tourCount['zoneId']] = (int) $tourCount['tourCount'];
+        foreach ($rows as &$row) {
+            $row['resellers'] = (int) $row['resellers'];
+            $row['eligible'] = (int) $row['eligible'];
+            $row['tour'] = $open[$row['id']] ?? null;
+            $row['tourCount'] = $history[$row['id']] ?? 0;
+        }
         return $rows;
     }
 }

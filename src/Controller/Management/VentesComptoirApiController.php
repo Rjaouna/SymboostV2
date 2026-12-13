@@ -16,6 +16,7 @@ use App\Service\ChapeletScanDetailsPresenter;
 use App\Service\OrderNumberingService;
 use App\Service\BundleReservation;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -148,6 +149,8 @@ class VentesComptoirApiController extends AbstractController
             });
         } catch (\DomainException $error) {
             return $this->json(['error' => $error->getMessage()], 400);
+        } catch (UniqueConstraintViolationException) {
+            return $this->json(['error' => 'Le chapelet vient d’être traité par une autre opération. Actualisez les ventes avant de réessayer.'], 409);
         }
     }
 

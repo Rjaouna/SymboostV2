@@ -11,6 +11,8 @@
     --feedback-color: var(--app-danger); --feedback-bg: var(--app-danger-soft); --feedback-border: var(--app-danger-border);
     --feedback-symbol-bg: var(--app-primary-border); --feedback-icon: "\f622";
 }
+.sb-notification[data-level="error"] { --feedback-color: var(--app-neutral); --feedback-bg: var(--app-neutral-soft); --feedback-border: var(--app-neutral-border); --feedback-symbol-bg: var(--app-neutral-border); }
+:is(.sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback).is-error { --feedback-color: var(--app-neutral); --feedback-bg: var(--app-neutral-soft); --feedback-border: var(--app-neutral-border); --feedback-symbol-bg: var(--app-neutral-border); }
 .sb-notification[data-level="warning"], :is(.alert, .sb-scan-feedback, .sb-inline-feedback, .sb-commercial-feedback, .sb-field-invoice-feedback, .sb-surprise-feedback, .sb-surprise-error, .sb-surprise-gift-feedback, .sb-company-lookup-status, .sb-reset-status, .sb-checkout-payment-error, .sb-checkout-error, .sb-chart-feedback):is(.alert-warning, .is-warning) {
     --feedback-color: var(--app-warning); --feedback-bg: var(--app-warning-soft); --feedback-border: var(--app-warning-border);
     --feedback-symbol-bg: var(--app-warning-border); --feedback-icon: "\f33a";

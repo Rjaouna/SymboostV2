@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 import { celebrateGift } from '../lib/gift_celebration.js';
 
@@ -35,7 +36,7 @@ export default class extends Controller {
         const started = performance.now();
         let delay = 12000;
         try {
-            const response = await fetch(this.urlValue, { cache: 'no-store', signal: request.signal, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            const response = await safeFetch(this.urlValue, { cache: 'no-store', signal: request.signal, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             if (response.redirected || !response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Disponibilité temporairement indisponible.');
             const result = await parseJson(response);
             if (!this.connected || this.busy || this.won) return;
@@ -99,7 +100,7 @@ export default class extends Controller {
         this.claimRequest = request;
         const timeout = window.setTimeout(() => request.abort(), 20000);
         try {
-            const response = await fetch(this.gift.claimUrl, { method: 'POST', signal: request.signal,
+            const response = await safeFetch(this.gift.claimUrl, { method: 'POST', signal: request.signal,
                 headers: { Accept: 'application/json', 'X-CSRF-TOKEN': this.tokenValue, 'X-Requested-With': 'XMLHttpRequest' } });
             if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Votre session a expiré. Actualisez la page.');
             const result = await parseJson(response);
@@ -122,7 +123,7 @@ export default class extends Controller {
     }
 
     feedback(message, level = 'info') {
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = level === 'error' ? userErrorMessage(message, 'Une difficulté temporaire est survenue.') : message;
         ['error', 'warning', 'success'].forEach((value) => this.feedbackTarget.classList.toggle(`is-${value}`, level === value));
     }
 

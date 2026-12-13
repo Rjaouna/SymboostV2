@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import Swup from 'swup';
 import { announce, disposeUi, fetchHtml, initializeContent, mutation, parseJson } from '../lib/async_ui.js';
 
@@ -259,7 +260,7 @@ export default class extends Controller {
         try {
             // Only the final confirmation writes. Never cancel or automatically
             // retry it; its session draft identifies a deliberate duplicate request.
-            const response = await fetch(form.action, { method: 'POST', credentials: 'same-origin', body: data,
+            const response = await safeFetch(form.action, { method: 'POST', credentials: 'same-origin', body: data,
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             const result = await parseJson(response);
             if (!response.ok || !result.success) throw new Error(result.message || 'La commande n’a pas pu être enregistrée.');
@@ -291,8 +292,7 @@ export default class extends Controller {
             }
             announce(result.message);
         } catch (error) {
-            if (this.connected) this.feedback(error instanceof TypeError
-                ? 'La confirmation n’a pas pu être reçue. Vérifiez vos commandes avant de réessayer.' : error.message, true);
+            if (this.connected) this.feedback(userErrorMessage(error, 'La commande n’a pas pu être confirmée. Vérifiez vos commandes avant de réessayer.'), true);
         } finally {
             this.busy = false;
             if (workspace) workspace.panelBusy = false;
@@ -308,7 +308,7 @@ export default class extends Controller {
 
     feedback(message, error = false, focus = error) {
         if (!this.hasFeedbackTarget) return;
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = error ? userErrorMessage(message) : message;
         this.feedbackTarget.classList.toggle('is-error', error);
         if (focus) this.feedbackTarget.focus({ preventScroll: true });
     }

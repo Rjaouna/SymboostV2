@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { fetchHtml, initializeContent, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -17,7 +18,7 @@ export default class extends Controller {
         try {
             const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000 }));
             if (!this.element.isConnected) return;
-            const response = await fetch(this.urlValue, {
+            const response = await safeFetch(this.urlValue, {
                 method: 'POST', credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': this.tokenValue },
                 body: JSON.stringify({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
@@ -44,7 +45,7 @@ export default class extends Controller {
     }
 
     feedback(message, error = false) {
-        this.statusTarget.textContent = message;
+        this.statusTarget.textContent = error ? userErrorMessage(message, 'La position n’a pas pu être enregistrée.') : message;
         this.statusTarget.className = `sb-scan-feedback mb-4 ${error ? 'is-error' : ''}`;
     }
 }

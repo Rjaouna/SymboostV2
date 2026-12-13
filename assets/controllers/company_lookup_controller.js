@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 
 export default class extends Controller {
     static targets = ['siret', 'button', 'status'];
@@ -20,7 +21,7 @@ export default class extends Controller {
         this.setStatus('Recherche en cours.');
 
         try {
-            const response = await fetch(`${this.urlValue}?siret=${encodeURIComponent(siret)}`, {
+            const response = await safeFetch(`${this.urlValue}?siret=${encodeURIComponent(siret)}`, {
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json' },
             });
@@ -31,7 +32,7 @@ export default class extends Controller {
                 payload = body ? JSON.parse(body) : {};
             } catch {
                 if (!response.ok) {
-                    throw new Error(`La recherche a échoué (erreur serveur ${response.status}).`);
+                    throw new Error('Les informations de l’entreprise ne sont pas disponibles pour le moment.');
                 }
 
                 throw new Error('La réponse de recherche est invalide.');
@@ -71,7 +72,7 @@ export default class extends Controller {
     }
 
     setStatus(message, isError = false) {
-        this.statusTarget.textContent = message;
+        this.statusTarget.textContent = isError ? userErrorMessage(message, 'La recherche n’a pas pu être terminée.') : message;
         this.statusTarget.classList.toggle('is-error', isError);
         this.statusTarget.classList.toggle('is-success', !isError);
     }

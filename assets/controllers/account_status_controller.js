@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { announce, confirmAction, invalidateTableRow, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -28,7 +29,7 @@ export default class extends Controller {
 
         try {
             if (!await confirmAction(confirmation)) return;
-            const response = await fetch(this.formTarget.action, {
+            const response = await safeFetch(this.formTarget.action, {
                 method: 'POST',
                 body: new FormData(this.formTarget),
                 headers: {
@@ -48,7 +49,7 @@ export default class extends Controller {
             invalidateTableRow(this.element.closest('tr'));
             mutation({ account: true });
         } catch (error) {
-            this.feedbackTarget.textContent = error.message || 'La mise à jour du compte a échoué.';
+            this.feedbackTarget.textContent = userErrorMessage(error, 'La mise à jour du compte a échoué.');
             announce(this.feedbackTarget.textContent, true);
         } finally {
             this.setBusy(false);

@@ -6,6 +6,7 @@
 .app-page-actions, .app-toolbar, .app-table-toolbar, .app-table-filters, .app-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--app-space-2); }
 .app-form-actions { justify-content: flex-end; margin-top: var(--app-space-4); padding-top: var(--app-space-3); border-top: 1px solid var(--app-border); }
 .app-section { min-width: 0; margin-block: var(--app-space-4); }
+.app-ui .sb-main > :is(.sb-panel, .app-card, .sb-identity-panel) + :is(.sb-panel, .app-card, .sb-identity-panel) { margin-block-start: var(--app-space-4); }
 .app-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: var(--app-space-3); }
 .app-ui.sb-portal .sb-main { max-width: var(--app-content-width); padding: var(--app-space-5) var(--app-space-6) var(--app-space-6); }
 .app-ui .sb-portal-topbar { max-width: var(--app-content-width); padding-inline: var(--app-space-6); min-height: 72px; }

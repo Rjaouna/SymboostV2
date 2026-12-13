@@ -1,0 +1,32 @@
+{% if events_page.items is empty %}
+    <div class="monitoring-empty-row"><i class="bi bi-inbox" aria-hidden="true"></i><strong>Aucun événement trouvé</strong><span>Modifiez les filtres ou attendez les prochains événements.</span></div>
+{% else %}
+    <div class="table-responsive monitoring-table-wrap">
+        <table class="table monitoring-table align-middle">
+            <thead><tr>
+                {% for key, label in {date: 'Date et heure', severity: 'Niveau', category: 'Catégorie', event: 'Événement', user: 'Utilisateur', module: 'Module · route', duration: 'Durée'} %}
+                    <th><button type="button" class="monitoring-sort-button" data-monitor-sort="{{ key }}" aria-label="Trier par {{ label }}">{{ label }}{% if filters.sort == key %}<i class="bi bi-arrow-{{ filters.direction == 'asc' ? 'up' : 'down' }}" aria-hidden="true"></i>{% endif %}</button></th>
+                {% endfor %}
+                <th>Source</th><th><span class="visually-hidden">Détail</span></th></tr></thead>
+            <tbody>
+            {% for event in events_page.items %}
+                <tr>
+                    <td><time datetime="{{ event.occurred_at|date('c') }}">{{ event.occurred_at|date('d/m/Y H:i:s', 'Europe/Paris') }}</time></td>
+                    <td><span class="monitoring-level is-{{ event.severity|lower }}">{{ event.severity }}</span></td>
+                    <td>{{ event.category|replace({'_':' '})|capitalize }}</td>
+                    <td><button type="button" class="monitoring-event-link" data-event-url="{{ path('monitoring_event_detail', {uuid: event.event_uuid}) }}">{{ event.title }}</button>{% if event.http_status %}<small class="monitoring-event-meta">HTTP {{ event.http_status }}</small>{% endif %}</td>
+                    <td>{{ event.user_name|default('Anonyme') }}</td>
+                    <td><span>{{ event.module|default('—') }}</span>{% if event.route or event.url %}<small class="monitoring-event-route">{{ event.route|default(event.url) }}</small>{% endif %}</td>
+                    <td>{{ event.duration_ms is not null ? event.duration_ms ~ ' ms' : '—' }}{% if event.downtime_duration_ms is not null %}<small class="monitoring-event-meta">Coupure · {{ (event.downtime_duration_ms / 1000)|round }} s</small>{% endif %}</td>
+                    <td>{{ event.source == 'frontend' ? 'Front-end' : event.source == 'backend' ? 'Back-end' : event.source|capitalize }}</td>
+                    <td><button type="button" class="monitoring-open-detail" data-event-url="{{ path('monitoring_event_detail', {uuid: event.event_uuid}) }}" aria-label="Détail : {{ event.title }}"><i class="bi bi-chevron-right" aria-hidden="true"></i></button></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <footer class="monitoring-pagination">
+        <span>{{ events_page.total }} événement(s) · page {{ events_page.page }} sur {{ events_page.pages }}</span>
+        <div><button type="button" class="btn btn-sm btn-outline-secondary" data-monitor-page="{{ events_page.page - 1 }}" {{ events_page.page <= 1 ? 'disabled' : '' }}>Précédent</button><button type="button" class="btn btn-sm btn-outline-secondary" data-monitor-page="{{ events_page.page + 1 }}" {{ events_page.page >= events_page.pages ? 'disabled' : '' }}>Suivant</button></div>
+    </footer>
+{% endif %}

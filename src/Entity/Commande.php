@@ -129,6 +129,17 @@ class Commande
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $shippingAddressSnapshot = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $fieldCancelledAt = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
+    private ?User $fieldCancelledBy = null;
+
+    /** Snapshot of the tariff counter generation used when this sale was scanned. */
+    #[ORM\Column(nullable: true)]
+    private ?int $fieldCounterGeneration = null;
+
     public function getShippingAddressSnapshot(): ?array { return $this->shippingAddressSnapshot; }
     public function setShippingAddressSnapshot(array $snapshot): static
     {
@@ -139,6 +150,25 @@ class Commande
 
     public function getFieldTariff(): ?array { return $this->fieldTariff; }
     public function setFieldTariff(?array $tariff): static { $this->fieldTariff = $tariff; return $this; }
+
+    public function getFieldCancelledAt(): ?\DateTimeImmutable { return $this->fieldCancelledAt; }
+    public function getFieldCancelledBy(): ?User { return $this->fieldCancelledBy; }
+    public function getFieldCounterGeneration(): ?int { return $this->fieldCounterGeneration; }
+    public function setFieldCounterGeneration(?int $generation): static { $this->fieldCounterGeneration = $generation; return $this; }
+
+    public function cancelFieldSale(User $actor, ?\DateTimeImmutable $at = null): void
+    {
+        if (!$this->isVenteTerrain() || $this->isFactured() === true || $this->status !== 'validee') {
+            throw new \DomainException('Seule une vente terrain validée et non facturée peut être annulée.');
+        }
+        if ($this->fieldCancelledAt !== null || $this->status === 'annulee') {
+            throw new \DomainException('Cette vente est déjà annulée.');
+        }
+
+        $this->status = 'annulee';
+        $this->fieldCancelledAt = $at ?? new \DateTimeImmutable();
+        $this->fieldCancelledBy = $actor;
+    }
 
     public function getFieldTour(): ?Tournee { return $this->fieldTour; }
     public function setFieldTour(?Tournee $tour): static { $this->fieldTour = $tour; return $this; }

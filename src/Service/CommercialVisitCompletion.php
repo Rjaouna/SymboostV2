@@ -31,8 +31,8 @@ final class CommercialVisitCompletion
         }
         $query = $this->manager->createQueryBuilder()->select('COUNT(o.id)')->from(Commande::class, 'o')
             ->where('o.user = :client AND o.canalVente = :channel')
-            ->andWhere('(o.fieldTour = :tour OR o.fieldTour IS NULL) AND (o.factured = false OR o.factured IS NULL)')
-            ->setParameter('client', $client)->setParameter('tour', $tour)->setParameter('channel', Commande::CANAL_TERRAIN);
+            ->andWhere('(o.fieldTour = :tour OR o.fieldTour IS NULL) AND (o.factured = false OR o.factured IS NULL) AND o.status <> :cancelled')
+            ->setParameter('client', $client)->setParameter('tour', $tour)->setParameter('channel', Commande::CANAL_TERRAIN)->setParameter('cancelled', 'annulee');
         if ($invoicedIds) $query->andWhere('o.id NOT IN (:ids)')->setParameter('ids', $invoicedIds);
         // A scan arriving after the preview must remain visible and billable.
         if ((int) $query->getQuery()->getSingleScalarResult() > 0) return false;

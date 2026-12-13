@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -42,7 +43,7 @@ export default class extends Controller {
         this.refreshing = true;
         this.requestController = new AbortController();
         try {
-            const response = await fetch(this.urlValue, {
+            const response = await safeFetch(this.urlValue, {
                 cache: 'no-store',
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json' },
@@ -50,7 +51,7 @@ export default class extends Controller {
             });
 
             if (!response.ok) {
-                throw new Error(`La requête a échoué (${response.status}).`);
+                throw new Error('Les indicateurs ne sont pas disponibles pour le moment.');
             }
 
             this.render(await parseJson(response));

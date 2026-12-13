@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { userErrorMessage } from '../lib/error_state.js';
 import { disposeUi, fetchHtml, initializeContent } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -40,7 +41,7 @@ export default class extends Controller {
             this.feedbackTarget.classList.remove('is-error');
         } catch (error) {
             if (error.name === 'AbortError' || !this.connected) return;
-            this.feedbackTarget.textContent = error.message;
+            this.feedbackTarget.textContent = userErrorMessage(error, 'Votre espace n’a pas pu être actualisé.');
             this.feedbackTarget.classList.add('is-error');
         } finally {
             this.busy = false;

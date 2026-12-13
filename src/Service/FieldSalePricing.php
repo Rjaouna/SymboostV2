@@ -21,9 +21,9 @@ final class FieldSalePricing
                 'totalCents' => $unitPrice * $quantity, 'unitPricesCents' => array_fill(0, $quantity, $unitPrice)];
         }
         $scanned = (int) $this->manager->createQueryBuilder()->select('COUNT(o.id)')->from(Commande::class, 'o')
-            ->where('o.user = :client AND o.fieldTour = :tour AND o.TypeSim = :type AND o.canalVente = :channel')
+            ->where('o.user = :client AND o.fieldTour = :tour AND o.TypeSim = :type AND o.canalVente = :channel AND o.status <> :cancelled')
             ->setParameter('client', $client)->setParameter('tour', $tour)->setParameter('type', $type)
-            ->setParameter('channel', Commande::CANAL_TERRAIN)->getQuery()->getSingleScalarResult();
+            ->setParameter('channel', Commande::CANAL_TERRAIN)->setParameter('cancelled', 'annulee')->getQuery()->getSingleScalarResult();
         $limit = max(0, (int) $type->getQuotaSimOffertes());
         $offered = $scanned < $limit;
         if ($type->isGiftOnly() && !$offered) throw new \DomainException('Le quota de chapelets offerts pour ce type est atteint ou non configuré pour cette tournée.');

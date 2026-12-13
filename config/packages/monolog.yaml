@@ -67,10 +67,13 @@ when@prod:
                 buffer_size: 50 # How many messages should be saved? Prevent memory leaks
                 channels: ["!email"]
             nested:
-                type: stream
+                type: rotating_file
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
                 formatter: monolog.formatter.json
+                max_files: 14
+                file_permission: '0640'
+                use_locking: true
             console:
                 type: console
                 process_psr_3_messages: false

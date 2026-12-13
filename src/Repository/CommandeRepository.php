@@ -96,9 +96,9 @@ class CommandeRepository extends ServiceEntityRepository
     {
         $queryBuilder = $this->createOperationsQueryBuilder($filters)
             ->select('COUNT(DISTINCT c.id) AS total')
-            ->addSelect('COALESCE(SUM(c.total), 0) AS totalAmount')
-            ->addSelect('COALESCE(SUM(c.qte), 0) AS orderedQuantity')
-            ->addSelect('COALESCE(SUM(c.qtevalidee), 0) AS validatedQuantity')
+            ->addSelect("COALESCE(SUM(CASE WHEN c.status <> 'annulee' THEN c.total ELSE 0 END), 0) AS totalAmount")
+            ->addSelect("COALESCE(SUM(CASE WHEN c.status <> 'annulee' THEN c.qte ELSE 0 END), 0) AS orderedQuantity")
+            ->addSelect("COALESCE(SUM(CASE WHEN c.status <> 'annulee' THEN c.qtevalidee ELSE 0 END), 0) AS validatedQuantity")
             ->addSelect("SUM(CASE WHEN c.status IN ('en_attente', 'en_cours') THEN 1 ELSE 0 END) AS pending");
 
         $summary = $queryBuilder->getQuery()->getSingleResult();
@@ -189,8 +189,10 @@ class CommandeRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('c')
             ->select('SUM(c.montantHt) as total')
             ->andWhere('c.user = :user')
+            ->andWhere('c.status <> :cancelled')
             ->andWhere('c.createdAt BETWEEN :start AND :end')
             ->setParameter('user', $clientId)
+            ->setParameter('cancelled', 'annulee')
             ->setParameter('start', $startDate)
             ->setParameter('end', $endDate)
             ->getQuery()

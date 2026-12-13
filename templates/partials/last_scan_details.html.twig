@@ -8,7 +8,6 @@
             <span class="sb-page-eyebrow app-eyebrow">Dernier scan validé</span>
             <h2 class="sb-section-title app-section-title" id="{{ last_scan_id }}-title">Chapelet et cartes SIM associées</h2>
         </div>
-        <span class="sb-status sb-status-success app-badge app-badge-success" data-last-scan-count></span>
     </div>
     <dl class="sb-last-scan-summary">
         <div>
@@ -20,8 +19,14 @@
             <dd><span class="sb-code-value" data-last-scan-code></span></dd>
         </div>
     </dl>
-    <div class="sb-last-scan-cards">
-        <span>Numéros des cartes associées</span>
-        <div data-last-scan-cards></div>
-    </div>
+    <details class="sb-last-scan-cards-disclosure" data-last-scan-cards-disclosure>
+        <summary class="sb-last-scan-cards-toggle">
+            <span class="sb-status sb-status-success app-badge app-badge-success"><span data-last-scan-count></span><i class="bi bi-chevron-down" aria-hidden="true"></i></span>
+            <span>Afficher les numéros des cartes associées</span>
+        </summary>
+        <div class="sb-last-scan-cards">
+            <span>Numéros des cartes associées</span>
+            <div data-last-scan-cards></div>
+        </div>
+    </details>
 </section>

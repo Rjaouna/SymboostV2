@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+{% from 'components/_entity_links.html.twig' import link as entity_link %}
+
+{% block title %}Chapelet {{ chapelet.codeChapelet }} | SYM Boost{% endblock %}
+
+{% block body %}
+    {% set back_params = {prefix: return_prefix} %}
+    {% if return_type_code %}{% set back_params = back_params|merge({type: return_type_code}) %}{% endif %}
+
+    <article class="sb-stock-detail">
+        {% include 'partials/header_card.html.twig' with {
+            icon_class: 'bi bi-upc-scan',
+            section_title: 'Détail du chapelet',
+            section_description: 'Composition, disponibilité et traçabilité du stock.',
+            button_text: 'Retour aux chapelets',
+            button_link: path('app_chapelet_stock_list', back_params),
+            button_style: 'secondary',
+            button_icon_class: 'bi bi-arrow-left'
+        } %}
+
+        <section class="sb-stock-detail-summary" aria-labelledby="bundle-identity-title">
+            <div class="sb-stock-detail-summary-main">
+                {% if chapelet.typeCartes %}
+                    <figure class="sb-stock-detail-picture"><img src="{{ asset(sim_type_visual(chapelet.typeCartes)) }}" alt="" width="64" height="88"></figure>
+                {% else %}
+                    <span class="sb-stock-detail-summary-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+                {% endif %}
+                <div class="sb-stock-detail-summary-copy">
+                    <span class="app-eyebrow">Chapelet · {{ cartes|length }} / {{ chapelet.cardsPerBundle }} cartes associées</span>
+                    <h2 id="bundle-identity-title">{{ chapelet.codeChapelet }}</h2>
+                    <p>{{ chapelet.typeCartes ? chapelet.typeCartes.nom : 'Type de carte non renseigné' }} <span class="sb-stock-detail-summary-meta">· {{ chapelet.cardsPerBundle }} SIM par chapelet</span></p>
+                </div>
+            </div>
+            <span class="sb-status {{ chapelet.reserved ? 'sb-status-warning' : 'sb-status-success' }} app-badge">
+                <i class="bi {{ chapelet.reserved ? 'bi-clock' : 'bi-check-circle' }}" aria-hidden="true"></i>
+                {{ chapelet.reserved ? 'Réservé / vendu' : 'Disponible' }}
+            </span>
+        </section>
+
+        <div class="sb-stock-detail-sections">
+            <section class="sb-stock-detail-section" aria-labelledby="bundle-composition-title">
+                <h2 class="sb-stock-detail-section-heading" id="bundle-composition-title"><i class="bi bi-box-seam" aria-hidden="true"></i>Composition</h2>
+                <dl class="sb-stock-detail-data">
+                    <div><dt>Type de carte SIM</dt><dd>{{ entity_link('sim_type', chapelet.typeCartes ? chapelet.typeCartes.id : null, chapelet.typeCartes ? chapelet.typeCartes.nom : 'Type non renseigné') }}</dd></div>
+                    <div><dt>Cartes prévues</dt><dd>{{ chapelet.cardsPerBundle }} SIM</dd></div>
+                    <div><dt>Cartes associées</dt><dd>{{ cartes|length }} / {{ chapelet.cardsPerBundle }} SIM</dd></div>
+                    {% if chapelet.typeCartes %}
+                        <div><dt>Prix catalogue du chapelet</dt><dd>{{ (chapelet.typeCartes.prix * chapelet.cardsPerBundle)|number_format(2, ',', ' ') }} € TTC</dd></div>
+                    {% endif %}
+                </dl>
+            </section>
+
+            <section class="sb-stock-detail-section" aria-labelledby="bundle-tracking-title">
+                <h2 class="sb-stock-detail-section-heading" id="bundle-tracking-title"><i class="bi bi-clock-history" aria-hidden="true"></i>Suivi du stock</h2>
+                <dl class="sb-stock-detail-data">
+                    <div><dt>État du chapelet</dt><dd>{{ chapelet.reserved ? 'Réservé ou vendu' : 'Disponible en stock' }}</dd></div>
+                    {% if chapelet.soldBy %}<div><dt>Vendu par</dt><dd>{{ chapelet.soldBy }}</dd></div>{% endif %}
+                    <div><dt>Date d’entrée en stock</dt><dd>{{ chapelet.createdAt ? chapelet.createdAt|date('d/m/Y à H:i') : 'Non renseignée' }}</dd></div>
+                    <div><dt>Dernière mise à jour</dt><dd>{{ chapelet.updatedAt ? chapelet.updatedAt|date('d/m/Y à H:i') : 'Non renseignée' }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="sb-stock-detail-section sb-stock-detail-section--full" aria-labelledby="bundle-cards-title">
+                <h2 class="sb-stock-detail-section-heading" id="bundle-cards-title">
+                    <i class="bi bi-sim" aria-hidden="true"></i>Cartes SIM associées
+                    <span class="app-badge app-badge-info">{{ cartes|length }} carte{{ cartes|length == 1 ? '' : 's' }}</span>
+                </h2>
+                {% if cartes is not empty %}
+                    <div class="sb-stock-card-list">
+                        {% for carte in cartes %}
+                            <a class="sb-stock-card-row" href="{{ path('app_carte_sim_show', {id: carte.id}) }}" data-sb-panel aria-label="Voir le détail de la carte SIM {{ carte.serialNumber }}">
+                                <span class="sb-stock-card-row-main">
+                                    <span class="sb-stock-card-row-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
+                                    <span class="sb-stock-card-row-copy">
+                                        <strong>{{ carte.serialNumber }}</strong>
+                                        <small>{% if carte.updatedAt %}Dernier mouvement · {{ carte.updatedAt|date('d/m/Y à H:i') }}{% else %}Date de mouvement non renseignée{% endif %}</small>
+                                    </span>
+                                </span>
+                                <span class="sb-status {{ carte.reserved ? 'sb-status-warning' : 'sb-status-success' }} app-badge">{{ carte.reserved ? 'Réservée' : 'Disponible' }}</span>
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ include('partials/empty_state.html.twig', {icon: 'bi bi-sim', title: 'Aucune carte associée', description: 'Ce chapelet ne contient pas encore de carte SIM enregistrée.'}) }}
+                {% endif %}
+            </section>
+        </div>
+    </article>
+{% endblock %}

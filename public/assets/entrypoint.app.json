@@ -21,6 +21,7 @@
     "\/assets\/styles\/shipping_address.css",
     "\/assets\/styles\/territory_workspace.css",
     "\/assets\/styles\/tour_pilot.css",
+    "\/assets\/styles\/monitoring.css",
     "\/assets\/styles\/design-system\/typography.css",
     "\/assets\/styles\/design-system\/components.css",
     "\/assets\/styles\/design-system\/layout.css",
@@ -29,6 +30,8 @@
     "\/assets\/lib\/async_workspace.js",
     "\/assets\/lib\/async_ui.js",
     "\/assets\/lib\/feedback.js",
+    "\/assets\/lib\/connection_status.js",
+    "\/assets\/lib\/frontend_monitor.js",
     "@symfony\/stimulus-bundle",
     "\/assets\/controllers\/client_map_controller.js",
     "\/assets\/controllers\/dashboard_charts_controller.js",
@@ -73,6 +76,7 @@
     "\/assets\/controllers\/delivery_list_controller.js",
     "\/assets\/controllers\/stripe_checkout_controller.js",
     "@hotwired\/turbo",
+    "\/assets\/lib\/error_state.js",
     "@hotwired\/stimulus",
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js",
     "\/assets\/lib\/chart_theme.js",
@@ -81,6 +85,8 @@
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js",
     "\/assets\/controllers\/design_system_controller.js",
     "\/assets\/controllers\/hello_controller.js",
+    "\/assets\/controllers\/legacy_order_widget_controller.js",
+    "\/assets\/controllers\/monitoring_controller.js",
     "delegate-it",
     "canvas-confetti"
 ]

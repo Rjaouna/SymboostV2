@@ -253,7 +253,7 @@ final class OrderCheckoutService
         if ($checkout->getOrder() !== null) return;
         $order = $this->orders->confirmCheckout($checkout);
         $invoice = (new Facture())->setClient($checkout->getUser())->setType('FAC')->setStatutPaiement('Payé')
-            ->setModePaiement($checkout->getAmountCents() === 0 ? 'Sans paiement' : 'Stripe')->setPaiementAt(new \DateTimeImmutable());
+            ->setModePaiement($checkout->getAmountCents() === 0 ? 'Sans paiement' : 'CB')->setPaiementAt(new \DateTimeImmutable());
         $this->invoices->addSalesOrders($invoice, [$order]);
         $this->numbering->assignNumber($invoice);
         $this->manager->persist($invoice);

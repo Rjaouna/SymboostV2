@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { renderErrorState, safeFetch } from '../lib/error_state.js';
 import { captureTables, disposeUi, initializeContent, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -69,8 +70,11 @@ export default class extends Controller {
 
     async open(event) {
         event.preventDefault();
-
         const id = event.currentTarget.dataset.invoiceId;
+        return this.loadInvoice(id);
+    }
+
+    async loadInvoice(id) {
         this.openController?.abort();
         const controller = new AbortController();
         this.openController = controller;
@@ -78,7 +82,7 @@ export default class extends Controller {
         window.bootstrap?.Modal.getOrCreateInstance(this.element.querySelector('#invoiceWorkspaceModal'))?.show();
 
         try {
-            const response = await fetch(this.modalUrlValue.replace('/0/modal', `/${id}/modal`), { signal: controller.signal });
+            const response = await safeFetch(this.modalUrlValue.replace('/0/modal', `/${id}/modal`), { signal: controller.signal });
             if (!response.ok || response.redirected) {
                 throw new Error('Le document est indisponible.');
             }
@@ -89,7 +93,10 @@ export default class extends Controller {
             initializeContent(this.modalContentTarget);
         } catch (error) {
             if (error.name === 'AbortError') return;
-            this.modalContentTarget.textContent = error.message;
+            renderErrorState(this.modalContentTarget, error, {
+                variant: 'block',
+                onRetry: () => this.loadInvoice(id),
+            });
         }
     }
 
@@ -101,7 +108,7 @@ export default class extends Controller {
         button.setAttribute('aria-busy', 'true');
 
         try {
-            const response = await fetch(this.generateUrlValue, {
+            const response = await safeFetch(this.generateUrlValue, {
                 method: 'POST',
                 headers: {
                     Accept: 'application/json',
@@ -129,7 +136,7 @@ export default class extends Controller {
         this.listController?.abort();
         const controller = new AbortController();
         this.listController = controller;
-        const response = await fetch(this.listUrlValue, {
+        const response = await safeFetch(this.listUrlValue, {
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             signal: controller.signal,
         });
@@ -156,7 +163,7 @@ export default class extends Controller {
         button.setAttribute('aria-busy', 'true');
 
         try {
-            const response = await fetch(button.href, { headers: { Accept: 'application/pdf' } });
+            const response = await safeFetch(button.href, { headers: { Accept: 'application/pdf' } });
             if (!response.ok || response.redirected || !response.headers.get('Content-Type')?.includes('application/pdf')) {
                 throw new Error('Le PDF n’a pas pu être généré.');
             }

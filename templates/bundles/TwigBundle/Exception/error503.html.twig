@@ -1,0 +1,8 @@
+{% include 'components/_error_page.html.twig' with {
+    pageTitle: 'Service momentanément indisponible',
+    errorTitle: 'Service momentanément indisponible',
+    errorDescription: 'Le service est temporairement indisponible. Réessayez dans un instant.',
+    icon: 'wifi',
+    retryUrl: app.request and app.request.method == 'GET' ? app.request.uri : null,
+    homeUrl: path('app_login')
+} only %}

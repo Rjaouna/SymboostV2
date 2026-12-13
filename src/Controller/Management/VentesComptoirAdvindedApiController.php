@@ -26,6 +26,7 @@ use App\Service\CommercialWorkspace;
 use App\Service\CommercialDeliverySummary;
 use App\Service\BundleReservation;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use App\Repository\LignesCommandeRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
@@ -154,11 +155,15 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $usages = $tournee ? $usageRepository->findBy(['user' => $client, 'type' => $chapelet->getTypeCartes()], ['id' => 'ASC']) : [];
                 $currentUsage = 0;
                 foreach ($usages as $existing) {
-                    $entityManager->refresh($existing);
+                    $entityManager->refresh($existing, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
                     if ($existing->getConsomation() < 0) throw new \DomainException('La consommation de tournée doit être vérifiée.');
                     $currentUsage += $existing->getConsomation();
                 }
                 $usage = $usages[0] ?? null;
+                if ($tournee && $usage === null) {
+                    $usage = (new Usage())->setUser($client)->setType($chapelet->getTypeCartes())->setConsomation(0);
+                    $entityManager->persist($usage);
+                }
                 $additionalUsage = count($cartesSim);
                 $quote = $tourPricing->quote($client, $tournee, $chapelet->getTypeCartes(), $currentUsage, $additionalUsage);
                 if ($tournee && $chapelet->getTypeCartes()->isGiftOnly()) {
@@ -194,6 +199,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $commande->setFieldSeller($soldByUser);
                 $commande->setFieldTour($tournee)->setFieldGift($quote['offered'])->setFieldReferenceCents($quote['referenceCents']);
                 $commande->setFieldTariff($quote['tariff']);
+                $commande->setFieldCounterGeneration($usage?->getCounterGeneration());
                 $commande->setCreatedAt(new \DateTimeImmutable());
                 $commande->setUser($client);
 
@@ -207,12 +213,6 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 // Mettre à jour l'usage de l'utilisateur
                 if ($tournee && $usage) {
                     $usage->setConsomation($usage->getConsomation() + $additionalUsage);
-                } elseif ($tournee) {
-                    $usage = new Usage();
-                    $usage->setUser($client);
-                    $usage->setType($chapelet->getTypeCartes());
-                    $usage->setConsomation($additionalUsage);
-                    $entityManager->persist($usage);
                 }
 
                 // Marquer le chapelet comme réservé
@@ -232,6 +232,8 @@ class VentesComptoirAdvindedApiController extends AbstractController
             });
         } catch (\DomainException $error) {
             return $this->json(['error' => $error->getMessage()], 400);
+        } catch (UniqueConstraintViolationException) {
+            return $this->json(['error' => 'Le chapelet vient d’être traité par une autre opération. Actualisez les ventes avant de réessayer.'], 409);
         }
         if ($notification !== null) {
             try { $mailer->send($notification); }

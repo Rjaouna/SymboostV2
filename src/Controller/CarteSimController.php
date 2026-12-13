@@ -204,6 +204,39 @@ final class CarteSimController extends AbstractController
         ]);
     }
 
+    #[Route('/chapelet/{id}', name: 'app_chapelet_show', methods: ['GET'], requirements: ['id' => '\\d+'])]
+    public function showChapelet(int $id, Request $request, ChapeletRepository $chapeletRepository): Response
+    {
+        $chapelet = $chapeletRepository->find($id);
+        if ($chapelet === null) {
+            $this->addFlash('warning', 'Ce chapelet n’existe plus ou a été supprimé.');
+
+            return $this->redirectToRoute('app_carte_sim_types_block_index');
+        }
+
+        $returnPrefix = strtoupper(trim($request->query->getString('prefix')));
+        $fallbackPrefix = $chapelet->getTypeCartes()?->getChapeletCodeFormat()?->getPrefixe()
+            ?: substr(strtoupper((string) $chapelet->getCodeChapelet()), 0, 1);
+        if (!preg_match('/^[A-Z0-9_-]+$/', $returnPrefix)
+            || !str_starts_with(strtoupper((string) $chapelet->getCodeChapelet()), $returnPrefix)) {
+            $returnPrefix = strtoupper($fallbackPrefix);
+        }
+
+        $returnTypeCode = trim($request->query->getString('type'));
+        if ($returnTypeCode !== '' && !preg_match('/^[A-Za-z0-9_-]+$/', $returnTypeCode)) $returnTypeCode = '';
+        if ($returnTypeCode !== '' && strcasecmp($returnTypeCode, (string) $chapelet->getTypeCartes()?->getCode()) !== 0) $returnTypeCode = '';
+
+        $cards = $chapelet->getCartesSims()->toArray();
+        usort($cards, static fn (CarteSim $left, CarteSim $right): int => strcmp((string) $left->getSerialNumber(), (string) $right->getSerialNumber()));
+
+        return $this->render('chapelet/show.html.twig', [
+            'chapelet' => $chapelet,
+            'cartes' => $cards,
+            'return_prefix' => $returnPrefix,
+            'return_type_code' => $returnTypeCode,
+        ]);
+    }
+
     #[Route('/new', name: 'app_carte_sim_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, \App\Service\StockCardEditor $stock): Response
     {

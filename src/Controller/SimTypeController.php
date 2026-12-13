@@ -16,12 +16,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Psr\Log\LoggerInterface;
 
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/sim/type')]
 final class SimTypeController extends AbstractController
 {
-    public function __construct(private readonly SimTypeVisuals $visuals, private readonly SimTypeDeletionGuard $deletionGuard, private readonly \App\Service\SimTypeFormatAssignment $formats) {}
+    public function __construct(
+        private readonly SimTypeVisuals $visuals,
+        private readonly SimTypeDeletionGuard $deletionGuard,
+        private readonly \App\Service\SimTypeFormatAssignment $formats,
+        private readonly LoggerInterface $logger,
+    ) {}
 
     #[Route(name: 'app_sim_type_index', methods: ['GET'])]
     public function index(SimTypeRepository $simTypeRepository): Response
@@ -127,7 +133,11 @@ final class SimTypeController extends AbstractController
         $uploaded = null;
         if ($file = $form->get('imageFile')->getData()) {
             try { $uploaded = $this->visuals->upload($file); }
-            catch (FileException $error) { $form->get('imageFile')->addError(new FormError($error->getMessage())); return false; }
+            catch (FileException $error) {
+                $this->logger->warning('SIM type image upload failed.', ['exception' => $error]);
+                $form->get('imageFile')->addError(new FormError('L’image n’a pas pu être enregistrée. Vérifiez le fichier et réessayez.'));
+                return false;
+            }
             $type->setImageFilename($uploaded);
         } elseif ($form->get('removeImage')->getData()) { $type->setImageFilename(null); }
         try {

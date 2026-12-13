@@ -4,6 +4,9 @@
 {% set role_label = 'Administration' %}
 {% set display_name = app.user.nomResponsable|default(app.user.userIdentifier) %}
 {% set sections = [
+    {id: 'monitoring', label: 'Supervision', icon: 'bi-activity', direct: true, items: [
+        {route: 'monitoring_index', label: 'Centre de supervision', icon: 'bi-speedometer2', active: route starts with 'monitoring_'}
+    ]},
     {id: 'operations', label: 'Opérations', icon: 'bi-bag', items: [
         {route: 'app_commande_index', label: 'Commandes', icon: 'bi-bag', active: route starts with 'app_commande_' or route == 'lignes_commande_show'},
         {route: 'users_with_orders', label: 'Valider une commande', icon: 'bi-upc-scan', active: route in ['users_with_orders', 'commandes_validation', 'commandes_validation_api', 'biper_commande', 'biper_serial_number', 'Commande_Ligne_Auto_Validato']},
@@ -62,6 +65,10 @@
             <a class="sb-portal-link{{ route == 'app_syma_business' ? ' is-active' : '' }}" href="{{ path('app_syma_business') }}" aria-label="Accueil" {% if route == 'app_syma_business' %}aria-current="page"{% endif %} data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Accueil"><i class="bi bi-grid" aria-hidden="true"></i></a>
             {% for section in sections %}
                 {% set active = section.items|filter(item => item.active)|length > 0 or (section.id == 'settings' and tariff_reset_item.active) %}
+                {% if section.direct|default(false) %}
+                    {% set direct_item = section.items|first %}
+                    <a class="sb-portal-link{{ active ? ' is-active' : '' }}" href="{{ path(direct_item.route, direct_item.parameters|default({})) }}" aria-label="{{ section.label }}" title="{{ section.label }}" {% if active %}aria-current="page"{% endif %} data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="{{ section.label }}" data-action="admin-navigation#follow"><i class="bi {{ section.icon }}" aria-hidden="true"></i></a>
+                {% else %}
                 <details class="sb-admin-section" name="admin-desktop-sections" data-admin-navigation-target="group" data-action="toggle->admin-navigation#toggle" data-section="{{ section.id }}">
                     <summary class="sb-portal-link{{ active ? ' is-active' : '' }}" aria-controls="admin-menu-{{ section.id }}" aria-label="{{ section.label }}" title="{{ section.label }}"><i class="bi {{ section.icon }}" aria-hidden="true"></i><span class="visually-hidden">{{ section.label }}</span></summary>
                     <div class="sb-admin-flyout" id="admin-menu-{{ section.id }}" data-admin-navigation-target="panel">
@@ -70,6 +77,7 @@
                         {% if section.id == 'settings' %}<div class="sb-admin-menu-divider"></div><button class="sb-admin-menu-link sb-admin-reset" type="button" data-action="admin-navigation#confirmReset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Réinitialiser les usages mensuels</span></button>{{ _self.item(tariff_reset_item) }}{% endif %}
                     </div>
                 </details>
+                {% endif %}
             {% endfor %}
         </nav>
         <div class="sb-portal-rail-footer"><a class="sb-portal-link{{ route in ['app_profile', 'app_profile_edit'] ? ' is-active' : '' }}" href="{{ path('app_profile') }}" aria-label="Mon profil" {% if route in ['app_profile', 'app_profile_edit'] %}aria-current="page"{% endif %} data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Mon profil"><i class="bi bi-person-circle" aria-hidden="true"></i></a><a class="sb-portal-link" href="{{ path('app_logout') }}" aria-label="Déconnexion" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Déconnexion"><i class="bi bi-power" aria-hidden="true"></i></a></div>
@@ -81,10 +89,15 @@
             <a class="sb-portal-mobile-link{{ route == 'app_syma_business' ? ' is-active' : '' }}" href="{{ path('app_syma_business') }}" {% if route == 'app_syma_business' %}aria-current="page"{% endif %} data-action="admin-navigation#follow"><i class="bi bi-grid" aria-hidden="true"></i>Accueil</a>
             {% for section in sections %}
                 {% set active = section.items|filter(item => item.active)|length > 0 or (section.id == 'settings' and tariff_reset_item.active) %}
+                {% if section.direct|default(false) %}
+                    {% set direct_item = section.items|first %}
+                    <a class="sb-portal-mobile-link{{ active ? ' is-active' : '' }}" href="{{ path(direct_item.route, direct_item.parameters|default({})) }}" {% if active %}aria-current="page"{% endif %} data-action="admin-navigation#follow"><i class="bi {{ section.icon }}" aria-hidden="true"></i>{{ section.label }}</a>
+                {% else %}
                 <details class="sb-admin-mobile-section" name="admin-mobile-sections" data-admin-navigation-target="group" data-action="toggle->admin-navigation#toggle" {% if active %}open{% endif %}>
                     <summary class="sb-portal-mobile-link{{ active ? ' is-active' : '' }}"><i class="bi {{ section.icon }}" aria-hidden="true"></i><span>{{ section.label }}</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
                     <div class="sb-admin-mobile-items">{% for item in section.items %}{{ _self.item(item) }}{% endfor %}{% if section.id == 'settings' %}<button class="sb-admin-menu-link sb-admin-reset" type="button" data-action="admin-navigation#confirmReset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Réinitialiser les usages mensuels</span></button>{{ _self.item(tariff_reset_item) }}{% endif %}</div>
                 </details>
+                {% endif %}
             {% endfor %}
             <hr><a class="sb-portal-mobile-link" href="{{ path('app_profile') }}" data-action="admin-navigation#follow"><i class="bi bi-person-circle" aria-hidden="true"></i>Mon profil</a><a class="sb-portal-mobile-link" href="{{ path('app_logout') }}" data-action="admin-navigation#follow"><i class="bi bi-power" aria-hidden="true"></i>Déconnexion</a>
         </nav></div>

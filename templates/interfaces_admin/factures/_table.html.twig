@@ -93,7 +93,7 @@
                         </td>
                         <td>
                             <span class="sb-status {{ is_credit_note or is_settled_by_credit ? 'sb-status-info' : (is_paid ? 'sb-status-success' : 'sb-status-warning') }} app-badge" data-invoice-payment-status>
-                                {% if is_credit_note %}Avoir émis{% elseif is_settled_by_credit %}Soldée par avoir{% else %}{{ facture.statutPaiement }}{% if is_paid and facture.modePaiement %} · {{ facture.modePaiement }}{% endif %}{% endif %}
+                                {% if is_credit_note %}Avoir émis{% elseif is_settled_by_credit %}Soldée par avoir{% else %}{{ facture.statutPaiement }}{% if is_paid and facture.modePaiement %} · {% include 'interfaces_admin/factures/_payment_method.html.twig' with {facture: facture} only %}{% endif %}{% endif %}
                             </span>
                         </td>
                         {% if is_admin_view %}

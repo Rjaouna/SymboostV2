@@ -1,6 +1,9 @@
 {%- set payment_method = facture.modePaiement|default('')|trim -%}
+{%- set payment_method_key = payment_method|lower -%}
 {%- if facture.soldeeParAvoir -%}
     Compensation par avoir
+{%- elseif 'stripe' in payment_method_key or payment_method_key in ['carte', 'carte bancaire', 'cb'] -%}
+    CB
 {%- elseif payment_method and payment_method != 'Non défini' -%}
     {{ payment_method }}
 {%- else -%}

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -21,7 +22,7 @@ export default class extends Controller {
         this.busy = true;
         this.requestController = new AbortController();
         try {
-            const response = await fetch(this.urlValue, { cache: 'no-store', headers: { Accept: 'application/json' }, signal: this.requestController.signal });
+            const response = await safeFetch(this.urlValue, { cache: 'no-store', headers: { Accept: 'application/json' }, signal: this.requestController.signal });
             if (!response.ok) return;
             const payload = await parseJson(response);
             const count = Number(payload.count || 0);

@@ -3,13 +3,18 @@
 namespace App\Logging;
 
 use App\Entity\User;
+use App\Monitoring\AppEventLogger;
 use Psr\Log\LoggerInterface;
 
 final class EmailFailureLogger
 {
     private array $secrets = [];
 
-    public function __construct(private readonly LoggerInterface $logger, #[\SensitiveParameter] string $mailerDsn = '')
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly AppEventLogger $events,
+        #[\SensitiveParameter] string $mailerDsn = '',
+    )
     {
         if ($mailerDsn !== '') {
             $this->secrets[] = $mailerDsn;
@@ -31,6 +36,24 @@ final class EmailFailureLogger
             'template' => $template,
             'stage' => $stage,
             'exception' => $this->exceptionDetails($exception),
+        ]);
+
+        // Keep only operational context in the central journal. Recipient and message content stay in the
+        // dedicated, redacted Monolog channel and are never copied into the supervision database.
+        $this->events->record([
+            'code' => 'email_delivery_failure',
+            'category' => 'communication',
+            'severity' => 'ERROR',
+            'title' => 'Échec de l’envoi d’une notification',
+            'description' => 'Une notification n’a pas pu être envoyée.',
+            'source' => 'backend',
+            'metadata' => [
+                'operation' => $operation,
+                'template' => $template,
+                'stage' => $stage,
+                'exceptionClass' => $exception::class,
+            ],
+            'technical_details' => $exception::class,
         ]);
     }
 

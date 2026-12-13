@@ -1,4 +1,5 @@
 import * as Turbo from '@hotwired/turbo';
+import { renderErrorState, safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { announce, captureTables, confirmAction, disposeUi, fetchHtml, initializeContent, mutation } from './async_ui.js';
 
 // An HTML enhancement: the same routes, CSRF fields and server validation also
@@ -114,16 +115,10 @@ export class AsyncWorkspace {
             if (options.entry) this.content.scrollTop = options.entry.scrollTop;
         } catch (error) {
             if (error.name === 'AbortError') return;
-            this.content.replaceChildren();
-            const message = document.createElement('p');
-            message.className = 'alert alert-danger';
-            message.setAttribute('role', 'alert');
-            message.textContent = error.message;
-            const retry = document.createElement('button');
-            retry.className = 'btn btn-secondary';
-            retry.textContent = 'Réessayer';
-            retry.addEventListener('click', () => void this.open(url, trigger, options), { once: true });
-            this.content.append(message, retry);
+            renderErrorState(this.content, error, {
+                variant: 'block',
+                onRetry: () => this.open(url, trigger, options),
+            });
         } finally {
             if (this.getController === controller) { this.content.removeAttribute('aria-busy'); this.updateBackButton(); }
         }
@@ -266,7 +261,9 @@ export class AsyncWorkspace {
             }
             if (success) mutation({ url: action.href });
         } catch (error) {
-            this.showFormError(form, 'La demande n’a pas pu être confirmée. Vérifiez son résultat avant de la renvoyer. ' + error.message);
+            this.showFormError(form, error.ambiguous
+                ? error.message
+                : userErrorMessage(error, 'La demande n’a pas pu être confirmée. Vérifiez son résultat avant de la renvoyer.'));
         } finally {
             this.pendingForms.delete(form);
             if (inPanel) this.panelBusy = false;
@@ -336,7 +333,7 @@ export class AsyncWorkspace {
         }
         feedback.hidden = false;
         feedback.classList.remove('alert-success');
-        feedback.classList.add('alert', 'alert-danger');
+        feedback.classList.add('alert', 'alert-danger', 'is-error');
         feedback.setAttribute('role', 'alert');
         feedback.textContent = message;
         feedback.focus({ preventScroll: true });
@@ -423,7 +420,7 @@ export class AsyncWorkspace {
         if (link.getAttribute('aria-busy') === 'true') return;
         link.setAttribute('aria-busy', 'true');
         try {
-            const response = await fetch(link.href, { credentials: 'same-origin' });
+            const response = await safeFetch(link.href, { credentials: 'same-origin' });
             if (!response.ok || response.redirected || response.headers.get('content-type')?.includes('text/html')) throw new Error('Le fichier n’a pas pu être téléchargé. Vérifiez votre session.');
             const objectUrl = URL.createObjectURL(await response.blob());
             const download = document.createElement('a');

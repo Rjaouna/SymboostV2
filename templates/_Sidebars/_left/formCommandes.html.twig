@@ -1,12 +1,12 @@
 <div class="{% if app.user and  is_granted('ROLE_COMMERCIAL') %} d-none {% endif %} ">
-<form class="app-form" action="{{path('user_app_commande_new')}}" method="POST">
+<form class="app-form" action="{{path('user_app_commande_new')}}" method="POST" data-controller="legacy-order-widget">
     <div class="form-group">
         <div class="d-flex align-items-center my-2 px-2">
 <i class="bi bi-cart fs-5 text-primary bg-white rounded shadow-sm px-1 me-1"></i>
 
     <h4 class="app-legacy-heading mb-0 text-secondary">Passer commande </h4>
   </div>
-        <select id="simType" class="form-control-sm w-100 my-1" name="simType">
+        <select id="simType" class="form-control-sm w-100 my-1" name="simType" data-legacy-order-widget-target="simType" data-action="change->legacy-order-widget#change">
             <option value="0" selected>Sélectionnez le type de carte SIM</option>
             <option value="cartesim05">Carte Sim 05</option>
             <option value="cartesim10">Carte Sim 10</option>
@@ -15,105 +15,18 @@
         </select>
     </div>
 
-    <div class="app-initially-hidden bg-danger rounded align-items-center my-1 text-white px-2" id="quotaepuise">
+    <div class="app-initially-hidden bg-danger rounded align-items-center my-1 text-white px-2" id="quotaepuise" data-legacy-order-widget-target="quotaEmpty">
         Le quota pour ce type de carte est épuisé
     </div>
+    <div class="my-2" data-legacy-order-widget-target="feedback" hidden></div>
 
     <div class="form-group">
-        <select id="quantity" class="form-control-sm w-100 my-1" name="quantity" disabled>
-            <option selected>Sélectionnez une quantité</option>
+        <select id="quantity" class="form-control-sm w-100 my-1" name="quantity" data-legacy-order-widget-target="quantity" data-action="change->legacy-order-widget#updateSubmit" disabled>
+            <option value="" selected>Sélectionnez une quantité</option>
         </select>
     </div>
 
-    <button type="submit" id="orderButton" class="btn btn-primary w-100 btn-sm mt-1 app-btn" disabled>Commander</button>
+    <button type="submit" id="orderButton" class="btn btn-primary w-100 btn-sm mt-1 app-btn" data-legacy-order-widget-target="submit" disabled>Commander</button>
 </form>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const simType = document.getElementById('simType');
-    const quantity = document.getElementById('quantity');
-    const orderButton = document.getElementById('orderButton');
-    const quotaepuise = document.getElementById('quotaepuise');
-
-    // Fonction pour récupérer les données de quotas et usages via une requête à l'API
-    async function fetchQuotasAndUsages() {
-        try {
-            const response = await fetch('/api/user'); // Modifier avec l'URL correcte de ton API
-            const data = await response.json();
-            return {
-                sim5Quota: parseInt(data.quotas.sim5Quota),
-                sim5Usage: parseInt(data.sim5Usage),
-                sim10Quota: parseInt(data.quotas.sim10Quota),
-                sim10Usage: parseInt(data.sim10Usage),
-                sim15Quota: parseInt(data.quotas.sim15Quota),
-                sim15Usage: parseInt(data.sim15Usage),
-                sim20Quota: parseInt(data.quotas.sim20Quota),
-                sim20Usage: parseInt(data.sim20Usage)
-            };
-        } catch (error) {
-            console.error('Erreur lors de la récupération des données:', error);
-        }
-    }
-
-    // Fonction pour mettre à jour les quantités disponibles
-    function updateQuantityOptions(simTypeSelected, quotas) {
-        quantity.innerHTML = '<option selected>Sélectionnez une quantité</option>'; // Réinitialiser
-        quantity.disabled = true;
-        orderButton.disabled = true;
-        quotaepuise.style.display = 'none';
-
-        let available = 0;
-
-        // Calculer la quantité disponible en fonction du type de carte SIM sélectionné
-        switch (simTypeSelected) {
-            case 'cartesim05':
-                available = quotas.sim5Quota - quotas.sim5Usage;
-                break;
-            case 'cartesim10':
-                available = quotas.sim10Quota - quotas.sim10Usage;
-                break;
-            case 'cartesim15':
-                available = quotas.sim15Quota - quotas.sim15Usage;
-                break;
-            case 'cartesim20':
-                available = quotas.sim20Quota - quotas.sim20Usage;
-                break;
-            default:
-                available = 0;
-        }
-
-        if (available > 0) {
-            // Ajouter les options de quantité jusqu'à la limite disponible
-            for (let i = 1; i <= available; i++) {
-                const option = document.createElement('option');
-                option.value = i;
-                option.textContent = `${i} Chapelet${i > 1 ? 's' : ''}`;
-                quantity.appendChild(option);
-            }
-            quantity.disabled = false; // Activer le champ de quantité
-        } else {
-            // Afficher un message si le quota est épuisé
-            quotaepuise.style.display = 'block';
-        }
-    }
-
-    // Activer le bouton "Commander" lorsque la quantité est sélectionnée
-    quantity.addEventListener('change', function() {
-        if (quantity.value !== "Sélectionnez une quantité") {
-            orderButton.disabled = false;
-        } else {
-            orderButton.disabled = true;
-        }
-    });
-
-    // Changement du type de carte SIM
-    simType.addEventListener('change', async function() {
-        const quotas = await fetchQuotasAndUsages(); // Appeler l'API pour récupérer les quotas et usages
-        updateQuantityOptions(simType.value, quotas);
-        
-
-    });
-});
-</script>
 
 </div>

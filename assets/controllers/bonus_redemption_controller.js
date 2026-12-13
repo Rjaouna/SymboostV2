@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -85,7 +86,7 @@ export default class extends Controller {
         this.showFeedback('Validation de l’opération en cours…', false, true);
 
         try {
-            const response = await fetch(this.endpointValue, {
+            const response = await safeFetch(this.endpointValue, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -186,7 +187,7 @@ export default class extends Controller {
     }
 
     showFeedback(message, isError = false, pending = false) {
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = isError ? userErrorMessage(message, 'La validation n’a pas pu être confirmée. Vérifiez son résultat avant de réessayer.') : message;
         this.feedbackTarget.classList.toggle('is-error', isError);
         this.feedbackTarget.classList.toggle('is-success', !isError && !pending);
         this.feedbackTarget.classList.toggle('is-pending', pending);

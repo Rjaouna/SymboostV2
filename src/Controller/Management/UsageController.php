@@ -30,16 +30,12 @@ class UsageController extends AbstractController
             throw $this->createAccessDeniedException('La confirmation a expiré.');
         }
 
-		// Récupérer toutes les entrées Usage
-		$usages = $usageRepository->findAll();
-
-		// Mettre à jour la consommation à 0 pour chaque Usage
-		foreach ($usages as $usage) {
-			$usage->setConsomation(0);
-		}
-
-		// Sauvegarder les modifications en base de données
-		$entityManager->flush();
+		$entityManager->getConnection()->transactional(function () use ($usageRepository, $entityManager): void {
+			$usages = $usageRepository->createQueryBuilder('u')->orderBy('u.id', 'ASC')->getQuery()
+				->setLockMode(\Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE)->getResult();
+			foreach ($usages as $usage) $usage->setConsomation(0)->setCounterGeneration($usage->getCounterGeneration() + 1);
+			$entityManager->flush();
+		});
 
 		// Ajouter un message flash pour informer l'utilisateur
 		$this->addFlash('success', 'La consommation de tous les utilisateurs a été réinitialisée à 0.');

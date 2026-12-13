@@ -1,6 +1,6 @@
 {
     "app": {
-        "path": "\/assets\/app-8bN1jM3.js",
+        "path": "\/assets\/app-FCiH_p3.js",
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
@@ -8,7 +8,7 @@
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-yJlJ1Ui.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-QGKp1N-.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -16,15 +16,19 @@
         "type": "js"
     },
     "\/assets\/controllers\/account_notifications_controller.js": {
-        "path": "\/assets\/controllers\/account_notifications_controller-SOLWqZ1.js",
+        "path": "\/assets\/controllers\/account_notifications_controller-VIP2X_Q.js",
+        "type": "js"
+    },
+    "\/assets\/lib\/error_state.js": {
+        "path": "\/assets\/lib\/error_state-GPL66QT.js",
         "type": "js"
     },
     "\/assets\/lib\/async_ui.js": {
-        "path": "\/assets\/lib\/async_ui-0jXT5AS.js",
+        "path": "\/assets\/lib\/async_ui-LoATs22.js",
         "type": "js"
     },
     "\/assets\/controllers\/account_status_controller.js": {
-        "path": "\/assets\/controllers\/account_status_controller-zuwUX_V.js",
+        "path": "\/assets\/controllers\/account_status_controller-jGNaNfv.js",
         "type": "js"
     },
     "\/assets\/controllers\/admin_navigation_controller.js": {
@@ -32,7 +36,7 @@
         "type": "js"
     },
     "\/assets\/controllers\/ajax_action_controller.js": {
-        "path": "\/assets\/controllers\/ajax_action_controller-eb5Ulse.js",
+        "path": "\/assets\/controllers\/ajax_action_controller-0-lLL5y.js",
         "type": "js"
     },
     "\/assets\/controllers\/auth_transition_controller.js": {
@@ -40,15 +44,15 @@
         "type": "js"
     },
     "\/assets\/controllers\/bonus_redemption_controller.js": {
-        "path": "\/assets\/controllers\/bonus_redemption_controller-1lxUwrb.js",
+        "path": "\/assets\/controllers\/bonus_redemption_controller-oVV98js.js",
         "type": "js"
     },
     "\/assets\/controllers\/chapelet_code_format_list_controller.js": {
-        "path": "\/assets\/controllers\/chapelet_code_format_list_controller-ieGZh3u.js",
+        "path": "\/assets\/controllers\/chapelet_code_format_list_controller-KarBoNd.js",
         "type": "js"
     },
     "\/assets\/controllers\/client_map_controller.js": {
-        "path": "\/assets\/controllers\/client_map_controller-qo5wvcW.js",
+        "path": "\/assets\/controllers\/client_map_controller-JHl-gyu.js",
         "type": "js"
     },
     "\/assets\/controllers\/client_search_controller.js": {
@@ -56,7 +60,7 @@
         "type": "js"
     },
     "\/assets\/controllers\/commercial_dashboard_controller.js": {
-        "path": "\/assets\/controllers\/commercial_dashboard_controller-A-wV6JJ.js",
+        "path": "\/assets\/controllers\/commercial_dashboard_controller-qc1Ib2t.js",
         "type": "js"
     },
     "\/assets\/controllers\/commercial_list_controller.js": {
@@ -64,19 +68,19 @@
         "type": "js"
     },
     "\/assets\/controllers\/company_lookup_controller.js": {
-        "path": "\/assets\/controllers\/company_lookup_controller-eCV9Afw.js",
+        "path": "\/assets\/controllers\/company_lookup_controller-3HtExdV.js",
         "type": "js"
     },
     "\/assets\/controllers\/dashboard_charts_controller.js": {
-        "path": "\/assets\/controllers\/dashboard_charts_controller-LVRbDWh.js",
+        "path": "\/assets\/controllers\/dashboard_charts_controller-XDjmGod.js",
         "type": "js"
     },
     "\/assets\/lib\/chart_theme.js": {
-        "path": "\/assets\/lib\/chart_theme-9Ee6fPZ.js",
+        "path": "\/assets\/lib\/chart_theme-X7_aLl_.js",
         "type": "js"
     },
     "\/assets\/controllers\/database_reset_controller.js": {
-        "path": "\/assets\/controllers\/database_reset_controller-oHLhKm6.js",
+        "path": "\/assets\/controllers\/database_reset_controller-fYECVgW.js",
         "type": "js"
     },
     "\/assets\/controllers\/delivery_list_controller.js": {
@@ -84,19 +88,19 @@
         "type": "js"
     },
     "\/assets\/controllers\/delivery_scanner_controller.js": {
-        "path": "\/assets\/controllers\/delivery_scanner_controller-BcX0nV3.js",
+        "path": "\/assets\/controllers\/delivery_scanner_controller-oDfsTdz.js",
         "type": "js"
     },
     "\/assets\/lib\/gift_celebration.js": {
-        "path": "\/assets\/lib\/gift_celebration-23gWzG2.js",
+        "path": "\/assets\/lib\/gift_celebration-POcuky2.js",
         "type": "js"
     },
     "\/assets\/controllers\/design_system_controller.js": {
-        "path": "\/assets\/controllers\/design_system_controller-Q7aN5nH.js",
+        "path": "\/assets\/controllers\/design_system_controller-xSEZGyc.js",
         "type": "js"
     },
     "\/assets\/controllers\/field_invoice_controller.js": {
-        "path": "\/assets\/controllers\/field_invoice_controller-JSLYB6u.js",
+        "path": "\/assets\/controllers\/field_invoice_controller-bvkJY-_.js",
         "type": "js"
     },
     "\/assets\/controllers\/hello_controller.js": {
@@ -108,27 +112,35 @@
         "type": "js"
     },
     "\/assets\/controllers\/invoice_payment_controller.js": {
-        "path": "\/assets\/controllers\/invoice_payment_controller-KsCxryL.js",
+        "path": "\/assets\/controllers\/invoice_payment_controller-4Y6Mqif.js",
         "type": "js"
     },
     "\/assets\/controllers\/invoice_workspace_controller.js": {
-        "path": "\/assets\/controllers\/invoice_workspace_controller-Og5F22u.js",
+        "path": "\/assets\/controllers\/invoice_workspace_controller-INXvPpM.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/legacy_order_widget_controller.js": {
+        "path": "\/assets\/controllers\/legacy_order_widget_controller--Z9Mn8s.js",
         "type": "js"
     },
     "\/assets\/controllers\/legacy_scan_controller.js": {
-        "path": "\/assets\/controllers\/legacy_scan_controller-KEuecP6.js",
+        "path": "\/assets\/controllers\/legacy_scan_controller-nfq7vo1.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/monitoring_controller.js": {
+        "path": "\/assets\/controllers\/monitoring_controller-qQL0O1z.js",
         "type": "js"
     },
     "\/assets\/controllers\/online_clients_controller.js": {
-        "path": "\/assets\/controllers\/online_clients_controller-vf4e6Ia.js",
+        "path": "\/assets\/controllers\/online_clients_controller-TBoC-Xg.js",
         "type": "js"
     },
     "\/assets\/controllers\/orders_filter_controller.js": {
-        "path": "\/assets\/controllers\/orders_filter_controller-O669rE4.js",
+        "path": "\/assets\/controllers\/orders_filter_controller-W1Ctc8R.js",
         "type": "js"
     },
     "\/assets\/controllers\/order_form_controller.js": {
-        "path": "\/assets\/controllers\/order_form_controller-01Um47m.js",
+        "path": "\/assets\/controllers\/order_form_controller-OJU8Sgq.js",
         "type": "js"
     },
     "\/assets\/controllers\/password_tools_controller.js": {
@@ -140,11 +152,11 @@
         "type": "js"
     },
     "\/assets\/controllers\/reseller_dashboard_controller.js": {
-        "path": "\/assets\/controllers\/reseller_dashboard_controller--EXZIOI.js",
+        "path": "\/assets\/controllers\/reseller_dashboard_controller-8OjOJnK.js",
         "type": "js"
     },
     "\/assets\/controllers\/reseller_quota_controller.js": {
-        "path": "\/assets\/controllers\/reseller_quota_controller-0pnQIYK.js",
+        "path": "\/assets\/controllers\/reseller_quota_controller-P9dl0JX.js",
         "type": "js"
     },
     "\/assets\/controllers\/sensitive_field_controller.js": {
@@ -160,11 +172,11 @@
         "type": "js"
     },
     "\/assets\/controllers\/sim_card_import_controller.js": {
-        "path": "\/assets\/controllers\/sim_card_import_controller-ym58Qj7.js",
+        "path": "\/assets\/controllers\/sim_card_import_controller-syhn5Jn.js",
         "type": "js"
     },
     "\/assets\/controllers\/sim_card_publication_controller.js": {
-        "path": "\/assets\/controllers\/sim_card_publication_controller-a2I_bth.js",
+        "path": "\/assets\/controllers\/sim_card_publication_controller-9KVBi-g.js",
         "type": "js"
     },
     "\/assets\/controllers\/sim_type_settings_controller.js": {
@@ -176,35 +188,35 @@
         "type": "js"
     },
     "\/assets\/controllers\/stock_scanner_controller.js": {
-        "path": "\/assets\/controllers\/stock_scanner_controller-86rLzfB.js",
+        "path": "\/assets\/controllers\/stock_scanner_controller-U0IG5NO.js",
         "type": "js"
     },
     "\/assets\/controllers\/stripe_checkout_controller.js": {
-        "path": "\/assets\/controllers\/stripe_checkout_controller-KPgFhzs.js",
+        "path": "\/assets\/controllers\/stripe_checkout_controller-CsXIHTz.js",
         "type": "js"
     },
     "\/assets\/controllers\/surprise_admin_controller.js": {
-        "path": "\/assets\/controllers\/surprise_admin_controller-1I_vaa6.js",
+        "path": "\/assets\/controllers\/surprise_admin_controller-Usi0dlL.js",
         "type": "js"
     },
     "\/assets\/controllers\/surprise_gift_controller.js": {
-        "path": "\/assets\/controllers\/surprise_gift_controller-Qo5QMvx.js",
+        "path": "\/assets\/controllers\/surprise_gift_controller-yxF-jsa.js",
         "type": "js"
     },
     "\/assets\/controllers\/surprise_wizard_controller.js": {
-        "path": "\/assets\/controllers\/surprise_wizard_controller-pi-z-Zm.js",
+        "path": "\/assets\/controllers\/surprise_wizard_controller-uUcBT7l.js",
         "type": "js"
     },
     "\/assets\/controllers\/tournee_creation_controller.js": {
-        "path": "\/assets\/controllers\/tournee_creation_controller-Fj2kLmN.js",
+        "path": "\/assets\/controllers\/tournee_creation_controller-8TF4xmk.js",
         "type": "js"
     },
     "\/assets\/controllers\/tournee_position_controller.js": {
-        "path": "\/assets\/controllers\/tournee_position_controller--FO11ny.js",
+        "path": "\/assets\/controllers\/tournee_position_controller-V1_6dzM.js",
         "type": "js"
     },
     "\/assets\/styles\/design-system\/tokens.css": {
-        "path": "\/assets\/styles\/design-system\/tokens-fB0CAlu.css",
+        "path": "\/assets\/styles\/design-system\/tokens-gRA4Q1p.css",
         "type": "css"
     },
     "\/assets\/styles\/design-system\/legacy-fragments.css": {
@@ -212,7 +224,7 @@
         "type": "css"
     },
     "\/assets\/styles\/app.css": {
-        "path": "\/assets\/styles\/app-waszdrz.css",
+        "path": "\/assets\/styles\/app-Obtq-L0.css",
         "type": "css"
     },
     "\/assets\/styles\/surprises.css": {
@@ -232,7 +244,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_delivery.css": {
-        "path": "\/assets\/styles\/commercial_delivery-W8TNLn8.css",
+        "path": "\/assets\/styles\/commercial_delivery-gCCQzhr.css",
         "type": "css"
     },
     "\/assets\/styles\/order_wizard.css": {
@@ -256,7 +268,7 @@
         "type": "css"
     },
     "\/assets\/styles\/sim_catalog.css": {
-        "path": "\/assets\/styles\/sim_catalog-d7p2hVH.css",
+        "path": "\/assets\/styles\/sim_catalog-8Op6Vvy.css",
         "type": "css"
     },
     "\/assets\/styles\/maintenance.css": {
@@ -268,11 +280,11 @@
         "type": "css"
     },
     "\/assets\/styles\/order_detail.css": {
-        "path": "\/assets\/styles\/order_detail-n8L_tkj.css",
+        "path": "\/assets\/styles\/order_detail-GQvHCcl.css",
         "type": "css"
     },
     "\/assets\/styles\/feedback.css": {
-        "path": "\/assets\/styles\/feedback-PiOZgL4.css",
+        "path": "\/assets\/styles\/feedback-lC4cZZX.css",
         "type": "css"
     },
     "\/assets\/styles\/shipping_address.css": {
@@ -280,11 +292,15 @@
         "type": "css"
     },
     "\/assets\/styles\/territory_workspace.css": {
-        "path": "\/assets\/styles\/territory_workspace-xYo_MO2.css",
+        "path": "\/assets\/styles\/territory_workspace-YqplbOI.css",
         "type": "css"
     },
     "\/assets\/styles\/tour_pilot.css": {
-        "path": "\/assets\/styles\/tour_pilot-5zX10Iz.css",
+        "path": "\/assets\/styles\/tour_pilot-4qPalu7.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/monitoring.css": {
+        "path": "\/assets\/styles\/monitoring-A2W0qio.css",
         "type": "css"
     },
     "\/assets\/styles\/design-system\/typography.css": {
@@ -292,11 +308,11 @@
         "type": "css"
     },
     "\/assets\/styles\/design-system\/components.css": {
-        "path": "\/assets\/styles\/design-system\/components-O1rYS3h.css",
+        "path": "\/assets\/styles\/design-system\/components-WjAGlFm.css",
         "type": "css"
     },
     "\/assets\/styles\/design-system\/layout.css": {
-        "path": "\/assets\/styles\/design-system\/layout-EbZ0FKa.css",
+        "path": "\/assets\/styles\/design-system\/layout-7u1kq9y.css",
         "type": "css"
     },
     "\/assets\/styles\/design-system\/charts.css": {
@@ -308,11 +324,19 @@
         "type": "css"
     },
     "\/assets\/lib\/async_workspace.js": {
-        "path": "\/assets\/lib\/async_workspace-YL6wSJv.js",
+        "path": "\/assets\/lib\/async_workspace-UvoxLGP.js",
         "type": "js"
     },
     "\/assets\/lib\/feedback.js": {
-        "path": "\/assets\/lib\/feedback-jYtQfrI.js",
+        "path": "\/assets\/lib\/feedback-Umo7Iof.js",
+        "type": "js"
+    },
+    "\/assets\/lib\/connection_status.js": {
+        "path": "\/assets\/lib\/connection_status-ZlE-Vjt.js",
+        "type": "js"
+    },
+    "\/assets\/lib\/frontend_monitor.js": {
+        "path": "\/assets\/lib\/frontend_monitor-5khv2aL.js",
         "type": "js"
     },
     "@hotwired\/stimulus": {

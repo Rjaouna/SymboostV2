@@ -18,11 +18,6 @@
             <div class="sb-checkout-summary-total"><span>Total TTC</span><strong>{{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</strong></div>
             <p class="sb-checkout-summary-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Votre quota est réservé pendant le paiement.</p>
         {% if checkout.shippingAddressSnapshot %}<section class="sb-checkout-shipping"><h3><i class="bi bi-truck me-2" aria-hidden="true"></i>Livraison prévue</h3>{% include 'shipping_address/_snapshot.html.twig' with {address: checkout.shippingAddressSnapshot} only %}</section>{% endif %}
-        <div class="sb-checkout-next">
-            <h3>Après le paiement</h3>
-            <div><span aria-hidden="true"><i class="bi bi-box-seam"></i></span><p><strong>Votre commande en préparation</strong><small>Dès la confirmation de votre règlement.</small></p></div>
-            <div><span aria-hidden="true"><i class="bi bi-receipt"></i></span><p><strong>Votre facture disponible</strong><small>Retrouvez-la dans votre espace revendeur.</small></p></div>
-        </div>
         </section>
     </aside>
     <section class="sb-checkout-payment" aria-labelledby="card-payment-title">
@@ -33,9 +28,8 @@
             <div class="sb-checkout-payment-error" data-stripe-checkout-target="paymentError" role="alert" hidden></div>
             <button class="btn btn-primary sb-checkout-pay app-btn" type="submit" data-stripe-checkout-target="pay" disabled hidden><i class="bi bi-lock me-2" aria-hidden="true"></i><span data-stripe-checkout-target="payLabel">Payer {{ (checkout.amountCents / 100)|number_format(2, ',', ' ') }} €</span></button>
             <div class="sb-checkout-error" data-stripe-checkout-target="error" role="alert" hidden><i class="bi bi-wifi-off" aria-hidden="true"></i><p>Le formulaire de paiement n’a pas pu être chargé. Votre réservation est conservée.</p><button class="btn btn-secondary app-btn" type="button" data-stripe-checkout-target="retry" data-action="stripe-checkout#start">Réessayer le chargement</button></div>
-            <noscript><div class="sb-checkout-error">Activez JavaScript pour afficher le formulaire sécurisé Stripe. Vous pouvez vérifier ou annuler cette tentative ci-dessous.</div></noscript>
+            <noscript><div class="sb-checkout-error">Activez JavaScript pour charger le formulaire de paiement sécurisé. Vous pouvez vérifier ou annuler cette tentative ci-dessous.</div></noscript>
         </form>
         {% include 'checkout/_actions.html.twig' %}
-        <footer class="sb-checkout-payment-footer"><p><i class="bi bi-shield-check" aria-hidden="true"></i>Paiement sécurisé par <strong>Stripe</strong></p><p>Vos coordonnées bancaires sont transmises directement à Stripe.</p></footer>
     </section>
 </div>

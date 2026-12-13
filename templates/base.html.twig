@@ -5,6 +5,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#151517">
+        <meta name="sb-correlation-id" content="{{ app.request.attributes.get('_sb_correlation_id')|default('') }}">
+        <meta data-monitoring-collect-url content="{{ path('monitoring_collect') }}">
         <title>{% block title %}SYM Boost{% endblock %}</title>
 
         <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -33,6 +35,11 @@
     {% set quota_summary = uses_reseller_quota ? reseller_quota(app.user) : null %}
     <body class="app-ui {{ app.user and not uses_public_shell ? 'sb-authenticated' : 'sb-guest' }}{{ uses_portal_shell ? ' sb-portal' : '' }}{{ uses_portal_shell and is_granted('ROLE_ADMIN') ? ' sb-portal-admin' : '' }}{{ uses_reseller_quota ? ' sb-portal-reseller' : '' }}"{% if uses_reseller_quota %} data-controller="reseller-quota" data-reseller-quota-url-value="{{ path('api_reseller_quota') }}"{% endif %}>
         <a class="sb-skip-link" href="#main-content">Aller au contenu principal</a>
+        <aside class="app-connection-status" id="app-connection-status" data-health-url="{{ path('app_health') }}" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <span class="app-connection-status-icon" data-connection-icon aria-hidden="true"><i class="bi bi-wifi-off"></i></span>
+            <span class="app-connection-status-copy"><strong data-connection-title>Connexion interrompue</strong><span data-connection-description>Vérifiez votre connexion, puis réessayez.</span></span>
+            <button type="button" class="app-connection-status-retry" data-connection-retry><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Vérifier</span></button>
+        </aside>
 
         {% if app.user and not uses_public_shell %}
             <div class="sb-app-shell">

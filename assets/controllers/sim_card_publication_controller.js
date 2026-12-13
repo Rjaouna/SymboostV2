@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -32,7 +33,7 @@ export default class extends Controller {
 
         try {
             this.setStage(dashboard, 1);
-            const response = await fetch(this.element.action, {
+            const response = await safeFetch(this.element.action, {
                 method: this.element.method || 'POST',
                 body: new FormData(this.element),
                 headers: {
@@ -55,7 +56,7 @@ export default class extends Controller {
             dashboard.closeButton.hidden = false;
             document.dispatchEvent(new CustomEvent('sb:ajax-feedback', { detail: { message: dashboard.message.textContent } }));
         } catch (error) {
-            dashboard.message.textContent = error.message || 'Une erreur est survenue pendant la synchronisation.';
+            dashboard.message.textContent = userErrorMessage(error, 'La synchronisation n’a pas pu être confirmée. Vérifiez le résultat avant de la relancer.');
             dashboard.element.classList.add('is-error');
             dashboard.closeButton.hidden = false;
             submitter?.removeAttribute('disabled');

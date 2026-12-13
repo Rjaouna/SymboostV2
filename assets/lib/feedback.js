@@ -1,3 +1,5 @@
+import { errorPresentation, userErrorMessage } from './error_state.js';
+
 const levels = {
     success: { title: 'Opération réussie', icon: 'bi-check-circle-fill' },
     error: { title: 'Une erreur est survenue', icon: 'bi-x-circle-fill' },
@@ -17,10 +19,20 @@ export class FeedbackCenter {
         this.records = new Map();
         document.addEventListener('sb:ajax-feedback', (event) => this.notify(event.detail || {}));
         document.addEventListener('turbo:fetch-request-error', () => this.notify({ message: 'La page n’a pas pu être chargée. Vous pouvez réessayer.', level: 'error' }));
+        window.addEventListener('error', (event) => this.reportUnhandled(event.error || event.message));
+        window.addEventListener('unhandledrejection', (event) => this.reportUnhandled(event.reason));
         document.addEventListener('close', () => this.syncHost(), true);
         document.addEventListener('hidden.bs.modal', () => this.syncHost());
         document.addEventListener('visibilitychange', () => this.records.forEach((record) => document.hidden ? this.pause(record) : this.resume(record)));
         document.addEventListener('turbo:before-cache', () => this.clear());
+    }
+
+    reportUnhandled(error) {
+        if (error?.name === 'AbortError') return;
+        // Uncaught browser errors are technical diagnostics, not user notifications.
+        // Keep them available to developers without exposing raw messages such as
+        // "Script error." in the application UI.
+        console.error('[SYMB] Erreur JavaScript non interceptée :', error);
     }
 
     initialize(root = document) {
@@ -29,10 +41,12 @@ export class FeedbackCenter {
         this.syncHost();
     }
 
-    notify({ message, level, type, isError = false } = {}) {
-        const text = typeof message === 'string' ? message.trim() : '';
-        if (!text) return null;
+    notify({ message, level, type, isError = false, onRetry = null } = {}) {
+        const rawText = typeof message === 'string' ? message.trim() : '';
+        if (!rawText) return null;
         const severity = feedbackLevel(level || type || (isError ? 'error' : 'success'));
+        const presentation = severity === 'error' ? errorPresentation(rawText) : null;
+        const text = severity === 'error' ? (presentation.message || presentation.description) : rawText;
         const card = document.createElement('div');
         card.className = `sb-notification sb-flash sb-flash-${severity}`;
         card.dataset.sbNotification = '';
@@ -47,7 +61,7 @@ export class FeedbackCenter {
         content.className = 'sb-feedback-content';
         const title = document.createElement('strong');
         title.className = 'sb-feedback-title';
-        title.textContent = levels[severity].title;
+        title.textContent = presentation?.title || levels[severity].title;
         const body = document.createElement('div');
         body.className = 'sb-feedback-message';
         body.dataset.feedbackMessage = '';
@@ -63,6 +77,31 @@ export class FeedbackCenter {
         cross.setAttribute('aria-hidden', 'true');
         close.append(cross);
         card.append(symbol, content, close);
+        if (typeof onRetry === 'function') {
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'sb-feedback-retry';
+            retry.innerHTML = '<i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Réessayer</span>';
+            retry.addEventListener('click', async () => {
+                retry.disabled = true;
+                retry.setAttribute('aria-busy', 'true');
+                retry.querySelector('i')?.classList.add('app-error-state-spinning');
+                try {
+                    await onRetry();
+                    this.dismiss(this.records.get(card));
+                } catch (error) {
+                    const safeMessage = userErrorMessage(error);
+                    const record = this.records.get(card);
+                    if (record) { record.message = safeMessage; record.remaining = 0; }
+                    body.textContent = safeMessage;
+                    retry.disabled = false;
+                    retry.removeAttribute('aria-busy');
+                    retry.querySelector('i')?.classList.remove('app-error-state-spinning');
+                    this.syncHost();
+                }
+            });
+            card.append(retry);
+        }
         return this.adopt(card);
     }
 

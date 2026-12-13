@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { renderErrorState } from '../lib/error_state.js';
 
 let openLayersPromise;
 
@@ -87,24 +88,27 @@ export default class extends Controller {
         }
 
         try {
-            const ol = await loadOpenLayers(this.libraryUrlValue);
-
-            if (!this.isConnected || !this.canvasTarget.isConnected || this.map) {
-                return;
-            }
-
-            this.canvasTarget.replaceChildren();
-            this.canvasTarget.classList.remove('alert', 'alert-danger');
-            this.buildMap(ol);
+            await this.loadMap();
         } catch (error) {
             if (!this.isConnected) {
                 return;
             }
 
-            this.canvasTarget.classList.add('alert', 'alert-danger');
-            this.canvasTarget.textContent = 'La carte est temporairement indisponible. Rechargez la page.';
             console.error(error);
+            renderErrorState(this.canvasTarget, error, {
+                variant: 'block',
+                fallback: 'La carte est temporairement indisponible.',
+                onRetry: () => this.loadMap(),
+            });
         }
+    }
+
+    async loadMap() {
+        if (this.map) return;
+        const ol = await loadOpenLayers(this.libraryUrlValue);
+        if (!this.isConnected || !this.canvasTarget.isConnected || this.map) return;
+        this.canvasTarget.replaceChildren();
+        this.buildMap(ol);
     }
 
     buildMap(ol) {

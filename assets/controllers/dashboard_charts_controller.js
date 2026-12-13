@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { renderErrorState, safeFetch } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 import { chartTheme, drawBarChart } from '../lib/chart_theme.js';
 
@@ -75,7 +76,7 @@ export default class extends Controller {
                 xAxisTitle: 'Statuts des commandes', yAxisTitle: 'Nombre de commandes',
             });
         } catch (error) {
-            this.showUnavailable(this.ordersCanvasTarget, this.ordersFeedbackTarget, 'Les données de commandes sont temporairement indisponibles.', error);
+            this.showUnavailable(this.ordersCanvasTarget, this.ordersFeedbackTarget, 'Les données de commandes sont temporairement indisponibles.', error, () => this.loadOrdersChart());
         }
     }
 
@@ -91,7 +92,7 @@ export default class extends Controller {
                 xAxisTitle: 'Types de quotas', yAxisTitle: 'Nombre de quotas',
             });
         } catch (error) {
-            this.showUnavailable(this.quotaCanvasTarget, this.quotaFeedbackTarget, 'Les statistiques de quotas sont temporairement indisponibles.', error);
+            this.showUnavailable(this.quotaCanvasTarget, this.quotaFeedbackTarget, 'Les statistiques de quotas sont temporairement indisponibles.', error, () => this.loadQuotaChart());
         }
     }
 
@@ -113,13 +114,13 @@ export default class extends Controller {
                 xAxisTitle: 'Types de cartes SIM', yAxisTitle: 'Nombre de cartes en stock', wrapLabels: true,
             });
         } catch (error) {
-            this.showUnavailable(this.stockCanvasTarget, this.stockFeedbackTarget, 'Les données de stock sont temporairement indisponibles.', error);
+            this.showUnavailable(this.stockCanvasTarget, this.stockFeedbackTarget, 'Les données de stock sont temporairement indisponibles.', error, () => this.loadStockChart());
         }
     }
 
     async fetchJson(url) {
-        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: this.requestController.signal });
-        if (!response.ok) throw new Error(`La requête ${url} a échoué (${response.status}).`);
+        const response = await safeFetch(url, { headers: { Accept: 'application/json' }, signal: this.requestController.signal });
+        if (!response.ok) throw new Error('Les données ne sont pas disponibles pour le moment.');
         return parseJson(response);
     }
 
@@ -201,15 +202,17 @@ export default class extends Controller {
         drawBarChart(canvas, options);
     }
 
-    showUnavailable(canvas, feedback, message, error = null) {
+    showUnavailable(canvas, feedback, message, error = null, onRetry = null) {
         if (!this.connected) return;
         this.drawings.delete(canvas);
         canvas.hidden = true;
-        feedback.textContent = message;
         feedback.removeAttribute('aria-busy');
         feedback.classList.remove('d-none');
         feedback.classList.toggle('is-warning', Boolean(error));
-        if (error) console.error(message, error);
+        if (error) {
+            console.error(message, error);
+            renderErrorState(feedback, error, { variant: 'compact', onRetry });
+        } else feedback.textContent = message;
     }
 
     availableCanvases() {

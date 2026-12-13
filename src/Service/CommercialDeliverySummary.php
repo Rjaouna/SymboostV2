@@ -52,9 +52,10 @@ final class CommercialDeliverySummary
                 ->select('IDENTITY(o.user) AS client', 'IDENTITY(o.TypeSim) AS type', 'COUNT(o.id) AS scans')
                 ->from(Commande::class, 'o')->join('o.user', 'u')->join('o.fieldTour', 'tour')->join('tour.commercial', 'seller')
                 ->where('o.user IN (:clients) AND o.TypeSim IN (:types) AND o.canalVente = :channel')
+                ->andWhere('o.status <> :cancelled')
                 ->andWhere('u.tournee = tour AND tour.completed = false AND (tour.status != :closed OR tour.status IS NULL)')
                 ->setParameter('clients', $clientIds)->setParameter('types', array_column($gifts, 'id'))->setParameter('channel', Commande::CANAL_TERRAIN)
-                ->setParameter('closed', 'closed')->groupBy('o.user', 'o.TypeSim');
+                ->setParameter('closed', 'closed')->setParameter('cancelled', 'annulee')->groupBy('o.user', 'o.TypeSim');
             if (!$admin) $usages->andWhere('seller.email = :email')->setParameter('email', $commercial->getUserIdentifier());
             $usages = $usages->getQuery()->getArrayResult();
             foreach ($usages as $usage) {
@@ -112,8 +113,9 @@ final class CommercialDeliverySummary
         $salesQuery = $this->manager->createQueryBuilder()
             ->select('IDENTITY(o.user) AS client', 'COUNT(o.id) AS scans', 'SUM(o.qtevalidee) AS cards', 'SUM(o.total) AS total')
             ->from(Commande::class, 'o')->where('o.user IN (:clients)')->andWhere('o.canalVente = :channel')
-            ->andWhere('o.factured = false')
+            ->andWhere('o.factured = false')->andWhere('o.status <> :cancelled')
             ->setParameter('clients', $clientIds)->setParameter('channel', Commande::CANAL_TERRAIN)
+            ->setParameter('cancelled', 'annulee')
             ->groupBy('o.user');
         $sales = FieldSaleOwnership::apply($salesQuery, $commercial)->getQuery()->getArrayResult();
         foreach ($sales as $row) {

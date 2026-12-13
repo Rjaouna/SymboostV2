@@ -5,7 +5,9 @@ namespace App\Controller;
 use App\Entity\Zone;
 use App\Form\ZoneType;
 use App\Repository\ZoneRepository;
+use App\Repository\TourneeRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -35,14 +37,67 @@ class ZoneController extends AbstractController
 	}
 
     #[Route('/{id}', name: 'zone_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Zone $zone, Request $request, EntityManagerInterface $manager): Response
+    public function show(Zone $zone, Request $request, EntityManagerInterface $manager, TourneeRepository $tourneeRepository): Response
     {
         $search = mb_substr(trim($request->query->getString('q')), 0, 100);
         $query = $manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where("u.codeZone = :zone AND u.type = 'Revendeur'")->setParameter('zone', $zone)->orderBy('u.nomSociete', 'ASC')->addOrderBy('u.id', 'ASC');
         if ($search !== '') $query->andWhere('LOWER(u.nomSociete) LIKE :q OR LOWER(u.nomResponsable) LIKE :q OR u.codeClient LIKE :q')->setParameter('q', '%'.mb_strtolower($search).'%');
         $total = (int) (clone $query)->select('COUNT(u.id)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult();
         $pages = max(1, (int) ceil($total / 20)); $page = max(1, min($pages, $request->query->getInt('page', 1)));
-        return $this->render('zone/show.html.twig', ['zone' => $zone, 'clients' => $query->setFirstResult(($page-1)*20)->setMaxResults(20)->getQuery()->getResult(), 'total' => $total, 'pages' => $pages, 'page' => $page, 'q' => $search]);
+        return $this->render('zone/show.html.twig', [
+            'zone' => $zone,
+            'clients' => $query->setFirstResult(($page-1)*20)->setMaxResults(20)->getQuery()->getResult(),
+            'total' => $total,
+            'assigned_count' => $manager->getRepository(User::class)->count(['codeZone' => $zone]),
+            'tour_history_count' => $tourneeRepository->count(['zone' => $zone]),
+            'pages' => $pages,
+            'page' => $page,
+            'q' => $search,
+        ]);
+    }
+
+    #[Route('/{id}/delete', name: 'zone_delete', requirements: ['id' => '\\d+'], methods: ['POST'])]
+    public function delete(Zone $zone, Request $request, EntityManagerInterface $manager, TourneeRepository $tourneeRepository): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-zone-'.$zone->getId(), $request->request->get('_token'))) {
+            $this->addFlash('error', 'La demande de suppression a expiré. Actualisez la page puis réessayez.');
+            return $this->redirectToRoute('zone_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $connection = $manager->getConnection();
+        $connection->beginTransaction();
+
+        try {
+            // Keep every tour record: the zone remains protected while it is referenced by tour history.
+            if ($tourneeRepository->count(['zone' => $zone]) > 0) {
+                $connection->rollBack();
+                $this->addFlash('error', 'Cette zone est liée à une ou plusieurs tournées. Leur historique doit être conservé, la zone ne peut donc pas être supprimée.');
+                return $this->redirectToRoute('zone_index', [], Response::HTTP_SEE_OTHER);
+            }
+
+            $users = $manager->getRepository(User::class)->findBy(['codeZone' => $zone]);
+            foreach ($users as $user) {
+                $user->setCodeZone(null);
+            }
+
+            $zoneName = $zone->getNom();
+            $resellerCount = count(array_filter($users, static fn (User $user): bool => $user->getType() === 'Revendeur'));
+            $manager->remove($zone);
+            $manager->flush();
+            $connection->commit();
+
+            $this->addFlash('success', $resellerCount > 0
+                ? sprintf('La zone « %s » a été supprimée. Les %d revendeur%s sont conservés dans l’application sans rattachement à cette zone.', $zoneName, $resellerCount, $resellerCount > 1 ? 's' : '')
+                : sprintf('La zone « %s » a été supprimée.', $zoneName));
+        } catch (ForeignKeyConstraintViolationException) {
+            if ($connection->isTransactionActive()) $connection->rollBack();
+            $this->addFlash('error', 'La zone est encore utilisée par des données de l’application et ne peut pas être supprimée.');
+        } catch (\Throwable $error) {
+            if ($connection->isTransactionActive()) $connection->rollBack();
+            throw $error;
+        }
+
+        return $this->redirectToRoute('zone_index', [], Response::HTTP_SEE_OTHER);
     }
 
 	#[Route('/new', name: 'zone_new', methods: ['GET', 'POST'])]

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { renderErrorState, safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { initializeContent, invalidateTableRow, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -9,15 +10,19 @@ export default class extends Controller {
     async open(event) {
         event.preventDefault();
         const link = event.currentTarget;
+        return this.loadForm(link.href, link.dataset.modalTitle || 'Format de chapelet');
+    }
+
+    async loadForm(url, title) {
         this.openController?.abort();
         const controller = new AbortController();
         this.openController = controller;
-        this.modalTitleTarget.textContent = link.dataset.modalTitle || 'Format de chapelet';
+        this.modalTitleTarget.textContent = title;
         this.modalBodyTarget.innerHTML = '<div class="py-4 text-center text-body-secondary"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Chargement du formulaire…</div>';
         this.getModal().show();
 
         try {
-            const response = await fetch(link.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: controller.signal });
+            const response = await safeFetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: controller.signal });
             if (!response.ok || response.redirected) throw new Error('Le formulaire n’a pas pu être chargé. Vérifiez votre session.');
             const html = await response.text();
             if (this.openController !== controller) return;
@@ -25,7 +30,10 @@ export default class extends Controller {
             initializeContent(this.modalBodyTarget);
         } catch (error) {
             if (error.name === 'AbortError') return;
-            this.modalBodyTarget.innerHTML = `<p class="mb-0 text-danger">${this.escapeHtml(error.message || 'Le formulaire n’a pas pu être chargé.')}</p>`;
+            renderErrorState(this.modalBodyTarget, error, {
+                variant: 'block',
+                onRetry: () => this.loadForm(url, title),
+            });
         }
     }
 
@@ -38,7 +46,7 @@ export default class extends Controller {
         if (submit) submit.disabled = true;
 
         try {
-            const response = await fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
+            const response = await safeFetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
             if (response.status === 422) {
                 this.modalBodyTarget.innerHTML = await response.text();
                 initializeContent(this.modalBodyTarget);
@@ -68,7 +76,7 @@ export default class extends Controller {
 
         button.disabled = true;
         try {
-            const response = await fetch(form.action, {
+            const response = await safeFetch(form.action, {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -99,7 +107,7 @@ export default class extends Controller {
 
     showFeedback(message, state) {
         if (!this.hasFeedbackTarget) return;
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = state === 'error' ? userErrorMessage(message, 'La demande n’a pas pu être confirmée.') : message;
         this.feedbackTarget.className = `sb-inline-feedback ${state === 'error' ? 'is-error' : 'is-success'}`;
     }
 

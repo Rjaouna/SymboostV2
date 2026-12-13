@@ -41,13 +41,19 @@ function environment() {
     };
     document.body = element('body');
     document.activeElement = element('button'); document.body.append(document.activeElement);
-    const context = vm.createContext({ document, Date: { now: () => time }, window: {
+    const window = {
         setTimeout(callback, delay) { const id = nextTimer++; timers.set(id, { callback, at: time + delay }); return id; },
         clearTimeout(id) { timers.delete(id); },
-    } });
-    let source = readFileSync(new URL('../../assets/lib/feedback.js', import.meta.url), 'utf8').replace(/^export /gm, '');
+        addEventListener() {},
+    };
+    const context = vm.createContext({ document, Date: { now: () => time }, window });
+    let errorSource = readFileSync(new URL('../../assets/lib/error_state.js', import.meta.url), 'utf8').replace(/^export /gm, '');
+    errorSource += '\nglobalThis.ErrorState = { errorPresentation, userErrorMessage };';
+    let source = readFileSync(new URL('../../assets/lib/feedback.js', import.meta.url), 'utf8')
+        .replace(/^import \{ errorPresentation, userErrorMessage \} from '\.\/error_state\.js';\s*/m, '')
+        .replace(/^export /gm, '');
     source += '\nglobalThis.Center = FeedbackCenter; globalThis.initialize = initializeFeedback;';
-    vm.runInContext(source, context);
+    vm.runInContext(`${errorSource}\n${source}`, context);
     const tick = (duration) => {
         const end = time + duration;
         while ([...timers.values()].some((timer) => timer.at <= end)) {
@@ -70,6 +76,16 @@ test('all severities have accessible roles and untrusted messages remain literal
     assert.equal(info.dataset.level, 'info');
     assert.equal(info.attributes.role, 'status');
     assert.equal(env.center.notify({ message: '' }), null);
+});
+
+test('uncaught JavaScript diagnostics are kept out of user notifications', () => {
+    const env = environment();
+    const diagnostics = [];
+    env.context.console = { error: (...args) => diagnostics.push(args) };
+    env.center.reportUnhandled({ name: 'Error', message: 'Script error.' });
+    assert.equal(env.center.records.size, 0);
+    assert.equal(diagnostics.length, 1);
+    assert.match(diagnostics[0][0], /Erreur JavaScript non interceptée/);
 });
 
 test('success expires after reading time but warnings and errors remain until closed', () => {

@@ -69,6 +69,12 @@
 .app-badge-warning, .sb-status-warning { background: var(--app-warning-soft); border-color: var(--app-warning-border); color: var(--app-warning); }
 .app-badge-danger, .sb-status-danger { background: var(--app-danger-soft); border-color: var(--app-danger-border); color: var(--app-danger); }
 .app-badge-info, .sb-status-info { background: var(--app-info-soft); border-color: var(--app-info-border); color: var(--app-info); }
+.app-ui .sb-identity-panel { background: linear-gradient(135deg, var(--app-surface), var(--app-surface-muted)); box-shadow: var(--app-shadow-sm); }
+.app-ui .sb-description-list:not(.sb-description-list-stacked) { grid-template-columns: minmax(140px, .38fr) minmax(0, 1fr); }
+.app-ui .sb-description-list:not(.sb-description-list-stacked) > dt,
+.app-ui .sb-description-list:not(.sb-description-list-stacked) > dd { padding-block: 11px; border-color: var(--app-border); line-height: 1.5; }
+.app-ui .sb-description-list:not(.sb-description-list-stacked) > dt { color: var(--app-text-secondary); font-size: var(--app-font-sm); }
+.app-ui .sb-description-list:not(.sb-description-list-stacked) > dd { color: var(--app-text); font-size: var(--app-font-control); font-weight: var(--app-weight-medium); }
 .app-alert { border-radius: var(--app-radius-md); font-size: var(--app-font-control); line-height: 1.5; }
 .app-alert-info { background: var(--app-info-soft); border-color: var(--app-info-border); color: var(--app-info); }
 .app-alert-warning { background: var(--app-warning-soft); border-color: var(--app-warning-border); color: var(--app-warning); }

@@ -24,8 +24,10 @@
                     </thead>
                     <tbody>
                         {% for chapelet in chapelets %}
+                            {% set detail_params = {id: chapelet.id, prefix: code_prefix} %}
+                            {% if sim_type %}{% set detail_params = detail_params|merge({type: sim_type.code}) %}{% endif %}
                             <tr>
-                                <td><strong class="sb-code-value">{{ chapelet.codeChapelet }}</strong></td>
+                                <td><strong class="sb-code-value"><a class="sb-entity-link" href="{{ path('app_chapelet_show', detail_params) }}" data-sb-panel aria-label="Voir le détail du chapelet {{ chapelet.codeChapelet }}">{{ chapelet.codeChapelet }}</a></strong></td>
                                 <td>{{ entity_link('sim_type', chapelet.typeCartes ? chapelet.typeCartes.id : null, chapelet.typeCartes ? chapelet.typeCartes.nom : 'Type non renseigné') }}</td>
                                 <td><span class="sb-status {{ chapelet.reserved ? 'sb-status-warning' : 'sb-status-success' }} app-badge">{{ chapelet.reserved ? 'Réservé / vendu' : 'Disponible' }}</span></td>
                                 <td>{% if chapelet.updatedAt %}<time datetime="{{ chapelet.updatedAt|date('c') }}">{{ chapelet.updatedAt|date('d/m/Y H:i') }}</time>{% else %}-{% endif %}</td>

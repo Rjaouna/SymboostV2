@@ -14,6 +14,7 @@ parameters:
     env(STRIPE_WEBHOOK_SECRET): ''
     env(STRIPE_LIVE_MODE): '0'
     env(APP_PUBLIC_URL): 'http://127.0.0.1:8000'
+    env(MONITORING_ALERT_RECIPIENT): ''
 
 services:
     # default configuration for services in *this* file
@@ -49,6 +50,20 @@ services:
         arguments:
             $logger: '@monolog.logger.email'
             $mailerDsn: '%env(MAILER_DSN)%'
+
+    App\Monitoring\AppEventLogger:
+        arguments:
+            $secret: '%kernel.secret%'
+
+    App\Controller\Management\MonitoringController:
+        arguments:
+            $secret: '%kernel.secret%'
+            $alertRecipient: '%env(MONITORING_ALERT_RECIPIENT)%'
+
+    App\Command\MonitoringAlertsCommand:
+        arguments:
+            $defaultRecipient: '%env(MONITORING_ALERT_RECIPIENT)%'
+            $publicUrl: '%env(APP_PUBLIC_URL)%'
 
     app.password_check_validator:
         parent: validator.not_compromised_password

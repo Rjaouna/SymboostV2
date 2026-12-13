@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 import Swup from 'swup';
 import { visit } from '@hotwired/turbo';
@@ -35,7 +36,7 @@ export default class extends Controller {
         this.feedbackTarget.classList.remove('is-error', 'is-success');
         this.feedbackTarget.textContent = 'Enregistrement…';
         try {
-            const response = await fetch(form.action, {
+            const response = await safeFetch(form.action, {
                 method: 'POST', body: new FormData(form),
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             });
@@ -53,7 +54,7 @@ export default class extends Controller {
             }
         } catch (error) {
             this.feedbackTarget.classList.add('is-error');
-            this.feedbackTarget.textContent = error.message || 'La connexion a été interrompue. Réessayez.';
+            this.feedbackTarget.textContent = userErrorMessage(error, 'La modification n’a pas pu être confirmée. Vérifiez son état avant de réessayer.');
         } finally {
             this.busy = false;
             buttons.forEach((button) => { button.disabled = false; });

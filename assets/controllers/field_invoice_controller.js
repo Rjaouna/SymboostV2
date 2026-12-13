@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -261,7 +262,7 @@ export default class extends Controller {
 
     feedback(message, error = false) {
         this.feedbackTarget.hidden = false;
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = error ? userErrorMessage(message, 'La facturation n’a pas pu être confirmée. Vérifiez le résultat avant de réessayer.') : message;
         this.feedbackTarget.classList.toggle('is-error', error);
         this.feedbackTarget.setAttribute('role', error ? 'alert' : 'status');
         this.connectionTarget.textContent = error ? 'Vérifiez votre connexion ou votre session.' : 'Connexion au serveur en cours…';
@@ -273,7 +274,7 @@ export default class extends Controller {
         if (!writing) this.reads.add(controller);
         const timer = setTimeout(() => controller.abort(), writing ? 25000 : 12000);
         try {
-            const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, signal: controller.signal,
+            const response = await safeFetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, signal: controller.signal,
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest',
                     ...(writing ? { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.tokenValue } : {}) } });
             const data = await parseJson(response);

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { renderErrorState, safeFetch } from '../lib/error_state.js';
 
 export default class extends Controller {
     static targets = ['form', 'rangeButton', 'rangeLabel', 'rangePanel', 'from', 'to', 'status', 'rows', 'loadMore', 'resultCount'];
@@ -93,10 +94,11 @@ export default class extends Controller {
         this.abortController = abortController;
         const url = this.buildUrl();
         this.element.setAttribute('aria-busy', 'true');
+        this.statusTarget.classList.add('visually-hidden');
         this.statusTarget.textContent = 'Mise à jour des commandes…';
 
         try {
-            const response = await fetch(url, {
+            const response = await safeFetch(url, {
                 headers: {
                     Accept: 'text/html',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -141,10 +143,12 @@ export default class extends Controller {
                 return;
             }
 
-            this.statusTarget.textContent = error.message || 'Une erreur est survenue.';
-            document.dispatchEvent(new CustomEvent('sb:ajax-feedback', {
-                detail: { message: this.statusTarget.textContent, isError: true },
-            }));
+            this.statusTarget.classList.remove('visually-hidden');
+            renderErrorState(this.statusTarget, error, {
+                variant: 'compact',
+                fallback: 'Les commandes n’ont pas pu être chargées.',
+                onRetry: () => this.apply({ focusSearch, searchValue, selectionStart, selectionEnd }),
+            });
         } finally {
             if (this.abortController === abortController) {
                 this.abortController = null;
@@ -176,7 +180,7 @@ export default class extends Controller {
         this.loadMoreAbortController = abortController;
 
         try {
-            const response = await fetch(nextUrl, {
+            const response = await safeFetch(nextUrl, {
                 headers: {
                     Accept: 'text/html',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -209,18 +213,22 @@ export default class extends Controller {
 
             const nextTrigger = replacement.querySelector('[data-orders-filter-target="loadMore"]');
             trigger.replaceWith(nextTrigger ?? document.createDocumentFragment());
+            this.statusTarget.replaceChildren();
+            this.statusTarget.classList.add('visually-hidden');
             this.observeLoadMore();
         } catch (error) {
             if (error.name === 'AbortError') {
                 return;
             }
 
-            document.dispatchEvent(new CustomEvent('sb:ajax-feedback', {
-                detail: { message: error.message || 'Une erreur est survenue.', isError: true },
-            }));
+            this.statusTarget.classList.remove('visually-hidden');
+            renderErrorState(this.statusTarget, error, {
+                variant: 'compact',
+                fallback: 'Les commandes suivantes n’ont pas pu être chargées.',
+                onRetry: () => this.loadMore(),
+            });
             trigger.classList.remove('is-loading');
             trigger.removeAttribute('aria-busy');
-            this.loadMoreObserver?.observe(trigger);
         } finally {
             if (this.loadMoreAbortController === abortController) {
                 this.loadMoreAbortController = null;

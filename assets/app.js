@@ -20,6 +20,7 @@ import './styles/feedback.css';
 import './styles/shipping_address.css';
 import './styles/territory_workspace.css';
 import './styles/tour_pilot.css';
+import './styles/monitoring.css';
 import './styles/design-system/typography.css';
 import './styles/design-system/components.css';
 import './styles/design-system/layout.css';
@@ -28,6 +29,8 @@ import './styles/design-system/responsive.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
 import { initializeFeedback } from './lib/feedback.js';
+import { initializeConnectionStatus } from './lib/connection_status.js';
+import { initializeFrontendMonitor } from './lib/frontend_monitor.js';
 
 function initializeTooltips() {
     if (!window.bootstrap?.Tooltip) {
@@ -174,6 +177,8 @@ function initializeDataTables() {
 
 function initializeApplicationUi() {
     initializeAsyncWorkspace();
+    initializeConnectionStatus();
+    initializeFrontendMonitor();
     initializeTooltips();
     initializeFeedback();
     initializeLoadingButtons();

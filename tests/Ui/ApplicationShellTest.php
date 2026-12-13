@@ -36,16 +36,17 @@ final class ApplicationShellTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('aside.sb-sidebar');
         self::assertSelectorExists('body.sb-portal-admin .sb-portal-brand img[alt="SYM Boost"]');
-        self::assertSelectorCount(5, '.sb-portal-nav details');
-        foreach (['Opérations', 'Stock SIM', 'Réseau', 'Territoires', 'Configuration'] as $section) {
+        self::assertSelectorCount(6, '.sb-portal-nav details');
+        foreach (['Supervision', 'Opérations', 'Stock SIM', 'Réseau', 'Territoires', 'Configuration'] as $section) {
             self::assertSelectorExists('.sb-portal-nav summary[aria-label="'.$section.'"]');
         }
         self::assertSelectorTextContains('#admin-menu-network', 'Revendeurs');
         self::assertSelectorTextContains('#admin-menu-network', 'Commerciaux');
         self::assertSelectorTextContains('#admin-menu-settings', 'Formats de chapelets');
+        self::assertSelectorTextContains('#admin-menu-monitoring', 'Centre de supervision');
         self::assertSelectorTextContains('#admin-menu-settings', 'Réinitialiser les usages mensuels');
         self::assertSelectorExists('#admin-menu-operations a[data-sb-panel]');
-        self::assertSelectorCount(5, '#mobileNavigation details');
+        self::assertSelectorCount(6, '#mobileNavigation details');
         self::assertSelectorExists('#confirmModal form[method="POST"] input[name="_token"]');
         self::assertSelectorExists('#confirmModal input[name="password"][required]');
         self::assertSelectorExists('#newUserWithoutCode[data-account-notifications-url-value="/api/users/count/no-code-client"]');

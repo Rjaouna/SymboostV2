@@ -2002,7 +2002,7 @@ form ul li {
 
 .sb-client-search-control .form-control {
     min-height: 54px;
-    padding-left: var(--app-space-6) !important;
+    padding-left: 2.75rem !important;
 }
 
 .sb-client-search-results {
@@ -3082,13 +3082,21 @@ form ul li {
 .sb-last-scan-heading > div { min-width: 0; }
 .sb-last-scan-heading .sb-page-eyebrow { margin-bottom: 2px; color: var(--sb-color-success); font-size: var(--app-font-xs); }
 .sb-last-scan-heading .sb-section-title { font-size: var(--app-font-lg); }
-.sb-last-scan-heading .sb-status { margin-left: auto; }
 .sb-last-scan-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-space-2); margin: 14px 0 10px; }
 .sb-last-scan-summary > div { min-width: 0; padding: var(--app-space-2) var(--app-space-2); background: var(--sb-color-surface-muted); border: 1px solid var(--sb-color-border); border-radius: var(--sb-radius-sm); }
 .sb-last-scan-summary dt,
 .sb-last-scan-cards > span { display: block; margin-bottom: 3px; color: var(--sb-color-text-muted); font-size: var(--app-font-xs); font-weight: var(--app-weight-semibold); }
 .sb-last-scan-summary dd { margin: 0; color: var(--sb-color-text); font-size: var(--app-font-control); font-weight: var(--app-weight-semibold); overflow-wrap: anywhere; }
-.sb-last-scan-cards { padding-top: var(--app-space-2); border-top: 1px solid var(--sb-color-border); }
+.sb-last-scan-cards-disclosure { margin-top: var(--app-space-2); border-top: 1px solid var(--sb-color-border); }
+.sb-last-scan-cards-toggle { display: flex; align-items: center; gap: var(--app-space-2); min-height: 42px; padding: var(--app-space-2) 0; color: var(--sb-color-text); cursor: pointer; list-style: none; }
+.sb-last-scan-cards-toggle::-webkit-details-marker { display: none; }
+.sb-last-scan-cards-toggle::marker { content: ''; }
+.sb-last-scan-cards-toggle > span:last-of-type { color: var(--sb-color-text-muted); font-size: var(--app-font-xs); font-weight: var(--app-weight-semibold); }
+.sb-last-scan-cards-toggle .sb-status { margin: 0; }
+.sb-last-scan-cards-toggle .bi-chevron-down { margin-left: var(--app-space-1); font-size: .75em; transition: transform 160ms ease; }
+.sb-last-scan-cards-disclosure[open] .sb-last-scan-cards-toggle .bi-chevron-down { transform: rotate(180deg); }
+.sb-last-scan-cards-toggle:focus-visible { outline: 2px solid var(--sb-color-primary); outline-offset: 3px; border-radius: var(--sb-radius-sm); }
+.sb-last-scan-cards { padding: 0 0 var(--app-space-2); }
 .sb-last-scan-cards > div { display: flex; flex-wrap: wrap; gap: var(--app-space-1); }
 .sb-last-scan-cards .sb-code-value { padding: var(--app-space-1) var(--app-space-1); background: var(--sb-color-surface-muted); border: 1px solid var(--sb-color-border); border-radius: var(--sb-radius-sm); font-size: var(--app-font-xs); }
 .sb-scan-feedback { margin-bottom: var(--app-space-4); padding: var(--app-space-3) var(--app-space-3); color: var(--app-text-secondary); background: var(--app-surface-muted); border: 1px solid var(--app-border); border-left: 4px solid var(--app-text-muted); border-radius: var(--sb-radius); font-size: var(--app-font-control); font-weight: var(--app-weight-semibold); }
@@ -5012,3 +5020,80 @@ img { max-width: 100%; }
         animation-iteration-count: 1 !important;
     }
 }
+/* Shared, neutral error and connection states. */
+.app-error-state {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--app-space-3);
+    padding: var(--app-space-3) var(--app-space-4);
+    color: var(--app-text);
+    background: var(--app-surface-muted);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-lg);
+}
+.app-error-host { margin-block: var(--app-space-3); }
+.app-error-state-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: var(--app-text-secondary);
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-md);
+}
+.app-error-state-icon svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.app-error-state-icon .bi { font-size: 1rem; }
+.app-error-state-content { min-width: 0; }
+.app-error-state-title { margin: 0 0 3px; color: var(--app-text); font-size: var(--app-font-control); font-weight: var(--app-weight-semibold); line-height: 1.3; }
+.app-error-state-description { margin: 0; color: var(--app-text-secondary); font-size: var(--app-font-sm); line-height: 1.45; }
+.app-error-state-actions { display: flex; align-items: center; gap: var(--app-space-2); }
+.app-error-state-retry { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.app-error-state-retry svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-error-state-retry .bi { font-size: .9rem; }
+.app-error-state-compact { grid-template-columns: 30px minmax(0, 1fr) auto; gap: var(--app-space-2); padding: var(--app-space-2) var(--app-space-3); border-radius: var(--app-radius-md); }
+.app-error-state-compact .app-error-state-icon { width: 30px; height: 30px; border-radius: var(--app-radius-sm); }
+.app-error-state-compact .app-error-state-icon svg { width: 16px; height: 16px; }
+.app-error-state-compact .app-error-state-title { font-size: var(--app-font-sm); }
+.app-error-state-compact .app-error-state-description { font-size: var(--app-font-xs); }
+.app-error-state-spinning { animation: app-error-spin .8s linear infinite; }
+@keyframes app-error-spin { to { transform: rotate(360deg); } }
+.app-connection-status {
+    position: fixed;
+    z-index: 1090;
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    display: grid;
+    width: min(760px, calc(100vw - 24px));
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--app-space-2);
+    padding: 9px 12px;
+    color: var(--app-text);
+    background: var(--app-surface);
+    border: 1px solid var(--app-border-strong);
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-shadow-menu);
+    transform: translateX(-50%);
+}
+.app-connection-status[hidden] { display: none; }
+.app-connection-status-icon { display: grid; width: 32px; height: 32px; place-items: center; color: var(--app-text-secondary); background: var(--app-surface-muted); border: 1px solid var(--app-border); border-radius: var(--app-radius-md); }
+.app-connection-status-icon.is-spinning i { animation: app-error-spin .8s linear infinite; }
+.app-connection-status-copy { display: grid; min-width: 0; gap: 1px; }
+.app-connection-status-copy strong { font-size: var(--app-font-sm); font-weight: var(--app-weight-semibold); }
+.app-connection-status-copy > span { color: var(--app-text-secondary); font-size: var(--app-font-xs); }
+.app-connection-status-retry { display: inline-flex; min-height: 34px; align-items: center; gap: 7px; padding: 5px 10px; color: var(--app-text); background: var(--app-surface); border: 1px solid var(--app-border-strong); border-radius: var(--app-radius-sm); font-size: var(--app-font-xs); font-weight: var(--app-weight-semibold); }
+.app-connection-status-retry:disabled { opacity: .7; }
+.app-connection-status-retry:focus-visible, .app-error-state-retry:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
+[data-bs-theme="dark"] .app-error-state, [data-bs-theme="dark"] .app-connection-status { color: var(--app-text); background: var(--app-surface); border-color: var(--app-border-strong); }
+@media (max-width: 600px) {
+    .app-error-state { grid-template-columns: 32px minmax(0, 1fr); gap: var(--app-space-2); padding: var(--app-space-3); }
+    .app-error-state-icon { width: 32px; height: 32px; }
+    .app-error-state-actions { grid-column: 2; }
+    .app-connection-status { grid-template-columns: 30px minmax(0, 1fr); }
+    .app-connection-status-icon { width: 28px; height: 28px; }
+    .app-connection-status-retry { grid-column: 2; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .app-error-state-spinning, .app-connection-status-icon.is-spinning i { animation-duration: 1.8s; } }
+

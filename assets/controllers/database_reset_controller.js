@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -62,7 +63,7 @@ export default class extends Controller {
         this.setStatus('Suppression en cours… Patientez jusqu’à la confirmation du résultat.', 'is-running');
 
         try {
-            const response = await fetch(this.urlValue, {
+            const response = await safeFetch(this.urlValue, {
                 method: 'POST',
                 headers: {
                     Accept: 'application/json',
@@ -81,7 +82,7 @@ export default class extends Controller {
             this.done = true;
             this.setStatus(payload.message, 'is-success');
         } catch (error) {
-            this.setStatus(error.message || 'Une erreur système est survenue.', 'is-error');
+            this.setStatus(userErrorMessage(error, 'La remise à zéro n’a pas pu être confirmée. Vérifiez le résultat avant de réessayer.'), 'is-error');
         } finally {
             this.setBusy(false);
         }

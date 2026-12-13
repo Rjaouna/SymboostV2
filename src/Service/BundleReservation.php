@@ -2,7 +2,7 @@
 
 namespace App\Service;
 
-use App\Entity\{CarteSim, Chapelet, User};
+use App\Entity\{CarteSim, Chapelet, Commande, LignesCommande, User};
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -31,7 +31,31 @@ final class BundleReservation
                     throw new \DomainException('Une carte de ce chapelet est déjà attribuée ou de type incorrect.');
                 }
             }
+            $this->releaseCancelledLineLinks($cards);
             return $operation($cards);
         });
+    }
+
+    /** Older cancelled sales retained their one-to-one card link; release it before the card is sold again. */
+    private function releaseCancelledLineLinks(array $cards): void
+    {
+        $cardIds = array_values(array_filter(array_map(static fn (CarteSim $card): ?int => $card->getId(), $cards)));
+        if ($cardIds === []) return;
+
+        $lines = $this->manager->createQueryBuilder()->select('line')->from(LignesCommande::class, 'line')
+            ->join('line.commande', 'o')
+            ->where('IDENTITY(line.cartesSims) IN (:cardIds)')
+            ->andWhere('o.canalVente = :channel AND o.status = :cancelled AND o.fieldCancelledAt IS NOT NULL')
+            ->setParameter('cardIds', $cardIds)
+            ->setParameter('channel', Commande::CANAL_TERRAIN)
+            ->setParameter('cancelled', 'annulee')
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getResult();
+
+        if ($lines === []) return;
+        foreach ($lines as $line) $line->setCartesSims(null);
+        // Flush the old unique links before inserting the new sale lines, within the same transaction.
+        $this->manager->flush();
     }
 }

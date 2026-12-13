@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -42,7 +43,7 @@ export default class extends Controller {
         this.inputTarget.disabled = true;
         this.feedback('Enregistrement du chapelet…');
         try {
-            const response = await fetch(this.endpointValue, {
+            const response = await safeFetch(this.endpointValue, {
                 method: 'POST', credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(this.hasTokenValue ? { 'X-CSRF-TOKEN': this.tokenValue } : {}) },
                 body: JSON.stringify({ chapeletCode, ...(this.hasOrderIdsValue && this.orderIdsValue.length ? { orderIds: this.orderIdsValue } : {}) }),
@@ -64,7 +65,7 @@ export default class extends Controller {
     }
 
     feedback(message, error = false) {
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = error ? userErrorMessage(message, 'Le scan n’a pas pu être confirmé. Vérifiez le résultat avant de rescanner.') : message;
         this.feedbackTarget.className = `sb-scan-feedback ${error ? 'is-error' : ''}`;
     }
 
@@ -72,6 +73,8 @@ export default class extends Controller {
         if (!scan || !this.hasLastScanTarget) return;
         const root = this.lastScanTarget;
         root.hidden = false;
+        const cardsDisclosure = root.querySelector('[data-last-scan-cards-disclosure]');
+        if (cardsDisclosure) cardsDisclosure.open = false;
         const cards = Array.isArray(scan.cards) ? scan.cards : [];
         root.querySelector('[data-last-scan-type]').textContent = scan.type || 'Type non renseigné';
         root.querySelector('[data-last-scan-code]').textContent = scan.code || '—';
@@ -89,7 +92,7 @@ export default class extends Controller {
         this.refreshing = true;
         this.ordersController = new AbortController();
         try {
-            const response = await fetch(this.ordersUrlValue, { headers: { Accept: 'application/json' }, signal: this.ordersController.signal, cache: 'no-store' });
+            const response = await safeFetch(this.ordersUrlValue, { headers: { Accept: 'application/json' }, signal: this.ordersController.signal, cache: 'no-store' });
             if (!response.ok) throw new Error('Les commandes n’ont pas pu être actualisées.');
             this.renderOrders(await parseJson(response));
         } catch (error) {

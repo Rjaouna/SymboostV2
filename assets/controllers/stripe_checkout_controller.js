@@ -1,4 +1,5 @@
 import { paymentAppearance } from '../lib/chart_theme.js';
+import { safeFetch } from '../lib/error_state.js';
 import { Controller } from '@hotwired/stimulus';
 
 let stripeScript;
@@ -86,7 +87,7 @@ export default class extends Controller {
             const endpoint = this.localUrl(this.sessionUrlValue);
             const Stripe = await loadStripe();
             if (!active()) return;
-            const response = await fetch(endpoint, {
+            const response = await safeFetch(endpoint, {
                 method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: this.request.signal,
                 headers: {Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest'},
                 body: new URLSearchParams({_token: this.tokenValue}),

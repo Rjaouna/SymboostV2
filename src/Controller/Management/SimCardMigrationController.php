@@ -3,6 +3,7 @@
 namespace App\Controller\Management;
 
 use App\Service\SimCardPublicationService;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -13,7 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class SimCardMigrationController extends AbstractController
 {
     #[Route('/management/migrate-sim-cards', name: 'migrate_sim_cards', methods: ['POST'])]
-    public function migrate(Request $request, SimCardPublicationService $publicationService): Response
+    public function migrate(Request $request, SimCardPublicationService $publicationService, LoggerInterface $logger): Response
     {
         if (!$this->isCsrfTokenValid('publish_sim_cards', $request->request->getString('_token'))) {
             if ($request->isXmlHttpRequest()) {
@@ -31,14 +32,15 @@ final class SimCardMigrationController extends AbstractController
         try {
             $result = $publicationService->publish();
         } catch (\Throwable $exception) {
+            $logger->error('SIM card publication failed.', ['exception' => $exception]);
             if ($request->isXmlHttpRequest()) {
                 return $this->json([
                     'success' => false,
-                    'message' => sprintf('La synchronisation a échoué : %s', $exception->getMessage()),
-                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                    'message' => 'La synchronisation n’a pas pu être terminée. Vérifiez le résultat avant de relancer l’opération.',
+                ], Response::HTTP_SERVICE_UNAVAILABLE);
             }
 
-            $this->addFlash('error', sprintf('La synchronisation a échoué : %s', $exception->getMessage()));
+            $this->addFlash('error', 'La synchronisation n’a pas pu être terminée. Vérifiez le résultat avant de relancer l’opération.');
 
             return $this->redirectToRoute('app_pending_sim_cards_index');
         }

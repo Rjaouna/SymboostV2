@@ -1,0 +1,138 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supervision · SYM Boost{% endblock %}
+
+{% block body %}
+<div class="monitoring-page" data-controller="monitoring"
+     data-monitoring-events-url-value="{{ path('monitoring_events') }}"
+     data-monitoring-data-url-value="{{ path('monitoring_data') }}"
+     data-monitoring-auto-refresh-value="30000">
+    <header class="monitoring-header">
+        <div>
+            <span class="monitoring-eyebrow"><i class="bi bi-activity" aria-hidden="true"></i> ADMINISTRATION · OBSERVABILITÉ</span>
+            <h1>Centre de supervision</h1>
+            <p>Suivez l’activité, les incidents et la santé technique de l’application.</p>
+        </div>
+        <div class="monitoring-header-actions">
+            <a class="btn btn-outline-secondary" href="{{ path('monitoring_configuration') }}"><i class="bi bi-gear" aria-hidden="true"></i> Configuration</a>
+            <span class="monitoring-system-status {{ monitoring_ready ? 'is-ready' : 'is-unavailable' }}" role="status">
+                <i class="bi {{ monitoring_ready ? 'bi-database-check' : 'bi-database-exclamation' }}" aria-hidden="true"></i>
+                {{ monitoring_ready ? 'Journal opérationnel' : 'Journal à initialiser' }}
+            </span>
+            <a class="btn btn-outline-secondary" data-monitoring-target="exportLink" href="{{ path('monitoring_export', app.request.query.all) }}" {% if not monitoring_ready %}aria-disabled="true"{% endif %}>
+                <i class="bi bi-download" aria-hidden="true"></i> Exporter CSV
+            </a>
+        </div>
+    </header>
+
+    {% if not monitoring_ready %}
+        <section class="monitoring-empty app-card" role="status">
+            <span class="monitoring-empty-icon"><i class="bi bi-database-exclamation" aria-hidden="true"></i></span>
+            <h2>Initialisation requise</h2>
+            <p>Le journal de supervision n’est pas encore créé dans cette base.</p>
+            <code>php bin/console doctrine:migrations:migrate --no-interaction</code>
+        </section>
+    {% else %}
+        {% set stats = dashboard.stats %}
+        {% set kpis = [
+            {key: 'events_total', label: 'Événements · 24 h', value: stats.events_total|default(0), icon: 'bi-activity', tone: 'info', detail: 'Toutes sources confondues'},
+            {key: 'errors_total', label: 'Erreurs techniques', value: stats.errors_total|default(0), icon: 'bi-exclamation-triangle', tone: 'danger', detail: 'Exceptions et réponses serveur'},
+            {key: 'critical_incidents', label: 'Incidents critiques', value: stats.critical_incidents|default(0), icon: 'bi-exclamation-octagon', tone: 'danger', detail: 'Incidents actifs regroupés'},
+            {key: 'network_total', label: 'Événements réseau', value: stats.network_total|default(0), icon: 'bi-wifi', tone: 'warning', detail: 'Coupures et reprises observées'},
+            {key: 'active_users', label: 'Utilisateurs actifs', value: stats.active_users|default(0), icon: 'bi-people', tone: 'success', detail: 'Au cours des 15 dernières minutes'},
+            {key: 'average_duration', label: 'Temps moyen', value: stats.average_duration|default(0) ~ ' ms', icon: 'bi-stopwatch', tone: 'purple', detail: 'Requêtes mesurées · 24 h'},
+            {key: 'error_rate', label: 'Taux d’erreur', value: stats.error_rate|default(0) ~ ' %', icon: 'bi-graph-down-arrow', tone: 'warning', detail: 'Part des événements · 24 h'},
+            {key: 'open_incidents', label: 'Incidents non résolus', value: stats.open_incidents|default(0), icon: 'bi-bug', tone: 'primary', detail: 'Ouverts ou en cours'}
+        ] %}
+
+        <section class="monitoring-kpi-grid" aria-label="Indicateurs de supervision">
+            {% for item in kpis %}
+                <article class="monitoring-kpi monitoring-tone-{{ item.tone }}">
+                    <span class="monitoring-kpi-icon"><i class="bi {{ item.icon }}" aria-hidden="true"></i></span>
+                    <div class="monitoring-kpi-copy"><span>{{ item.label }}</span><strong data-monitoring-stat="{{ item.key }}" data-suffix="{{ item.key == 'average_duration' ? ' ms' : item.key == 'error_rate' ? ' %' : '' }}">{{ item.value }}</strong><small>{{ item.detail }}</small></div>
+                </article>
+            {% endfor %}
+        </section>
+
+        <section class="monitoring-overview-grid" aria-label="Tendances et incidents">
+            <article class="app-card monitoring-panel monitoring-trend-panel">
+                <header class="monitoring-panel-header"><div><h2>Évolution des événements</h2><p>24 dernières heures · par heure</p></div><span class="monitoring-live-dot"><i></i> Données réelles</span></header>
+                <div class="monitoring-chart" data-monitoring-chart data-series="{{ dashboard.trend|json_encode|e('html_attr') }}" role="img" aria-label="Évolution horaire des événements et erreurs"></div>
+                <div class="monitoring-legend"><span><i class="legend-total"></i> Événements</span><span><i class="legend-errors"></i> Erreurs</span><span><i class="legend-network"></i> Réseau</span></div>
+            </article>
+            <article class="app-card monitoring-panel">
+                <header class="monitoring-panel-header"><div><h2>Incidents à suivre</h2><p>Erreurs regroupées par signature</p></div><a href="#monitoring-events" class="monitoring-subtle-link">Journal <i class="bi bi-arrow-down" aria-hidden="true"></i></a></header>
+                {% if dashboard.incidents is empty %}
+                    <div class="monitoring-mini-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Aucun incident technique enregistré.</span></div>
+                {% else %}
+                    <div class="monitoring-incident-list">
+                        {% for incident in dashboard.incidents|slice(0, 5) %}
+                            <button type="button" class="monitoring-incident-row" data-event-url="{{ path('monitoring_event_detail', {uuid: incident.latest_event}) }}">
+                                <span class="monitoring-severity-dot is-{{ incident.severity|lower }}"></span>
+                                <span class="monitoring-incident-copy"><strong>{{ incident.title }}</strong><small>{{ incident.occurrences }} occurrence(s) · {{ incident.affected_users }} utilisateur(s)</small></span>
+                                <span class="monitoring-status-pill is-{{ incident.status }}">{{ incident.status == 'resolved' ? 'Résolu' : incident.status == 'in_progress' ? 'En cours' : 'Ouvert' }}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </article>
+        </section>
+
+        <section class="monitoring-analysis-grid" aria-label="Analyse des événements">
+            <article class="app-card monitoring-panel">
+                <header class="monitoring-panel-header"><div><h2>Répartition par catégorie</h2><p>Événements collectés sur 24 heures</p></div></header>
+                {% if dashboard.categories is empty %}<div class="monitoring-mini-empty">Aucune donnée sur cette période.</div>{% else %}
+                    <div class="monitoring-category-bars">
+                        {% set category_names = {activity: 'Activité', network: 'Réseau', error: 'Erreur', security: 'Sécurité', performance: 'Performance', database: 'Base de données', api: 'API', system: 'Système', audit: 'Audit métier', communication: 'Communication'} %}
+                        {% set category_max = dashboard.categories|first.total %}
+                        {% for row in dashboard.categories %}
+                            <div class="monitoring-category-row"><span>{{ category_names[row.category]|default(row.category) }}</span><div class="monitoring-category-track"><i style="width: {{ category_max > 0 ? (row.total / category_max * 100)|round : 0 }}%" class="is-{{ row.category }}"></i></div><strong>{{ row.total }}</strong></div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </article>
+            <article class="app-card monitoring-panel">
+                <header class="monitoring-panel-header"><div><h2>Routes les plus touchées</h2><p>Erreurs techniques sur 24 heures</p></div></header>
+                {% if dashboard.top_routes is empty %}<div class="monitoring-mini-empty">Aucune erreur de route enregistrée.</div>{% else %}
+                    <ol class="monitoring-route-list">{% for route in dashboard.top_routes %}<li><code>{{ route.route }}</code><span>{{ route.total }}</span></li>{% endfor %}</ol>
+                {% endif %}
+            </article>
+        </section>
+
+        <section class="app-card monitoring-journal" id="monitoring-events" aria-labelledby="monitoring-journal-title">
+            <header class="monitoring-panel-header monitoring-journal-header">
+                <div><h2 id="monitoring-journal-title">Journal des événements</h2><p>Recherche, filtres et diagnostic par événement.</p></div>
+                <label class="monitoring-auto-refresh"><input type="checkbox" checked data-monitoring-target="autoRefresh"> Actualisation auto · 30 s</label>
+            </header>
+            <form class="monitoring-filters" data-monitoring-target="filters" data-action="submit->monitoring#filter">
+                {% if filters.user_id %}<input type="hidden" name="user_id" value="{{ filters.user_id }}">{% endif %}
+                {% if filters.session_hash %}<input type="hidden" name="session" value="{{ filters.session_hash }}">{% endif %}
+                <input type="hidden" name="sort" value="{{ filters.sort }}">
+                <input type="hidden" name="direction" value="{{ filters.direction }}">
+                <label class="monitoring-search"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Rechercher un événement</span><input type="search" name="q" value="{{ filters.search }}" placeholder="Rechercher un événement, utilisateur, route…"></label>
+                <label><span class="visually-hidden">Catégorie</span><select name="category"><option value="">Toutes les catégories</option>{% for key, label in {activity: 'Activité', network: 'Réseau', error: 'Erreur', security: 'Sécurité', performance: 'Performance', database: 'Base de données', api: 'API', system: 'Système', audit: 'Audit métier', communication: 'Communication'} %}<option value="{{ key }}" {{ filters.category == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+                <label><span class="visually-hidden">Gravité</span><select name="severity"><option value="">Toutes les gravités</option>{% for key in ['DEBUG','INFO','NOTICE','WARNING','ERROR','CRITICAL'] %}<option value="{{ key }}" {{ filters.severity == key ? 'selected' : '' }}>{{ key }}</option>{% endfor %}</select></label>
+                <label><span class="visually-hidden">Source</span><select name="source"><option value="">Toutes les sources</option>{% for key, label in {frontend: 'Front-end', backend: 'Back-end', system: 'Système', audit: 'Audit'} %}<option value="{{ key }}" {{ filters.source == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+                <label><span class="visually-hidden">Statut d’incident</span><select name="incident_status"><option value="">Tous les statuts</option>{% for key, label in {open: 'Ouvert', in_progress: 'En cours', resolved: 'Résolu'} %}<option value="{{ key }}" {{ filters.incident_status == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+                <label><span class="visually-hidden">Module</span><input type="text" name="module" value="{{ filters.module }}" placeholder="Module" aria-label="Module"></label>
+                <label><span class="visually-hidden">Route</span><input type="text" name="route" value="{{ filters.route }}" placeholder="Route" aria-label="Route"></label>
+                <label><span class="visually-hidden">Code HTTP</span><input type="number" min="100" max="599" name="http_status" value="{{ filters.http_status }}" placeholder="HTTP" aria-label="Code HTTP"></label>
+                <label><span class="visually-hidden">Depuis</span><input type="date" name="from" value="{{ app.request.query.get('from') }}" aria-label="Depuis"></label>
+                <label><span class="visually-hidden">Jusqu’au</span><input type="date" name="to" value="{{ app.request.query.get('to') }}" aria-label="Jusqu’au"></label>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrer</button>
+                <button class="btn btn-outline-secondary" type="button" data-monitoring-refresh><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span class="visually-hidden">Actualiser</span></button>
+            </form>
+            <div class="monitoring-events-container" data-monitoring-target="events">
+                {% if filters.user_id or filters.session_hash %}<div class="monitoring-timeline-banner"><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Chronologie{% if filters.user_id %} de l’utilisateur #{{ filters.user_id }}{% endif %}{% if filters.session_hash %} · session pseudonymisée #{{ filters.session_hash|slice(0, 10) }}…{% endif %} <a href="{{ path('monitoring_index') }}">Effacer le filtre</a></div>{% endif %}
+                {{ include('interfaces_admin/monitoring/_events.html.twig', {events_page: events_page, filters: filters}) }}
+            </div>
+        </section>
+
+        <div class="offcanvas offcanvas-end monitoring-detail-panel" tabindex="-1" id="monitoringEventPanel" aria-labelledby="monitoringEventPanelTitle">
+            <div class="offcanvas-header"><div><span class="monitoring-eyebrow">DÉTAIL DE L’ÉVÉNEMENT</span><h2 class="offcanvas-title" id="monitoringEventPanelTitle">Diagnostic</h2></div><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button></div>
+            <div class="offcanvas-body" data-monitoring-target="detail"><div class="monitoring-mini-empty">Sélectionnez un événement dans le journal.</div></div>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-monitoring-target="announcement"></div>
+    {% endif %}
+</div>
+{% endblock %}

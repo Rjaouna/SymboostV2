@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch } from '../lib/error_state.js';
 import { invalidateTableRow, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -15,7 +16,7 @@ export default class extends Controller {
         form.setAttribute('aria-busy', 'true');
 
         try {
-            const response = await fetch(form.action, {
+            const response = await safeFetch(form.action, {
                 method: 'POST',
                 body: new FormData(form),
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },

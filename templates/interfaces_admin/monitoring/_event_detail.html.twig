@@ -1,0 +1,42 @@
+{% set level_class = event.severity|lower %}
+<article class="monitoring-event-detail">
+    <header class="monitoring-detail-summary">
+        <span class="monitoring-level is-{{ level_class }}">{{ event.severity }}</span>
+        <span class="monitoring-status-pill {{ event.incident_status ? 'is-' ~ event.incident_status : 'is-neutral' }}">{{ event.incident_status == 'resolved' ? 'Résolu' : event.incident_status == 'in_progress' ? 'En cours' : event.incident_status == 'open' ? 'Ouvert' : 'Événement' }}</span>
+        <h3>{{ event.title }}</h3>
+        {% if event.description %}<p>{{ event.description }}</p>{% endif %}
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-monitoring-detail><i class="bi bi-clipboard" aria-hidden="true"></i> Copier le détail</button>
+    </header>
+    <section class="monitoring-detail-section"><h4>Résumé</h4><dl>
+        <div><dt>Identifiant</dt><dd><code>{{ event.event_uuid }}</code></dd></div>
+        <div><dt>Événement</dt><dd>{{ event.code }}</dd></div>
+        <div><dt>Occurrence</dt><dd>{{ event.occurred_at|date('d/m/Y H:i:s', 'Europe/Paris') }}</dd></div>
+        <div><dt>Reçu par le serveur</dt><dd>{{ event.received_at|date('d/m/Y H:i:s', 'Europe/Paris') }}</dd></div>
+        <div><dt>Source</dt><dd>{{ event.source|capitalize }}</dd></div>
+        <div><dt>Catégorie</dt><dd>{{ event.category|capitalize }}</dd></div>
+    </dl></section>
+    {% if event.user_id %}<a class="monitoring-user-timeline" href="{{ path('monitoring_index', {user_id: event.user_id}) }}"><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Voir la chronologie de cet utilisateur</a>{% endif %}
+    <section class="monitoring-detail-section"><h4>Utilisateur et requête</h4><dl>
+        <div><dt>Utilisateur</dt><dd>{{ event.user_name|default('Anonyme') }}{% if event.user_id %} · #{{ event.user_id }}{% endif %}</dd></div>
+        <div><dt>Rôles</dt><dd>{{ event.user_roles is not empty ? event.user_roles|join(', ') : '—' }}</dd></div>
+        <div><dt>Module</dt><dd>{{ event.module|default('—') }}</dd></div>
+        <div><dt>Route / chemin</dt><dd><code>{{ event.route|default(event.url|default('—')) }}</code></dd></div>
+        <div><dt>Méthode / HTTP</dt><dd>{{ event.method|default('—') }}{% if event.http_status %} · {{ event.http_status }}{% endif %}</dd></div>
+        <div><dt>Durée</dt><dd>{{ event.duration_ms is not null ? event.duration_ms ~ ' ms' : '—' }}</dd></div>
+        {% if event.downtime_duration_ms is not null %}<div><dt>Durée de coupure</dt><dd>{{ (event.downtime_duration_ms / 1000)|round }} s</dd></div>{% endif %}
+        <div><dt>Corrélation</dt><dd><code>{{ event.correlation_id|default('—') }}</code></dd></div>
+        <div><dt>Navigateur / appareil</dt><dd>{{ event.browser|default('—') }}{% if event.device %} · {{ event.device }}{% endif %}</dd></div>
+        {% if event.session_hash %}<div><dt>Session pseudonymisée</dt><dd><code>{{ event.session_hash }}</code> <a class="monitoring-subtle-link" href="{{ event.user_id ? path('monitoring_index', {session: event.session_hash, user_id: event.user_id}) : path('monitoring_index', {session: event.session_hash}) }}">Voir cette session</a></dd></div>{% endif %}
+    </dl></section>
+    {% if event.technical_details %}<section class="monitoring-detail-section"><h4>Détail technique filtré</h4><pre class="monitoring-technical">{{ event.technical_details }}</pre></section>{% endif %}
+    {% if event.metadata is not empty %}<section class="monitoring-detail-section"><h4>Métadonnées filtrées</h4><pre class="monitoring-technical">{{ event.metadata|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre></section>{% endif %}
+    {% if event.related is not empty %}<section class="monitoring-detail-section"><h4>Événements associés · {{ event.related|length }}</h4><ul class="monitoring-related-list">{% for related in event.related %}<li><span class="monitoring-level is-{{ related.severity|lower }}">{{ related.severity }}</span><button type="button" class="monitoring-event-link" data-event-url="{{ path('monitoring_event_detail', {uuid: related.event_uuid}) }}">{{ related.occurred_at|date('d/m/Y H:i:s', 'Europe/Paris') }} · {{ related.title }}</button></li>{% endfor %}</ul></section>{% endif %}
+    {% if event.incident_signature %}
+        <section class="monitoring-detail-section"><h4>Historique de suivi</h4>
+            {% if event.notes is not empty %}<ul class="monitoring-notes">{% for note in event.notes %}<li><p>{{ note.note }}</p><small>{{ note.author_name|default('Administration') }} · {{ note.created_at|date('d/m/Y H:i', 'Europe/Paris') }}</small></li>{% endfor %}</ul>{% else %}<p class="monitoring-detail-muted">Aucune note pour cet incident.</p>{% endif %}
+            <form class="monitoring-note-form" data-note-url="{{ path('monitoring_note', {signature: event.incident_signature}) }}" data-action="submit->monitoring#addNote"><input type="hidden" name="_token" value="{{ note_token }}"><label for="monitoring-note">Ajouter une note</label><textarea id="monitoring-note" name="note" rows="3" maxlength="1000" required placeholder="Contexte du diagnostic ou action effectuée…"></textarea><button type="submit" class="btn btn-outline-secondary btn-sm">Ajouter la note</button></form>
+        </section>
+        {% if event.incident_status == 'open' %}<form class="monitoring-resolve-form" data-status-url="{{ path('monitoring_incident_status', {signature: event.incident_signature}) }}" data-action="submit->monitoring#updateStatus"><input type="hidden" name="_token" value="{{ resolve_token }}"><input type="hidden" name="status" value="in_progress"><button type="submit" class="btn btn-outline-secondary"><i class="bi bi-play-circle" aria-hidden="true"></i> Prendre en charge</button></form>{% endif %}
+        {% if event.incident_status != 'resolved' %}<form class="monitoring-resolve-form" data-resolve-url="{{ path('monitoring_resolve', {signature: event.incident_signature}) }}" data-action="submit->monitoring#resolve"><input type="hidden" name="_token" value="{{ resolve_token }}"><button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle" aria-hidden="true"></i> Marquer l’incident comme résolu</button></form>{% else %}<p class="monitoring-resolved-note"><i class="bi bi-check-circle" aria-hidden="true"></i> Cet incident est résolu. S’il se reproduit, il sera automatiquement rouvert.</p>{% endif %}
+    {% endif %}
+</article>

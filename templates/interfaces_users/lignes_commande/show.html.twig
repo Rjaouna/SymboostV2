@@ -103,8 +103,8 @@
                         {% for ligne in lignesCommande %}
                             <tr>
                                 <td><strong class="sb-code-value">{{ commande.numero }}</strong></td>
-                                <td>{{ ligne.cartesSims.serialNumber }}</td>
-                                <td>{{ ligne.typeSim.nom }}</td>
+                                <td>{{ ligne.serialNumber|default('Non renseigné') }}</td>
+                                <td>{{ ligne.typeSim ? ligne.typeSim.nom : 'Type non renseigné' }}</td>
                                 <td>{{ ligne.prixUnitaire|number_format(2, ',', ' ') }} €</td>
                                 <td>{{ ligne.createdAt ? ligne.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
                             </tr>

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -114,7 +115,7 @@ export default class extends Controller {
         this.showFeedback('Ajout du chapelet au stock en cours…', 'pending');
 
         try {
-            const response = await fetch(this.endpointValue, {
+            const response = await safeFetch(this.endpointValue, {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {
@@ -130,7 +131,7 @@ export default class extends Controller {
             const payload = await parseJson(response);
 
             if (!response.ok) {
-                throw new Error(payload.error || payload.message || `Le scan a échoué (${response.status}).`);
+                throw new Error(payload.error || payload.message || 'Le scan n’a pas pu être terminé. Vérifiez son résultat avant de réessayer.');
             }
 
             this.showFeedback(payload.message || 'Le chapelet a été ajouté au stock.', 'success');
@@ -220,6 +221,8 @@ export default class extends Controller {
         const cards = Array.isArray(lastScan.cards) ? lastScan.cards : [];
         const panel = this.lastScanTarget;
         panel.hidden = false;
+        const cardsDisclosure = panel.querySelector('[data-last-scan-cards-disclosure]');
+        if (cardsDisclosure) cardsDisclosure.open = false;
         panel.querySelector('[data-last-scan-type]').textContent = lastScan.type || 'Type non renseigné';
         panel.querySelector('[data-last-scan-code]').textContent = lastScan.code || '—';
         panel.querySelector('[data-last-scan-count]').textContent = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
@@ -315,7 +318,7 @@ export default class extends Controller {
     }
 
     showFeedback(message, state = '') {
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = state === 'error' ? userErrorMessage(message, 'Le scan n’a pas pu être confirmé. Vérifiez son résultat avant de réessayer.') : message;
         this.feedbackTarget.className = `sb-scan-feedback${state ? ` is-${state}` : ''}`;
     }
 }

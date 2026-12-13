@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch } from '../lib/error_state.js';
 import { confirmAction, mutation, parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -19,7 +20,7 @@ export default class extends Controller {
 
         try {
             if (this.confirmationValue && !await confirmAction(this.confirmationValue)) return;
-            const response = await fetch(this.element.action, {
+            const response = await safeFetch(this.element.action, {
                 method: this.element.method || 'POST',
                 body: new FormData(this.element),
                 headers: {

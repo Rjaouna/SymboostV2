@@ -29,6 +29,7 @@
                         <th scope="col" class="text-end">Prix par carte</th>
                         <th scope="col" class="text-end">Prix du chapelet</th>
                         <th scope="col">Quotas de commande</th>
+                        <th scope="col" class="text-center">Chapelets offerts</th>
                         <th scope="col" class="text-center">Cadeau</th>
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
@@ -49,6 +50,14 @@
                             <td>
                                 {% if sim_type.giftOnly %}<span class="sb-table-subtext">Hors quota de commande</span>
                                 {% else %}<div class="sb-sim-quota-chips">{% for limit in sim_type.orderedQuotaLimits %}<span class="sb-sim-quota-chip{{ limit.chapelets == 0 ? ' is-disabled' : '' }}" title="{{ limit.chapelets }} chapelets pour {{ limit.quota.nom }}"><span>{{ limit.quota.nom }}</span><strong>{{ limit.chapelets|number_format(0, ',', ' ') }}</strong></span>{% else %}<span class="sb-table-subtext">Aucun quota attribué</span>{% endfor %}</div>{% endif %}
+                            </td>
+                            {% set offeredBundles = sim_type.quotaSimOffertes|default(0) %}
+                            <td class="text-center" data-order="{{ offeredBundles }}">
+                                <span class="sb-sim-offer-badge{{ offeredBundles > 0 ? ' is-active' : ' is-inactive' }}" title="{{ offeredBundles > 0 ? offeredBundles ~ ' chapelet(s) gratuit(s) par client et par tournée' : 'Aucun chapelet offert en tournée' }}">
+                                    <i class="bi bi-gift{{ offeredBundles > 0 ? '-fill' : '' }}" aria-hidden="true"></i>
+                                    <strong>{{ offeredBundles }}</strong>
+                                    <span>{{ offeredBundles == 1 ? 'offert / tour' : 'offerts / tour' }}</span>
+                                </span>
                             </td>
                             <td class="text-center" data-order="{{ sim_type.giftOnly ? 1 : 0 }}">{% if sim_type.giftOnly %}<span class="sb-sim-gift-badge" role="img" aria-label="Réservé aux cadeaux" data-bs-toggle="tooltip" data-bs-title="Réservé aux cadeaux"><i class="bi bi-gift-fill" aria-hidden="true"></i></span>{% else %}<span class="text-body-secondary" aria-label="Type de commande classique">—</span>{% endif %}</td>
                             <td class="text-end">

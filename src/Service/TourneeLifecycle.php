@@ -111,8 +111,8 @@ final class TourneeLifecycle
                 $this->manager->refresh($tour, LockMode::PESSIMISTIC_WRITE);
                 if ($tour->getStatus() === 'closed') continue;
                 $unbilled = $this->manager->createQueryBuilder()->select('o.id')->from(Commande::class, 'o')->leftJoin('o.user', 'owner')
-                    ->where('o.canalVente = :channel AND (o.factured = false OR o.factured IS NULL)')->andWhere('(o.fieldTour = :tour OR (o.fieldTour IS NULL AND owner.tournee = :tour))')
-                    ->setParameter('channel', Commande::CANAL_TERRAIN)->setParameter('tour', $tour)->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult();
+                    ->where('o.canalVente = :channel AND (o.factured = false OR o.factured IS NULL) AND o.status <> :cancelled')->andWhere('(o.fieldTour = :tour OR (o.fieldTour IS NULL AND owner.tournee = :tour))')
+                    ->setParameter('channel', Commande::CANAL_TERRAIN)->setParameter('tour', $tour)->setParameter('cancelled', 'annulee')->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult();
                 if ($unbilled) throw new \DomainException('Des ventes terrain restent à facturer sur la tournée #'.$tour->getId().'. Facturez-les avant de clôturer ou d’annuler. Aucune tournée n’a été modifiée.');
                 $remaining = array_filter($clients, static fn ($u) => !$u->isDelivered());
                 if (!$cancel && (!$tour->isCompleted() || $remaining)) throw new \DomainException('Terminez toutes les visites avant de clôturer cette tournée.');

@@ -80,14 +80,19 @@ class CommercialWorkspace
     public function sales(User $client, User $commercial): array
     {
         $query = $this->manager->createQueryBuilder()
-            ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'IDENTITY(o.TypeSim) AS typeId', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date', 'o.fieldGift AS offered', 'o.fieldReferenceCents AS referenceCents')
+            ->select('o.id', 'o.numero', 'o.simType AS typeCarte', 'IDENTITY(o.TypeSim) AS typeId', 'o.qte', 'o.qtevalidee', 'o.status', 'o.total', 'o.createdAt AS date', 'o.fieldGift AS offered', 'o.fieldReferenceCents AS referenceCents', 'o.factured AS factured', 'IDENTITY(o.fieldTour) AS tourId', 'tour.completed AS tourCompleted', 'tour.status AS tourStatus')
             ->addSelect('o.fieldTariff AS tariff')
-            ->from(Commande::class, 'o')->where('o.user = :client')
-            ->andWhere('o.canalVente = :channel')->andWhere('o.factured = false')
+            ->from(Commande::class, 'o')->leftJoin('o.fieldTour', 'tour')->where('o.user = :client')
+            ->andWhere('o.canalVente = :channel')->andWhere('o.factured = false')->andWhere('o.status <> :cancelled')
             ->setParameter('client', $client)
-            ->setParameter('channel', Commande::CANAL_TERRAIN)->orderBy('o.createdAt', 'DESC');
+            ->setParameter('channel', Commande::CANAL_TERRAIN)->setParameter('cancelled', 'annulee')->orderBy('o.createdAt', 'DESC');
         $rows = FieldSaleOwnership::apply($query, $commercial)->getQuery()->getArrayResult();
-        foreach ($rows as &$row) $row['date'] = $row['date']?->format('d/m/Y H:i');
+        foreach ($rows as &$row) {
+            $row['cancellable'] = $row['status'] === 'validee' && empty($row['factured'])
+                && ($row['tourId'] === null || (!$row['tourCompleted'] && $row['tourStatus'] !== 'closed'
+                    && (int) $row['tourId'] === $client->getTournee()?->getId()));
+            $row['date'] = $row['date']?->format('d/m/Y H:i');
+        }
         return $rows;
     }
 

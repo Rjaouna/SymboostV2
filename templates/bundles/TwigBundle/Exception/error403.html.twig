@@ -1,15 +1,7 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Accès refusé | SYM Boost{% endblock %}
-
-{% block body %}
-    <div class="sb-state-page">
-        <section class="sb-state-panel" aria-labelledby="error-403-title">
-            <span class="sb-state-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
-            <span class="sb-state-code">403</span>
-            <h1 id="error-403-title">Accès refusé</h1>
-            <p>Vous ne disposez pas des autorisations nécessaires pour consulter cette ressource.</p>
-            <a class="btn btn-primary app-btn" href="{{ app.user ? path('app_syma_business') : path('app_login') }}"><i class="bi bi-house me-2" aria-hidden="true"></i>Retour à l’accueil</a>
-        </section>
-    </div>
-{% endblock %}
+{% include 'components/_error_page.html.twig' with {
+    pageTitle: 'Accès non autorisé',
+    errorTitle: 'Accès non autorisé',
+    errorDescription: 'Vous n’avez pas accès à cette fonctionnalité.',
+    icon: 'lock',
+    homeUrl: path('app_login')
+} only %}

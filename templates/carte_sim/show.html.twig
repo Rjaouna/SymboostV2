@@ -4,7 +4,63 @@
 {% block title %}Carte {{ carte_sim.serialNumber }} | SYM Boost{% endblock %}
 
 {% block body %}
-    {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-sim', section_title: 'Détail de la carte SIM', section_description: carte_sim.serialNumber, button_text: 'Retour au stock', button_link: path('app_carte_sim_types_block_index'), button_style: 'secondary', button_icon_class: 'bi bi-arrow-left'} %}
-    <section class="sb-identity-panel" aria-labelledby="sim-card-identity-title"><div class="sb-identity-main"><span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-sim"></i></span><div><h2 class="sb-identity-title" id="sim-card-identity-title">{{ carte_sim.serialNumber }}</h2><p class="sb-identity-meta">{{ entity_link('sim_type', carte_sim.type ? carte_sim.type.id : null, carte_sim.type|default('Type non renseigné')) }} · {{ carte_sim.chapelet ? carte_sim.chapelet.codeChapelet : 'Chapelet non renseigné' }}</p></div></div><span class="sb-status {{ carte_sim.reserved ? 'sb-status-warning' : 'sb-status-success' }} app-badge">{{ carte_sim.reserved ? 'Réservée' : 'Disponible' }}</span></section>
-    <section class="sb-panel app-card" aria-labelledby="sim-card-details-title"><div class="sb-section-header app-section-header"><h2 class="sb-section-title app-section-title" id="sim-card-details-title">Traçabilité</h2></div><dl class="sb-description-list"><dt>Type</dt><dd>{{ entity_link('sim_type', carte_sim.type ? carte_sim.type.id : null, carte_sim.type|default('Type non renseigné')) }}</dd><dt>Prix</dt><dd>{{ carte_sim.type.prix|number_format(2, ',', ' ') }} €</dd><dt>Attribuée à</dt><dd>{{ entity_link('user', carte_sim.user ? carte_sim.user.id : null, carte_sim.user|default('Non attribuée')) }}</dd><dt>Canal de vente</dt><dd>{{ carte_sim.canalVente|default('Non renseigné') }}</dd><dt>État</dt><dd>{{ carte_sim.etat|default('Non renseigné') }}</dd><dt>Usage final</dt><dd>{{ carte_sim.usageFinale|default('Non renseigné') }}</dd><dt>Date de création</dt><dd>{{ carte_sim.createdAt ? carte_sim.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd><dt>{{ carte_sim.reserved ? 'Date d’attribution' : 'Dernière modification' }}</dt><dd>{{ carte_sim.updatedAt ? carte_sim.updatedAt|date('d/m/Y H:i') : 'Non renseignée' }}</dd></dl></section>
+    <article class="sb-stock-detail">
+        {% include 'partials/header_card.html.twig' with {
+            icon_class: 'bi bi-sim',
+            section_title: 'Détail de la carte SIM',
+            section_description: 'Suivez son type, son affectation et son historique.',
+            button_text: 'Retour au stock',
+            button_link: path('app_carte_sim_types_block_index'),
+            button_style: 'secondary',
+            button_icon_class: 'bi bi-arrow-left'
+        } %}
+
+        <section class="sb-stock-detail-summary" aria-labelledby="sim-card-identity-title">
+            <div class="sb-stock-detail-summary-main">
+                {% if carte_sim.type %}
+                    <figure class="sb-stock-detail-picture"><img src="{{ asset(sim_type_visual(carte_sim.type)) }}" alt="" width="64" height="88"></figure>
+                {% else %}
+                    <span class="sb-stock-detail-summary-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
+                {% endif %}
+                <div class="sb-stock-detail-summary-copy">
+                    <span class="app-eyebrow">Carte SIM</span>
+                    <h2 id="sim-card-identity-title">{{ carte_sim.serialNumber }}</h2>
+                    <p>Identifiant individuel <span class="sb-stock-detail-summary-meta">· Chapelet {{ carte_sim.chapelet ? carte_sim.chapelet.codeChapelet : 'non renseigné' }}</span></p>
+                </div>
+            </div>
+            <span class="sb-status {{ carte_sim.reserved ? 'sb-status-warning' : 'sb-status-success' }} app-badge">
+                <i class="bi {{ carte_sim.reserved ? 'bi-clock' : 'bi-check-circle' }}" aria-hidden="true"></i>
+                {{ carte_sim.reserved ? 'Réservée' : 'Disponible' }}
+            </span>
+        </section>
+
+        <div class="sb-stock-detail-sections">
+            <section class="sb-stock-detail-section" aria-labelledby="sim-card-information-title">
+                <h2 class="sb-stock-detail-section-heading" id="sim-card-information-title"><i class="bi bi-info-circle" aria-hidden="true"></i>Informations de la carte</h2>
+                <dl class="sb-stock-detail-data">
+                    <div><dt>Type de carte</dt><dd>{{ entity_link('sim_type', carte_sim.type ? carte_sim.type.id : null, carte_sim.type|default('Type non renseigné')) }}</dd></div>
+                    <div><dt>Prix catalogue</dt><dd>{{ carte_sim.type ? carte_sim.type.prix|number_format(2, ',', ' ') ~ ' €' : 'Non renseigné' }}</dd></div>
+                    <div><dt>Code du chapelet</dt><dd>{{ carte_sim.chapelet ? carte_sim.chapelet.codeChapelet : 'Non renseigné' }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="sb-stock-detail-section" aria-labelledby="sim-card-assignment-title">
+                <h2 class="sb-stock-detail-section-heading" id="sim-card-assignment-title"><i class="bi bi-person-lines-fill" aria-hidden="true"></i>Affectation et utilisation</h2>
+                <dl class="sb-stock-detail-data">
+                    <div><dt>Attribuée à</dt><dd>{{ entity_link('user', carte_sim.user ? carte_sim.user.id : null, carte_sim.user|default('Non attribuée')) }}</dd></div>
+                    <div><dt>Canal de vente</dt><dd>{{ carte_sim.canalVente|default('Non renseigné') }}</dd></div>
+                    <div><dt>État</dt><dd>{{ carte_sim.etat|default('Non renseigné') }}</dd></div>
+                    <div><dt>Usage final</dt><dd>{{ carte_sim.usageFinale|default('Non renseigné') }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="sb-stock-detail-section sb-stock-detail-section--full" aria-labelledby="sim-card-dates-title">
+                <h2 class="sb-stock-detail-section-heading" id="sim-card-dates-title"><i class="bi bi-calendar3" aria-hidden="true"></i>Dates clés</h2>
+                <dl class="sb-stock-detail-data">
+                    <div><dt>Date de création</dt><dd>{{ carte_sim.createdAt ? carte_sim.createdAt|date('d/m/Y à H:i') : 'Non renseignée' }}</dd></div>
+                    <div><dt>Dernière modification</dt><dd>{{ carte_sim.updatedAt ? carte_sim.updatedAt|date('d/m/Y à H:i') : 'Non renseignée' }}</dd></div>
+                </dl>
+            </section>
+        </div>
+    </article>
 {% endblock %}

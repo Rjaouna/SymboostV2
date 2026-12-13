@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -45,7 +46,7 @@ export default class extends Controller {
         this.requestController = request;
         const timeout = window.setTimeout(() => request.abort(), 10000);
         try {
-            const response = await fetch(this.urlValue, {
+            const response = await safeFetch(this.urlValue, {
                 cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: request.signal,
             });
             if (!response.ok) throw new Error('Quota indisponible.');

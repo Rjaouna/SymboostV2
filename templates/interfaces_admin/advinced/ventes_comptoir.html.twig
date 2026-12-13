@@ -10,6 +10,8 @@
      data-delivery-scanner-client-id-value="{{ clientId }}"
      data-delivery-scanner-type-url-template-value="{{ is_granted('ROLE_ADMIN') ? path('app_sim_type_show', {id: '__id__'}) : '' }}"
      data-delivery-scanner-token-value="{{ csrf_token('commercial_delivery_' ~ clientId) }}"
+     data-delivery-scanner-cancel-url-value="{{ path('advinced_api_field_sale_cancel', {clientId: clientId}) }}"
+     data-delivery-scanner-cancel-token-value="{{ csrf_token('cancel_field_sale_' ~ clientId) }}"
      data-delivery-scanner-initial-orders-value="{{ initial_sales|json_encode|e('html_attr') }}"
      data-delivery-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}">
     <header class="sb-page-header app-page-header">

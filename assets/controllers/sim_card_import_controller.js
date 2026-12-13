@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { mutation } from '../lib/async_ui.js';
+import { AppRequestError, httpRequestError, renderErrorState } from '../lib/error_state.js';
 
 export default class extends Controller {
     static targets = ['form', 'feedback', 'progress', 'progressBar', 'progressLabel', 'progressValue', 'submit'];
@@ -23,11 +24,18 @@ export default class extends Controller {
         try {
             const { response, payload } = await this.sendFormData();
 
-            if (response.status < 200 || response.status >= 300 || !payload.success) {
+            if (!response.ok) {
                 const details = Array.isArray(payload.errors) && payload.errors.length > 0
                     ? ` ${payload.errors.join(' ')}`
                     : '';
-                throw new Error(`${payload.message || 'L importation a echoue.'}${details}`);
+                const normalized = httpRequestError(response, payload, 'L’importation n’a pas pu être terminée.', { ambiguous: response.status >= 500 });
+                throw new Error(`${normalized.message}${details}`);
+            }
+            if (!payload.success) {
+                const details = Array.isArray(payload.errors) && payload.errors.length > 0
+                    ? ` ${payload.errors.join(' ')}`
+                    : '';
+                throw new Error(`${payload.message || 'L’importation n’a pas pu être terminée.'}${details}`);
             }
 
             this.formTarget.reset();
@@ -38,7 +46,7 @@ export default class extends Controller {
                 detail: { message: payload.message || 'Importation réussie.' },
             }));
         } catch (error) {
-            this.showFeedback(error.message || 'Une erreur est survenue lors de l importation.', true);
+            this.showFeedback(error, true);
         } finally {
             this.setBusy(false);
         }
@@ -48,6 +56,7 @@ export default class extends Controller {
         return new Promise((resolve, reject) => {
             const request = new XMLHttpRequest();
             request.open(this.formTarget.method || 'POST', this.formTarget.action);
+            request.timeout = 120000;
             request.setRequestHeader('Accept', 'application/json');
             request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
@@ -71,14 +80,18 @@ export default class extends Controller {
                 try {
                     payload = JSON.parse(request.responseText || '{}');
                 } catch {
-                    reject(new Error('La reponse du serveur est invalide.'));
+                    reject(request.status >= 500
+                        ? httpRequestError({ status: request.status }, null, 'L’importation n’a pas pu être confirmée.', { ambiguous: true })
+                        : new Error('La réponse de l’importation est indisponible.'));
                     return;
                 }
 
                 resolve({ response: request, payload });
             });
 
-            request.addEventListener('error', () => reject(new Error('Le transfert du fichier a echoue.')));
+            request.addEventListener('error', () => reject(new AppRequestError('Le résultat de l’importation n’a pas été confirmé. Vérifiez le stock avant de la relancer.', { code: 'NETWORK', ambiguous: true })));
+            request.addEventListener('timeout', () => reject(new AppRequestError('Le résultat de l’importation n’a pas été confirmé. Vérifiez le stock avant de la relancer.', { code: 'TIMEOUT', ambiguous: true })));
+            request.addEventListener('abort', () => reject(new AppRequestError('Le transfert a été interrompu. Vérifiez le résultat avant de relancer l’importation.', { code: 'NETWORK', ambiguous: true })));
             request.send(new FormData(this.formTarget));
         });
     }
@@ -102,10 +115,14 @@ export default class extends Controller {
     }
 
     showFeedback(message, isError = false) {
+        if (isError) {
+            this.feedbackTarget.className = 'app-error-host';
+            this.feedbackTarget.hidden = false;
+            renderErrorState(this.feedbackTarget, message, { variant: 'compact' });
+            return;
+        }
         this.feedbackTarget.textContent = message;
-        this.feedbackTarget.classList.toggle('alert-danger', isError);
-        this.feedbackTarget.classList.toggle('alert-success', !isError);
-        this.feedbackTarget.classList.remove('alert-info');
+        this.feedbackTarget.className = 'alert alert-success mb-3 app-alert app-alert-success';
         this.feedbackTarget.hidden = false;
     }
 }

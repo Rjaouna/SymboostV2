@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { safeFetch } from '../lib/error_state.js';
 import { parseJson } from '../lib/async_ui.js';
 
 export default class extends Controller {
@@ -34,7 +35,7 @@ export default class extends Controller {
 
     async refresh() {
         try {
-            const response = await fetch(this.urlValue, {
+            const response = await safeFetch(this.urlValue, {
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json' },
             });

@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configuration de la supervision · SYM Boost{% endblock %}
+
+{% block body %}
+<div class="monitoring-page monitoring-configuration-page">
+    <header class="monitoring-header">
+        <div>
+            <span class="monitoring-eyebrow"><i class="bi bi-activity" aria-hidden="true"></i> ADMINISTRATION · OBSERVABILITÉ</span>
+            <h1>Configuration de la supervision</h1>
+            <p>Réglez les seuils d’alerte et la durée de conservation des journaux.</p>
+        </div>
+        <div class="monitoring-header-actions">
+            <a class="btn btn-outline-secondary" href="{{ path('monitoring_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour au centre</a>
+        </div>
+    </header>
+
+    {% if not monitoring_ready %}
+        <section class="monitoring-empty app-card" role="status">
+            <span class="monitoring-empty-icon"><i class="bi bi-database-exclamation" aria-hidden="true"></i></span>
+            <h2>Initialisation requise</h2>
+            <p>Appliquez les migrations de supervision pour enregistrer les réglages.</p>
+            <code>php bin/console doctrine:migrations:migrate --no-interaction</code>
+        </section>
+    {% else %}
+        <form class="app-card monitoring-panel monitoring-configuration" method="post" action="{{ path('monitoring_configuration_save') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('monitoring_configuration') }}">
+
+            <section class="monitoring-config-section" aria-labelledby="monitoring-alert-settings-title">
+                <header class="monitoring-panel-header">
+                    <div><h2 id="monitoring-alert-settings-title">Alertes administrateur</h2><p>Une vérification planifiée compare ces seuils aux événements récents.</p></div>
+                    <span class="monitoring-status-pill {{ alert_recipient_configured ? 'is-resolved' : 'is-in_progress' }}">{{ alert_recipient_configured ? 'Destinataire configuré' : 'Destinataire à configurer' }}</span>
+                </header>
+                <div class="monitoring-config-grid">
+                    <label class="monitoring-config-field"><span>Période d’analyse</span><div class="input-group"><input class="form-control" type="number" min="1" max="1440" name="alert_window_minutes" value="{{ settings.alert_window_minutes }}" required><span class="input-group-text">minutes</span></div><small>Fenêtre utilisée par chaque vérification.</small></label>
+                    <label class="monitoring-config-field"><span>Erreurs critiques</span><div class="input-group"><input class="form-control" type="number" min="0" max="100000" name="alert_critical" value="{{ settings.alert_critical }}" required><span class="input-group-text">événements</span></div><small>0 désactive cette alerte.</small></label>
+                    <label class="monitoring-config-field"><span>Erreurs HTTP 5xx</span><div class="input-group"><input class="form-control" type="number" min="0" max="100000" name="alert_http_5xx" value="{{ settings.alert_http_5xx }}" required><span class="input-group-text">événements</span></div><small>Réponses serveur en erreur.</small></label>
+                    <label class="monitoring-config-field"><span>Échecs de connexion</span><div class="input-group"><input class="form-control" type="number" min="0" max="100000" name="alert_login_failures" value="{{ settings.alert_login_failures }}" required><span class="input-group-text">tentatives</span></div><small>0 désactive cette alerte.</small></label>
+                    <label class="monitoring-config-field"><span>Erreurs de base de données</span><div class="input-group"><input class="form-control" type="number" min="0" max="100000" name="alert_database_errors" value="{{ settings.alert_database_errors }}" required><span class="input-group-text">événements</span></div><small>Erreurs techniques SQL regroupées.</small></label>
+                    <label class="monitoring-config-field"><span>Requêtes lentes</span><div class="input-group"><input class="form-control" type="number" min="0" max="100000" name="alert_slow_requests" value="{{ settings.alert_slow_requests }}" required><span class="input-group-text">requêtes</span></div><small>0 désactive cette alerte.</small></label>
+                    <label class="monitoring-config-field"><span>Temporisation des alertes répétées</span><div class="input-group"><input class="form-control" type="number" min="1" max="1440" name="alert_cooldown_minutes" value="{{ settings.alert_cooldown_minutes }}" required><span class="input-group-text">minutes</span></div><small>Évite de recevoir plusieurs alertes identiques.</small></label>
+                </div>
+                <p class="monitoring-config-notice"><i class="bi bi-envelope" aria-hidden="true"></i> Le destinataire reste configuré côté serveur avec <code>MONITORING_ALERT_RECIPIENT</code>. La page n’affiche ni ne modifie cette adresse.</p>
+            </section>
+
+            <section class="monitoring-config-section" aria-labelledby="monitoring-retention-settings-title">
+                <header class="monitoring-panel-header"><div><h2 id="monitoring-retention-settings-title">Conservation des journaux</h2><p>La purge s’exécute par lots avec la commande planifiée.</p></div></header>
+                <div class="monitoring-config-grid monitoring-config-grid-retention">
+                    <label class="monitoring-config-field"><span>Événements courants</span><div class="input-group"><input class="form-control" type="number" min="7" max="3650" name="retention_activity_days" value="{{ settings.retention_activity_days }}" required><span class="input-group-text">jours</span></div><small>Activité, réseau, erreurs et performance.</small></label>
+                    <label class="monitoring-config-field"><span>Audit métier</span><div class="input-group"><input class="form-control" type="number" min="7" max="3650" name="retention_audit_days" value="{{ settings.retention_audit_days }}" required><span class="input-group-text">jours</span></div><small>Doit rester au moins aussi longtemps que les événements courants.</small></label>
+                </div>
+            </section>
+
+            <footer class="monitoring-config-actions"><a class="btn btn-outline-secondary" href="{{ path('monitoring_index') }}">Annuler</a><button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer les réglages</button></footer>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

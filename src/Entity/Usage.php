@@ -24,6 +24,9 @@ class Usage
     #[ORM\Column]
     private ?int $consomation = null;
 
+    #[ORM\Column(options: ['default' => 0])]
+    private int $counterGeneration = 0;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -62,6 +65,19 @@ class Usage
     public function setConsomation(int $consomation): static
     {
         $this->consomation = $consomation;
+
+        return $this;
+    }
+
+    public function getCounterGeneration(): int
+    {
+        return $this->counterGeneration;
+    }
+
+    public function setCounterGeneration(int $counterGeneration): static
+    {
+        if ($counterGeneration < 0) throw new \InvalidArgumentException('La génération du compteur ne peut pas être négative.');
+        $this->counterGeneration = $counterGeneration;
 
         return $this;
     }

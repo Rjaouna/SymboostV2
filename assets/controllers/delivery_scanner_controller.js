@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
-import { mutation, parseJson } from '../lib/async_ui.js';
+import { renderErrorState, safeFetch, userErrorMessage } from '../lib/error_state.js';
+import { announce, confirmAction, mutation, parseJson } from '../lib/async_ui.js';
 import { celebrateGift } from '../lib/gift_celebration.js';
 
 export default class extends Controller {
@@ -9,6 +10,8 @@ export default class extends Controller {
         clientId: String,
         codeFormats: Array,
         token: String,
+        cancelUrl: String,
+        cancelToken: String,
         initialOrders: Array,
         typeUrlTemplate: String,
     };
@@ -19,6 +22,7 @@ export default class extends Controller {
         this.connected = true;
         this.pollTimer = null;
         this.celebratedOrders = new Set();
+        this.cancelConfirmationOpen = false;
         this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
 
@@ -128,9 +132,10 @@ export default class extends Controller {
         if (this.reading) { this.readAgain = true; return; }
         this.readAgain = false;
         this.reading = true;
-        this.readController = new AbortController();
+        const controller = new AbortController();
+        this.readController = controller;
         try {
-            const payload = await this.requestJson(this.ordersUrl + '?deliverySummary=1', { signal: this.readController.signal });
+            const payload = await this.requestJson(this.ordersUrl + '?deliverySummary=1', { signal: controller.signal });
             if (this.connected && !this.visitCompleted) {
                 this.renderOrders(Array.isArray(payload) ? payload : (payload.sales || []));
                 if (typeof payload.summaryHtml === 'string') this.renderSummary(payload.summaryHtml);
@@ -138,8 +143,11 @@ export default class extends Controller {
         } catch (error) {
             if (this.connected && !this.visitCompleted && error.name !== 'AbortError') this.renderLoadError(error.message);
         } finally {
-            this.reading = false;
-            if (this.readAgain && this.connected) void this.refreshOrders();
+            if (this.readController === controller) {
+                this.readController = null;
+                this.reading = false;
+                if (this.readAgain && this.connected) void this.refreshOrders();
+            }
         }
     }
 
@@ -150,17 +158,18 @@ export default class extends Controller {
     }
 
     renderOrders(commandes) {
-        this.element.dataset.deliveryOrderIds = JSON.stringify(commandes.map((order) => order.id));
+        this.currentOrders = Array.isArray(commandes) ? commandes : [];
+        this.element.dataset.deliveryOrderIds = JSON.stringify(this.currentOrders.map((order) => order.id));
         this.ordersListTarget.replaceChildren();
         let total = 0;
 
-        if (commandes.length === 0) {
+        if (this.currentOrders.length === 0) {
             this.totalTarget.textContent = this.money(0);
             this.ordersListTarget.append(this.emptyState('bi-receipt', 'Aucune vente enregistrée pour cette livraison.'));
             return;
         }
 
-        commandes.forEach((commande) => {
+        this.currentOrders.forEach((commande) => {
             const amount = Number.parseFloat(commande.total) || 0;
             total += amount;
             this.ordersListTarget.append(this.createOrder(commande, amount));
@@ -170,9 +179,11 @@ export default class extends Controller {
     }
 
     renderLoadError(message) {
-        this.ordersListTarget.replaceChildren(
-            this.emptyState('bi-exclamation-triangle', message || 'Impossible de charger les ventes.', true),
-        );
+        renderErrorState(this.ordersListTarget, message, {
+            variant: 'block',
+            fallback: 'Les ventes ne peuvent pas être chargées pour le moment.',
+            onRetry: () => this.refreshOrders(),
+        });
     }
 
     renderLastScan(lastScan) {
@@ -183,6 +194,8 @@ export default class extends Controller {
         const cards = Array.isArray(lastScan.cards) ? lastScan.cards : [];
         const panel = this.lastScanTarget;
         panel.hidden = false;
+        const cardsDisclosure = panel.querySelector('[data-last-scan-cards-disclosure]');
+        if (cardsDisclosure) cardsDisclosure.open = false;
         panel.querySelector('[data-last-scan-type]').textContent = lastScan.type || 'Type non renseigné';
         panel.querySelector('[data-last-scan-code]').textContent = lastScan.code || '—';
         panel.querySelector('[data-last-scan-count]').textContent = `${cards.length} carte${cards.length > 1 ? 's' : ''}`;
@@ -207,6 +220,25 @@ export default class extends Controller {
         const status = document.createElement('span');
         status.className = 'sb-status sb-status-success';
         status.textContent = 'Validée';
+        const actions = document.createElement('div');
+        actions.className = 'sb-live-order-actions';
+        actions.append(status);
+        if (commande.cancellable === true && !this.visitCompleted) {
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'sb-live-order-cancel';
+            cancel.dataset.orderId = String(commande.id);
+            cancel.dataset.action = 'click->delivery-scanner#cancelSale';
+            cancel.title = `Annuler la vente ${commande.numero || ''} et remettre le chapelet en stock`;
+            cancel.setAttribute('aria-label', cancel.title);
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-x-circle';
+            icon.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.textContent = 'Annuler';
+            cancel.append(icon, label);
+            actions.append(cancel);
+        }
         const identity = document.createElement('div');
         identity.className = 'sb-live-order-identity';
         identity.append(number);
@@ -223,7 +255,7 @@ export default class extends Controller {
             gift.append(icon);
             identity.append(gift);
         }
-        heading.append(identity, status);
+        heading.append(identity, actions);
 
         const details = document.createElement('dl');
         [
@@ -279,6 +311,56 @@ export default class extends Controller {
             article.append(tariff);
         }
         return article;
+    }
+
+    async cancelSale(event) {
+        if (this.busy || this.visitCompleted || this.cancelConfirmationOpen) return;
+        const button = event.currentTarget;
+        const orderId = Number(button.dataset.orderId);
+        const sale = this.currentOrders?.find((order) => Number(order.id) === orderId);
+        if (!Number.isSafeInteger(orderId) || orderId < 1 || !sale?.cancellable) {
+            announce('Cette vente n’est plus disponible pour annulation. Actualisez la livraison.', true);
+            await this.refreshOrders();
+            return;
+        }
+
+        this.cancelConfirmationOpen = true;
+        const confirmed = await confirmAction(
+            `Annuler ${sale.numero || 'cette vente'} (${sale.typeCarte || 'type non renseigné'}, ${sale.qte || 0} cartes) ? Confirmez que le chapelet a été récupéré : ses cartes seront libérées du stock. Le compteur tarifaire sera ajusté s’il appartient à la période en cours. Cette action est disponible avant facturation.`,
+            'Annuler la vente',
+        );
+        this.cancelConfirmationOpen = false;
+        if (!confirmed || !this.connected) return;
+
+        this.stopPolling();
+        this.readController?.abort();
+        this.readController = null;
+        this.reading = false;
+        this.readAgain = false;
+        this.setBusy(true);
+
+        try {
+            const result = await this.requestJson(this.cancelUrlValue, {
+                method: 'POST',
+                csrfToken: this.cancelTokenValue,
+                body: JSON.stringify({ orderId }),
+            });
+            mutation({ source: 'delivery-sale-cancel', orderId });
+            if (this.hasLastScanTarget) this.lastScanTarget.hidden = true;
+            await this.refreshOrders();
+            if (this.connected) announce(result.message || 'Vente annulée. Le chapelet a été remis en stock.');
+        } catch (error) {
+            if (this.connected) {
+                await this.refreshOrders();
+                announce(error.message || 'La vente n’a pas pu être annulée. Vérifiez son statut avant de réessayer.', true);
+            }
+        } finally {
+            this.setBusy(false);
+            if (this.connected) {
+                this.startPolling();
+                this.inputTarget.focus();
+            }
+        }
     }
 
     validTariff(tariff) {
@@ -355,25 +437,29 @@ export default class extends Controller {
     }
 
     async requestJson(url, options = {}) {
+        const { csrfToken, ...fetchOptions } = options;
+        const method = (fetchOptions.method || 'GET').toUpperCase();
+        const headers = new Headers({
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(fetchOptions.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(fetchOptions.headers || {}),
+        });
+        if (method === 'POST') headers.set('X-CSRF-TOKEN', csrfToken || this.tokenValue);
         let response;
-        try { response = await fetch(url, {
+        try { response = await safeFetch(url, {
             cache: 'no-store',
             credentials: 'same-origin',
-            headers: {
-                Accept: 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
-                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-                ...(options.method === 'POST' ? { 'X-CSRF-TOKEN': this.tokenValue } : {}),
-            },
-            ...options,
+            ...fetchOptions,
+            headers,
         }); } catch (error) {
-            if (options.method === 'POST') throw new Error('La confirmation n’a pas pu être reçue. Vérifiez les ventes avant de renvoyer cette action.');
+            if (method === 'POST') throw new Error('La réponse de l’action n’a pas été reçue. Vérifiez la liste des ventes avant de réessayer.');
             throw error;
         }
         const payload = await parseJson(response);
 
         if (!response.ok) {
-            throw new Error(payload.error || payload.message || `La requête a échoué (${response.status}).`);
+            throw new Error(payload.error || payload.message || 'La demande n’a pas pu être traitée. Vérifiez le résultat avant de réessayer.');
         }
 
         return payload;
@@ -413,12 +499,13 @@ export default class extends Controller {
         if (!this.connected) return;
         this.inputTarget.disabled = busy || this.visitCompleted;
         this.invoiceButtonTarget.disabled = busy || this.visitCompleted;
+        this.ordersListTarget?.querySelectorAll('.sb-live-order-cancel').forEach((button) => { button.disabled = busy; });
         if (this.workspace && !busy) this.workspace.dirty = false;
         this.element.setAttribute('aria-busy', String(busy));
     }
 
     showFeedback(message, state = '') {
-        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.textContent = state === 'error' ? userErrorMessage(message, 'La demande n’a pas pu être confirmée. Vérifiez son résultat avant de réessayer.') : message;
         this.feedbackTarget.className = `sb-scan-feedback${state ? ` is-${state}` : ''}`;
     }
 
