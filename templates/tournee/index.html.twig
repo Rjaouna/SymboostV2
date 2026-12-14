@@ -42,25 +42,23 @@
             {% else %}
                 <section class="sb-commercial-tour-list" aria-label="Liste de mes tournées">
                     {% for tour in tournees %}
-                        {% set remaining_clients = tour.clients|default(0) %}
-                        {% set visited_clients = tour.visited|default(0) %}
                         <article class="sb-commercial-tour-card" data-tour-id="{{ tour.id }}">
-                            <div class="sb-commercial-tour-card-hero">
+                            <a class="sb-commercial-tour-card-hero" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}" aria-label="Ouvrir la tournée {{ tour.id }} — {{ tour.zone }}">
                                 <div class="sb-commercial-tour-card-heading">
                                     <span class="sb-commercial-tour-card-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                                    <span class="sb-commercial-tour-card-divider" aria-hidden="true"></span>
                                     <div class="sb-commercial-tour-card-title">
                                         <h2>Tournée #{{ tour.id }}</h2>
                                         <p>{{ tour.zone }}</p>
                                     </div>
                                 </div>
                                 <span class="sb-commercial-tour-status {{ tour.completed ? 'is-awaiting' : 'is-active' }}"><i aria-hidden="true"></i>{{ tour.completed ? 'À clôturer' : 'En cours' }}</span>
-                            </div>
-                            <dl class="sb-commercial-tour-card-details">
-                                <div><dt><i class="bi bi-person" aria-hidden="true"></i>Commercial</dt><dd>{{ tour.commercial }}</dd></div>
-                                <div><dt><i class="bi bi-people" aria-hidden="true"></i>Revendeurs à visiter</dt><dd>{{ remaining_clients }}<small>{{ visited_clients }} visité{{ visited_clients == 1 ? '' : 's' }}</small></dd></div>
-                            </dl>
-                            <a class="sb-commercial-tour-card-cta" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}">
-                                <i class="bi bi-eye" aria-hidden="true"></i><span>Voir la tournée</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                <svg class="sb-commercial-tour-route-art" viewBox="0 0 460 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                                    <path class="sb-commercial-tour-route-wave" d="M0 82C62 46 118 48 178 72s103 7 151-18 83-18 131-2v48H0Z"/>
+                                    <path class="sb-commercial-tour-route-line" d="M12 82c52-29 86-27 128-11s72 28 118 9 73-43 110-35 47 20 80 7"/>
+                                    <g class="sb-commercial-tour-route-pin" transform="translate(270 35)"><path d="M12 0C5.4 0 0 5.3 0 11.8c0 8.7 12 22.2 12 22.2s12-13.5 12-22.2C24 5.3 18.6 0 12 0Z"/><circle cx="12" cy="12" r="4.2"/></g>
+                                    <g class="sb-commercial-tour-route-pin" transform="translate(405 18)"><path d="M12 0C5.4 0 0 5.3 0 11.8c0 8.7 12 22.2 12 22.2s12-13.5 12-22.2C24 5.3 18.6 0 12 0Z"/><circle cx="12" cy="12" r="4.2"/></g>
+                                </svg>
                             </a>
                         </article>
                     {% endfor %}

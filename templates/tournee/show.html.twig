@@ -1,5 +1,6 @@
 {% extends 'base.html.twig' %}
 {% from 'components/_entity_links.html.twig' import link as entity_link %}
+{% set is_commercial = is_granted('ROLE_COMMERCIAL') and not is_granted('ROLE_ADMIN') %}
 
 {% block title %}Tournée #{{ tournee.id }}{% endblock %}
 
@@ -8,96 +9,170 @@
          data-tournee-position-url-value="{{ path('geoloc_save') }}"
          data-tournee-position-refresh-url-value="{{ path('tournee_show', {id: tournee.id}) }}"
          data-tournee-position-token-value="{{ csrf_token('geoloc') }}">
-    <header class="sb-page-header app-page-header">
-        <div class="sb-page-heading">
-            <span class="sb-page-eyebrow app-eyebrow">Tournée #{{ tournee.id }}</span>
-            <h1 class="sb-page-title app-page-title"><i class="bi bi-map me-2" aria-hidden="true"></i>{{ tournee.zone.nom }}</h1>
-            <p class="sb-page-description app-page-subtitle">Parcours des clients affectés et suivi de l’avancement terrain.</p>
-        </div>
-        <div class="sb-page-actions app-page-actions">
-            <button id="get-location" data-tournee-position-target="button" data-action="tournee-position#locate" type="button" class="btn btn-primary app-btn"><i class="bi bi-crosshair me-2" aria-hidden="true"></i>Actualiser ma position</button>
-        </div>
-    </header>
-
-    <section class="sb-identity-panel" aria-labelledby="tour-identity-title">
-        <div class="sb-identity-main">
-            <span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-truck"></i></span>
-            <div>
-                <h2 class="sb-identity-title" id="tour-identity-title">Tournée #{{ tournee.id }}</h2>
-                <p class="sb-identity-meta">{{ tournee.commercial.nom|default('Commercial non renseigné') }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</p>
-            </div>
-        </div>
-        <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }} app-badge">{{ tournee.status == 'closed' ? (tournee.isCompleted() ? 'Clôturée' : 'Annulée') : (tournee.isCompleted() ? 'À clôturer' : 'En cours') }}</span>
-    </section>
-
-
-    <p class="sb-scan-feedback mb-4" role="status" aria-live="polite" data-tournee-position-target="status">Actualisez votre position pour recalculer les distances.</p>
-    <section aria-labelledby="tour-clients-title" data-tournee-position-target="clients">
-        <div class="sb-section-header app-section-header">
-            <div>
-                <h2 class="sb-section-title app-section-title" id="tour-clients-title">Clients de la tournée</h2>
-                <p class="sb-section-description app-section-description">Liste classée par distance lorsque la géolocalisation est disponible.</p>
-            </div>
-        </div>
-
-        {% if clients is empty %}
-            {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-people', title: 'Aucun client affecté', description: 'Ajoutez des clients à la tournée pour préparer le parcours.'} %}
-        {% else %}
-            <div class="sb-route-list">
-                {% for client in clients %}
-                    <article class="sb-route-item">
-                        <span class="sb-route-index" aria-hidden="true">{{ loop.index }}</span>
-                        <div class="sb-route-content">
-                            <div class="sb-route-heading">
-                                <strong>{{ entity_link('user', client.id, client.nomSociete) }}</strong>
-                                <span class="sb-status {{ client.isDelivered() ? 'sb-status-success' : 'sb-status-warning' }} app-badge">{{ client.isDelivered() ? 'Livré' : 'À livrer' }}</span>
-                            </div>
-                            <p>{{ client.adresse|default('Adresse non renseignée') }}</p>
-                            <div class="sb-route-meta">
-                                <span><i class="bi bi-signpost" aria-hidden="true"></i>{{ client.distanceFromUser is not null ? client.distanceFromUser|number_format(2, ',', ' ') ~ ' km' : 'Distance indisponible' }}</span>
-                                {% if client.latitude is not null and client.longitude is not null %}
-                                    <a href="https://waze.com/ul?ll={{ client.latitude }},{{ client.longitude }}&navigate=yes" target="_blank" rel="noopener noreferrer"><i class="bi bi-navigation me-1" aria-hidden="true"></i>Itinéraire</a>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% if is_granted('ROLE_COMMERCIAL') and not client.isDelivered() and not tournee.isCompleted() %}
-                            <a class="btn btn-primary sb-commercial-route-action app-btn" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Servir ce client</a>
-                        {% endif %}
-                    </article>
-                {% endfor %}
-            </div>
-        {% endif %}
-    </section>
-
-    {% if (is_granted('ROLE_ADMIN') or is_granted('ROLE_COMMERCIAL')) and not tournee.isCompleted() and tournee.status != 'closed' %}
-        <section class="sb-panel mt-4 app-card" aria-labelledby="tour-delivery-title">
-            <div class="sb-section-header app-section-header">
-                <div><h2 class="sb-section-title app-section-title" id="tour-delivery-title">Enregistrer une livraison</h2><p class="sb-section-description app-section-description">Sélectionnez le prochain client à servir.</p></div>
-            </div>
-            <form class="app-form" action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" data-sb-stay data-sb-confirm="Confirmer la remise des cartes et terminer la visite ? Les ventes terrain doivent déjà être facturées.">
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
-                <div class="form-floating sb-field-floating">
-                    <select class="form-select app-form-select" id="client_id" name="client_id" required>
-                        <option value="" disabled selected>Sélectionnez un client</option>
-                        {% for client in tournee.clients %}
-                            {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomResponsable }}</option>{% endif %}
-                        {% endfor %}
-                    </select>
-                    <label for="client_id">Client à livrer</label>
+        {% if is_commercial %}
+            <main class="sb-commercial-tour-detail">
+                <div class="sb-commercial-tour-position-wrap">
+                    <button id="get-location" data-tournee-position-target="button" data-action="tournee-position#locate" type="button" class="sb-commercial-tour-position">
+                        <i class="bi bi-crosshair" aria-hidden="true"></i><span>Actualiser ma position</span>
+                    </button>
+                    <div class="sb-scan-feedback sb-commercial-tour-position-feedback" role="status" aria-live="polite" data-tournee-position-target="status"></div>
                 </div>
-                <div class="sb-form-actions app-form-actions"><button type="submit" class="btn btn-primary app-btn"><i class="bi bi-truck me-2" aria-hidden="true"></i>Confirmer la livraison</button></div>
-            </form>
-        </section>
-    {% endif %}
 
-    {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() and tournee.status != 'closed' %}
-        <div class="sb-danger-zone mt-4">
-            <div><strong>Clôturer cette tournée</strong><span>La tournée sera retirée de la liste active et conservée dans les statistiques du commercial.</span></div>
-            <form class="app-form" action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" data-sb-confirm="Clôturer définitivement cette tournée ?">
-                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
-                <button class="btn btn-danger app-btn"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
-            </form>
-        </div>
-    {% endif %}
+                <section class="sb-commercial-tour-show-hero" aria-labelledby="tour-identity-title">
+                    <div class="sb-commercial-tour-show-heading">
+                        <span class="sb-commercial-tour-show-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                        <span class="sb-commercial-tour-show-divider" aria-hidden="true"></span>
+                        <div class="sb-commercial-tour-show-copy">
+                            <h2 id="tour-identity-title">Tournée #{{ tournee.id }}</h2>
+                            <p>{{ tournee.commercial.nom|default('Commercial non renseigné') }} <span aria-hidden="true">·</span> {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</p>
+                        </div>
+                    </div>
+                    {% set tour_status = tournee.status == 'closed' ? (tournee.isCompleted() ? 'Clôturée' : 'Annulée') : (tournee.isCompleted() ? 'À clôturer' : 'En cours') %}
+                    <span class="sb-commercial-tour-show-status {{ tournee.status == 'closed' ? (tournee.isCompleted() ? 'is-closed' : 'is-cancelled') : (tournee.isCompleted() ? 'is-awaiting' : 'is-active') }}"><i aria-hidden="true"></i>{{ tour_status }}</span>
+                    <svg class="sb-commercial-tour-show-art" viewBox="0 0 460 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <path class="sb-commercial-tour-show-wave" d="M0 82C62 46 118 48 178 72s103 7 151-18 83-18 131-2v48H0Z"/>
+                        <path class="sb-commercial-tour-show-route" d="M12 82c52-29 86-27 128-11s72 28 118 9 73-43 110-35 47 20 80 7"/>
+                        <g class="sb-commercial-tour-show-pin" transform="translate(270 35)"><path d="M12 0C5.4 0 0 5.3 0 11.8c0 8.7 12 22.2 12 22.2s12-13.5 12-22.2C24 5.3 18.6 0 12 0Z"/><circle cx="12" cy="12" r="4.2"/></g>
+                        <g class="sb-commercial-tour-show-pin" transform="translate(405 18)"><path d="M12 0C5.4 0 0 5.3 0 11.8c0 8.7 12 22.2 12 22.2s12-13.5 12-22.2C24 5.3 18.6 0 12 0Z"/><circle cx="12" cy="12" r="4.2"/></g>
+                    </svg>
+                </section>
+
+                <section class="sb-commercial-tour-client-section" aria-labelledby="tour-clients-title" data-tournee-position-target="clients">
+                    <div class="sb-commercial-tour-client-intro">
+                        <h2 id="tour-clients-title">Clients de la tournée</h2>
+                        <p>Liste classée par distance lorsque la géolocalisation est disponible.</p>
+                    </div>
+
+                    {% if clients is empty %}
+                        <div class="sb-commercial-tour-empty" aria-live="polite">
+                            <span aria-hidden="true"><i class="bi bi-people"></i></span>
+                            <h3>Aucun client affecté</h3>
+                            <p>Aucun point de vente n’est actuellement rattaché à cette tournée.</p>
+                        </div>
+                    {% else %}
+                        <div class="sb-commercial-tour-clients">
+                            {% for client in clients %}
+                                <article class="sb-commercial-tour-client">
+                                    <span class="sb-commercial-tour-client-index" aria-hidden="true">{{ loop.index }}</span>
+                                    <div class="sb-commercial-tour-client-content">
+                                        <div class="sb-commercial-tour-client-heading">
+                                            <strong>{{ entity_link('user', client.id, client.nomSociete) }}</strong>
+                                            <span class="sb-commercial-tour-client-status {{ client.isDelivered() ? 'is-delivered' : 'is-pending' }}"><i aria-hidden="true"></i>{{ client.isDelivered() ? 'Livré' : 'À livrer' }}</span>
+                                        </div>
+                                        {% if client.latitude is not null and client.longitude is not null %}
+                                            <a class="sb-commercial-tour-client-address" href="https://waze.com/ul?ll={{ client.latitude }},{{ client.longitude }}&navigate=yes" target="_blank" rel="noopener noreferrer">
+                                                <i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ client.adresse|default('Adresse non renseignée') }}</span>
+                                            </a>
+                                        {% else %}
+                                            <p class="sb-commercial-tour-client-address"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ client.adresse|default('Adresse non renseignée') }}</span></p>
+                                        {% endif %}
+                                        <div class="sb-commercial-tour-client-distance">
+                                            <i class="bi bi-signpost" aria-hidden="true"></i>
+                                            <span>{{ client.distanceFromUser is not null ? client.distanceFromUser|number_format(2, ',', ' ') ~ ' km' : 'Distance indisponible' }}</span>
+                                        </div>
+                                        {% if client.latitude is not null and client.longitude is not null %}
+                                            <a class="sb-commercial-tour-client-route" href="https://waze.com/ul?ll={{ client.latitude }},{{ client.longitude }}&navigate=yes" target="_blank" rel="noopener noreferrer"><i class="bi bi-map" aria-hidden="true"></i><span>Itinéraire</span></a>
+                                        {% endif %}
+                                        {% if is_granted('ROLE_COMMERCIAL') and not client.isDelivered() and not tournee.isCompleted() %}
+                                            <a class="sb-commercial-tour-serve" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Servir ce client</span></a>
+                                        {% endif %}
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </section>
+            </main>
+        {% else %}
+            <header class="sb-page-header app-page-header">
+                <div class="sb-page-heading">
+                    <span class="sb-page-eyebrow app-eyebrow">Tournée #{{ tournee.id }}</span>
+                    <h1 class="sb-page-title app-page-title"><i class="bi bi-map me-2" aria-hidden="true"></i>{{ tournee.zone.nom }}</h1>
+                </div>
+                <div class="sb-page-actions app-page-actions">
+                    <button id="get-location" data-tournee-position-target="button" data-action="tournee-position#locate" type="button" class="btn btn-primary app-btn"><i class="bi bi-crosshair me-2" aria-hidden="true"></i>Actualiser ma position</button>
+                </div>
+            </header>
+            <div class="sb-scan-feedback mb-4" role="status" aria-live="polite" data-tournee-position-target="status"></div>
+
+            <section class="sb-identity-panel" aria-labelledby="tour-identity-title">
+                <div class="sb-identity-main">
+                    <span class="sb-identity-avatar" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                    <div>
+                        <h2 class="sb-identity-title" id="tour-identity-title">Tournée #{{ tournee.id }}</h2>
+                        <p class="sb-identity-meta">{{ tournee.commercial.nom|default('Commercial non renseigné') }} · {{ tournee.clients|length }} client{{ tournee.clients|length > 1 ? 's' : '' }}</p>
+                    </div>
+                </div>
+                <span class="sb-status {{ tournee.isCompleted() ? 'sb-status-success' : 'sb-status-info' }} app-badge">{{ tournee.status == 'closed' ? (tournee.isCompleted() ? 'Clôturée' : 'Annulée') : (tournee.isCompleted() ? 'À clôturer' : 'En cours') }}</span>
+            </section>
+
+            <section aria-labelledby="tour-clients-title" data-tournee-position-target="clients">
+                <div class="sb-section-header app-section-header">
+                    <div>
+                        <h2 class="sb-section-title app-section-title" id="tour-clients-title">Clients de la tournée</h2>
+                        <p class="sb-section-description app-section-description">Liste classée par distance lorsque la géolocalisation est disponible.</p>
+                    </div>
+                </div>
+
+                {% if clients is empty %}
+                    {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-people', title: 'Aucun client affecté', description: 'Ajoutez des clients à la tournée pour préparer le parcours.'} %}
+                {% else %}
+                    <div class="sb-route-list">
+                        {% for client in clients %}
+                            <article class="sb-route-item">
+                                <span class="sb-route-index" aria-hidden="true">{{ loop.index }}</span>
+                                <div class="sb-route-content">
+                                    <div class="sb-route-heading">
+                                        <strong>{{ entity_link('user', client.id, client.nomSociete) }}</strong>
+                                        <span class="sb-status {{ client.isDelivered() ? 'sb-status-success' : 'sb-status-warning' }} app-badge">{{ client.isDelivered() ? 'Livré' : 'À livrer' }}</span>
+                                    </div>
+                                    <p>{{ client.adresse|default('Adresse non renseignée') }}</p>
+                                    <div class="sb-route-meta">
+                                        <span><i class="bi bi-signpost" aria-hidden="true"></i>{{ client.distanceFromUser is not null ? client.distanceFromUser|number_format(2, ',', ' ') ~ ' km' : 'Distance indisponible' }}</span>
+                                        {% if client.latitude is not null and client.longitude is not null %}
+                                            <a href="https://waze.com/ul?ll={{ client.latitude }},{{ client.longitude }}&navigate=yes" target="_blank" rel="noopener noreferrer"><i class="bi bi-navigation me-1" aria-hidden="true"></i>Itinéraire</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if is_granted('ROLE_COMMERCIAL') and not client.isDelivered() and not tournee.isCompleted() %}
+                                    <a class="btn btn-primary sb-commercial-route-action app-btn" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}"><i class="bi bi-upc-scan me-2" aria-hidden="true"></i>Servir ce client</a>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+
+            {% if (is_granted('ROLE_ADMIN') or is_granted('ROLE_COMMERCIAL')) and not tournee.isCompleted() and tournee.status != 'closed' %}
+                <section class="sb-panel mt-4 app-card" aria-labelledby="tour-delivery-title">
+                    <div class="sb-section-header app-section-header">
+                        <div><h2 class="sb-section-title app-section-title" id="tour-delivery-title">Enregistrer une livraison</h2><p class="sb-section-description app-section-description">Sélectionnez le prochain client à servir.</p></div>
+                    </div>
+                    <form class="app-form" action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" data-sb-stay data-sb-confirm="Confirmer la remise des cartes et terminer la visite ? Les ventes terrain doivent déjà être facturées.">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
+                        <div class="form-floating sb-field-floating">
+                            <select class="form-select app-form-select" id="client_id" name="client_id" required>
+                                <option value="" disabled selected>Sélectionnez un client</option>
+                                {% for client in tournee.clients %}
+                                    {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomResponsable }}</option>{% endif %}
+                                {% endfor %}
+                            </select>
+                            <label for="client_id">Client à livrer</label>
+                        </div>
+                        <div class="sb-form-actions app-form-actions"><button type="submit" class="btn btn-primary app-btn"><i class="bi bi-truck me-2" aria-hidden="true"></i>Confirmer la livraison</button></div>
+                    </form>
+                </section>
+            {% endif %}
+
+            {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() and tournee.status != 'closed' %}
+                <div class="sb-danger-zone mt-4">
+                    <div><strong>Clôturer cette tournée</strong><span>La tournée sera retirée de la liste active et conservée dans les statistiques du commercial.</span></div>
+                    <form class="app-form" action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" data-sb-confirm="Clôturer définitivement cette tournée ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
+                        <button class="btn btn-danger app-btn"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
+                    </form>
+                </div>
+            {% endif %}
+        {% endif %}
     </div>
 {% endblock %}

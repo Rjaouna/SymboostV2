@@ -3,24 +3,6 @@
 {% block title %}{{ standalone ? 'Vente hors tournée' : 'Mes clients à servir' }}{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header app-page-header">
-        <div class="sb-page-heading">
-            <span class="sb-page-eyebrow app-eyebrow">Espace commercial</span>
-            <h1 class="sb-page-title app-page-title">
-                <i class="bi {{ standalone ? 'bi-shop' : 'bi-people' }}" aria-hidden="true"></i>
-                {{ standalone ? 'Vente hors tournée' : 'Mes clients à servir' }}
-            </h1>
-            {% if not standalone %}
-                <p class="sb-page-description app-page-subtitle">Retrouvez chaque point de vente et l’avancement de vos scans.</p>
-            {% endif %}
-        </div>
-        <div class="sb-page-actions app-page-actions">
-            <a class="btn btn-primary app-btn" data-sb-panel href="{{ path('commercial_clients', standalone ? {} : {mode: 'standalone'}) }}">
-                {{ standalone ? 'Clients de mes tournées' : 'Vente hors tournée' }}
-            </a>
-        </div>
-    </header>
-
     <turbo-frame id="commercial-clients" data-controller="commercial-client-search" data-commercial-client-search-minimum-length-value="{{ standalone ? 2 : 1 }}" data-action="input->commercial-client-search#search submit->commercial-client-search#submit click->commercial-client-search#clear">
         {% if standalone %}
             <section class="sb-panel sb-commercial-clients sb-commercial-standalone app-card" aria-labelledby="commercial-clients-title">
@@ -36,12 +18,12 @@
                 <form method="get" action="{{ path('commercial_clients') }}" class="app-form sb-commercial-standalone-form" data-commercial-client-search-target="form">
                     <input type="hidden" name="mode" value="standalone">
                     <label class="visually-hidden" for="commercial-client-search">Rechercher un client</label>
-                    <div class="sb-commercial-standalone-control">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <input class="form-control app-form-control" type="search" name="q" id="commercial-client-search"
+                    <div class="sb-commercial-search-control">
+                        <i class="bi bi-search sb-commercial-search-icon" aria-hidden="true"></i>
+                        <input class="form-control app-form-control sb-commercial-search-input" type="search" name="q" id="commercial-client-search"
                                placeholder="Boutique, nom, code client ou téléphone" value="{{ search }}" maxlength="100"
                                autocomplete="off" data-commercial-client-search-target="input">
-                        <button class="sb-commercial-standalone-clear" type="button" data-commercial-client-search-target="clear" aria-label="Effacer la recherche" hidden>
+                        <button class="sb-commercial-search-clear" type="button" data-commercial-client-search-target="clear" aria-label="Effacer la recherche" hidden>
                             <i class="bi bi-x-lg" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -71,19 +53,19 @@
                     <span class="sb-delivery-section-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
                     <div>
                         <h2 id="commercial-clients-title" class="sb-section-title app-section-title">{{ total }} client{{ total > 1 ? 's' : '' }} à servir</h2>
-                        <p class="sb-section-description app-section-description">Vos points de vente, leurs quantités et l’avancement de vos scans.</p>
                     </div>
                 </div>
 
                 <form method="get" action="{{ path('commercial_clients') }}" class="app-form sb-commercial-search" data-commercial-client-search-target="form">
-                    <label class="sb-commercial-list-search-control" for="commercial-client-search">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <input class="form-control app-form-control" type="search" name="q" id="commercial-client-search" placeholder="Rechercher un client par nom, boutique ou code" value="{{ search }}" maxlength="100" autocomplete="off" data-commercial-client-search-target="input">
-                        <button class="sb-commercial-standalone-clear" type="button" data-commercial-client-search-target="clear" aria-label="Effacer la recherche" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-                    </label>
+                    <label class="visually-hidden" for="commercial-client-search">Rechercher un client</label>
+                    <div class="sb-commercial-search-control">
+                        <i class="bi bi-search sb-commercial-search-icon" aria-hidden="true"></i>
+                        <input class="form-control app-form-control sb-commercial-search-input" type="search" name="q" id="commercial-client-search" placeholder="Rechercher un client par nom, boutique ou code" value="{{ search }}" maxlength="100" autocomplete="off" data-commercial-client-search-target="input">
+                        <button class="sb-commercial-search-clear" type="button" data-commercial-client-search-target="clear" aria-label="Effacer la recherche" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                    </div>
                 </form>
 
-                <p class="sb-commercial-standalone-status sb-commercial-list-status" data-commercial-client-search-target="status" role="status" aria-live="polite">{{ total }} client{{ total != 1 ? 's' : '' }} à servir{% if pages > 1 %} · Page {{ page }} sur {{ pages }}{% endif %}</p>
+                <p class="visually-hidden" data-commercial-client-search-target="status" role="status" aria-live="polite">{{ total }} client{{ total != 1 ? 's' : '' }} à servir{% if pages > 1 %} · Page {{ page }} sur {{ pages }}{% endif %}</p>
                 <div class="sb-commercial-list-results" data-commercial-client-search-target="results" data-result-total="{{ total }}" aria-busy="false">
                     <div class="sb-commercial-client-grid">
                         {% for client in clients %}
