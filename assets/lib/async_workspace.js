@@ -337,7 +337,6 @@ export class AsyncWorkspace {
         feedback.setAttribute('role', 'alert');
         feedback.textContent = message;
         feedback.focus({ preventScroll: true });
-        if (!local) announce(message, true);
     }
 
     isSessionTransition(page) {
