@@ -474,24 +474,35 @@
 .sb-commercial-account-submit-row > span { display: inline-flex; align-items: center; gap: 8px; color: var(--app-text-secondary); font-size: .8rem; }
 .sb-commercial-account-submit-row > span i { color: #21865b; }
 .sb-commercial-account-submit-row .app-btn { min-height: 48px; gap: 8px; padding-inline: 18px; border-radius: 13px; font-weight: var(--app-weight-semibold); }
-.sb-commercial-account-actions .sb-commercial-account-card-heading { margin-bottom: 19px; }
-.sb-commercial-account-action { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 13px 12px; border: 1px solid #e4e8ef; border-radius: 15px; background: #fff; color: #283449; text-decoration: none; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
-.sb-commercial-account-action:hover { transform: translateY(-1px); border-color: #d9b8c0; background: #fff8f9; color: #202a3b; }
-.sb-commercial-account-action:focus-visible, .sb-commercial-account-logout:focus-visible { outline: 3px solid var(--app-primary-border); outline-offset: 2px; }
-.sb-commercial-account-action-icon { display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: #f5f7fb; color: #46556c; font-size: 1.05rem; }
-.sb-commercial-account-action > span:nth-child(2) { display: grid; gap: 3px; min-width: 0; }
-.sb-commercial-account-action strong { color: inherit; font-size: .88rem; font-weight: var(--app-weight-semibold); }
-.sb-commercial-account-action small { color: var(--app-text-secondary); font-size: .75rem; line-height: 1.35; }
-.sb-commercial-account-action-arrow { margin-left: auto; color: #8a94a5; }
-.sb-commercial-account-logout { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 49px; margin-top: 12px; padding: 10px 15px; border: 1px solid #f0cbd3; border-radius: 14px; background: #fff5f6; color: #b21130; font-size: .92rem; font-weight: var(--app-weight-semibold); text-decoration: none; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
-.sb-commercial-account-logout:hover { transform: translateY(-1px); border-color: #df9aa8; background: #ffeaee; color: #9c0e29; }
+.sb-commercial-password-disclosure { margin-top: 20px; }
+.sb-commercial-password-trigger { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 54px; padding: 12px 16px; border: 1px solid #f0cbd3; border-radius: 14px; background: #fff7f8; color: #a70f2c; cursor: pointer; list-style: none; font-size: .92rem; font-weight: var(--app-weight-semibold); transition: background .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.sb-commercial-password-trigger::-webkit-details-marker { display: none; }
+.sb-commercial-password-trigger > span { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.sb-commercial-password-trigger > span > i { font-size: 1.05rem; }
+.sb-commercial-password-trigger:hover { border-color: #df9aa8; background: #ffedf0; }
+.sb-commercial-password-trigger:focus-visible { outline: 3px solid var(--app-primary-border); outline-offset: 2px; }
+.sb-commercial-password-chevron { flex: 0 0 auto; color: #7b5260; transition: transform .18s ease; }
+.sb-commercial-password-disclosure[open] .sb-commercial-password-chevron { transform: rotate(180deg); }
+.sb-commercial-password-panel { padding-top: 20px; }
+.sb-commercial-account-actions { padding: 12px; border-color: #f0d7dc; background: linear-gradient(145deg, #fff 0%, #fff8f9 100%); }
+.sb-commercial-account-logout { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; margin: 0; padding: 13px 17px; border: 1px solid #c8102e; border-radius: 15px; background: linear-gradient(110deg, #ed1c24, #c8102e); color: #fff; box-shadow: 0 8px 18px rgb(200 16 46 / 17%); font-size: .94rem; font-weight: var(--app-weight-semibold); text-decoration: none; transition: filter .16s ease, transform .16s ease, box-shadow .16s ease; }
+.sb-commercial-account-logout:hover { transform: translateY(-1px); filter: brightness(.96); color: #fff; box-shadow: 0 10px 22px rgb(200 16 46 / 22%); }
+.sb-commercial-account-logout:focus-visible { outline: 3px solid var(--app-primary-border); outline-offset: 3px; }
 .sb-commercial-account-logout i { font-size: 1.05rem; }
-.sb-commercial-account-hint { margin: 12px 3px 0; color: var(--app-text-secondary); font-size: .77rem; line-height: 1.45; }
-.sb-commercial-account-identity .sb-commercial-account-kicker { display: block; margin-bottom: 4px; }
-.sb-commercial-account-identity h2 { margin-bottom: 14px; }
-.sb-commercial-account-identity > div { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; color: #455168; font-size: .86rem; overflow-wrap: anywhere; }
-.sb-commercial-account-identity > div + div { border-top: 1px solid #edf0f5; }
-.sb-commercial-account-identity > div i { flex: 0 0 17px; margin-top: 2px; color: var(--app-primary); }
+.sb-commercial-account-logout i:last-child { margin-left: auto; }
+.sb-commercial-account-identity { display: grid; gap: 17px; overflow: hidden; border-color: #e8dfe4; background: linear-gradient(145deg, #fff 0%, #fff9fa 100%); }
+.sb-commercial-identity-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sb-commercial-identity-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border: 1px solid #f1d6dc; border-radius: 14px; background: #fff0f3; color: var(--app-primary); font-size: 1.2rem; }
+.sb-commercial-identity-heading > div { min-width: 0; }
+.sb-commercial-account-identity .sb-commercial-account-kicker { display: block; margin-bottom: 3px; }
+.sb-commercial-account-identity h2 { margin: 0; }
+.sb-commercial-identity-email { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px; border: 1px solid #e9edf3; border-radius: 15px; background: #fff; }
+.sb-commercial-identity-email-icon { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: #f4f6fa; color: #5b687d; }
+.sb-commercial-identity-email > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.sb-commercial-identity-email small { color: var(--app-text-secondary); font-size: .75rem; }
+.sb-commercial-identity-email strong { color: #273246; font-size: .86rem; font-weight: var(--app-weight-medium); overflow-wrap: anywhere; }
+.sb-commercial-identity-access { display: inline-flex; align-items: center; justify-self: start; gap: 7px; padding: 7px 10px; border: 1px solid #ccebd9; border-radius: 999px; background: #effaf3; color: #187647; font-size: .77rem; font-weight: var(--app-weight-semibold); }
+.sb-commercial-identity-access i { font-size: .85rem; }
 
 @media (max-width: 767.98px) {
     .sb-commercial-account { gap: 14px; }
