@@ -8,7 +8,10 @@
     {% set client = facture.client %}
     {% set client_name = client.nomSociete|default(null) ?: client.nomResponsable %}
     {% set client_address = [client.adresse, client.codePostal, client.ville, client.pays]|filter(value => value)|join(', ') %}
-    {% set remaining_amount = is_credit_note or facture.statutPaiement == 'Payé' ? 0 : facture.montantRestantTtc %}
+    {% set is_settled_by_credit = not is_credit_note and facture.soldeeParAvoir %}
+    {% set is_paid_by_payment = not is_credit_note and not facture.gift and facture.montantTTC > 0 and facture.statutPaiement == 'Payé' and not is_settled_by_credit %}
+    {% set amount_to_display = is_credit_note or is_settled_by_credit ? 0 : (is_paid_by_payment ? facture.montantTTC : facture.montantRestantTtc) %}
+    {% set payment_date = facture.paiementAt ? facture.paiementAt|date('d/m/Y') : null %}
     <title>{{ document_label }} {{ facture.numeroFacture }}</title>
     <style>
         @page { margin: 15mm 14mm 18mm; }
@@ -88,6 +91,7 @@
                     <table class="document-row">
                         <tr><td class="document-label">Numéro</td><td class="document-value">{{ facture.numeroFacture }}</td></tr>
                         <tr><td class="document-label">Date</td><td class="document-value">{{ facture.createdAt|date('d/m/Y') }}</td></tr>
+                        {% if not is_credit_note %}<tr><td class="document-label">Statut</td><td class="document-value">{% if is_settled_by_credit %}Soldée par avoir{% else %}{{ facture.statutPaiement }}{% endif %}</td></tr>{% endif %}
                         {% if not is_credit_note %}<tr><td class="document-label">Mode de paiement</td><td class="document-value">{% include 'interfaces_admin/factures/_payment_method.html.twig' %}</td></tr>{% endif %}
                         <tr><td class="document-label">Page</td><td class="document-value">1</td></tr>
                     </table>
@@ -131,7 +135,7 @@
             <tr>
                 <td><span class="reference-label">Code client</span><span class="reference-value">{{ client.codeClient ?: 'Non renseigné' }}</span></td>
                 <td><span class="reference-label">Référence</span><span class="reference-value">{{ facture.numeroFacture }}</span></td>
-                <td><span class="reference-label">Échéance</span><span class="reference-value">{{ facture.gift or (offered_discount > 0 and facture.montantTTC == 0) ? 'Cadeau offert - aucun règlement' : (is_credit_note ? 'Avoir de bonus' : '30 jours date de facture') }}</span></td>
+                <td><span class="reference-label">{{ is_paid_by_payment and payment_date ? 'Règlement' : 'Échéance' }}</span><span class="reference-value">{{ facture.gift or (offered_discount > 0 and facture.montantTTC == 0) ? 'Cadeau offert - aucun règlement' : (is_credit_note ? 'Avoir de bonus' : (is_settled_by_credit ? 'Compensée par avoir' : (is_paid_by_payment ? (payment_date ? 'Réglée le ' ~ payment_date : 'Réglée') : '30 jours date de facture'))) }}</span></td>
             </tr>
         </table>
 
@@ -162,7 +166,7 @@
             </tbody>
         </table>
 
-        <p class="payment-note">{{ facture.gift ? 'CADEAU SURPRISE - OFFERT - AUCUN MONTANT A REGLER' : (offered_discount > 0 and facture.montantTTC == 0 ? 'CHAPELETS OFFERTS - REMISE DE 100 % - AUCUN MONTANT A REGLER' : 'Valeur en votre aimable règlement.') }}</p>
+        <p class="payment-note">{% if facture.gift %}CADEAU SURPRISE - OFFERT - AUCUN MONTANT A REGLER{% elseif offered_discount > 0 and facture.montantTTC == 0 %}CHAPELETS OFFERTS - REMISE DE 100 % - AUCUN MONTANT A REGLER{% elseif is_settled_by_credit %}FACTURE INTEGRALEMENT COMPENSEE PAR UN AVOIR - AUCUN MONTANT A REGLER{% elseif is_paid_by_payment %}FACTURE REGLEE{% if facture.paiementAt %} LE {{ facture.paiementAt|date('d/m/Y') }}{% endif %} - MERCI POUR VOTRE REGLEMENT{% else %}Valeur en votre aimable règlement.{% endif %}</p>
         {% if is_credit_note %}
             <p class="credit-note">{{ facture.gift ? 'Avoir intégral au titre du cadeau surprise' : 'Avoir émis au titre des bonus consommés' }}{% if facture.factureOrigine %} - facture associée : {{ facture.factureOrigine.numeroFacture }}{% endif %}.</p>
         {% endif %}
@@ -182,7 +186,7 @@
                         <tr><td class="totals-label">Total HT net</td><td class="totals-value">{{ facture.montantHT|number_format(2, ',', ' ') }} €</td></tr>
                         <tr><td class="totals-label">TVA 20%</td><td class="totals-value">{{ facture.montantTVA|number_format(2, ',', ' ') }} €</td></tr>
                         <tr><td class="totals-label">Total TTC</td><td class="totals-value">{{ facture.montantTTC|number_format(2, ',', ' ') }} €</td></tr>
-                        <tr class="totals-net"><td>Net à payer</td><td class="totals-value">{{ remaining_amount|number_format(2, ',', ' ') }} €</td></tr>
+                        <tr class="totals-net"><td>{{ is_paid_by_payment ? 'Montant réglé' : (is_settled_by_credit ? 'Soldée par avoir' : 'Net à payer') }}</td><td class="totals-value">{{ amount_to_display|number_format(2, ',', ' ') }} €</td></tr>
                     </table>
                 </td>
             </tr>

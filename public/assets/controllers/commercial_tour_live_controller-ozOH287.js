@@ -10,7 +10,7 @@ export default class extends Controller {
 
     connect() {
         this.connected = true;
-        this.lastSnapshot = this.snapshotTarget.innerHTML.trim();
+        this.lastSnapshot = this.normalizeMarkup(this.snapshotTarget.innerHTML);
         this.onVisibilityChange = () => {
             if (!document.hidden) void this.refresh();
         };
@@ -52,10 +52,11 @@ export default class extends Controller {
             if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
             const payload = await response.json();
             if (!this.connected || typeof payload.snapshot !== 'string') return;
+            const nextSnapshot = this.normalizeMarkup(payload.snapshot);
 
-            if (payload.snapshot.trim() !== this.lastSnapshot) {
-                if (this.snapshotTarget.contains(document.activeElement)) this.pendingSnapshot = payload.snapshot;
-                else this.replaceSnapshot(payload.snapshot);
+            if (nextSnapshot !== this.lastSnapshot) {
+                if (this.snapshotTarget.contains(document.activeElement)) this.pendingSnapshot = nextSnapshot;
+                else this.replaceSnapshot(nextSnapshot);
             }
         } catch (error) {
             if (error.name !== 'AbortError') {
@@ -73,7 +74,13 @@ export default class extends Controller {
     replaceSnapshot(markup) {
         disposeUi(this.snapshotTarget);
         this.snapshotTarget.innerHTML = markup;
-        this.lastSnapshot = markup.trim();
+        this.lastSnapshot = this.normalizeMarkup(markup);
         initializeContent(this.snapshotTarget);
+    }
+
+    normalizeMarkup(markup) {
+        const template = document.createElement('template');
+        template.innerHTML = markup.trim();
+        return template.innerHTML.trim();
     }
 }

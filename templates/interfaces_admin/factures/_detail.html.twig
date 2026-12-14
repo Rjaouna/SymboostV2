@@ -2,6 +2,7 @@
 {% set is_credit_note = facture.type == 'AVV' %}
 {% set is_settled_by_credit = not is_credit_note and facture.soldeeParAvoir %}
 {% set is_paid = not is_credit_note and (facture.statutPaiement == 'Payé' or is_settled_by_credit) %}
+{% set is_paid_by_payment = is_paid and not is_settled_by_credit and not facture.gift and facture.montantTTC > 0 %}
 {% set offered_discount = facture.offeredDiscountHtCents %}
 {% set client = facture.client %}
 {% set client_name = client.nomSociete|default(null) ?: client.nomResponsable %}
@@ -102,7 +103,7 @@
         </div>
     </section>
 
-    <p class="sb-invoice-paper-payment-note">{% if facture.gift %}Cadeau surprise offert. {% if is_credit_note %}Avoir intégral rattaché à la facture d’origine.{% else %}Facture intégralement compensée par avoir. Aucun montant à régler.{% endif %}{% elseif is_credit_note %}Avoir émis au titre des bonus consommés.{% elseif offered_discount > 0 and facture.montantTTC == 0 %}Chapelets offerts en tournée. Remise de 100 %. Aucun montant à régler.{% else %}Valeur en votre aimable règlement.{% endif %}</p>
+    <p class="sb-invoice-paper-payment-note">{% if facture.gift %}Cadeau surprise offert. {% if is_credit_note %}Avoir intégral rattaché à la facture d’origine.{% else %}Facture intégralement compensée par avoir. Aucun montant à régler.{% endif %}{% elseif is_credit_note %}Avoir émis au titre des bonus consommés.{% elseif offered_discount > 0 and facture.montantTTC == 0 %}Chapelets offerts en tournée. Remise de 100 %. Aucun montant à régler.{% elseif is_settled_by_credit %}Facture intégralement compensée par un avoir. Aucun montant à régler.{% elseif is_paid_by_payment %}Facture réglée{% if facture.paiementAt %} le {{ facture.paiementAt|date('d/m/Y') }}{% endif %}. Merci pour votre règlement.{% else %}Valeur en votre aimable règlement.{% endif %}</p>
 
     <footer class="sb-invoice-paper-footer">
         <div class="sb-invoice-paper-legal">
@@ -115,7 +116,7 @@
             <div><dt>Total HT net</dt><dd>{{ facture.montantHT|number_format(2, ',', ' ') }} €</dd></div>
             <div><dt>TVA</dt><dd>{{ facture.montantTVA|number_format(2, ',', ' ') }} €</dd></div>
             <div><dt>Total TTC</dt><dd>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</dd></div>
-            <div class="sb-invoice-paper-total-net"><dt>Net à payer</dt><dd>{{ (is_credit_note or is_paid ? 0 : facture.montantRestantTtc)|number_format(2, ',', ' ') }} €</dd></div>
+            <div class="sb-invoice-paper-total-net"><dt>{{ is_paid_by_payment ? 'Montant réglé' : (is_settled_by_credit ? 'Soldée par avoir' : 'Net à payer') }}</dt><dd>{{ (is_credit_note or is_settled_by_credit ? 0 : (is_paid_by_payment ? facture.montantTTC : facture.montantRestantTtc))|number_format(2, ',', ' ') }} €</dd></div>
         </dl>
     </footer>
 </article>

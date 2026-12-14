@@ -67,36 +67,84 @@ function initializeLoadingButtons() {
     });
 }
 
-function initializePwaInstall() {
-    const installButton = document.getElementById('install-button');
+let deferredPwaInstallPrompt = null;
+let pwaInstallEventsInitialized = false;
 
-    if (!installButton || installButton.dataset.initialized === 'true') {
-        return;
+function isPwaInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function initializePwaInstall() {
+    const installButtons = [...document.querySelectorAll('[data-pwa-install]')];
+    if (!installButtons.length) return;
+
+    const updateInstallButtons = (installed = isPwaInstalled()) => {
+        installButtons.forEach((button) => {
+            if (button.hasAttribute('data-pwa-install-when-ready')) {
+                button.hidden = installed || !deferredPwaInstallPrompt;
+            } else if (installed) {
+                button.hidden = true;
+            }
+        });
+
+        document.querySelectorAll('[data-pwa-install-help]').forEach((help) => {
+            if (installed) help.hidden = true;
+        });
+    };
+
+    installButtons.forEach((button) => {
+        if (button.dataset.pwaInstallInitialized === 'true') return;
+        button.dataset.pwaInstallInitialized = 'true';
+        button.addEventListener('click', async () => {
+            const help = button.closest('[data-pwa-install-panel]')?.querySelector('[data-pwa-install-help]');
+            if (!deferredPwaInstallPrompt) {
+                if (help) {
+                    help.hidden = !help.hidden;
+                    button.setAttribute('aria-expanded', String(!help.hidden));
+                }
+                return;
+            }
+
+            const prompt = deferredPwaInstallPrompt;
+            deferredPwaInstallPrompt = null;
+            let installationAccepted = false;
+            try {
+                await prompt.prompt();
+                const choice = await prompt.userChoice;
+                if (choice?.outcome === 'accepted') {
+                    installationAccepted = true;
+                } else if (help) {
+                    help.hidden = false;
+                    button.setAttribute('aria-expanded', 'true');
+                }
+            } catch {
+                if (help) {
+                    help.hidden = false;
+                    button.setAttribute('aria-expanded', 'true');
+                }
+            }
+            updateInstallButtons(installationAccepted || isPwaInstalled());
+        });
+    });
+
+    if (!pwaInstallEventsInitialized) {
+        pwaInstallEventsInitialized = true;
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredPwaInstallPrompt = event;
+            document.querySelectorAll('[data-pwa-install]').forEach((button) => {
+                if (button.hasAttribute('data-pwa-install-when-ready') && !isPwaInstalled()) button.hidden = false;
+            });
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPwaInstallPrompt = null;
+            document.querySelectorAll('[data-pwa-install]').forEach((button) => { button.hidden = true; });
+            document.querySelectorAll('[data-pwa-install-help]').forEach((help) => { help.hidden = true; });
+        });
     }
 
-    installButton.dataset.initialized = 'true';
-    let deferredPrompt = null;
-
-    window.addEventListener('beforeinstallprompt', (event) => {
-        event.preventDefault();
-        deferredPrompt = event;
-        installButton.hidden = false;
-    });
-
-    installButton.addEventListener('click', async () => {
-        if (!deferredPrompt) {
-            return;
-        }
-
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installButton.hidden = true;
-    });
-
-    window.addEventListener('appinstalled', () => {
-        installButton.hidden = true;
-    });
+    updateInstallButtons();
 }
 
 function initializeDesktopAutofocus() {
