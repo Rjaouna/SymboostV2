@@ -10,7 +10,9 @@
                 <i class="bi {{ standalone ? 'bi-shop' : 'bi-people' }}" aria-hidden="true"></i>
                 {{ standalone ? 'Vente hors tournée' : 'Mes clients à servir' }}
             </h1>
-            <p class="sb-page-description app-page-subtitle">{{ standalone ? 'Recherchez le point de vente à servir. Le tarif normal s’applique hors tournée.' : 'Retrouvez chaque point de vente et l’avancement de vos scans.' }}</p>
+            {% if not standalone %}
+                <p class="sb-page-description app-page-subtitle">Retrouvez chaque point de vente et l’avancement de vos scans.</p>
+            {% endif %}
         </div>
         <div class="sb-page-actions app-page-actions">
             <a class="btn btn-primary app-btn" data-sb-panel href="{{ path('commercial_clients', standalone ? {} : {mode: 'standalone'}) }}">
@@ -45,12 +47,10 @@
                     </div>
                 </form>
 
-                <p class="sb-commercial-standalone-status" data-commercial-client-search-target="status" role="status" aria-live="polite">
-                    {% if search|length < 2 %}
-                        Saisissez au moins 2 caractères pour lancer la recherche.
-                    {% elseif total > 2 %}
+                <p class="sb-commercial-standalone-status" data-commercial-client-search-target="status" role="status" aria-live="polite"{% if search|length < 2 %} hidden{% endif %}>
+                    {% if search|length >= 2 and total > 2 %}
                         2 résultats affichés sur {{ total }}. Affinez votre recherche pour trouver le bon client.
-                    {% else %}
+                    {% elseif search|length >= 2 %}
                         {{ total }} résultat{{ total > 1 ? 's' : '' }}.
                     {% endif %}
                 </p>

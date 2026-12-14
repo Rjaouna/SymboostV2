@@ -36,7 +36,7 @@
 .sb-commercial-standalone-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: center; }
 .sb-commercial-standalone-control { position: relative; min-width: 0; }
 .sb-commercial-standalone-control > i { position: absolute; z-index: 1; top: 50%; left: 16px; color: #667287; transform: translateY(-50%); pointer-events: none; }
-.sb-commercial-standalone-control .form-control { min-height: 54px; padding: 12px 48px 12px 45px; border: 1px solid #d7deea; border-radius: 15px; background: #fff; font-size: .95rem; }
+.sb-commercial-standalone-control .form-control { min-height: 54px; padding: 12px 48px 12px 52px; border: 1px solid #d7deea; border-radius: 15px; background: #fff; font-size: .95rem; }
 .sb-commercial-standalone-control .form-control:focus { border-color: var(--app-primary); box-shadow: 0 0 0 3px rgb(213 17 50 / 11%); }
 .sb-commercial-standalone-clear { position: absolute; top: 50%; right: 7px; display: grid; width: 38px; height: 38px; place-items: center; border: 0; border-radius: 11px; background: transparent; color: #737e90; transform: translateY(-50%); }
 .sb-commercial-standalone-clear:hover { background: #f2f4f8; color: #273246; }
@@ -863,4 +863,51 @@
 
 @media (prefers-reduced-motion: reduce) {
     .sb-commercial-action, .sb-commercial-client-cta { transition: none; }
+}
+
+/* The older compact recap layout stacks these counters on narrow screens.
+   Keep the client search card in the approved three-column arrangement. */
+@media (max-width: 480px) {
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding-block: 9px;
+    }
+
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap > .sb-commercial-client-metric {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr);
+        align-items: start;
+        gap: 5px;
+        padding: 2px 5px;
+    }
+
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap > .sb-commercial-client-metric + .sb-commercial-client-metric {
+        border-top: 0;
+        border-left: 1px solid #f0d7dd;
+    }
+
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap .sb-commercial-client-metric-icon {
+        grid-column: 1;
+        grid-row: 1;
+        width: 22px;
+        height: 22px;
+    }
+
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap .sb-commercial-client-metric-copy {
+        grid-column: 2;
+        display: grid;
+        gap: 3px;
+    }
+
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap .sb-commercial-client-metric-copy > :is(small, strong, span) {
+        grid-column: auto;
+        grid-row: auto;
+        min-height: 0;
+        text-align: left;
+    }
+
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap .sb-commercial-client-metric-copy > strong {
+        margin: 0;
+        font-size: 1rem;
+    }
 }

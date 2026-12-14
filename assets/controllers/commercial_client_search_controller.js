@@ -30,13 +30,13 @@ export default class extends Controller {
                 this.resultsTarget.replaceChildren();
                 this.resultsTarget.dataset.resultTotal = '0';
                 this.resultsTarget.setAttribute('aria-busy', 'false');
-                this.statusTarget.textContent = `Saisissez au moins ${this.minimumLengthValue} caractères pour lancer la recherche.`;
+                this.setStatus('');
                 this.updateHistory();
             }
             return;
         }
 
-        this.statusTarget.textContent = 'Recherche en cours…';
+        this.setStatus('Recherche en cours…');
         this.timer = window.setTimeout(() => this.loadResults(), 250);
     }
 
@@ -55,9 +55,7 @@ export default class extends Controller {
         this.resultsTarget.replaceChildren();
         this.resultsTarget.dataset.resultTotal = '0';
         this.resultsTarget.setAttribute('aria-busy', 'false');
-        this.statusTarget.textContent = this.minimumLengthValue > 1
-            ? `Saisissez au moins ${this.minimumLengthValue} caractères pour lancer la recherche.`
-            : 'Actualisation de la liste…';
+        this.setStatus(this.minimumLengthValue > 1 ? '' : 'Actualisation de la liste…');
         this.updateClearButton();
         this.updateHistory();
         this.inputTarget.focus();
@@ -95,11 +93,11 @@ export default class extends Controller {
 
             this.resultsTarget.replaceChildren(...Array.from(remoteResults.childNodes, (node) => node.cloneNode(true)));
             this.resultsTarget.dataset.resultTotal = remoteResults.dataset.resultTotal || '0';
-            this.statusTarget.textContent = remoteStatus.textContent.trim();
+            this.setStatus(remoteStatus.textContent.trim());
             this.updateHistory(url);
         } catch (error) {
             if (error.name !== 'AbortError') {
-                this.statusTarget.textContent = 'La recherche est momentanément indisponible. Réessayez.';
+                this.setStatus('La recherche est momentanément indisponible. Réessayez.');
             }
         } finally {
             if (this.requestController === requestController) {
@@ -111,6 +109,11 @@ export default class extends Controller {
 
     updateClearButton() {
         this.clearTarget.hidden = this.inputTarget.value.trim() === '';
+    }
+
+    setStatus(message) {
+        this.statusTarget.textContent = message;
+        this.statusTarget.hidden = message.trim() === '';
     }
 
     updateHistory(url = null) {
