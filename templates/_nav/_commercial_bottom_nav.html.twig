@@ -17,16 +17,9 @@
         <a class="sb-commercial-dock-item{{ is_direct_sale ? ' is-active' : '' }}" href="{{ path('commercial_clients', {mode: 'standalone'}) }}"{% if is_direct_sale %} aria-current="page"{% endif %}>
             <i class="bi bi-shop" aria-hidden="true"></i><span>Hors tournée</span>
         </a>
-        <div class="dropup sb-commercial-dock-account">
-            <button class="sb-commercial-dock-item{{ current_route in ['app_profile', 'app_profile_change_password'] ? ' is-active' : '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Compte et déconnexion">
-                <i class="bi bi-person-circle" aria-hidden="true"></i><span>Compte</span>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end" aria-label="Compte commercial">
-                <li><button id="install-button" class="dropdown-item" type="button" hidden><i class="bi bi-download me-2" aria-hidden="true"></i>Installer l’application</button></li>
-                <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="bi bi-key me-2" aria-hidden="true"></i>Changer le mot de passe</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item sb-commercial-logout" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion</a></li>
-            </ul>
-        </div>
+        <a class="sb-commercial-dock-item{{ current_route in ['app_profile', 'app_profile_change_password'] ? ' is-active' : '' }}" href="{{ path('app_profile') }}"{% if current_route in ['app_profile', 'app_profile_change_password'] %} aria-current="page"{% endif %}>
+            <i class="bi bi-person-circle" aria-hidden="true"></i><span>Compte</span>
+        </a>
     </div>
 </nav>
+<button id="install-button" class="sb-commercial-install" type="button" hidden><i class="bi bi-download" aria-hidden="true"></i><span>Installer l’application</span></button>

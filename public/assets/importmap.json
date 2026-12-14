@@ -4,11 +4,11 @@
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap-545DhCk.js",
+        "path": "\/assets\/bootstrap-eGDZP0W.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-QGKp1N-.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-UmcbhEu.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -147,6 +147,10 @@
         "path": "\/assets\/controllers\/password_tools_controller-fWqzAbX.js",
         "type": "js"
     },
+    "\/assets\/controllers\/password_visibility_controller.js": {
+        "path": "\/assets\/controllers\/password_visibility_controller-QXbMgUL.js",
+        "type": "js"
+    },
     "\/assets\/controllers\/portal_navigation_controller.js": {
         "path": "\/assets\/controllers\/portal_navigation_controller-u6vTWU3.js",
         "type": "js"
@@ -215,6 +219,10 @@
         "path": "\/assets\/controllers\/tournee_position_controller-V1_6dzM.js",
         "type": "js"
     },
+    "\/assets\/controllers\/zone_code_copy_controller.js": {
+        "path": "\/assets\/controllers\/zone_code_copy_controller-FAsEdc_.js",
+        "type": "js"
+    },
     "\/assets\/styles\/design-system\/tokens.css": {
         "path": "\/assets\/styles\/design-system\/tokens-gRA4Q1p.css",
         "type": "css"
@@ -236,7 +244,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_home.css": {
-        "path": "\/assets\/styles\/commercial_home-7EPpKzd.css",
+        "path": "\/assets\/styles\/commercial_home-kjZMJdv.css",
         "type": "css"
     },
     "\/assets\/styles\/account_workspace.css": {
@@ -292,7 +300,7 @@
         "type": "css"
     },
     "\/assets\/styles\/territory_workspace.css": {
-        "path": "\/assets\/styles\/territory_workspace-maTG453.css",
+        "path": "\/assets\/styles\/territory_workspace-Qfqv-uR.css",
         "type": "css"
     },
     "\/assets\/styles\/tour_pilot.css": {
@@ -320,11 +328,11 @@
         "type": "css"
     },
     "\/assets\/styles\/design-system\/responsive.css": {
-        "path": "\/assets\/styles\/design-system\/responsive-LUEHuWq.css",
+        "path": "\/assets\/styles\/design-system\/responsive-DikGpvh.css",
         "type": "css"
     },
     "\/assets\/lib\/async_workspace.js": {
-        "path": "\/assets\/lib\/async_workspace-UvoxLGP.js",
+        "path": "\/assets\/lib\/async_workspace-x_9AGw3.js",
         "type": "js"
     },
     "\/assets\/lib\/feedback.js": {

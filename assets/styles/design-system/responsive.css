@@ -27,3 +27,21 @@
     .app-ui *, .app-ui *::before, .app-ui *::after { scroll-behavior: auto; animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; }
     .app-skeleton { animation: none; }
 }
+
+/* Keep zone and tour overview cards in a compact desktop grid. */
+.app-ui .sb-sector-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.app-ui .sb-sector-grid > .sb-sector-card { padding: 0; border-radius: 26px; }
+.app-ui .sb-sector-grid .sb-sector-title-wrap h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.app-ui .sb-tournee-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1599.98px) {
+    .app-ui .sb-sector-grid,
+    .app-ui .sb-tournee-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1199.98px) {
+    .app-ui .sb-sector-grid,
+    .app-ui .sb-tournee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767.98px) {
+    .app-ui .sb-sector-grid,
+    .app-ui .sb-tournee-grid { grid-template-columns: minmax(0, 1fr); }
+}

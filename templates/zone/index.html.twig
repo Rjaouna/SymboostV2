@@ -11,19 +11,75 @@
 <form method="get" action="{{ path('zone_index') }}" class="app-form sb-territory-filters"><div class="form-floating sb-field-floating"><input class="form-control app-form-control" type="search" id="zone-search" name="q" placeholder="Rechercher" value="{{ q }}" data-sb-preserve><label for="zone-search">Rechercher une zone</label></div><div class="form-floating sb-field-floating"><select class="form-select app-form-select" id="zone-filter" name="status" data-sb-preserve><option value="">Toutes les zones</option><option value="active"{{ status == 'active' ? ' selected' : '' }}>En tournée</option><option value="free"{{ status == 'free' ? ' selected' : '' }}>Disponibles</option></select><label for="zone-filter">Disponibilité</label></div><button class="btn btn-secondary app-btn" type="submit"><i class="bi bi-search me-2" aria-hidden="true"></i>Filtrer</button><a class="btn btn-secondary app-btn" data-sb-panel href="{{ path('tournee_generate') }}"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Générer les tournées</a></form>
 <section class="sb-sector-grid" aria-label="Zones de revendeurs">
 {% for zone in zones %}
-    <article class="sb-sector-card app-card">
-        <header><span class="sb-territory-mark is-red"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><div><h2><a data-sb-panel href="{{ path('zone_show', {id:zone.id}) }}" title="Voir les revendeurs de cette zone">{{ zone.nom }}</a></h2><small>{{ zone.code }}</small></div></header>
-        <p class="sb-sector-description">{{ zone.description ?: 'Ajoutez une description pour préciser le périmètre de ce secteur.' }}</p>
-        <div class="sb-sector-count"><strong>{{ zone.resellers }}</strong><span>revendeur{{ zone.resellers != 1 ? 's' : '' }} · {{ zone.eligible }} activé{{ zone.eligible != 1 ? 's' : '' }}</span></div>
-        <div class="sb-sector-state"><i class="bi bi-{{ zone.tour ? 'truck' : 'check2-circle' }}" aria-hidden="true"></i>{% if zone.tour %}Tournée #{{ zone.tour.id }} · {{ zone.tour.completed ? 'À clôturer' : zone.tour.commercial }}{% else %}Disponible pour le prochain cycle{% endif %}</div>
-        <footer>
-            <a data-sb-panel href="{{ path('zone_show', {id:zone.id}) }}" class="btn btn-secondary btn-sm app-btn">Voir les revendeurs<i class="bi bi-arrow-up-right ms-2" aria-hidden="true"></i></a>
-            <div class="sb-sector-card-actions">
-                <a class="sb-row-action app-btn-icon" data-sb-panel href="{{ path('zone_edit', {id:zone.id}) }}" title="Modifier la zone" aria-label="Modifier la zone {{ zone.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                <a class="btn btn-danger sb-row-action app-btn-icon" data-sb-panel href="{{ path('zone_delete_preview', {id:zone.id}) }}" title="Supprimer la zone et examiner les éléments associés" aria-label="Supprimer la zone {{ zone.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+    <article class="sb-sector-card" aria-labelledby="zone-title-{{ zone.id }}">
+        <div class="sb-sector-hero">
+            <svg class="sb-sector-skyline" viewBox="0 0 640 230" fill="none" aria-hidden="true" focusable="false">
+                <path d="M0 204h640v26H0z" fill="currentColor" opacity=".1"/>
+                <path d="M30 204v-30h30v30m8 0v-48h32v48m15 0v-27h38v27m12 0v-67h34v67m14 0v-39h32v39m17 0v-59h35v59m18 0v-32h34v32m12 0v-48h35v48m15 0v-28h28v28m16 0v-56h33v56m16 0v-37h36v37m10 0v-67h35v67m18 0v-32h32v32m18 0v-50h35v50" fill="currentColor" opacity=".14"/>
+                <path d="M187 137h34m-25 0v-32l8-10 9 10v32m-13-24h11m-11 9h11m-11 9h11M493 204v-91l14-17 15 17v91m-20-64h11m-11 16h11m-11 16h11m-11 16h11" stroke="currentColor" stroke-width="5" opacity=".18"/>
+            </svg>
+            <div class="sb-sector-hero-top">
+                <span class="sb-sector-mark"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                <div class="sb-sector-title-wrap">
+                    <h2 id="zone-title-{{ zone.id }}"><a data-sb-panel href="{{ path('zone_show', {id: zone.id}) }}" title="Voir les revendeurs de cette zone">{{ zone.nom }}</a></h2>
+                    <div class="sb-sector-code" data-controller="zone-code-copy" data-zone-code-copy-value-value="{{ zone.code }}">
+                        <span>{{ zone.code }}</span>
+                        <button type="button" class="sb-sector-copy" data-action="zone-code-copy#copy" aria-label="Copier le code de la zone {{ zone.nom }}" title="Copier le code">
+                            <i class="bi bi-copy" data-zone-code-copy-target="icon" aria-hidden="true"></i>
+                        </button>
+                        <span class="visually-hidden" aria-live="polite" data-zone-code-copy-target="status"></span>
+                    </div>
+                    <p class="sb-sector-location"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ zone.description ?: 'Secteur de revendeurs' }}</p>
+                </div>
             </div>
-        </footer>
-        {% if zone.tourCount > 0 %}<p class="sb-sector-delete-note">{{ zone.tourCount }} tournée{{ zone.tourCount != 1 ? 's' : '' }} liée{{ zone.tourCount != 1 ? 's' : '' }} à cette zone. Elles et leur historique seront supprimés avec la zone.{% if zone.tour %} <a data-sb-panel href="{{ path('tournee_show', {id: zone.tour.id}) }}">Voir la tournée ouverte</a>.{% endif %} <a data-sb-panel href="{{ path('tournee_history', {q: zone.nom}) }}">Consulter l’historique</a>.</p>{% endif %}
+            <div class="sb-sector-hero-actions">
+                <span class="sb-sector-status {{ zone.tour ? (zone.tour.completed ? 'is-pending' : 'is-on-tour') : 'is-ready' }}">
+                    <i class="bi bi-{{ zone.tour ? (zone.tour.completed ? 'hourglass-split' : 'check-circle-fill') : 'check-circle-fill' }}" aria-hidden="true"></i>
+                    {{ zone.tour ? (zone.tour.completed ? 'À clôturer' : 'En tournée') : 'Zone active' }}
+                </span>
+                <div class="dropdown">
+                    <button class="sb-sector-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Plus d’actions pour la zone {{ zone.nom }}" title="Plus d’actions"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" data-sb-panel href="{{ path('zone_show', {id: zone.id}) }}"><i class="bi bi-eye" aria-hidden="true"></i>Ouvrir la zone</a></li>
+                        <li><a class="dropdown-item" data-sb-panel href="{{ path('zone_edit', {id: zone.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier la zone</a></li>
+                        <li><a class="dropdown-item text-danger" data-sb-panel href="{{ path('zone_delete_preview', {id: zone.id}) }}"><i class="bi bi-trash" aria-hidden="true"></i>Supprimer la zone</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="sb-sector-content">
+            <div class="sb-sector-stats" aria-label="Indicateurs de la zone">
+                <div class="sb-sector-stat is-blue"><span class="sb-sector-stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span><div><strong>{{ zone.resellers }}</strong><span>Revendeurs</span></div></div>
+                <div class="sb-sector-stat is-green"><span class="sb-sector-stat-icon"><i class="bi bi-check2-square" aria-hidden="true"></i></span><div><strong>{{ zone.eligible }}</strong><span>Actifs</span></div></div>
+                <div class="sb-sector-stat is-amber"><span class="sb-sector-stat-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span><div><strong>{{ zone.tourCount }}</strong><span>Tournées liées</span></div></div>
+            </div>
+
+            {% if zone.tour %}
+                <div class="sb-sector-tour {{ zone.tour.completed ? 'is-pending' : '' }}">
+                    <span class="sb-sector-tour-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+                    <div class="sb-sector-tour-copy"><strong>Tournée #{{ zone.tour.id }}</strong><span>{{ zone.tour.commercial }}</span></div>
+                    <span class="sb-sector-tour-status"><i class="bi bi-circle-fill" aria-hidden="true"></i>{{ zone.tour.completed ? 'À clôturer' : 'En cours' }}</span>
+                </div>
+            {% else %}
+                <div class="sb-sector-tour is-empty"><span class="sb-sector-tour-icon"><i class="bi bi-calendar2-plus" aria-hidden="true"></i></span><div class="sb-sector-tour-copy"><strong>Aucune tournée en cours</strong><span>La zone est prête pour le prochain cycle.</span></div></div>
+            {% endif %}
+
+            <div class="sb-sector-actions">
+                <a data-sb-panel href="{{ path('zone_show', {id: zone.id}) }}" class="sb-sector-primary"><i class="bi bi-eye" aria-hidden="true"></i><span>Voir les revendeurs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                <a class="sb-sector-icon-action" data-sb-panel href="{{ path('zone_edit', {id: zone.id}) }}" title="Modifier la zone" aria-label="Modifier la zone {{ zone.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                <a class="sb-sector-icon-action is-danger" data-sb-panel href="{{ path('zone_delete_preview', {id: zone.id}) }}" title="Supprimer la zone" aria-label="Supprimer la zone {{ zone.nom }}"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+            </div>
+
+            {% if zone.tourCount > 0 %}
+                <div class="sb-sector-history-note" role="note">
+                    <span class="sb-sector-history-icon"><i class="bi bi-info-circle" aria-hidden="true"></i></span>
+                    <div><p><strong>{{ zone.tourCount }} tournée{{ zone.tourCount != 1 ? 's' : '' }} liée{{ zone.tourCount != 1 ? 's' : '' }} à cette zone.</strong> </p>
+                        <div class="sb-sector-history-links">{% if zone.tour %}<a data-sb-panel href="{{ path('tournee_show', {id: zone.tour.id}) }}">Voir la tournée ouverte</a><span aria-hidden="true">·</span>{% endif %}<a data-sb-panel href="{{ path('tournee_history', {q: zone.nom}) }}">Consulter l’historique</a></div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
     </article>
 {% else %}
     <div class="sb-panel app-card"><h2 class="sb-section-title app-section-title">{{ zone_total ? 'Aucune zone correspondante' : 'Votre réseau commence ici' }}</h2><p class="sb-section-description app-section-description">{{ zone_total ? 'Essayez un autre nom ou une autre disponibilité.' : 'Créez une zone, puis rattachez-y vos revendeurs depuis leurs fiches.' }}</p></div>

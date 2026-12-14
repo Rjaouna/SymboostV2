@@ -1,44 +1,105 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Sécurité du compte{% endblock %}
+{% set display_name = user.nomResponsable|default('Commercial') %}
+
+{% block title %}Mon compte commercial{% endblock %}
 
 {% block body %}
-    <header class="sb-page-header app-page-header">
-        <div class="sb-page-heading">
-            <span class="sb-page-eyebrow app-eyebrow">Espace commercial</span>
-            <h1 class="sb-page-title app-page-title"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Sécurité du compte</h1>
-            <p class="sb-page-description app-page-subtitle">Gérez le mot de passe de votre accès commercial.</p>
-        </div>
-    </header>
-
-    {% if user.mustChangePassword %}
-        <div class="alert alert-warning d-flex align-items-start gap-3 app-alert app-alert-warning" role="alert">
-            <i class="bi bi-shield-exclamation fs-5" aria-hidden="true"></i>
-            <div><strong>Mot de passe temporaire</strong><br>Choisissez un nouveau mot de passe pour accéder à votre espace commercial.</div>
-        </div>
-    {% endif %}
-
-    <section class="sb-form-section mb-4 app-form-section sb-commercial-password-card" aria-labelledby="profile-password-title">
-        <div class="sb-section-header app-section-header">
-            <div>
-                <h2 class="sb-section-title app-section-title" id="profile-password-title">Changer le mot de passe</h2>
-                <p class="sb-section-description app-section-description">{% if user.mustChangePassword %}Cette étape est obligatoire avant de poursuivre.{% else %}Saisissez votre mot de passe actuel, puis confirmez le nouveau.{% endif %}</p>
+    <div class="sb-commercial-account">
+        <header class="sb-commercial-account-hero">
+            <span class="sb-commercial-account-avatar" aria-hidden="true">{{ display_name|slice(0, 1)|upper }}</span>
+            <div class="sb-commercial-account-heading">
+                <span class="sb-commercial-account-eyebrow">ESPACE COMMERCIAL</span>
+                <h1>Mon compte</h1>
+                <p>{{ display_name }}{% if user.email %}<span aria-hidden="true"> · </span><span>{{ user.email }}</span>{% endif %}</p>
             </div>
-            <span class="sb-commercial-password-icon" aria-hidden="true"><i class="bi bi-key"></i></span>
-        </div>
+            <span class="sb-commercial-account-status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Compte actif</span>
+        </header>
 
-        {{ form_start(password_form, {attr: {class: 'needs-validation', novalidate: 'novalidate'}}) }}
-            {{ form_errors(password_form) }}
-            <div class="sb-commercial-password-fields">
-                {{ form_row(password_form.currentPassword, {row_attr: {class: 'mb-0'}}) }}
-                {{ form_row(password_form.plainPassword.first, {row_attr: {class: 'mb-0'}}) }}
-                {{ form_row(password_form.plainPassword.second, {row_attr: {class: 'mb-0'}}) }}
+        {% if user.mustChangePassword %}
+            <div class="sb-commercial-account-notice" role="alert">
+                <span><i class="bi bi-shield-exclamation" aria-hidden="true"></i></span>
+                <div><strong>Choisissez votre mot de passe personnel</strong><p>Votre mot de passe temporaire doit être remplacé pour continuer.</p></div>
             </div>
-            <div class="sb-form-actions app-form-actions">
-                <button type="submit" class="btn btn-primary app-btn" data-loading-label="Mise à jour...">
-                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Mettre à jour le mot de passe
-                </button>
-            </div>
-        {{ form_end(password_form) }}
-    </section>
+        {% endif %}
+
+        <div class="sb-commercial-account-grid">
+            <section class="sb-commercial-account-card sb-commercial-account-security" aria-labelledby="commercial-password-title">
+                <div class="sb-commercial-account-card-heading">
+                    <span class="sb-commercial-account-card-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="sb-commercial-account-kicker">SÉCURITÉ</span>
+                        <h2 id="commercial-password-title">Changer le mot de passe</h2>
+                        <p>Confirmez votre mot de passe actuel, puis choisissez-en un nouveau.</p>
+                    </div>
+                </div>
+
+                {{ form_start(password_form, {attr: {class: 'sb-commercial-account-form needs-validation', novalidate: 'novalidate'}}) }}
+                    {{ form_errors(password_form) }}
+                    <div class="sb-commercial-account-fields">
+                        {% set password_fields = [
+                            {field: password_form.currentPassword, class: 'is-current'},
+                            {field: password_form.plainPassword.first, class: 'is-new'},
+                            {field: password_form.plainPassword.second, class: 'is-confirm'}
+                        ] %}
+                        {% for item in password_fields %}
+                            {% set field = item.field %}
+                            <div class="sb-commercial-account-field {{ item.class }}" data-controller="password-visibility">
+                                {{ form_label(field, null, {label_attr: {class: 'form-label'}}) }}
+                                <div class="sb-commercial-account-input-wrap">
+                                    {{ form_widget(field, {attr: {
+                                        class: 'form-control app-form-control',
+                                        'data-password-visibility-target': 'input'
+                                    }}) }}
+                                    <button class="sb-commercial-password-toggle" type="button" data-action="password-visibility#toggle" data-password-visibility-target="button" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">
+                                        <i class="bi bi-eye" data-password-visibility-target="icon" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                {{ form_errors(field) }}
+                                {% if field.vars.help %}<div class="form-text">{{ form_help(field) }}</div>{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="sb-commercial-account-submit-row">
+                        <span><i class="bi bi-lock-fill" aria-hidden="true"></i>Vos informations restent privées.</span>
+                        <button type="submit" class="btn btn-primary app-btn" data-loading-label="Enregistrement…">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>Enregistrer le mot de passe
+                        </button>
+                    </div>
+                {{ form_end(password_form) }}
+            </section>
+
+            <aside class="sb-commercial-account-side" aria-label="Actions du compte">
+                <section class="sb-commercial-account-card sb-commercial-account-actions">
+                    <div class="sb-commercial-account-card-heading">
+                        <span class="sb-commercial-account-card-icon is-neutral"><i class="bi bi-person-gear" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="sb-commercial-account-kicker">VOTRE SESSION</span>
+                            <h2>Actions du compte</h2>
+                            <p>Gérez votre accès à l’espace commercial.</p>
+                        </div>
+                    </div>
+
+                    <a class="sb-commercial-account-action is-home" href="{{ path('app_syma_business') }}">
+                        <span class="sb-commercial-account-action-icon"><i class="bi bi-house-door" aria-hidden="true"></i></span>
+                        <span><strong>Retour à l’accueil</strong><small>Reprendre vos opérations terrain</small></span>
+                        <i class="bi bi-arrow-up-right sb-commercial-account-action-arrow" aria-hidden="true"></i>
+                    </a>
+
+                    <a class="sb-commercial-account-logout" href="{{ path('app_logout') }}">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Se déconnecter
+                    </a>
+                    <p class="sb-commercial-account-hint">Pensez à vous déconnecter si vous utilisez un appareil partagé.</p>
+                </section>
+
+                <section class="sb-commercial-account-card sb-commercial-account-identity" aria-labelledby="commercial-identity-title">
+                    <span class="sb-commercial-account-kicker">IDENTIFIANT DE CONNEXION</span>
+                    <h2 id="commercial-identity-title">Votre compte</h2>
+                    <div><i class="bi bi-envelope" aria-hidden="true"></i><span>{{ user.email }}</span></div>
+                    <div><i class="bi bi-person-badge" aria-hidden="true"></i><span>Accès commercial</span></div>
+                </section>
+            </aside>
+        </div>
+    </div>
 {% endblock %}
