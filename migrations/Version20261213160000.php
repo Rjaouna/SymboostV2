@@ -16,10 +16,20 @@ final class Version20261213160000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // Schema object mutations are not executed by Doctrine Migrations. Keep the
-        // DDL explicit so the new table exists before the historical backfill runs.
-        $this->addSql("ALTER TABLE tournee ADD started_at DATETIME DEFAULT NULL COMMENT '(DC2Type:datetime_immutable)', ADD closed_at DATETIME DEFAULT NULL COMMENT '(DC2Type:datetime_immutable)'");
-        $this->addSql('CREATE TABLE tournee_client_history (
+        // A previous attempt can leave MySQL's non-transactional DDL partly applied.
+        // Inspect the live schema so rerunning this migration can safely complete it.
+        $schemaManager = $this->connection->createSchemaManager();
+        $tourColumns = array_change_key_case($schemaManager->listTableColumns('tournee'), CASE_LOWER);
+        if (!isset($tourColumns['started_at'])) {
+            $this->addSql("ALTER TABLE tournee ADD started_at DATETIME DEFAULT NULL COMMENT '(DC2Type:datetime_immutable)'");
+        }
+        if (!isset($tourColumns['closed_at'])) {
+            $this->addSql("ALTER TABLE tournee ADD closed_at DATETIME DEFAULT NULL COMMENT '(DC2Type:datetime_immutable)'");
+        }
+
+        $historyExists = $schemaManager->tablesExist(['tournee_client_history']);
+        if (!$historyExists) {
+            $this->addSql('CREATE TABLE tournee_client_history (
             id INT AUTO_INCREMENT NOT NULL,
             tournee_id INT NOT NULL,
             client_id INT DEFAULT NULL,
@@ -35,8 +45,18 @@ final class Version20261213160000 extends AbstractMigration
             INDEX IDX_TOUR_CLIENT_HIST_CLIENT (client_id),
             PRIMARY KEY(id)
         ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
-        $this->addSql('ALTER TABLE tournee_client_history ADD CONSTRAINT FK_TOUR_CLIENT_HISTORY_TOUR FOREIGN KEY (tournee_id) REFERENCES tournee (id) ON DELETE CASCADE');
-        $this->addSql('ALTER TABLE tournee_client_history ADD CONSTRAINT FK_TOUR_CLIENT_HISTORY_CLIENT FOREIGN KEY (client_id) REFERENCES user (id) ON DELETE SET NULL');
+        }
+
+        $historyForeignKeys = $historyExists ? array_map(
+            static fn ($foreignKey): string => strtolower((string) $foreignKey->getName()),
+            $schemaManager->listTableForeignKeys('tournee_client_history'),
+        ) : [];
+        if (!in_array('fk_tour_client_history_tour', $historyForeignKeys, true)) {
+            $this->addSql('ALTER TABLE tournee_client_history ADD CONSTRAINT FK_TOUR_CLIENT_HISTORY_TOUR FOREIGN KEY (tournee_id) REFERENCES tournee (id) ON DELETE CASCADE');
+        }
+        if (!in_array('fk_tour_client_history_client', $historyForeignKeys, true)) {
+            $this->addSql('ALTER TABLE tournee_client_history ADD CONSTRAINT FK_TOUR_CLIENT_HISTORY_CLIENT FOREIGN KEY (client_id) REFERENCES user (id) ON DELETE SET NULL');
+        }
 
         // Existing assignments can be copied exactly, including their visit state.
         $this->addSql(<<<'SQL'
@@ -49,6 +69,10 @@ SELECT t.id, u.id, COALESCE(NULLIF(u.nom_societe, ''), u.nom_responsable), u.nom
 FROM tournee t
 INNER JOIN user u ON u.tournee_id = t.id
 WHERE u.type = 'Revendeur'
+  AND NOT EXISTS (
+      SELECT 1 FROM tournee_client_history existing
+      WHERE existing.tournee_id = t.id AND existing.client_id = u.id
+  )
 SQL);
 
         // For older closed tours, retain clients that can still be proven from their field sales.
