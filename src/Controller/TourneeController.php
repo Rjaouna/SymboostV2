@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
@@ -42,14 +43,7 @@ class TourneeController extends AbstractController
 			$commercialMetrics = ['active' => 0, 'totalClients' => 0, 'visited' => 0, 'toVisit' => 0];
 			if ($commercial) {
 				$tournees = $overview->tours($commercial->getId());
-				foreach ($tournees as $tour) {
-					$remaining = (int) ($tour['clients'] ?? 0);
-					$visited = (int) ($tour['visited'] ?? 0);
-					$commercialMetrics['active'] += empty($tour['completed']) ? 1 : 0;
-					$commercialMetrics['totalClients'] += (int) ($tour['totalClients'] ?? ($remaining + $visited));
-					$commercialMetrics['visited'] += $visited;
-					$commercialMetrics['toVisit'] += $remaining;
-				}
+				$commercialMetrics = $this->commercialMetrics($tournees);
 			}
 		} else {
 			// Autres rôles ou non authentifié : liste vide ou redirection
@@ -61,6 +55,56 @@ class TourneeController extends AbstractController
 			'tour_metrics' => $this->isGranted('ROLE_ADMIN') ? $overview->metrics() : null,
 			'commercial_metrics' => $commercialMetrics,
 		]);
+	}
+
+	#[Route('/commercial-live', name: 'tournee_commercial_live', methods: ['GET'])]
+	public function commercialLive(CommercialRepository $commercialRepository, TourneeOverview $overview): JsonResponse
+	{
+		$this->denyUnlessCommercial();
+		$commercial = $commercialRepository->findOneBy(['email' => $this->getUser()?->getUserIdentifier()]);
+		$tournees = $commercial ? $overview->tours($commercial->getId()) : [];
+		$metrics = $this->commercialMetrics($tournees);
+
+		return $this->json([
+			'count' => count($tournees),
+			'snapshot' => $this->renderView('tournee/_commercial_live_snapshot.html.twig', [
+				'tournees' => $tournees,
+				'commercial_metrics' => $metrics,
+			]),
+		], Response::HTTP_OK, ['Cache-Control' => 'private, no-store']);
+	}
+
+	#[Route('/commercial-count', name: 'tournee_commercial_count', methods: ['GET'])]
+	public function commercialCount(CommercialRepository $commercialRepository, TourneeRepository $tourneeRepository): JsonResponse
+	{
+		$this->denyUnlessCommercial();
+		$commercial = $commercialRepository->findOneBy(['email' => $this->getUser()?->getUserIdentifier()]);
+
+		return $this->json([
+			'count' => $commercial ? $tourneeRepository->countOpenByCommercial($commercial->getId()) : 0,
+		], Response::HTTP_OK, ['Cache-Control' => 'private, no-store']);
+	}
+
+	private function denyUnlessCommercial(): void
+	{
+		if (!$this->isGranted('ROLE_COMMERCIAL') || $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN')) {
+			throw $this->createAccessDeniedException('Cette actualisation est réservée à l’espace commercial.');
+		}
+	}
+
+	private function commercialMetrics(array $tournees): array
+	{
+		$metrics = ['active' => 0, 'totalClients' => 0, 'visited' => 0, 'toVisit' => 0];
+		foreach ($tournees as $tour) {
+			$remaining = (int) ($tour['clients'] ?? 0);
+			$visited = (int) ($tour['visited'] ?? 0);
+			$metrics['active'] += empty($tour['completed']) ? 1 : 0;
+			$metrics['totalClients'] += (int) ($tour['totalClients'] ?? ($remaining + $visited));
+			$metrics['visited'] += $visited;
+			$metrics['toVisit'] += $remaining;
+		}
+
+		return $metrics;
 	}
 
 	#[Route('/historique', name: 'tournee_history', methods: ['GET'])]

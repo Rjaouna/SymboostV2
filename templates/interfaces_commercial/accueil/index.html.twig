@@ -40,11 +40,16 @@
                 </svg>
             </span>
         </a>
-        <a class="sb-commercial-action sb-commercial-action--tour" data-sb-panel href="{{ path('tournee_index') }}">
+        <a class="sb-commercial-action sb-commercial-action--tour" data-sb-panel href="{{ path('tournee_index') }}"
+           data-controller="commercial-tour-count"
+           data-commercial-tour-count-url-value="{{ path('tournee_commercial_count') }}"
+           data-commercial-tour-count-interval-value="5000"
+           aria-label="Mes tournées, {{ commercial_tour_count|default(0) }} tournée{{ commercial_tour_count|default(0) == 1 ? '' : 's' }} ouverte{{ commercial_tour_count|default(0) == 1 ? '' : 's' }}">
             <span class="sb-commercial-action-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M8 31c7 0 7-14 16-14 4 0 6 3 9 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><path d="M34 5c-5 0-9 4-9 9 0 7 9 16 9 16s9-9 9-16c0-5-4-9-9-9Zm0 12a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z" fill="currentColor"/><circle cx="8" cy="31" r="4" fill="currentColor"/></svg></span>
             <span class="sb-commercial-action-divider" aria-hidden="true"></span>
             <span class="sb-commercial-action-copy"><strong>Mes tournées</strong><small>Voir les tournées et les points de vente à visiter.</small></span>
             <i class="bi bi-chevron-right sb-commercial-action-arrow" aria-hidden="true"></i>
+            <span class="sb-commercial-tour-count" data-commercial-tour-count-target="badge" aria-hidden="true">{{ commercial_tour_count|default(0) }}</span>
         </a>
         <a class="sb-commercial-action sb-commercial-action--outside" data-sb-panel href="{{ path('commercial_clients', {mode: 'standalone'}) }}">
             <span class="sb-commercial-action-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>

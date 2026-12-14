@@ -4,11 +4,11 @@
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap-ZLMo8SV.js",
+        "path": "\/assets\/bootstrap--81Qz4b.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-0CL1htM.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-2z-WjL6.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -69,6 +69,14 @@
     },
     "\/assets\/controllers\/commercial_list_controller.js": {
         "path": "\/assets\/controllers\/commercial_list_controller-N7Vr6GV.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/commercial_tour_count_controller.js": {
+        "path": "\/assets\/controllers\/commercial_tour_count_controller-jZ3iasg.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/commercial_tour_live_controller.js": {
+        "path": "\/assets\/controllers\/commercial_tour_live_controller-ozOH287.js",
         "type": "js"
     },
     "\/assets\/controllers\/company_lookup_controller.js": {
@@ -252,7 +260,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_home.css": {
-        "path": "\/assets\/styles\/commercial_home--iamIM0.css",
+        "path": "\/assets\/styles\/commercial_home-btop38Z.css",
         "type": "css"
     },
     "\/assets\/styles\/account_workspace.css": {
@@ -324,7 +332,7 @@
         "type": "css"
     },
     "\/assets\/styles\/design-system\/components.css": {
-        "path": "\/assets\/styles\/design-system\/components-WjAGlFm.css",
+        "path": "\/assets\/styles\/design-system\/components-Ljd_8sS.css",
         "type": "css"
     },
     "\/assets\/styles\/design-system\/layout.css": {

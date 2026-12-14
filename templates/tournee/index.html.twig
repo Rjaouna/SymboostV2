@@ -8,7 +8,10 @@
 {% block body %}
 <div data-sb-refresh-region="tour-index">
     {% if is_commercial %}
-        <section class="sb-commercial-screen sb-commercial-tour-index" aria-labelledby="commercial-tours-title">
+        <section class="sb-commercial-screen sb-commercial-tour-index" aria-labelledby="commercial-tours-title"
+                 data-controller="commercial-tour-live"
+                 data-commercial-tour-live-url-value="{{ path('tournee_commercial_live') }}"
+                 data-commercial-tour-live-interval-value="5000">
             <header class="sb-commercial-screen-heading">
                 <span class="sb-commercial-screen-icon" aria-hidden="true"><i class="bi bi-map"></i></span>
                 <div class="sb-commercial-screen-heading-copy">
@@ -21,49 +24,14 @@
                 <a class="sb-commercial-tour-toolbar-button is-secondary" href="{{ path('tournee_history') }}" data-sb-panel>
                     <i class="bi bi-clock-history" aria-hidden="true"></i><span>Historique</span>
                 </a>
-                <a class="sb-commercial-tour-toolbar-button is-primary" href="{{ path('tournee_index') }}" data-sb-panel>
+                <button class="sb-commercial-tour-toolbar-button is-primary" type="button" data-action="commercial-tour-live#refresh" data-commercial-tour-live-target="refresh">
                     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Actualiser</span>
-                </a>
+                </button>
             </nav>
 
-            <section class="sb-commercial-tour-stats" aria-label="Résumé de mes tournées">
-                <article class="sb-commercial-tour-stat is-red"><span aria-hidden="true"><i class="bi bi-map"></i></span><strong>{{ commercial_metrics.active|default(0) }}</strong><small>Tournée{{ commercial_metrics.active|default(0) == 1 ? '' : 's' }} active{{ commercial_metrics.active|default(0) == 1 ? '' : 's' }}</small></article>
-                <article class="sb-commercial-tour-stat is-blue"><span aria-hidden="true"><i class="bi bi-shop"></i></span><strong>{{ commercial_metrics.totalClients|default(0) }}</strong><small>Revendeur{{ commercial_metrics.totalClients|default(0) == 1 ? '' : 's' }}</small></article>
-                <article class="sb-commercial-tour-stat is-green"><span aria-hidden="true"><i class="bi bi-check-circle"></i></span><strong>{{ commercial_metrics.visited|default(0) }}</strong><small>Visité{{ commercial_metrics.visited|default(0) == 1 ? '' : 's' }}</small></article>
-                <article class="sb-commercial-tour-stat is-amber"><span aria-hidden="true"><i class="bi bi-hourglass-split"></i></span><strong>{{ commercial_metrics.toVisit|default(0) }}</strong><small>À visiter</small></article>
-            </section>
-
-            {% if tournees is empty %}
-                <section class="sb-commercial-tour-empty" aria-live="polite">
-                    <span aria-hidden="true"><i class="bi bi-map"></i></span>
-                    <h2>Aucune tournée ouverte</h2>
-                    <p>Aucune tournée ne vous est affectée pour le moment. Revenez à l’accueil ou contactez votre administrateur.</p>
-                </section>
-            {% else %}
-                <section class="sb-commercial-tour-list" aria-label="Liste de mes tournées">
-                    {% for tour in tournees %}
-                        <article class="sb-commercial-tour-card" data-tour-id="{{ tour.id }}">
-                            <a class="sb-commercial-tour-card-hero" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}" aria-label="Ouvrir la tournée {{ tour.id }} — {{ tour.zone }}">
-                                <div class="sb-commercial-tour-card-heading">
-                                    <span class="sb-commercial-tour-card-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
-                                    <span class="sb-commercial-tour-card-divider" aria-hidden="true"></span>
-                                    <div class="sb-commercial-tour-card-title">
-                                        <h2>Tournée #{{ tour.id }}</h2>
-                                        <p>{{ tour.zone }}</p>
-                                    </div>
-                                </div>
-                                <span class="sb-commercial-tour-status {{ tour.completed ? 'is-awaiting' : 'is-active' }}"><i aria-hidden="true"></i>{{ tour.completed ? 'À clôturer' : 'En cours' }}</span>
-                                <svg class="sb-commercial-tour-route-art" viewBox="0 0 460 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                                    <path class="sb-commercial-tour-route-wave" d="M0 82C62 46 118 48 178 72s103 7 151-18 83-18 131-2v48H0Z"/>
-                                    <path class="sb-commercial-tour-route-line" d="M12 82c52-29 86-27 128-11s72 28 118 9 73-43 110-35 47 20 80 7"/>
-                                    <g class="sb-commercial-tour-route-pin" transform="translate(270 35)"><path d="M12 0C5.4 0 0 5.3 0 11.8c0 8.7 12 22.2 12 22.2s12-13.5 12-22.2C24 5.3 18.6 0 12 0Z"/><circle cx="12" cy="12" r="4.2"/></g>
-                                    <g class="sb-commercial-tour-route-pin" transform="translate(405 18)"><path d="M12 0C5.4 0 0 5.3 0 11.8c0 8.7 12 22.2 12 22.2s12-13.5 12-22.2C24 5.3 18.6 0 12 0Z"/><circle cx="12" cy="12" r="4.2"/></g>
-                                </svg>
-                            </a>
-                        </article>
-                    {% endfor %}
-                </section>
-            {% endif %}
+            <div data-commercial-tour-live-target="snapshot" aria-busy="false">
+                {% include 'tournee/_commercial_live_snapshot.html.twig' with {tournees: tournees, commercial_metrics: commercial_metrics} %}
+            </div>
         </section>
     {% else %}
         <header class="sb-page-header app-page-header">

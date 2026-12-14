@@ -64,6 +64,77 @@
 .app-modal-footer, .app-ui .modal-footer { padding: var(--app-space-3) var(--app-space-4); border-color: var(--app-border); gap: var(--app-space-2); }
 .app-ui .modal-title, .app-modal-title { font-size: var(--app-font-lg); font-weight: var(--app-weight-medium); }
 .app-modal::backdrop { background: var(--app-overlay); }
+
+/* Modal shells use square edges and a clear close affordance throughout the app. */
+.modal-content,
+.sb-confirm-dialog,
+.app-modal:not(.modal),
+.sb-commercial-app .sb-field-invoice-dialog {
+    border-top: 5px solid var(--app-primary);
+    border-radius: 0;
+}
+.modal-content,
+.sb-confirm-dialog,
+.app-modal:not(.modal),
+.sb-commercial-app .sb-field-invoice-dialog { box-shadow: var(--app-shadow-menu); }
+.app-modal-header .btn-close {
+    position: relative;
+    display: grid;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--app-primary-border);
+    border-radius: 0;
+    background: var(--app-primary-soft);
+    background-image: none;
+    color: var(--app-primary);
+    opacity: 1;
+    transition: background-color var(--app-transition), border-color var(--app-transition), color var(--app-transition);
+}
+.app-modal-header .btn-close::before,
+.app-modal-header .btn-close::after {
+    position: absolute;
+    width: 23px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    content: "";
+}
+.app-modal-header .btn-close::before { transform: rotate(45deg); }
+.app-modal-header .btn-close::after { transform: rotate(-45deg); }
+.app-modal-header .btn-close:hover { border-color: var(--app-primary); background: var(--app-primary); color: var(--app-on-primary); }
+.app-modal-header .btn-close:focus-visible { outline: 3px solid color-mix(in srgb, var(--app-primary) 35%, transparent); outline-offset: 2px; box-shadow: none; }
+.sb-entity-heading-tools [data-sb-panel-close] {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    min-height: 52px;
+    border: 1px solid var(--app-primary-border);
+    border-radius: 0;
+    background: var(--app-primary-soft);
+    color: var(--app-primary);
+    box-shadow: none;
+}
+.sb-entity-heading-tools [data-sb-panel-close]:hover,
+.sb-entity-heading-tools [data-sb-panel-close]:focus-visible { border-color: var(--app-primary); background: var(--app-primary); color: var(--app-on-primary); }
+.sb-entity-heading-tools [data-sb-panel-close]:focus-visible { outline: 3px solid color-mix(in srgb, var(--app-primary) 35%, transparent); outline-offset: 2px; }
+.sb-entity-heading-tools [data-sb-panel-close] i { margin: 0; font-size: 1.15rem; }
+.sb-commercial-app .sb-field-invoice-close {
+    align-self: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--app-primary-border);
+    border-radius: 0;
+    background: var(--app-primary-soft);
+    color: var(--app-primary);
+    font-size: 1.15rem;
+    transition: background-color var(--app-transition), border-color var(--app-transition), color var(--app-transition);
+}
+.sb-commercial-app .sb-field-invoice-close:hover,
+.sb-commercial-app .sb-field-invoice-close:focus-visible { border-color: var(--app-primary); background: var(--app-primary); color: var(--app-on-primary); }
+.sb-commercial-app .sb-field-invoice-close:focus-visible { outline: 3px solid color-mix(in srgb, var(--app-primary) 35%, transparent); outline-offset: 2px; }
 .app-badge { display: inline-flex; align-items: center; gap: var(--app-space-1); padding: 4px 8px; border: 1px solid var(--app-neutral-border); border-radius: var(--app-radius-sm); background: var(--app-neutral-soft); color: var(--app-neutral); font-size: var(--app-font-xs); font-weight: var(--app-weight-medium); line-height: 1.4; }
 .app-badge-success, .sb-status-success { background: var(--app-success-soft); border-color: var(--app-success-border); color: var(--app-success); }
 .app-badge-warning, .sb-status-warning { background: var(--app-warning-soft); border-color: var(--app-warning-border); color: var(--app-warning); }

@@ -40,6 +40,18 @@ class TourneeRepository extends ServiceEntityRepository
         return $query->getQuery()->getResult();
     }
 
+	public function countOpenByCommercial(int $commercialId): int
+	{
+		return (int) $this->createQueryBuilder('t')
+			->select('COUNT(t.id)')
+			->andWhere('t.commercial = :commercialId')
+			->andWhere('(t.status IS NULL OR t.status <> :closed)')
+			->setParameter('commercialId', $commercialId)
+			->setParameter('closed', 'closed')
+			->getQuery()
+			->getSingleScalarResult();
+	}
+
 	/**
 	 * Retourne toutes les tournées associées à un commercial spécifique.
 	 *

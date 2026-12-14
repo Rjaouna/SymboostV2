@@ -39,6 +39,8 @@ import PasswordToolsController from './controllers/password_tools_controller.js'
 import PasswordVisibilityController from './controllers/password_visibility_controller.js';
 import AccountNotificationsController from './controllers/account_notifications_controller.js';
 import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
+import CommercialTourCountController from './controllers/commercial_tour_count_controller.js';
+import CommercialTourLiveController from './controllers/commercial_tour_live_controller.js';
 import TourHistoryFilterController from './controllers/tour_history_filter_controller.js';
 import PortalNavigationController from './controllers/portal_navigation_controller.js';
 import AdminNavigationController from './controllers/admin_navigation_controller.js';
@@ -88,6 +90,8 @@ if (!window.__symBoostStimulusApp) {
     app.register('password-visibility', PasswordVisibilityController);
     app.register('account-notifications', AccountNotificationsController);
     app.register('commercial-dashboard', CommercialDashboardController);
+    app.register('commercial-tour-count', CommercialTourCountController);
+    app.register('commercial-tour-live', CommercialTourLiveController);
     app.register('tour-history-filter', TourHistoryFilterController);
     app.register('portal-navigation', PortalNavigationController);
     app.register('admin-navigation', AdminNavigationController);

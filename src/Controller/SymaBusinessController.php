@@ -6,11 +6,13 @@ use App\Entity\User;
 use App\Service\ProfileCompletionService;
 use App\Service\ResellerDashboardMetrics;
 use App\Service\TourneeOverview;
+use App\Repository\CommercialRepository;
 use App\Repository\BannerRepository;
 use App\Repository\CarteSimRepository;
 use App\Repository\CommandeRepository;
 use App\Repository\FactureRepository;
 use App\Repository\RegistrationRequestRepository;
+use App\Repository\TourneeRepository;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -36,6 +38,8 @@ class SymaBusinessController extends AbstractController
         FactureRepository $factureRepository,
         UserRepository $clientRepository,
         RegistrationRequestRepository $registrationRequestRepository,
+        CommercialRepository $commercialRepository,
+        TourneeRepository $tourneeRepository,
         CommandeRepository $commandeRepository,
         CarteSimRepository $carteSimRepository,
         ResellerDashboardMetrics $dashboardMetrics,
@@ -56,7 +60,12 @@ class SymaBusinessController extends AbstractController
 
         // The commercial landing page is intentionally task-focused and needs no reseller dashboard data.
         if ($this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN')) {
-            return $this->render('syma_business/index.html.twig', ['factures' => []]);
+            $commercial = $commercialRepository->findOneBy(['email' => $user->getUserIdentifier()]);
+
+            return $this->render('syma_business/index.html.twig', [
+                'factures' => [],
+                'commercial_tour_count' => $commercial ? $tourneeRepository->countOpenByCommercial($commercial->getId()) : 0,
+            ]);
         }
 
         // Récupérer tous les clients avec coordonnées
