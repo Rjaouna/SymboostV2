@@ -1,0 +1,37 @@
+<article class="sb-commercial-client-card sb-commercial-client-card--selected">
+    <header class="sb-commercial-client-card-heading">
+        <span class="sb-commercial-client-card-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
+        <div class="sb-commercial-client-card-title">
+            <h3>{{ client.company ?: client.name }}</h3>
+            <p>{{ client.name }} <span aria-hidden="true">·</span> {{ client.code }}</p>
+        </div>
+        <span class="sb-commercial-client-status"><i aria-hidden="true"></i>{{ standalone ? 'Hors tournée' : 'À servir' }}</span>
+        <details class="sb-commercial-client-actions" data-controller="zone-code-copy" data-zone-code-copy-value="{{ client.code }}">
+            <summary aria-label="Actions pour {{ client.company ?: client.name }}" title="Actions">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+            </summary>
+            <div class="sb-commercial-client-actions-menu">
+                <button type="button" data-action="click->zone-code-copy#copy">
+                    <i class="bi bi-copy" data-zone-code-copy-target="icon" aria-hidden="true"></i>
+                    <span>Copier le code client</span>
+                </button>
+                <span class="visually-hidden" data-zone-code-copy-target="status" role="status" aria-live="polite"></span>
+            </div>
+        </details>
+    </header>
+
+    <p class="sb-commercial-client-address"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ client.address|default('Adresse non renseignée', true) }}</span></p>
+
+    <div class="sb-commercial-client-recap" aria-label="Récapitulatif pour {{ client.company ?: client.name }}">
+        <div class="sb-commercial-client-metric is-gift"><span class="sb-commercial-client-metric-icon"><i class="bi bi-gift" aria-hidden="true"></i></span><span class="sb-commercial-client-metric-copy"><small>Offertes à remettre</small><strong>{{ recap.gift.remaining }} <small>SIM</small></strong><span>{{ recap.gift.remainingChapelets }} chapelet{{ recap.gift.remainingChapelets > 1 ? 's' : '' }}</span></span></div>
+        <div class="sb-commercial-client-metric is-orders"><span class="sb-commercial-client-metric-icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span><span class="sb-commercial-client-metric-copy"><small>En préparation</small><strong>{{ recap.orders.remaining }} <small>SIM</small></strong><span>{{ recap.orders.count }} commande{{ recap.orders.count > 1 ? 's' : '' }}</span></span></div>
+        <div class="sb-commercial-client-metric is-scanned"><span class="sb-commercial-client-metric-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span class="sb-commercial-client-metric-copy"><small>Déjà scannées</small><strong>{{ recap.sales.cards }} <small>SIM</small></strong><span>{{ recap.sales.count }} scan{{ recap.sales.count > 1 ? 's' : '' }}</span></span></div>
+    </div>
+
+    <footer class="sb-commercial-client-card-footer">
+        <span class="sb-commercial-client-route"><i class="bi bi-map" aria-hidden="true"></i>{{ standalone ? 'Hors tournée · tarif normal' : 'Tournée #' ~ client.tourId }}</span>
+        <a class="sb-commercial-client-cta" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}">
+            <i class="bi bi-arrow-right" aria-hidden="true"></i><span>{{ standalone ? 'Commencer la vente' : 'Ouvrir la livraison' }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+    </footer>
+</article>

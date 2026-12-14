@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block title %}Historique des tournées · SYM Boost{% endblock %}
 {% block body %}
-<section class="sb-tour-history" aria-label="Historique des tournées">
+<section class="sb-tour-history" aria-label="Historique des tournées" data-controller="tour-history-filter" data-action="input->tour-history-filter#schedule change->tour-history-filter#schedule submit->tour-history-filter#submit">
     <header class="sb-page-header app-page-header">
         <div class="sb-page-heading">
             <span class="sb-page-eyebrow app-eyebrow">Terrain · Archives</span>
@@ -27,8 +27,8 @@
         <p>Les tournées archivées à partir de cette mise à jour conserveront leur date exacte et la liste complète des revendeurs. Pour les anciennes tournées, les clients encore identifiables via les ventes sont affichés, mais certaines dates ou visites sans vente n’ont pas été enregistrées à l’époque.</p>
     </aside>
 
-    <form method="get" action="{{ path('tournee_history') }}" class="app-form sb-tour-history-filters">
-        <label class="sb-tour-history-search"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Rechercher dans l’historique</span><input class="form-control app-form-control" type="search" name="q" value="{{ q }}" placeholder="Zone, commercial, revendeur ou code client"></label>
+    <form method="get" action="{{ path('tournee_history') }}" class="app-form sb-tour-history-filters" data-tour-history-filter-target="form">
+        <label class="sb-tour-history-search"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Rechercher dans l’historique</span><input class="form-control app-form-control" type="search" name="q" value="{{ q }}" placeholder="Zone, commercial, revendeur ou code client" autocomplete="off"></label>
         <label class="form-floating sb-field-floating sb-tour-history-status">
             <select class="form-select app-form-select" name="status" id="tour-history-status">
                 <option value=""{{ status == '' ? ' selected' : '' }}>Tous les résultats</option>
@@ -37,11 +37,12 @@
             </select>
             <span>Résultat</span>
         </label>
-        <button class="btn btn-primary app-btn" type="submit"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Filtrer</button>
-        {% if q or status %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history') }}">Effacer</a>{% endif %}
     </form>
+    <p class="sb-tour-history-filter-feedback visually-hidden" data-tour-history-filter-target="feedback" role="status" aria-live="polite"></p>
 
-    <section class="sb-tour-history-list" aria-label="Tournées archivées">
+    <turbo-frame id="tour-history-results" data-tour-history-filter-target="results" aria-busy="false">
+        <p class="visually-hidden" data-tour-history-result-status>{{ total }} tournée{{ total != 1 ? 's' : '' }} trouvée{{ total != 1 ? 's' : '' }}.</p>
+        <section class="sb-tour-history-list" aria-label="Tournées archivées">
         {% for tour in tours %}
             {% set cancelled = not tour.completed %}
             <article class="sb-tour-history-card app-card">
@@ -94,16 +95,16 @@
                 <span><i class="bi bi-archive" aria-hidden="true"></i></span>
                 <h2>{{ total == 0 and not q and not status ? 'Aucune tournée clôturée' : 'Aucun résultat' }}</h2>
                 <p>{{ total == 0 and not q and not status ? 'Les tournées terminées ou annulées apparaîtront ici avec leur historique des visites.' : 'Modifiez votre recherche ou retirez les filtres pour retrouver une tournée.' }}</p>
-                {% if q or status %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history') }}">Effacer les filtres</a>{% endif %}
             </div>
         {% endfor %}
-    </section>
+        </section>
 
-    {% if pages > 1 %}
-        <nav class="sb-tour-history-pagination" aria-label="Pagination de l’historique">
-            <span>Page {{ page }} sur {{ pages }} · {{ total }} tournée{{ total != 1 ? 's' : '' }}</span>
-            <div>{% if page > 1 %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history', {q: q, status: status, page: page - 1}) }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Précédent</a>{% endif %}{% if page < pages %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history', {q: q, status: status, page: page + 1}) }}">Suivant<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>{% endif %}</div>
-        </nav>
-    {% endif %}
+        {% if pages > 1 %}
+            <nav class="sb-tour-history-pagination" aria-label="Pagination de l’historique">
+                <span>Page {{ page }} sur {{ pages }} · {{ total }} tournée{{ total != 1 ? 's' : '' }}</span>
+                <div>{% if page > 1 %}<a class="btn btn-secondary app-btn" data-turbo-frame="tour-history-results" href="{{ path('tournee_history', {q: q, status: status, page: page - 1}) }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Précédent</a>{% endif %}{% if page < pages %}<a class="btn btn-secondary app-btn" data-turbo-frame="tour-history-results" href="{{ path('tournee_history', {q: q, status: status, page: page + 1}) }}">Suivant<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>{% endif %}</div>
+            </nav>
+        {% endif %}
+    </turbo-frame>
 </section>
 {% endblock %}

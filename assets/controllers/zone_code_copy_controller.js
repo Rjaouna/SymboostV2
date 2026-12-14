@@ -25,6 +25,7 @@ export default class extends Controller {
             }
 
             this.statusTarget.textContent = 'Code copié.';
+            this.element.closest('details')?.removeAttribute('open');
             this.iconTarget.classList.remove('bi-copy');
             this.iconTarget.classList.add('bi-check2');
             window.setTimeout(() => {

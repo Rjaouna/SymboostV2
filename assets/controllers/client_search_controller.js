@@ -2,6 +2,10 @@ import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
     static targets = ['input', 'select', 'results'];
+    static values = {
+        maxResults: { type: Number, default: 8 },
+        minimumLength: { type: Number, default: 0 },
+    };
 
     connect() {
         this.activeIndex = -1;
@@ -20,14 +24,22 @@ export default class extends Controller {
     }
 
     open() {
+        if (this.inputTarget.value.trim().length < this.minimumLengthValue) {
+            this.hideResults();
+            return;
+        }
         this.search();
     }
 
     search() {
         const query = this.normalize(this.inputTarget.value);
+        if (query.length < this.minimumLengthValue) {
+            this.hideResults();
+            return;
+        }
         const matches = this.options
             .filter((option) => query === '' || option.searchValue.includes(query))
-            .slice(0, 8);
+            .slice(0, this.maxResultsValue);
 
         this.activeIndex = matches.length > 0 ? 0 : -1;
         this.matches = matches;

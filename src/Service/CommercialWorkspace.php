@@ -58,15 +58,22 @@ class CommercialWorkspace
     {
         $query = $this->clientQuery($user->getUserIdentifier(), $standalone ? 'standalone' : 'tour');
         $search = mb_substr(trim($search), 0, 100);
+        if ($standalone && mb_strlen($search) < 2) {
+            return ['clients' => [], 'standalone' => true, 'total' => 0, 'page' => 1, 'pages' => 1, 'search' => $search];
+        }
         if ($search !== '') {
-            $query->andWhere('LOWER(u.nomSociete) LIKE :search OR LOWER(u.nomResponsable) LIKE :search OR LOWER(u.codeClient) LIKE :search')
+            $query->andWhere('(LOWER(u.nomSociete) LIKE :search OR LOWER(u.nomResponsable) LIKE :search OR LOWER(u.codeClient) LIKE :search OR LOWER(u.telephoneMobile) LIKE :search OR LOWER(u.telephoneFixe) LIKE :search)')
                 ->setParameter('search', '%'.mb_strtolower($search).'%');
         }
         $total = (int) (clone $query)->select('COUNT(u.id)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult();
+        if ($standalone) {
+            $rows = $this->clientRows($query->setMaxResults(2));
+            foreach ($rows as &$row) $row['tourId'] = null;
+            return ['clients' => $rows, 'standalone' => true, 'total' => $total, 'page' => 1, 'pages' => 1, 'search' => $search];
+        }
         $pages = max(1, (int) ceil($total / 20));
         $page = max(1, min($pages, $page));
         $rows = $this->clientRows($query->setFirstResult(($page - 1) * 20)->setMaxResults(20));
-        if ($standalone) foreach ($rows as &$row) $row['tourId'] = null;
         return ['clients' => $rows, 'standalone' => $standalone,
             'total' => $total, 'page' => $page, 'pages' => $pages, 'search' => $search];
     }

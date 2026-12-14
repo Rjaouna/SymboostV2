@@ -11,5 +11,5 @@
         </div>
     </header>
 
-    {% include 'interfaces_admin/_select_client_form.html.twig' with {submit_label: 'Ouvrir la livraison'} %}
+    {% include 'interfaces_admin/_select_client_form.html.twig' with {submit_label: 'Ouvrir la livraison', client_search_max_results: 2, client_search_minimum_length: 2} %}
 {% endblock %}

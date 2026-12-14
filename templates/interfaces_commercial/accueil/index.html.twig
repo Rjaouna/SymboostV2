@@ -1,9 +1,28 @@
 <div class="sb-commercial-home">
-    <header class="sb-commercial-welcome">
-        <div>
-            <span class="sb-commercial-eyebrow">VOTRE ESPACE TERRAIN</span>
-            <h1>Bonjour{% if app.user.nomResponsable|default('') %} {{ app.user.nomResponsable }},{% endif %}</h1>
-            <p>Que souhaitez-vous faire aujourd’hui ?</p>
+    <header class="sb-commercial-home-hero">
+        <div class="sb-commercial-home-brandbar">
+            <a class="sb-commercial-home-brand" href="{{ path('app_syma_business') }}" aria-label="Accueil SYM Boost">
+                <span class="sb-commercial-home-logo"><img src="{{ asset(symboost_logo_path()) }}" alt="SYM Boost"></span>
+                <span class="sb-commercial-home-brand-divider" aria-hidden="true"></span>
+                <span>Espace commercial</span>
+            </a>
+            <a class="sb-commercial-home-avatar" href="{{ path('app_profile') }}" aria-label="Ouvrir mon compte">
+                {{ (app.user.nomResponsable|default('C'))|slice(0, 1)|upper }}
+            </a>
+        </div>
+        <div class="sb-commercial-welcome">
+            <div class="sb-commercial-welcome-copy">
+                <span class="sb-commercial-eyebrow">VOTRE ESPACE TERRAIN</span>
+                <h1>Bonjour{% if app.user.nomResponsable|default('') %} {{ app.user.nomResponsable }},{% endif %}</h1>
+                <p>Que souhaitez-vous faire aujourd’hui&nbsp;?</p>
+            </div>
+            <svg class="sb-commercial-home-skyline" viewBox="0 0 420 220" aria-hidden="true" focusable="false">
+                <path d="M0 183h420v37H0zM30 183v-48h39v48m11 0v-75h28v75m9 0v-45h43v45m13 0v-89h25v89m8 0v-58h48v58m12 0v-105h31v105m11 0v-71h47v71m11 0v-53h40v53" fill="currentColor" opacity=".14"/>
+                <path d="M276 78h34v105h-34zM285 52h16v26h-16zm5-25h6v25h-6zm-4 64h14m-14 17h14m-14 17h14m-14 17h14" fill="none" stroke="currentColor" stroke-width="5" opacity=".28"/>
+                <path d="M0 182c62-39 113-20 174-3s116 2 173-35 47-27 73-43" fill="none" stroke="currentColor" stroke-width="5" opacity=".65"/>
+                <path d="M70 174c20-11 38-15 58-13m34 11 15 3m35-2c12 0 21-1 33-5m29-11 13-9m24-15 12-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 10"/>
+                <path d="M354 66c-12 0-21 9-21 21 0 16 21 39 21 39s21-23 21-39c0-12-9-21-21-21Zm0 28a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z" fill="#fff"/>
+            </svg>
         </div>
     </header>
 

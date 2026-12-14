@@ -1,31 +1,107 @@
 {% extends 'base.html.twig' %}
+
 {% block title %}{{ standalone ? 'Vente hors tournée' : 'Mes clients à servir' }}{% endblock %}
+
 {% block body %}
-<header class="sb-page-header app-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Espace commercial</span><h1 class="sb-page-title app-page-title"><i class="bi {{ standalone ? 'bi-shop' : 'bi-people' }}" aria-hidden="true"></i>{{ standalone ? 'Vente hors tournée' : 'Mes clients à servir' }}</h1><p class="sb-page-description app-page-subtitle">{{ standalone ? 'Sélectionnez un client sans tournée en cours. Les chapelets sont vendus au tarif normal, sans quota cadeau.' : 'Retrouvez chaque point de vente et son récapitulatif avant de commencer la livraison.' }}</p></div><div class="sb-page-actions app-page-actions"><a class="btn btn-primary app-btn" data-sb-panel href="{{ path('commercial_clients', standalone ? {} : {mode: 'standalone'}) }}">{{ standalone ? 'Clients de mes tournées' : 'Vente hors tournée' }}</a></div></header>
-<turbo-frame id="commercial-clients">
-    <section class="sb-panel sb-commercial-clients app-card" aria-labelledby="commercial-clients-title">
-        <div class="sb-commercial-list-heading"><span class="sb-delivery-section-icon"><i class="bi bi-truck" aria-hidden="true"></i></span><div><h2 id="commercial-clients-title" class="sb-section-title app-section-title">{{ total }} client{{ total > 1 ? 's' : '' }} à servir</h2><p class="sb-section-description app-section-description">Vos points de vente, leurs quantités et l’avancement de vos scans.</p></div></div>
-        <form method="get" action="{{ path('commercial_clients') }}" class="app-form sb-commercial-search" data-turbo-frame="commercial-clients" data-sb-async="false">
-            {% if standalone %}<input type="hidden" name="mode" value="standalone">{% endif %}
-            <div class="form-floating sb-field-floating"><input class="form-control app-form-control" type="search" name="q" id="commercial-client-search" placeholder="Boutique, nom ou code client" value="{{ search }}" maxlength="100"><label for="commercial-client-search">Boutique, nom ou code client</label></div><button class="btn btn-primary app-btn" type="submit"><i class="bi bi-search me-2" aria-hidden="true"></i>Rechercher</button>
-            {% if search %}<a class="btn btn-secondary app-btn" href="{{ path('commercial_clients', standalone ? {mode: 'standalone'} : {}) }}" data-turbo-frame="commercial-clients" data-sb-frame-link>Effacer</a>{% endif %}
-        </form>
-        <div class="sb-commercial-client-grid">
-            {% for client in clients %}
-                {% set recap = delivery_summaries[client.id] %}
-                <article class="sb-commercial-client-card">
-                    <div class="sb-commercial-client-card-heading"><span class="sb-reseller-card-icon is-sims"><i class="bi bi-shop" aria-hidden="true"></i></span><div><h3>{{ client.company ?: client.name }}</h3><p>{{ client.name }} · {{ client.code }}</p></div><span class="sb-status sb-status-warning app-badge app-badge-warning">À servir</span></div>
-                    <p class="sb-commercial-client-address"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ client.address|default('Adresse non renseignée', true) }}</p>
-                    <div class="sb-commercial-client-recap" aria-label="Récapitulatif pour {{ client.company ?: client.name }}">
-                        <div><span><i class="bi bi-gift" aria-hidden="true"></i>Offertes à remettre</span><strong>{{ recap.gift.remaining }} <small>SIM</small></strong><small>{{ recap.gift.remainingChapelets }} chapelet{{ recap.gift.remainingChapelets > 1 ? 's' : '' }}</small></div>
-                        <div><span><i class="bi bi-bag-check" aria-hidden="true"></i>En préparation</span><strong>{{ recap.orders.remaining }} <small>SIM</small></strong><small>{{ recap.orders.count }} commande{{ recap.orders.count > 1 ? 's' : '' }}</small></div>
-                        <div><span><i class="bi bi-check2-circle" aria-hidden="true"></i>Déjà scannées</span><strong>{{ recap.sales.cards }} <small>SIM</small></strong><small>{{ recap.sales.count }} scan{{ recap.sales.count > 1 ? 's' : '' }}</small></div>
-                    </div>
-                    <footer><span><i class="bi bi-map" aria-hidden="true"></i>{{ client.tourId ? 'Tournée #' ~ client.tourId : 'Hors tournée · tarif normal' }}</span><a class="btn btn-primary app-btn" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}"><i class="bi bi-arrow-right me-2" aria-hidden="true"></i>{{ standalone ? 'Commencer la vente' : 'Ouvrir la livraison' }}</a></footer>
-                </article>
-            {% else %}<div class="sb-reseller-empty"><i class="bi bi-shop" aria-hidden="true"></i><p>{{ search ? 'Aucun client ne correspond à votre recherche.' : 'Aucun client à servir pour le moment. Consultez vos tournées ou contactez votre administrateur.' }}</p></div>{% endfor %}
+    <header class="sb-page-header app-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow app-eyebrow">Espace commercial</span>
+            <h1 class="sb-page-title app-page-title">
+                <i class="bi {{ standalone ? 'bi-shop' : 'bi-people' }}" aria-hidden="true"></i>
+                {{ standalone ? 'Vente hors tournée' : 'Mes clients à servir' }}
+            </h1>
+            <p class="sb-page-description app-page-subtitle">{{ standalone ? 'Recherchez le point de vente à servir. Le tarif normal s’applique hors tournée.' : 'Retrouvez chaque point de vente et l’avancement de vos scans.' }}</p>
         </div>
-        {% if pages > 1 %}<nav class="sb-commercial-pagination" aria-label="Pages des clients">{% if page > 1 %}<a class="btn btn-secondary app-btn" href="{{ path('commercial_clients', {q: search, page: page - 1}|merge(standalone ? {mode: 'standalone'} : {})) }}" data-turbo-frame="commercial-clients" data-sb-frame-link>Précédent</a>{% endif %}<span>Page {{ page }} sur {{ pages }}</span>{% if page < pages %}<a class="btn btn-secondary app-btn" href="{{ path('commercial_clients', {q: search, page: page + 1}|merge(standalone ? {mode: 'standalone'} : {})) }}" data-turbo-frame="commercial-clients" data-sb-frame-link>Suivant</a>{% endif %}</nav>{% endif %}
-    </section>
-</turbo-frame>
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-primary app-btn" data-sb-panel href="{{ path('commercial_clients', standalone ? {} : {mode: 'standalone'}) }}">
+                {{ standalone ? 'Clients de mes tournées' : 'Vente hors tournée' }}
+            </a>
+        </div>
+    </header>
+
+    <turbo-frame id="commercial-clients" data-controller="commercial-client-search" data-commercial-client-search-minimum-length-value="{{ standalone ? 2 : 1 }}" data-action="input->commercial-client-search#search submit->commercial-client-search#submit click->commercial-client-search#clear">
+        {% if standalone %}
+            <section class="sb-panel sb-commercial-clients sb-commercial-standalone app-card" aria-labelledby="commercial-clients-title">
+                <div class="sb-commercial-standalone-heading">
+                    <span class="sb-commercial-standalone-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
+                    <div>
+                        <span class="sb-page-eyebrow app-eyebrow">SÉLECTION DU CLIENT</span>
+                        <h2 id="commercial-clients-title">Choisissez un client</h2>
+                        <p>Commencez à saisir un nom, une boutique, un code client ou un téléphone.</p>
+                    </div>
+                </div>
+
+                <form method="get" action="{{ path('commercial_clients') }}" class="app-form sb-commercial-standalone-form" data-commercial-client-search-target="form">
+                    <input type="hidden" name="mode" value="standalone">
+                    <label class="visually-hidden" for="commercial-client-search">Rechercher un client</label>
+                    <div class="sb-commercial-standalone-control">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input class="form-control app-form-control" type="search" name="q" id="commercial-client-search"
+                               placeholder="Boutique, nom, code client ou téléphone" value="{{ search }}" maxlength="100"
+                               autocomplete="off" data-commercial-client-search-target="input">
+                        <button class="sb-commercial-standalone-clear" type="button" data-commercial-client-search-target="clear" aria-label="Effacer la recherche" hidden>
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <p class="sb-commercial-standalone-status" data-commercial-client-search-target="status" role="status" aria-live="polite">
+                    {% if search|length < 2 %}
+                        Saisissez au moins 2 caractères pour lancer la recherche.
+                    {% elseif total > 2 %}
+                        2 résultats affichés sur {{ total }}. Affinez votre recherche pour trouver le bon client.
+                    {% else %}
+                        {{ total }} résultat{{ total > 1 ? 's' : '' }}.
+                    {% endif %}
+                </p>
+
+                <div class="sb-commercial-client-grid sb-commercial-standalone-results" data-commercial-client-search-target="results" data-result-total="{{ total }}" aria-busy="false">
+                    {% for client in clients %}
+                        {% include 'interfaces_commercial/_client_card.html.twig' with {client: client, recap: delivery_summaries[client.id], standalone: true} only %}
+                    {% else %}
+                        {% if search|length >= 2 %}
+                            <div class="sb-commercial-standalone-empty"><i class="bi bi-search" aria-hidden="true"></i><span>Aucun client ne correspond à cette recherche.</span></div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+        {% else %}
+            <section class="sb-panel sb-commercial-clients app-card" aria-labelledby="commercial-clients-title">
+                <div class="sb-commercial-list-heading">
+                    <span class="sb-delivery-section-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="commercial-clients-title" class="sb-section-title app-section-title">{{ total }} client{{ total > 1 ? 's' : '' }} à servir</h2>
+                        <p class="sb-section-description app-section-description">Vos points de vente, leurs quantités et l’avancement de vos scans.</p>
+                    </div>
+                </div>
+
+                <form method="get" action="{{ path('commercial_clients') }}" class="app-form sb-commercial-search" data-commercial-client-search-target="form">
+                    <label class="sb-commercial-list-search-control" for="commercial-client-search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input class="form-control app-form-control" type="search" name="q" id="commercial-client-search" placeholder="Rechercher un client par nom, boutique ou code" value="{{ search }}" maxlength="100" autocomplete="off" data-commercial-client-search-target="input">
+                        <button class="sb-commercial-standalone-clear" type="button" data-commercial-client-search-target="clear" aria-label="Effacer la recherche" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                    </label>
+                </form>
+
+                <p class="sb-commercial-standalone-status sb-commercial-list-status" data-commercial-client-search-target="status" role="status" aria-live="polite">{{ total }} client{{ total != 1 ? 's' : '' }} à servir{% if pages > 1 %} · Page {{ page }} sur {{ pages }}{% endif %}</p>
+                <div class="sb-commercial-list-results" data-commercial-client-search-target="results" data-result-total="{{ total }}" aria-busy="false">
+                    <div class="sb-commercial-client-grid">
+                        {% for client in clients %}
+                            {% include 'interfaces_commercial/_client_card.html.twig' with {client: client, recap: delivery_summaries[client.id], standalone: false} only %}
+                        {% else %}
+                            <div class="sb-reseller-empty"><i class="bi bi-shop" aria-hidden="true"></i><p>{{ search ? 'Aucun client ne correspond à votre recherche.' : 'Aucun client à servir pour le moment. Consultez vos tournées ou contactez votre administrateur.' }}</p></div>
+                        {% endfor %}
+                    </div>
+
+                    {% if pages > 1 %}
+                        <nav class="sb-commercial-pagination" aria-label="Pages des clients">
+                            {% if page > 1 %}<a class="btn btn-secondary app-btn" href="{{ path('commercial_clients', {q: search, page: page - 1}) }}" data-turbo-frame="commercial-clients" data-sb-frame-link>Précédent</a>{% endif %}
+                            <span>Page {{ page }} sur {{ pages }}</span>
+                            {% if page < pages %}<a class="btn btn-secondary app-btn" href="{{ path('commercial_clients', {q: search, page: page + 1}) }}" data-turbo-frame="commercial-clients" data-sb-frame-link>Suivant</a>{% endif %}
+                        </nav>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+    </turbo-frame>
 {% endblock %}

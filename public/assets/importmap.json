@@ -4,11 +4,11 @@
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap-eGDZP0W.js",
+        "path": "\/assets\/bootstrap-ZLMo8SV.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-UmcbhEu.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-Krp_iVJ.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -56,7 +56,11 @@
         "type": "js"
     },
     "\/assets\/controllers\/client_search_controller.js": {
-        "path": "\/assets\/controllers\/client_search_controller-IToy0Bx.js",
+        "path": "\/assets\/controllers\/client_search_controller-FhRjJO4.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/commercial_client_search_controller.js": {
+        "path": "\/assets\/controllers\/commercial_client_search_controller-k2paKzS.js",
         "type": "js"
     },
     "\/assets\/controllers\/commercial_dashboard_controller.js": {
@@ -219,8 +223,12 @@
         "path": "\/assets\/controllers\/tournee_position_controller-V1_6dzM.js",
         "type": "js"
     },
+    "\/assets\/controllers\/tour_history_filter_controller.js": {
+        "path": "\/assets\/controllers\/tour_history_filter_controller-BI_0v7O.js",
+        "type": "js"
+    },
     "\/assets\/controllers\/zone_code_copy_controller.js": {
-        "path": "\/assets\/controllers\/zone_code_copy_controller-FAsEdc_.js",
+        "path": "\/assets\/controllers\/zone_code_copy_controller-s6ZhWsf.js",
         "type": "js"
     },
     "\/assets\/styles\/design-system\/tokens.css": {
@@ -244,7 +252,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_home.css": {
-        "path": "\/assets\/styles\/commercial_home-Fd42r0M.css",
+        "path": "\/assets\/styles\/commercial_home-UVBKhZi.css",
         "type": "css"
     },
     "\/assets\/styles\/account_workspace.css": {
@@ -300,7 +308,7 @@
         "type": "css"
     },
     "\/assets\/styles\/territory_workspace.css": {
-        "path": "\/assets\/styles\/territory_workspace-Qfqv-uR.css",
+        "path": "\/assets\/styles\/territory_workspace-vUA2eYs.css",
         "type": "css"
     },
     "\/assets\/styles\/tour_pilot.css": {

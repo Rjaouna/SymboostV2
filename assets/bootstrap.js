@@ -17,6 +17,7 @@ import ChapeletCodeFormatListController from './controllers/chapelet_code_format
 import BonusRedemptionController from './controllers/bonus_redemption_controller.js';
 import SimCardImportController from './controllers/sim_card_import_controller.js';
 import ClientSearchController from './controllers/client_search_controller.js';
+import CommercialClientSearchController from './controllers/commercial_client_search_controller.js';
 import SimCardPublicationController from './controllers/sim_card_publication_controller.js';
 import CompanyLookupController from './controllers/company_lookup_controller.js';
 import OnlineClientsController from './controllers/online_clients_controller.js';
@@ -38,6 +39,7 @@ import PasswordToolsController from './controllers/password_tools_controller.js'
 import PasswordVisibilityController from './controllers/password_visibility_controller.js';
 import AccountNotificationsController from './controllers/account_notifications_controller.js';
 import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
+import TourHistoryFilterController from './controllers/tour_history_filter_controller.js';
 import PortalNavigationController from './controllers/portal_navigation_controller.js';
 import AdminNavigationController from './controllers/admin_navigation_controller.js';
 import DeliveryListController from './controllers/delivery_list_controller.js';
@@ -64,6 +66,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('bonus-redemption', BonusRedemptionController);
     app.register('sim-card-import', SimCardImportController);
     app.register('client-search', ClientSearchController);
+    app.register('commercial-client-search', CommercialClientSearchController);
     app.register('sim-card-publication', SimCardPublicationController);
     app.register('company-lookup', CompanyLookupController);
     app.register('online-clients', OnlineClientsController);
@@ -85,6 +88,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('password-visibility', PasswordVisibilityController);
     app.register('account-notifications', AccountNotificationsController);
     app.register('commercial-dashboard', CommercialDashboardController);
+    app.register('tour-history-filter', TourHistoryFilterController);
     app.register('portal-navigation', PortalNavigationController);
     app.register('admin-navigation', AdminNavigationController);
     app.register('delivery-list', DeliveryListController);
