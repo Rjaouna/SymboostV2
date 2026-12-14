@@ -1,4 +1,11 @@
 .sb-delivery-page { --delivery-shadow: 0 4px 20px color-mix(in srgb, var(--app-text) 4.0%, transparent); display: grid; gap: var(--app-space-6); min-width: 0; }
+.sb-delivery-page--commercial { display: flex; flex-direction: column; gap: var(--app-space-5); }
+.sb-delivery-page--commercial > .sb-page-header { order: 0; }
+.sb-delivery-page--commercial > .sb-delivery-workspace-grid { display: flex; order: 1; flex-direction: column; gap: var(--app-space-5); width: 100%; }
+.sb-delivery-page--commercial .sb-delivery-scan-column { position: static; order: 0; width: 100%; }
+.sb-delivery-page--commercial .sb-delivery-summary { order: 1; }
+.sb-delivery-page--commercial > .sb-delivery-client { order: 2; }
+.sb-delivery-page--commercial > .sb-delivery-sales { order: 3; }
 
 /* A native dialog keeps keyboard focus and the scanner behind the confirmation. */
 .sb-field-invoice-dialog { width: min(660px, calc(100% - 32px)); max-width: 100%; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--app-border); border-radius: var(--app-radius-xl); color: var(--app-text); box-shadow: var(--app-shadow-sm); overflow: hidden; }
@@ -185,6 +192,9 @@
 }
 @media (max-width: 575.98px) {
     .sb-delivery-page { gap: var(--app-space-4); }
+    .sb-delivery-workspace-grid { grid-template-columns: minmax(0, 1fr); }
+    .sb-delivery-scan-column { order: -1; }
+    .sb-delivery-summary { order: 0; }
     .sb-delivery-client { flex-wrap: wrap; gap: var(--app-space-3); padding: var(--app-space-4); }
     .sb-delivery-client-avatar { width: 48px; height: 48px; flex-basis: 48px; border-radius: var(--app-radius-lg); font-size: 1.4rem; }
     .sb-delivery-client h2 { font-size: var(--app-font-lg); }
@@ -195,8 +205,19 @@
     .sb-delivery-metrics strong { font-size: 1.125rem; }
     .sb-delivery-metrics > div > span:last-child { font-size: var(--app-font-xs); }
     .sb-delivery-plan, .sb-delivery-page .sb-delivery-scanner { padding: var(--app-space-4); }
+    .sb-delivery-scan-hint { justify-content: flex-start; gap: var(--app-space-3); padding: var(--app-space-3); margin-bottom: var(--app-space-3); }
+    .sb-delivery-page .sb-delivery-scanner input { min-height: 52px; font-size: 16px; }
     .sb-delivery-section-heading { flex-wrap: wrap; gap: var(--app-space-2); }
     .sb-delivery-product, .sb-delivery-pending-item { padding: var(--app-space-3); gap: var(--app-space-2); flex-wrap: wrap; }
     .sb-delivery-product .sb-delivery-quantity, .sb-delivery-pending-item .sb-delivery-quantity { width: 100%; text-align: left; padding-left: 52px; }
     .sb-delivery-sales .sb-live-order-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.sb-delivery-page--commercial .sb-delivery-scanner { display: flex; flex-direction: column; border: 1px solid var(--app-primary-border); border-top: 4px solid var(--app-primary); background: linear-gradient(145deg, #fff, #fff8f9); }
+.sb-delivery-page--commercial .sb-scan-workspace-heading { order: 0; }
+.sb-delivery-page--commercial .sb-delivery-scanner form { order: 1; }
+.sb-delivery-page--commercial .sb-delivery-scanner .sb-scan-feedback { order: 2; }
+.sb-delivery-page--commercial .sb-delivery-scan-hint { order: 3; }
+.sb-delivery-page--commercial .sb-delivery-note { order: 4; }
+.sb-delivery-page--commercial .sb-delivery-validate { order: 5; width: 100%; min-height: 48px; margin-top: var(--app-space-3); }
+.sb-delivery-page--commercial .sb-delivery-scanner input { min-height: 56px; font-size: 16px; }

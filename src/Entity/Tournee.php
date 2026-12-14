@@ -32,6 +32,12 @@ class Tournee
     #[ORM\Column(length: 20)]
     private ?string $status = null;
 
+    #[ORM\Column(name: 'started_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $startedAt = null;
+
+    #[ORM\Column(name: 'closed_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $closedAt = null;
+
 	public function __construct()
 	{
 		$this->clients = new ArrayCollection();
@@ -116,6 +122,30 @@ class Tournee
     public function setStatus(string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getStartedAt(): ?\DateTimeImmutable
+    {
+        return $this->startedAt;
+    }
+
+    public function setStartedAt(?\DateTimeImmutable $startedAt): static
+    {
+        $this->startedAt = $startedAt;
+
+        return $this;
+    }
+
+    public function getClosedAt(): ?\DateTimeImmutable
+    {
+        return $this->closedAt;
+    }
+
+    public function setClosedAt(?\DateTimeImmutable $closedAt): static
+    {
+        $this->closedAt = $closedAt;
 
         return $this;
     }

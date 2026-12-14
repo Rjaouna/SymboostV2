@@ -31,7 +31,8 @@
     ]},
     {id: 'territories', label: 'Territoires', icon: 'bi-map', items: [
         {route: 'zone_index', label: 'Zones', icon: 'bi-geo-alt', active: route starts with 'zone_'},
-        {route: 'tournee_index', label: 'Tournées', icon: 'bi-map', active: route starts with 'tournee_'},
+        {route: 'tournee_index', label: 'Tournées', icon: 'bi-map', active: route starts with 'tournee_' and route != 'tournee_history'},
+        {route: 'tournee_history', label: 'Historique des tournées', icon: 'bi-clock-history', active: route == 'tournee_history'},
         {route: 'geocoding_update_coordinates', label: 'Géolocalisation', icon: 'bi-bullseye', panel: true, active: route == 'geocoding_update_coordinates'}
     ]},
     {id: 'settings', label: 'Configuration', icon: 'bi-gear', items: [

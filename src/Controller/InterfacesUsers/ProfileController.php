@@ -12,6 +12,7 @@ use App\Service\ShippingAddressBook;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -25,10 +26,9 @@ class ProfileController extends AbstractController
 	#[Route('/profile', name: 'app_profile')]
 	public function index(): Response
 	{
-		return $this->render('interfaces_users/profile/index.html.twig', [
-			'user' => $this->getUser(), // Récupérer l'utilisateur connecté
-			'password_form' => $this->createProfilePasswordForm()->createView(),
-		]);
+		/** @var User $user */
+		$user = $this->getUser();
+		return $this->renderProfile($user, $this->createProfilePasswordForm());
 	}
 
 	#[Route('/profile/password', name: 'app_profile_change_password', methods: ['POST'])]
@@ -44,10 +44,7 @@ class ProfileController extends AbstractController
 		$form->handleRequest($request);
 
 		if (!$form->isSubmitted() || !$form->isValid()) {
-			return $this->render('interfaces_users/profile/index.html.twig', [
-				'user' => $user,
-				'password_form' => $form->createView(),
-			], new Response('', Response::HTTP_UNPROCESSABLE_ENTITY));
+			return $this->renderProfile($user, $form, new Response('', Response::HTTP_UNPROCESSABLE_ENTITY));
 		}
 
 		/** @var string $plainPassword */
@@ -70,6 +67,11 @@ class ProfileController extends AbstractController
         ShippingAddressBook $addresses,
 	): Response
 	{
+		if ($this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN')) {
+			$this->addFlash('info', 'Les informations du profil commercial sont gérées par l’administrateur. Vous pouvez modifier votre mot de passe depuis cet espace.');
+			return $this->redirectToRoute('app_profile');
+		}
+
 		/** @var User $user */
 		$user = $this->getUser();
 		$previousAddress = $geocodingService->buildAddress($user);
@@ -125,5 +127,17 @@ class ProfileController extends AbstractController
 			'csrf_token_id' => 'profile-password-change',
 			'require_strong_password' => PasswordPolicy::requiresStrength($this->getUser()),
 		]);
+	}
+
+	private function renderProfile(User $user, FormInterface $form, ?Response $response = null): Response
+	{
+		$template = $this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN')
+			? 'interfaces_users/profile/commercial.html.twig'
+			: 'interfaces_users/profile/index.html.twig';
+
+		return $this->render($template, [
+			'user' => $user,
+			'password_form' => $form->createView(),
+		], $response);
 	}
 }

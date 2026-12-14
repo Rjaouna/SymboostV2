@@ -1,0 +1,32 @@
+{% set current_route = app.request.attributes.get('_route')|default('') %}
+{% set is_tour_route = current_route in ['tournee_index', 'tournee_show', 'tournee_history'] %}
+{% set is_scan_route = current_route in ['select_advinced_client_for_commercial', 'advinced_biper_commande_comptoir'] %}
+{% set is_client_list = current_route == 'commercial_clients' %}
+{% set is_direct_sale = is_client_list and app.request.query.get('mode') == 'standalone' %}
+<nav class="sb-commercial-dock" aria-label="Navigation commerciale">
+    <div class="sb-commercial-dock-inner">
+        <a class="sb-commercial-dock-item{{ current_route == 'app_syma_business' ? ' is-active' : '' }}" href="{{ path('app_syma_business') }}"{% if current_route == 'app_syma_business' %} aria-current="page"{% endif %}>
+            <i class="bi bi-house-door" aria-hidden="true"></i><span>Accueil</span>
+        </a>
+        <a class="sb-commercial-dock-item{{ is_tour_route ? ' is-active' : '' }}" href="{{ path('tournee_index') }}"{% if is_tour_route %} aria-current="page"{% endif %}>
+            <i class="bi bi-map" aria-hidden="true"></i><span>Tournées</span>
+        </a>
+        <a class="sb-commercial-dock-item{{ is_scan_route or (is_client_list and not is_direct_sale) ? ' is-active' : '' }}" href="{{ path('commercial_clients') }}"{% if is_scan_route or (is_client_list and not is_direct_sale) %} aria-current="page"{% endif %}>
+            <i class="bi bi-upc-scan" aria-hidden="true"></i><span>Servir</span>
+        </a>
+        <a class="sb-commercial-dock-item{{ is_direct_sale ? ' is-active' : '' }}" href="{{ path('commercial_clients', {mode: 'standalone'}) }}"{% if is_direct_sale %} aria-current="page"{% endif %}>
+            <i class="bi bi-shop" aria-hidden="true"></i><span>Hors tournée</span>
+        </a>
+        <div class="dropup sb-commercial-dock-account">
+            <button class="sb-commercial-dock-item{{ current_route in ['app_profile', 'app_profile_change_password'] ? ' is-active' : '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Compte et déconnexion">
+                <i class="bi bi-person-circle" aria-hidden="true"></i><span>Compte</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-label="Compte commercial">
+                <li><button id="install-button" class="dropdown-item" type="button" hidden><i class="bi bi-download me-2" aria-hidden="true"></i>Installer l’application</button></li>
+                <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="bi bi-key me-2" aria-hidden="true"></i>Changer le mot de passe</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item sb-commercial-logout" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>

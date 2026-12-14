@@ -31,6 +31,7 @@ class TourneeController extends AbstractController
 	{
 		$user = $this->getUser();
 		$tournees = [];
+		$commercialMetrics = null;
 
 		if ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN')) {
 			// Administrateurs voient toutes les tournées
@@ -38,8 +39,17 @@ class TourneeController extends AbstractController
 		} elseif ($this->isGranted('ROLE_COMMERCIAL')) {
 			// Commerciaux voient uniquement leurs tournées
 			$commercial = $commercialRepository->findOneBy(['email' => $user->getUserIdentifier()]);
+			$commercialMetrics = ['active' => 0, 'totalClients' => 0, 'visited' => 0, 'toVisit' => 0];
 			if ($commercial) {
 				$tournees = $overview->tours($commercial->getId());
+				foreach ($tournees as $tour) {
+					$remaining = (int) ($tour['clients'] ?? 0);
+					$visited = (int) ($tour['visited'] ?? 0);
+					$commercialMetrics['active'] += empty($tour['completed']) ? 1 : 0;
+					$commercialMetrics['totalClients'] += (int) ($tour['totalClients'] ?? ($remaining + $visited));
+					$commercialMetrics['visited'] += $visited;
+					$commercialMetrics['toVisit'] += $remaining;
+				}
 			}
 		} else {
 			// Autres rôles ou non authentifié : liste vide ou redirection
@@ -49,6 +59,117 @@ class TourneeController extends AbstractController
 		return $this->render('tournee/index.html.twig', [
 			'tournees' => $tournees,
 			'tour_metrics' => $this->isGranted('ROLE_ADMIN') ? $overview->metrics() : null,
+			'commercial_metrics' => $commercialMetrics,
+		]);
+	}
+
+	#[Route('/historique', name: 'tournee_history', methods: ['GET'])]
+	public function history(Request $request, EntityManagerInterface $manager, CommercialRepository $commercialRepository): Response
+	{
+		$isAdministrator = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN');
+		if (!$isAdministrator && !$this->isGranted('ROLE_COMMERCIAL')) {
+			throw $this->createAccessDeniedException('L’historique des tournées est réservé à l’administration et aux commerciaux.');
+		}
+
+		$commercialId = null;
+		if (!$isAdministrator) {
+			$commercial = $commercialRepository->findOneBy(['email' => $this->getUser()?->getUserIdentifier()]);
+			if (!$commercial) throw $this->createAccessDeniedException('Aucun profil commercial n’est associé à ce compte.');
+			$commercialId = $commercial->getId();
+		}
+
+		$search = mb_substr(trim($request->query->getString('q')), 0, 100);
+		$status = $request->query->getString('status');
+		if (!in_array($status, ['', 'completed', 'cancelled'], true)) $status = '';
+		$pageSize = 12;
+		$page = max(1, $request->query->getInt('page', 1));
+		$params = [];
+		$conditions = ["t.status = 'closed'"];
+
+		if ($commercialId !== null) {
+			$conditions[] = 't.commercial_id = :commercial_id';
+			$params['commercial_id'] = $commercialId;
+		}
+		if ($status === 'completed') $conditions[] = 't.completed = 1';
+		if ($status === 'cancelled') $conditions[] = 't.completed = 0';
+		if ($search !== '') {
+			$searchConditions = ["LOWER(z.nom) LIKE :search_zone", "LOWER(c.nom) LIKE :search_commercial", "LOWER(COALESCE(h.client_name, '')) LIKE :search_client", "LOWER(COALESCE(h.company_name, '')) LIKE :search_company", "LOWER(COALESCE(h.client_code, '')) LIKE :search_code", "LOWER(COALESCE(h.city, '')) LIKE :search_city"];
+			$needle = '%'.mb_strtolower($search).'%';
+			foreach (['zone', 'commercial', 'client', 'company', 'code', 'city'] as $field) $params['search_'.$field] = $needle;
+			$tourIdSearch = ltrim($search, '#');
+			if ($tourIdSearch !== '' && ctype_digit($tourIdSearch)) {
+				$searchConditions[] = 't.id = :search_tour_id';
+				$params['search_tour_id'] = (int) $tourIdSearch;
+			}
+			$conditions[] = '('.implode(' OR ', $searchConditions).')';
+		}
+		$where = implode(' AND ', $conditions);
+		$connection = $manager->getConnection();
+		$joins = "FROM tournee t
+			INNER JOIN zone z ON z.id = t.zone_id
+			INNER JOIN commercial c ON c.id = t.commercial_id
+			LEFT JOIN tournee_client_history h ON h.tournee_id = t.id
+			LEFT JOIN (
+				SELECT field_tour_id, MAX(created_at) AS latest_sale_at
+				FROM commande WHERE canal_vente = 'terrain' AND field_tour_id IS NOT NULL
+				GROUP BY field_tour_id
+			) sales ON sales.field_tour_id = t.id";
+
+		$total = (int) $connection->fetchOne("SELECT COUNT(DISTINCT t.id) $joins WHERE $where", $params);
+		$pages = max(1, (int) ceil($total / $pageSize));
+		$page = min($page, $pages);
+		$offset = ($page - 1) * $pageSize;
+
+		$summarySql = "SELECT COUNT(DISTINCT t.id) AS total,
+			COUNT(DISTINCT CASE WHEN t.completed = 1 THEN t.id END) AS completed,
+			COUNT(DISTINCT CASE WHEN t.completed = 0 THEN t.id END) AS cancelled,
+			COUNT(DISTINCT CASE WHEN h.visited = 1 THEN h.id END) AS visited_clients
+			$joins WHERE t.status = 'closed'";
+		$summaryParams = [];
+		if ($commercialId !== null) {
+			$summarySql .= ' AND t.commercial_id = :commercial_id';
+			$summaryParams['commercial_id'] = $commercialId;
+		}
+		$summary = $connection->fetchAssociative($summarySql, $summaryParams) ?: ['total' => 0, 'completed' => 0, 'cancelled' => 0, 'visited_clients' => 0];
+
+		$tours = $connection->fetchAllAssociative("SELECT t.id, t.completed, t.started_at, t.closed_at,
+			z.id AS zone_id, z.nom AS zone_name, c.nom AS commercial_name,
+			COUNT(DISTINCT h.id) AS client_count,
+			COUNT(DISTINCT CASE WHEN h.visited = 1 THEN h.id END) AS visited_count,
+			MAX(h.visited_at) AS latest_visit_at, sales.latest_sale_at,
+			COALESCE(t.closed_at, MAX(h.visited_at), sales.latest_sale_at) AS activity_at
+			$joins WHERE $where
+			GROUP BY t.id, t.completed, t.started_at, t.closed_at, z.id, z.nom, c.nom, sales.latest_sale_at
+			ORDER BY COALESCE(t.closed_at, MAX(h.visited_at), sales.latest_sale_at, t.started_at) DESC, t.id DESC
+			LIMIT $pageSize OFFSET $offset", $params);
+
+		$clientHistory = [];
+		$tourIds = array_column($tours, 'id');
+		if ($tourIds !== []) {
+			$placeholders = implode(', ', array_fill(0, count($tourIds), '?'));
+			$clientRows = $connection->fetchAllAssociative(
+				"SELECT tournee_id, client_id, client_name, company_name, client_code, city, visited, visited_at
+				FROM tournee_client_history WHERE tournee_id IN ($placeholders)
+				ORDER BY COALESCE(company_name, client_name), client_name",
+				array_values($tourIds),
+			);
+			foreach ($clientRows as $clientRow) $clientHistory[$clientRow['tournee_id']][] = $clientRow;
+		}
+
+		foreach ($tours as &$tour) {
+			$tour['clients'] = $clientHistory[$tour['id']] ?? [];
+			$tour['date_estimated'] = $tour['closed_at'] === null && $tour['activity_at'] !== null;
+		}
+		unset($tour);
+
+		return $this->render('tournee/history.html.twig', [
+			'tours' => $tours,
+			'summary' => array_map('intval', $summary),
+			'total' => $total,
+			'page' => $page,
+			'pages' => $pages,
+			'q' => $search,
+			'status' => $status,
 		]);
 	}
 

@@ -1,11 +1,97 @@
 {% extends 'base.html.twig' %}
 {% from 'components/_entity_links.html.twig' import link as entity_link %}
-{% block title %}Gestion des tournées{% endblock %}
+{% set is_admin = is_granted('ROLE_ADMIN') or is_granted('ROLE_SUPER_ADMIN') %}
+{% set is_commercial = is_granted('ROLE_COMMERCIAL') and not is_admin %}
+
+{% block title %}{{ is_commercial ? 'Mes tournées' : 'Gestion des tournées' }}{% endblock %}
+
 {% block body %}
 <div data-sb-refresh-region="tour-index">
-<header class="sb-page-header app-page-header"><div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Terrain</span><h1 class="sb-page-title app-page-title">{{ is_granted('ROLE_ADMIN') ? 'Gestion des tournées' : 'Mes tournées' }}</h1><p class="sb-page-description app-page-subtitle">Des visites en cours à la clôture, gardez chaque tournée sous contrôle.</p></div><div class="sb-page-actions app-page-actions"><a class="btn btn-secondary app-btn" href="{{ path('tournee_index') }}" data-sb-panel><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Actualiser</a>{% if is_granted('ROLE_ADMIN') %}<a data-sb-panel class="btn btn-secondary app-btn" href="{{ path('tournee_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Configurer une tournée</a>{% endif %}</div></header>
-{% if is_granted('ROLE_ADMIN') %}{% include 'tournee/_metrics.html.twig' %}{% include 'tournee/_management_actions.html.twig' %}<p class="sb-territory-hint mb-4">Un nouveau cycle peut être généré uniquement après clôture de toutes les tournées.</p>{% endif %}
-{% if tournees is empty %}{% include 'partials/empty_state.html.twig' with {icon:'bi bi-map', title:'Aucune tournée ouverte', description:'Toutes les tournées ont été clôturées. Vous pouvez préparer un nouveau cycle.'} %}
-{% else %}<section class="sb-tournee-grid" aria-label="Liste des tournées">{% for tour in tournees %}<article class="sb-tournee-card sb-tour-operation-card app-card" data-tour-id="{{ tour.id }}"><header class="sb-tournee-card-header"><span class="sb-tournee-card-icon" aria-hidden="true"><i class="bi bi-truck"></i></span><div class="sb-tournee-card-title-group"><h2 class="sb-tournee-card-title">{{ entity_link('tour', tour.id, 'Tournée #' ~ tour.id, {ownerEmail:tour.ownerEmail}) }}</h2><span class="sb-tournee-card-meta">{{ entity_link('zone', tour.zoneId, tour.zone) }}</span></div><span class="sb-status {{ tour.completed ? 'sb-status-warning' : 'sb-status-info' }} app-badge">{{ tour.completed ? 'À clôturer' : 'En cours' }}</span></header><dl class="sb-tournee-details"><div><dt>Commercial</dt><dd>{{ tour.commercial }}</dd></div><div><dt>Revendeurs à visiter</dt><dd>{{ tour.clients }}</dd></div></dl><footer><a class="btn btn-secondary btn-sm app-btn" data-sb-panel href="{{ path('tournee_show', {id:tour.id}) }}"><i class="bi bi-eye me-2" aria-hidden="true"></i>Voir la tournée</a>{% if is_granted('ROLE_ADMIN') and tour.completed %}<form class="app-form" action="{{ path('tournee_delete', {id:tour.id}) }}" method="post" data-sb-stay data-sb-confirm="Clôturer cette tournée et libérer sa zone ?"><input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour.id) }}"><button class="btn btn-primary btn-sm app-btn" type="submit"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button></form>{% endif %}</footer></article>{% endfor %}</section>{% endif %}
+    {% if is_commercial %}
+        <section class="sb-commercial-screen sb-commercial-tour-index" aria-labelledby="commercial-tours-title">
+            <header class="sb-commercial-screen-heading">
+                <span class="sb-commercial-screen-icon" aria-hidden="true"><i class="bi bi-map"></i></span>
+                <div class="sb-commercial-screen-heading-copy">
+                    <h1 id="commercial-tours-title">Mes tournées</h1>
+                    <p>Suivez vos visites et ouvrez un point de vente à servir.</p>
+                </div>
+            </header>
+
+            <nav class="sb-commercial-tour-toolbar" aria-label="Actions des tournées">
+                <a class="sb-commercial-tour-toolbar-button is-secondary" href="{{ path('tournee_history') }}" data-sb-panel>
+                    <i class="bi bi-clock-history" aria-hidden="true"></i><span>Historique</span>
+                </a>
+                <a class="sb-commercial-tour-toolbar-button is-primary" href="{{ path('tournee_index') }}" data-sb-panel>
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Actualiser</span>
+                </a>
+            </nav>
+
+            <section class="sb-commercial-tour-stats" aria-label="Résumé de mes tournées">
+                <article class="sb-commercial-tour-stat is-red"><span aria-hidden="true"><i class="bi bi-map"></i></span><strong>{{ commercial_metrics.active|default(0) }}</strong><small>Tournée{{ commercial_metrics.active|default(0) == 1 ? '' : 's' }} active{{ commercial_metrics.active|default(0) == 1 ? '' : 's' }}</small></article>
+                <article class="sb-commercial-tour-stat is-blue"><span aria-hidden="true"><i class="bi bi-shop"></i></span><strong>{{ commercial_metrics.totalClients|default(0) }}</strong><small>Revendeur{{ commercial_metrics.totalClients|default(0) == 1 ? '' : 's' }}</small></article>
+                <article class="sb-commercial-tour-stat is-green"><span aria-hidden="true"><i class="bi bi-check-circle"></i></span><strong>{{ commercial_metrics.visited|default(0) }}</strong><small>Visité{{ commercial_metrics.visited|default(0) == 1 ? '' : 's' }}</small></article>
+                <article class="sb-commercial-tour-stat is-amber"><span aria-hidden="true"><i class="bi bi-hourglass-split"></i></span><strong>{{ commercial_metrics.toVisit|default(0) }}</strong><small>À visiter</small></article>
+            </section>
+
+            {% if tournees is empty %}
+                <section class="sb-commercial-tour-empty" aria-live="polite">
+                    <span aria-hidden="true"><i class="bi bi-map"></i></span>
+                    <h2>Aucune tournée ouverte</h2>
+                    <p>Aucune tournée ne vous est affectée pour le moment. Revenez à l’accueil ou contactez votre administrateur.</p>
+                </section>
+            {% else %}
+                <section class="sb-commercial-tour-list" aria-label="Liste de mes tournées">
+                    {% for tour in tournees %}
+                        {% set remaining_clients = tour.clients|default(0) %}
+                        {% set visited_clients = tour.visited|default(0) %}
+                        <article class="sb-commercial-tour-card" data-tour-id="{{ tour.id }}">
+                            <div class="sb-commercial-tour-card-hero">
+                                <span class="sb-commercial-tour-card-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                                <div class="sb-commercial-tour-card-title">
+                                    <h2>Tournée #{{ tour.id }}</h2>
+                                    <p>{{ tour.zone }}</p>
+                                </div>
+                                <span class="sb-commercial-tour-status {{ tour.completed ? 'is-awaiting' : 'is-active' }}"><i aria-hidden="true"></i>{{ tour.completed ? 'À clôturer' : 'En cours' }}</span>
+                                <svg class="sb-commercial-tour-route" viewBox="0 0 360 90" aria-hidden="true" focusable="false">
+                                    <path d="M4 78 C72 82 75 36 142 47 S242 74 280 34 S321 20 356 25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 10"/>
+                                    <path d="M300 4c-9 0-16 7-16 16 0 12 16 30 16 30s16-18 16-30c0-9-7-16-16-16Zm0 22a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <dl class="sb-commercial-tour-card-details">
+                                <div><dt><i class="bi bi-person" aria-hidden="true"></i>Commercial</dt><dd>{{ tour.commercial }}</dd></div>
+                                <div><dt><i class="bi bi-people" aria-hidden="true"></i>Revendeurs à visiter</dt><dd>{{ remaining_clients }}<small>{{ visited_clients }} visité{{ visited_clients == 1 ? '' : 's' }}</small></dd></div>
+                            </dl>
+                            <a class="sb-commercial-tour-card-cta" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}">
+                                <i class="bi bi-eye" aria-hidden="true"></i><span>Voir la tournée</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </article>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        </section>
+    {% else %}
+        <header class="sb-page-header app-page-header">
+            <div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Terrain</span><h1 class="sb-page-title app-page-title">Gestion des tournées</h1><p class="sb-page-description app-page-subtitle">Des visites en cours à la clôture, gardez chaque tournée sous contrôle.</p></div>
+            <div class="sb-page-actions app-page-actions">
+                <a class="btn btn-secondary app-btn" href="{{ path('tournee_history') }}" data-sb-panel><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Historique</a>
+                <a class="btn btn-secondary app-btn" href="{{ path('tournee_index') }}" data-sb-panel><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Actualiser</a>
+                {% if is_admin %}<a data-sb-panel class="btn btn-secondary app-btn" href="{{ path('tournee_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Configurer une tournée</a>{% endif %}
+            </div>
+        </header>
+        {% if is_admin %}{% include 'tournee/_metrics.html.twig' %}{% include 'tournee/_management_actions.html.twig' %}<p class="sb-territory-hint mb-4">Un nouveau cycle peut être généré uniquement après clôture de toutes les tournées.</p>{% endif %}
+        {% if tournees is empty %}
+            {% include 'partials/empty_state.html.twig' with {icon:'bi bi-map', title:'Aucune tournée ouverte', description:'Toutes les tournées ont été clôturées. Vous pouvez préparer un nouveau cycle.'} %}
+        {% else %}
+            <section class="sb-tournee-grid" aria-label="Liste des tournées">
+                {% for tour in tournees %}
+                    <article class="sb-tournee-card sb-tour-operation-card app-card" data-tour-id="{{ tour.id }}">
+                        <header class="sb-tournee-card-header"><span class="sb-tournee-card-icon" aria-hidden="true"><i class="bi bi-truck"></i></span><div class="sb-tournee-card-title-group"><h2 class="sb-tournee-card-title">{{ entity_link('tour', tour.id, 'Tournée #' ~ tour.id, {ownerEmail:tour.ownerEmail}) }}</h2><span class="sb-tournee-card-meta">{{ entity_link('zone', tour.zoneId, tour.zone) }}</span></div><span class="sb-status {{ tour.completed ? 'sb-status-warning' : 'sb-status-info' }} app-badge">{{ tour.completed ? 'À clôturer' : 'En cours' }}</span></header>
+                        <dl class="sb-tournee-details"><div><dt>Commercial</dt><dd>{{ tour.commercial }}</dd></div><div><dt>Revendeurs à visiter</dt><dd>{{ tour.clients }}</dd></div></dl>
+                        <footer><a class="btn btn-secondary btn-sm app-btn" data-sb-panel href="{{ path('tournee_show', {id:tour.id}) }}"><i class="bi bi-eye me-2" aria-hidden="true"></i>Voir la tournée</a>{% if is_admin and tour.completed %}<form class="app-form" action="{{ path('tournee_delete', {id:tour.id}) }}" method="post" data-sb-stay data-sb-confirm="Clôturer cette tournée et libérer sa zone ?"><input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour.id) }}"><button class="btn btn-primary btn-sm app-btn" type="submit"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button></form>{% endif %}</footer>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+    {% endif %}
 </div>
 {% endblock %}

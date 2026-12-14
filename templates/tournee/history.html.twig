@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+{% block title %}Historique des tournées · SYM Boost{% endblock %}
+{% block body %}
+<section class="sb-tour-history" aria-label="Historique des tournées">
+    <header class="sb-page-header app-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow app-eyebrow">Terrain · Archives</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-clock-history" aria-hidden="true"></i>Historique des tournées</h1>
+            <p class="sb-page-description app-page-subtitle">Retrouvez les dates, les commerciaux, les zones et les revendeurs concernés par chaque tournée clôturée.</p>
+        </div>
+        {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_SUPER_ADMIN') %}
+        <div class="sb-page-actions app-page-actions">
+            <a class="btn btn-secondary app-btn" href="{{ path('tournee_index') }}" data-sb-panel><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Tournées ouvertes</a>
+        </div>
+        {% endif %}
+    </header>
+
+    <section class="sb-tour-history-summary app-kpi-grid" aria-label="Résumé de l’historique">
+        {% include 'components/ui/kpi.html.twig' with {value: summary.total, label: 'Tournées archivées', icon: 'bi bi-archive', tone: 'primary'} only %}
+        {% include 'components/ui/kpi.html.twig' with {value: summary.completed, label: 'Tournées terminées', icon: 'bi bi-check2-circle', tone: 'success'} only %}
+        {% include 'components/ui/kpi.html.twig' with {value: summary.cancelled, label: 'Tournées annulées', icon: 'bi bi-x-circle', tone: 'warning'} only %}
+        {% include 'components/ui/kpi.html.twig' with {value: summary.visited_clients, label: 'Visites réalisées', icon: 'bi bi-shop', tone: 'info'} only %}
+    </section>
+
+    <aside class="sb-tour-history-notice app-alert app-alert-info" role="note">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <p>Les tournées archivées à partir de cette mise à jour conserveront leur date exacte et la liste complète des revendeurs. Pour les anciennes tournées, les clients encore identifiables via les ventes sont affichés, mais certaines dates ou visites sans vente n’ont pas été enregistrées à l’époque.</p>
+    </aside>
+
+    <form method="get" action="{{ path('tournee_history') }}" class="app-form sb-tour-history-filters">
+        <label class="sb-tour-history-search"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Rechercher dans l’historique</span><input class="form-control app-form-control" type="search" name="q" value="{{ q }}" placeholder="Zone, commercial, revendeur ou code client"></label>
+        <label class="form-floating sb-field-floating sb-tour-history-status">
+            <select class="form-select app-form-select" name="status" id="tour-history-status">
+                <option value=""{{ status == '' ? ' selected' : '' }}>Tous les résultats</option>
+                <option value="completed"{{ status == 'completed' ? ' selected' : '' }}>Tournées terminées</option>
+                <option value="cancelled"{{ status == 'cancelled' ? ' selected' : '' }}>Tournées annulées</option>
+            </select>
+            <span>Résultat</span>
+        </label>
+        <button class="btn btn-primary app-btn" type="submit"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Filtrer</button>
+        {% if q or status %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history') }}">Effacer</a>{% endif %}
+    </form>
+
+    <section class="sb-tour-history-list" aria-label="Tournées archivées">
+        {% for tour in tours %}
+            {% set cancelled = not tour.completed %}
+            <article class="sb-tour-history-card app-card">
+                <header class="sb-tour-history-card-header">
+                    <span class="sb-tour-history-icon {{ cancelled ? 'is-cancelled' : 'is-completed' }}" aria-hidden="true"><i class="bi {{ cancelled ? 'bi-x-circle' : 'bi-check2-circle' }}"></i></span>
+                    <div class="sb-tour-history-title"><h2>Tournée #{{ tour.id }}</h2><p>{{ tour.zone_name }}</p></div>
+                    <span class="sb-status {{ cancelled ? 'sb-status-warning' : 'sb-status-success' }} app-badge">{{ cancelled ? 'Annulée' : 'Terminée' }}</span>
+                </header>
+
+                <dl class="sb-tour-history-meta">
+                    <div><dt><i class="bi bi-person-badge" aria-hidden="true"></i>Commercial</dt><dd>{{ tour.commercial_name }}</dd></div>
+                    <div><dt><i class="bi bi-geo-alt" aria-hidden="true"></i>Zone</dt><dd>{{ tour.zone_name }}</dd></div>
+                    <div><dt><i class="bi bi-play-circle" aria-hidden="true"></i>Début</dt><dd>{{ tour.started_at ? tour.started_at|date('d/m/Y · H:i') : 'Date non archivée' }}</dd></div>
+                    <div><dt><i class="bi bi-flag" aria-hidden="true"></i>Clôture</dt><dd>
+                        {% if tour.closed_at %}{{ tour.closed_at|date('d/m/Y · H:i') }}
+                        {% elseif tour.activity_at %}<span title="La date de clôture n’était pas conservée ; voici la dernière activité connue.">Dernière activité connue · {{ tour.activity_at|date('d/m/Y · H:i') }}</span>
+                        {% else %}Date non archivée{% endif %}
+                    </dd></div>
+                </dl>
+
+                <div class="sb-tour-history-visit-summary">
+                    <div><strong>{{ tour.client_count }}</strong><span>revendeur{{ tour.client_count != 1 ? 's' : '' }} concerné{{ tour.client_count != 1 ? 's' : '' }}</span></div>
+                    <div><strong>{{ tour.visited_count }}<small> / {{ tour.client_count }}</small></strong><span>visite{{ tour.visited_count != 1 ? 's' : '' }} réalisée{{ tour.visited_count != 1 ? 's' : '' }}</span></div>
+                    <div class="sb-tour-history-progress" role="img" aria-label="{{ tour.visited_count }} visite(s) réalisée(s) sur {{ tour.client_count }}">
+                        <div class="sb-tour-history-progress-copy"><span>Avancement des visites</span><strong>{{ tour.client_count > 0 ? (tour.visited_count / tour.client_count * 100)|round : 0 }} %</strong></div>
+                        <div class="sb-tour-history-progress-track"><span style="width: {{ tour.client_count > 0 ? (tour.visited_count / tour.client_count * 100)|round : 0 }}%"></span></div>
+                    </div>
+                </div>
+
+                <details class="sb-tour-history-clients">
+                    <summary><span><i class="bi bi-people me-2" aria-hidden="true"></i>Revendeurs concernés</span><span class="sb-tour-history-client-count">{{ tour.clients|length }}</span></summary>
+                    {% if tour.clients is empty %}
+                        <p class="sb-tour-history-no-clients">Aucun détail de client n’a pu être récupéré pour cette ancienne tournée.</p>
+                    {% else %}
+                        <ul>
+                            {% for client in tour.clients %}
+                                <li>
+                                    <span class="sb-tour-history-client-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
+                                    <span class="sb-tour-history-client-copy"><strong>{{ client.company_name ?: client.client_name }}</strong><small>{% if client.company_name and client.client_name != client.company_name %}{{ client.client_name }} · {% endif %}{% if client.client_code %}{{ client.client_code }}{% endif %}{% if client.city %}{{ client.client_code or client.company_name and client.client_name != client.company_name ? ' · ' : '' }}{{ client.city }}{% endif %}{% if not client.client_code and not client.city and not client.company_name %}Coordonnées non archivées{% endif %}</small></span>
+                                    {% if client.visited %}<span class="sb-status sb-status-success app-badge">Visitée{% if client.visited_at %} · {{ client.visited_at|date('d/m/Y H:i') }}{% endif %}</span>
+                                    {% else %}<span class="sb-status sb-status-neutral app-badge">Non visitée</span>{% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </details>
+            </article>
+        {% else %}
+            <div class="sb-tour-history-empty app-card">
+                <span><i class="bi bi-archive" aria-hidden="true"></i></span>
+                <h2>{{ total == 0 and not q and not status ? 'Aucune tournée clôturée' : 'Aucun résultat' }}</h2>
+                <p>{{ total == 0 and not q and not status ? 'Les tournées terminées ou annulées apparaîtront ici avec leur historique des visites.' : 'Modifiez votre recherche ou retirez les filtres pour retrouver une tournée.' }}</p>
+                {% if q or status %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history') }}">Effacer les filtres</a>{% endif %}
+            </div>
+        {% endfor %}
+    </section>
+
+    {% if pages > 1 %}
+        <nav class="sb-tour-history-pagination" aria-label="Pagination de l’historique">
+            <span>Page {{ page }} sur {{ pages }} · {{ total }} tournée{{ total != 1 ? 's' : '' }}</span>
+            <div>{% if page > 1 %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history', {q: q, status: status, page: page - 1}) }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Précédent</a>{% endif %}{% if page < pages %}<a class="btn btn-secondary app-btn" href="{{ path('tournee_history', {q: q, status: status, page: page + 1}) }}">Suivant<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>{% endif %}</div>
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

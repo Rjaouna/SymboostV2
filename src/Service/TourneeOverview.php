@@ -24,12 +24,34 @@ final class TourneeOverview
 
     public function tours(?int $commercialId = null): array
     {
-        $query = $this->manager->createQueryBuilder()->select('t.id', 't.completed', 'z.id AS zoneId', 'z.nom AS zone', 'c.nom AS commercial', 'c.email AS ownerEmail', 'COUNT(u.id) AS clients')
+        $query = $this->manager->createQueryBuilder()->select('t.id', 't.completed', 'z.id AS zoneId', 'z.nom AS zone', 'c.nom AS commercial', 'c.email AS ownerEmail', 'COUNT(DISTINCT u.id) AS clients')
             ->from(Tournee::class, 't')->join('t.zone', 'z')->join('t.commercial', 'c')
             ->leftJoin('t.clients', 'u', 'WITH', "u.type = 'Revendeur' AND (u.delivered = false OR u.delivered IS NULL)")
             ->where("t.status IS NULL OR t.status <> 'closed'")->groupBy('t.id, t.completed, z.id, z.nom, c.nom, c.email')->orderBy('t.completed', 'DESC')->addOrderBy('t.id', 'DESC');
         if ($commercialId !== null) $query->andWhere('c.id = :commercial')->setParameter('commercial', $commercialId);
-        return $query->getQuery()->getArrayResult();
+        $rows = $query->getQuery()->getArrayResult();
+
+        $historyByTour = [];
+        $connection = $this->manager->getConnection();
+        if ($connection->createSchemaManager()->tablesExist(['tournee_client_history'])) {
+            foreach ($connection->fetchAllAssociative('SELECT tournee_id, COUNT(*) AS total_clients, SUM(visited = 1) AS visited_clients FROM tournee_client_history GROUP BY tournee_id') as $history) {
+                $historyByTour[(int) $history['tournee_id']] = [
+                    'total' => (int) $history['total_clients'],
+                    'visited' => (int) $history['visited_clients'],
+                ];
+            }
+        }
+
+        foreach ($rows as &$row) {
+            $pending = (int) ($row['clients'] ?? 0);
+            $history = $historyByTour[(int) $row['id']] ?? null;
+            $row['clients'] = $pending;
+            $row['visited'] = $history['visited'] ?? 0;
+            $row['totalClients'] = $history['total'] ?? $pending;
+        }
+        unset($row);
+
+        return $rows;
     }
 
     /** One row per reseller zone; counts never hydrate its reseller collection. */

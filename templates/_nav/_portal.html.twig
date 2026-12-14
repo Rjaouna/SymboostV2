@@ -6,7 +6,8 @@
 {% if commercial %}
     {% set links = links|merge([
         {label: 'Servir un client', icon: 'bi-upc-scan', url: path('commercial_clients'), active: route == 'commercial_clients' or route starts with 'advinced_', panel: true},
-        {label: 'Mes tournées', icon: 'bi-map', url: path('tournee_index'), active: route starts with 'tournee_', panel: true}
+        {label: 'Mes tournées', icon: 'bi-map', url: path('tournee_index'), active: route starts with 'tournee_' and route != 'tournee_history', panel: true},
+        {label: 'Historique des tournées', icon: 'bi-clock-history', url: path('tournee_history'), active: route == 'tournee_history', panel: true}
     ]) %}
 {% else %}
     {% set links = links|merge([

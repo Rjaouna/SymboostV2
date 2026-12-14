@@ -20,17 +20,10 @@
             <a data-sb-panel href="{{ path('zone_show', {id:zone.id}) }}" class="btn btn-secondary btn-sm app-btn">Voir les revendeurs<i class="bi bi-arrow-up-right ms-2" aria-hidden="true"></i></a>
             <div class="sb-sector-card-actions">
                 <a class="sb-row-action app-btn-icon" data-sb-panel href="{{ path('zone_edit', {id:zone.id}) }}" title="Modifier la zone" aria-label="Modifier la zone {{ zone.nom }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                {% if zone.tourCount == 0 %}
-                    <form class="app-form" method="post" action="{{ path('zone_delete', {id:zone.id}) }}" data-sb-stay data-sb-confirm="Supprimer la zone « {{ zone.nom }} » ? Les {{ zone.resellers }} revendeur{{ zone.resellers != 1 ? 's' : '' }} resteront dans l’application, mais ne seront plus rattachés à une zone.">
-                        <input type="hidden" name="_token" value="{{ csrf_token('delete-zone-' ~ zone.id) }}">
-                        <button class="btn btn-danger sb-row-action app-btn-icon" type="submit" title="Supprimer la zone" aria-label="Supprimer la zone {{ zone.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                    </form>
-                {% else %}
-                    <button class="btn btn-secondary sb-row-action app-btn-icon" type="button" disabled title="Suppression impossible : {{ zone.tourCount }} tournée{{ zone.tourCount != 1 ? 's' : '' }} liée{{ zone.tourCount != 1 ? 's' : '' }} à cette zone." aria-label="Suppression impossible pour la zone {{ zone.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                {% endif %}
+                <a class="btn btn-danger sb-row-action app-btn-icon" data-sb-panel href="{{ path('zone_delete_preview', {id:zone.id}) }}" title="Supprimer la zone et examiner les éléments associés" aria-label="Supprimer la zone {{ zone.nom }}"><i class="bi bi-trash" aria-hidden="true"></i></a>
             </div>
         </footer>
-        {% if zone.tourCount > 0 %}<p class="sb-sector-delete-note">{{ zone.tourCount }} tournée{{ zone.tourCount != 1 ? 's' : '' }} liée{{ zone.tourCount != 1 ? 's' : '' }} à l’historique protège cette zone.</p>{% endif %}
+        {% if zone.tourCount > 0 %}<p class="sb-sector-delete-note">{{ zone.tourCount }} tournée{{ zone.tourCount != 1 ? 's' : '' }} liée{{ zone.tourCount != 1 ? 's' : '' }} à cette zone. Elles et leur historique seront supprimés avec la zone.{% if zone.tour %} <a data-sb-panel href="{{ path('tournee_show', {id: zone.tour.id}) }}">Voir la tournée ouverte</a>.{% endif %} <a data-sb-panel href="{{ path('tournee_history', {q: zone.nom}) }}">Consulter l’historique</a>.</p>{% endif %}
     </article>
 {% else %}
     <div class="sb-panel app-card"><h2 class="sb-section-title app-section-title">{{ zone_total ? 'Aucune zone correspondante' : 'Votre réseau commence ici' }}</h2><p class="sb-section-description app-section-description">{{ zone_total ? 'Essayez un autre nom ou une autre disponibilité.' : 'Créez une zone, puis rattachez-y vos revendeurs depuis leurs fiches.' }}</p></div>

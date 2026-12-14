@@ -2,7 +2,7 @@
 {% from 'components/_entity_links.html.twig' import link as entity_link %}
 {% block title %}Livraison · {{ client.nomSociete }}{% endblock %}
 {% block body %}
-<div class="sb-delivery-page" data-controller="delivery-scanner field-invoice"
+<div class="sb-delivery-page{{ is_granted('ROLE_COMMERCIAL') and not is_granted('ROLE_ADMIN') ? ' sb-delivery-page--commercial' : '' }}" data-controller="delivery-scanner field-invoice"
      data-action="delivery:invoice->field-invoice#open field-invoice:busy->delivery-scanner#invoiceBusy field-invoice:completed->delivery-scanner#invoiceCompleted"
      data-field-invoice-client-id-value="{{ clientId }}"
      data-field-invoice-user-id-value="{{ app.user.id }}"
@@ -15,11 +15,11 @@
      data-delivery-scanner-initial-orders-value="{{ initial_sales|json_encode|e('html_attr') }}"
      data-delivery-scanner-code-formats-value="{{ chapelet_code_formats()|json_encode|e('html_attr') }}">
     <header class="sb-page-header app-page-header">
-        <div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Espace terrain</span><h1 class="sb-page-title app-page-title">Livraison · {{ client.nomSociete }}</h1><p class="sb-page-description app-page-subtitle">Vérifiez le récapitulatif, puis scannez les chapelets remis au client.</p></div>
-        <div class="sb-page-actions app-page-actions">
-            <a data-sb-panel class="btn btn-secondary app-btn" href="{{ is_granted('ROLE_ADMIN') ? path('select_advinced_client') : path('commercial_clients', active_tour ? {} : {mode: 'standalone'}) }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Changer de client</a>
+        <div class="sb-page-heading"><span class="sb-page-eyebrow app-eyebrow">Espace terrain</span><h1 class="sb-page-title app-page-title"><i class="bi bi-upc-scan" aria-hidden="true"></i>Livraison · {{ client.nomSociete }}</h1><p class="sb-page-description app-page-subtitle">Vérifiez le récapitulatif, puis scannez les chapelets remis au client.</p></div>
+        {% if is_granted('ROLE_ADMIN') %}<div class="sb-page-actions app-page-actions">
+            <a data-sb-panel class="btn btn-secondary app-btn" href="{{ path('select_advinced_client') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Changer de client</a>
             <button type="button" class="btn btn-primary app-btn" data-delivery-scanner-target="invoiceButton" data-action="delivery-scanner#validateDelivery"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la livraison</button>
-        </div>
+        </div>{% endif %}
     </header>
     <section class="sb-delivery-client" aria-labelledby="delivery-client-title">
         <span class="sb-delivery-client-avatar" aria-hidden="true"><i class="bi bi-shop"></i></span>
@@ -34,6 +34,7 @@
                 <div class="sb-delivery-scan-hint"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Un scan, un chapelet.<strong>Toutes les cartes du chapelet sont enregistrées.</strong></span></div>
                 <div class="sb-scan-feedback" data-delivery-scanner-target="feedback" role="status" aria-live="polite">Prêt à scanner.</div>
                 <form class="app-form" data-action="submit->delivery-scanner#submit"><div class="form-floating sb-field-floating"><input class="form-control form-control-lg app-form-control" type="text" id="chapeletCode" name="chapeletCode" required placeholder="Code chapelet" autocomplete="off" data-delivery-scanner-target="input" data-action="input->delivery-scanner#scanWhenReady" data-autofocus-desktop><label for="chapeletCode">Code chapelet</label></div></form>
+                {% if is_granted('ROLE_COMMERCIAL') and not is_granted('ROLE_ADMIN') %}<button type="button" class="btn btn-primary app-btn sb-delivery-validate" data-delivery-scanner-target="invoiceButton" data-action="delivery-scanner#validateDelivery"><i class="bi bi-check-lg me-2" aria-hidden="true"></i>Valider la livraison</button>{% endif %}
                 <p class="sb-delivery-note"><i class="bi bi-info-circle" aria-hidden="true"></i>Le récapitulatif et les ventes s’actualisent après chaque scan. Vérifiez le résultat avant de scanner à nouveau.</p>
             </section>
             {% include 'partials/last_scan_details.html.twig' with {last_scan_id: 'last-scan-details', last_scan_target: 'data-delivery-scanner-target="lastScan"'} %}

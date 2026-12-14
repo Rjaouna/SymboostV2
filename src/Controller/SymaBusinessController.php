@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Service\ProfileCompletionService;
 use App\Service\ResellerDashboardMetrics;
-use App\Service\CommercialWorkspace;
 use App\Service\TourneeOverview;
 use App\Repository\BannerRepository;
 use App\Repository\CarteSimRepository;
@@ -40,7 +39,6 @@ class SymaBusinessController extends AbstractController
         CommandeRepository $commandeRepository,
         CarteSimRepository $carteSimRepository,
         ResellerDashboardMetrics $dashboardMetrics,
-        CommercialWorkspace $commercialWorkspace,
         TourneeOverview $tourneeOverview,
     ): Response
     {
@@ -55,6 +53,12 @@ class SymaBusinessController extends AbstractController
             // Rediriger vers une page de connexion si l'utilisateur n'est pas connecté
             return $this->redirectToRoute('app_login');
         }
+
+        // The commercial landing page is intentionally task-focused and needs no reseller dashboard data.
+        if ($this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN')) {
+            return $this->render('syma_business/index.html.twig', ['factures' => []]);
+        }
+
         // Récupérer tous les clients avec coordonnées
         $clientsWithCoordinates = $this->isGranted('ROLE_ADMIN') ? $clientRepository->findAllWithCoordinates() : [];
         
@@ -116,7 +120,6 @@ class SymaBusinessController extends AbstractController
             'factures' => $factures,
             'clients' => $clientsWithCoordinates,
             'reseller_dashboard' => $dashboardMetrics->forUser($user),
-            'commercial_dashboard' => $this->isGranted('ROLE_COMMERCIAL') && !$this->isGranted('ROLE_ADMIN') ? $commercialWorkspace->dashboard($user) : CommercialWorkspace::emptyDashboard(),
             'dashboard_summary' => $dashboardSummary,
             'tour_metrics' => $this->isGranted('ROLE_ADMIN') ? $tourneeOverview->metrics() : null,
             'online_clients' => $onlineClients,

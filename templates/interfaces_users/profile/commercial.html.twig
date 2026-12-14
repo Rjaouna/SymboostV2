@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sécurité du compte{% endblock %}
+
+{% block body %}
+    <header class="sb-page-header app-page-header">
+        <div class="sb-page-heading">
+            <span class="sb-page-eyebrow app-eyebrow">Espace commercial</span>
+            <h1 class="sb-page-title app-page-title"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Sécurité du compte</h1>
+            <p class="sb-page-description app-page-subtitle">Gérez le mot de passe de votre accès commercial.</p>
+        </div>
+    </header>
+
+    {% if user.mustChangePassword %}
+        <div class="alert alert-warning d-flex align-items-start gap-3 app-alert app-alert-warning" role="alert">
+            <i class="bi bi-shield-exclamation fs-5" aria-hidden="true"></i>
+            <div><strong>Mot de passe temporaire</strong><br>Choisissez un nouveau mot de passe pour accéder à votre espace commercial.</div>
+        </div>
+    {% endif %}
+
+    <section class="sb-form-section mb-4 app-form-section sb-commercial-password-card" aria-labelledby="profile-password-title">
+        <div class="sb-section-header app-section-header">
+            <div>
+                <h2 class="sb-section-title app-section-title" id="profile-password-title">Changer le mot de passe</h2>
+                <p class="sb-section-description app-section-description">{% if user.mustChangePassword %}Cette étape est obligatoire avant de poursuivre.{% else %}Saisissez votre mot de passe actuel, puis confirmez le nouveau.{% endif %}</p>
+            </div>
+            <span class="sb-commercial-password-icon" aria-hidden="true"><i class="bi bi-key"></i></span>
+        </div>
+
+        {{ form_start(password_form, {attr: {class: 'needs-validation', novalidate: 'novalidate'}}) }}
+            {{ form_errors(password_form) }}
+            <div class="sb-commercial-password-fields">
+                {{ form_row(password_form.currentPassword, {row_attr: {class: 'mb-0'}}) }}
+                {{ form_row(password_form.plainPassword.first, {row_attr: {class: 'mb-0'}}) }}
+                {{ form_row(password_form.plainPassword.second, {row_attr: {class: 'mb-0'}}) }}
+            </div>
+            <div class="sb-form-actions app-form-actions">
+                <button type="submit" class="btn btn-primary app-btn" data-loading-label="Mise à jour...">
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Mettre à jour le mot de passe
+                </button>
+            </div>
+        {{ form_end(password_form) }}
+    </section>
+{% endblock %}

@@ -56,48 +56,111 @@ class ZoneController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/delete', name: 'zone_delete', requirements: ['id' => '\\d+'], methods: ['POST'])]
-    public function delete(Zone $zone, Request $request, EntityManagerInterface $manager, TourneeRepository $tourneeRepository): Response
+    #[Route('/{id}/delete', name: 'zone_delete_preview', requirements: ['id' => '\\d+'], methods: ['GET'])]
+    public function deletePreview(Zone $zone, EntityManagerInterface $manager, ZoneRepository $zoneRepository): Response
     {
+        return $this->renderZoneDeletePreview($zone, $manager, $zoneRepository);
+    }
+
+    #[Route('/{id}/delete', name: 'zone_delete', requirements: ['id' => '\\d+'], methods: ['POST'])]
+    public function delete(Zone $zone, Request $request, EntityManagerInterface $manager, ZoneRepository $zoneRepository): Response
+    {
+        $targetZoneId = $request->request->getInt('target_zone_id');
         if (!$this->isCsrfTokenValid('delete-zone-'.$zone->getId(), $request->request->get('_token'))) {
-            $this->addFlash('error', 'La demande de suppression a expiré. Actualisez la page puis réessayez.');
-            return $this->redirectToRoute('zone_index', [], Response::HTTP_SEE_OTHER);
+            return $this->renderZoneDeletePreview($zone, $manager, $zoneRepository, 'La demande a expiré. Vérifiez les informations puis réessayez.', Response::HTTP_FORBIDDEN, $targetZoneId);
         }
 
         $connection = $manager->getConnection();
         $connection->beginTransaction();
 
         try {
-            // Keep every tour record: the zone remains protected while it is referenced by tour history.
-            if ($tourneeRepository->count(['zone' => $zone]) > 0) {
+            $zoneId = (int) $zone->getId();
+            $lockIds = [$zoneId];
+            if ($targetZoneId > 0 && $targetZoneId !== $zoneId) $lockIds[] = $targetZoneId;
+            sort($lockIds);
+            $placeholders = implode(', ', array_fill(0, count($lockIds), '?'));
+            $lockedZones = $connection->fetchFirstColumn("SELECT id FROM zone WHERE id IN ($placeholders) ORDER BY id FOR UPDATE", $lockIds);
+            if (!in_array($zoneId, array_map('intval', $lockedZones), true)) {
                 $connection->rollBack();
-                $this->addFlash('error', 'Cette zone est liée à une ou plusieurs tournées. Leur historique doit être conservé, la zone ne peut donc pas être supprimée.');
-                return $this->redirectToRoute('zone_index', [], Response::HTTP_SEE_OTHER);
+                throw $this->createNotFoundException('Cette zone n’existe plus.');
             }
 
-            $users = $manager->getRepository(User::class)->findBy(['codeZone' => $zone]);
-            foreach ($users as $user) {
-                $user->setCodeZone(null);
+            $assignedCount = (int) $connection->fetchOne('SELECT COUNT(*) FROM user WHERE code_zone_id = ?', [$zoneId]);
+            if ($assignedCount > 0) {
+                if ($targetZoneId < 1 || $targetZoneId === $zoneId || !in_array($targetZoneId, array_map('intval', $lockedZones), true)) {
+                    $connection->rollBack();
+                    return $this->renderZoneDeletePreview($zone, $manager, $zoneRepository, 'Choisissez une autre zone existante pour y rattacher les clients avant la suppression.', Response::HTTP_UNPROCESSABLE_ENTITY, $targetZoneId);
+                }
+
+                $targetHasOpenTours = $connection->fetchOne("SELECT id FROM tournee WHERE zone_id = ? AND (status IS NULL OR status <> 'closed') ORDER BY id LIMIT 1 FOR UPDATE", [$targetZoneId]);
+                if ($targetHasOpenTours !== false) {
+                    $connection->rollBack();
+                    return $this->renderZoneDeletePreview($zone, $manager, $zoneRepository, 'La zone de destination a une tournée ouverte. Choisissez une zone disponible ou clôturez d’abord cette tournée.', Response::HTTP_CONFLICT, $targetZoneId);
+                }
             }
 
-            $zoneName = $zone->getNom();
-            $resellerCount = count(array_filter($users, static fn (User $user): bool => $user->getType() === 'Revendeur'));
+            $openTours = $connection->fetchFirstColumn("SELECT id FROM tournee WHERE zone_id = ? AND (status IS NULL OR status <> 'closed') ORDER BY id FOR UPDATE", [$zoneId]);
+            if ($openTours !== []) {
+                $connection->rollBack();
+                return $this->renderZoneDeletePreview($zone, $manager, $zoneRepository, 'Cette zone a encore une tournée ouverte. Clôturez ou annulez-la avant de supprimer la zone.', Response::HTTP_CONFLICT, $targetZoneId);
+            }
+
+            $tourCount = (int) $connection->fetchOne('SELECT COUNT(*) FROM tournee WHERE zone_id = ?', [$zoneId]);
+            $clientCount = $assignedCount;
+            $zoneName = (string) $connection->fetchOne('SELECT nom FROM zone WHERE id = ?', [$zoneId]);
+
+            // Move every account attached to the zone before removing it.
+            if ($clientCount > 0) {
+                $connection->executeStatement('UPDATE user SET code_zone_id = ? WHERE code_zone_id = ?', [$targetZoneId, $zoneId]);
+            }
+
+            // Preserve sales and invoices, but remove their reference to the tours being purged.
+            $connection->executeStatement('UPDATE commande SET field_tour_id = NULL WHERE field_tour_id IN (SELECT id FROM tournee WHERE zone_id = ?)', [$zoneId]);
+            $connection->executeStatement('UPDATE user SET tournee_id = NULL WHERE tournee_id IN (SELECT id FROM tournee WHERE zone_id = ?)', [$zoneId]);
+
+            if ($connection->createSchemaManager()->tablesExist(['tournee_client_history'])) {
+                $connection->executeStatement('DELETE FROM tournee_client_history WHERE tournee_id IN (SELECT id FROM tournee WHERE zone_id = ?)', [$zoneId]);
+            }
+            $connection->executeStatement('DELETE FROM tournee WHERE zone_id = ?', [$zoneId]);
+
             $manager->remove($zone);
             $manager->flush();
             $connection->commit();
 
-            $this->addFlash('success', $resellerCount > 0
-                ? sprintf('La zone « %s » a été supprimée. Les %d revendeur%s sont conservés dans l’application sans rattachement à cette zone.', $zoneName, $resellerCount, $resellerCount > 1 ? 's' : '')
-                : sprintf('La zone « %s » a été supprimée.', $zoneName));
+            $accountSummary = $clientCount === 1 ? '1 compte a été transféré' : $clientCount.' comptes ont été transférés';
+            $tourSummary = $tourCount === 1 ? '1 tournée et son historique ont été supprimés' : $tourCount.' tournées et leur historique ont été supprimés';
+            $this->addFlash('success', sprintf('La zone « %s » a été supprimée. %s ; %s. Les ventes et factures sont conservées.', $zoneName, $accountSummary, $tourSummary));
         } catch (ForeignKeyConstraintViolationException) {
             if ($connection->isTransactionActive()) $connection->rollBack();
-            $this->addFlash('error', 'La zone est encore utilisée par des données de l’application et ne peut pas être supprimée.');
+            return $this->renderZoneDeletePreview($zone, $manager, $zoneRepository, 'La suppression a été bloquée par une autre donnée liée. Aucune modification n’a été conservée.', Response::HTTP_CONFLICT, $targetZoneId);
         } catch (\Throwable $error) {
             if ($connection->isTransactionActive()) $connection->rollBack();
             throw $error;
         }
 
         return $this->redirectToRoute('zone_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    private function renderZoneDeletePreview(Zone $zone, EntityManagerInterface $manager, ZoneRepository $zoneRepository, ?string $error = null, int $status = Response::HTTP_OK, int $selectedTargetId = 0): Response
+    {
+        $connection = $manager->getConnection();
+        $zoneId = (int) $zone->getId();
+        $activeDestinationIds = array_map('intval', $connection->fetchFirstColumn("SELECT DISTINCT zone_id FROM tournee WHERE (status IS NULL OR status <> 'closed')"));
+        $targetZones = array_values(array_filter(
+            $zoneRepository->findBy([], ['nom' => 'ASC']),
+            static fn (Zone $target): bool => $target->getId() !== $zoneId && !in_array($target->getId(), $activeDestinationIds, true),
+        ));
+        $openTours = $connection->fetchAllAssociative("SELECT id, completed FROM tournee WHERE zone_id = ? AND (status IS NULL OR status <> 'closed') ORDER BY id", [$zoneId]);
+
+        return $this->render('zone/delete.html.twig', [
+            'zone' => $zone,
+            'assigned_count' => (int) $connection->fetchOne('SELECT COUNT(*) FROM user WHERE code_zone_id = ?', [$zoneId]),
+            'tour_count' => (int) $connection->fetchOne('SELECT COUNT(*) FROM tournee WHERE zone_id = ?', [$zoneId]),
+            'open_tours' => $openTours,
+            'target_zones' => $targetZones,
+            'selected_target_id' => $selectedTargetId,
+            'delete_error' => $error,
+        ], new Response(status: $status));
     }
 
 	#[Route('/new', name: 'zone_new', methods: ['GET', 'POST'])]

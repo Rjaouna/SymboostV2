@@ -9,7 +9,10 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final class CommercialVisitCompletion
 {
-    public function __construct(private readonly EntityManagerInterface $manager) {}
+    public function __construct(
+        private readonly EntityManagerInterface $manager,
+        private readonly TourneeHistoryRecorder $history,
+    ) {}
 
     /** Acquire before the client lock. Scanners never acquire this mutex. */
     public function lock(Tournee $tour): void
@@ -37,7 +40,10 @@ final class CommercialVisitCompletion
         // A scan arriving after the preview must remain visible and billable.
         if ((int) $query->getQuery()->getSingleScalarResult() > 0) return false;
 
-        $client->setDelivered(true)->setLastVisite(new \DateTimeImmutable())->setTournee(null);
+        $visitedAt = new \DateTimeImmutable();
+        $client->setDelivered(true)->setLastVisite($visitedAt);
+        $this->history->recordVisit($tour, $client, $visitedAt);
+        $client->setTournee(null);
         $remaining = $this->manager->createQueryBuilder()->select('COUNT(u.id)')->from(User::class, 'u')
             ->where('u.tournee = :tour AND u.id != :client AND (u.delivered = false OR u.delivered IS NULL)')
             ->setParameter('tour', $tour)->setParameter('client', $client->getId())->getQuery()->getSingleScalarResult();

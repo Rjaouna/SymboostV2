@@ -40,12 +40,14 @@
     <a data-sb-panel class="sb-nav-link {{ new_user_active ? 'is-active' : '' }}" href="{{ path('app_user_new_commercial') }}"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Ajouter un utilisateur</span></a>
     <div class="sb-nav-label">Territoires</div>
     <a class="sb-nav-link {{ current_route starts with 'zone_' ? 'is-active' : '' }}" href="{{ path('zone_index') }}"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Zones</span></a>
-    <a class="sb-nav-link {{ current_route starts with 'tournee_' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}"><i class="bi bi-map" aria-hidden="true"></i><span>Tournées</span></a>
+    <a class="sb-nav-link {{ current_route starts with 'tournee_' and current_route != 'tournee_history' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}"><i class="bi bi-map" aria-hidden="true"></i><span>Tournées</span></a>
+    <a class="sb-nav-link {{ current_route == 'tournee_history' ? 'is-active' : '' }}" href="{{ path('tournee_history') }}"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Historique des tournées</span></a>
     <a class="sb-nav-link {{ current_route == 'geocoding_update_coordinates' ? 'is-active' : '' }}" data-sb-panel href="{{ path('geocoding_update_coordinates') }}"><i class="bi bi-bullseye" aria-hidden="true"></i><span>Géolocalisation</span></a>
 {% elseif is_granted('ROLE_COMMERCIAL') %}
     <div class="sb-nav-label">Terrain</div>
     <a data-sb-panel class="sb-nav-link {{ current_route == 'commercial_clients' ? 'is-active' : '' }}" href="{{ path('commercial_clients') }}"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Servir un client</span></a>
-    <a class="sb-nav-link {{ current_route starts with 'tournee_' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}"><i class="bi bi-map" aria-hidden="true"></i><span>Mes tournées</span></a>
+    <a class="sb-nav-link {{ current_route starts with 'tournee_' and current_route != 'tournee_history' ? 'is-active' : '' }}" href="{{ path('tournee_index') }}"><i class="bi bi-map" aria-hidden="true"></i><span>Mes tournées</span></a>
+    <a class="sb-nav-link {{ current_route == 'tournee_history' ? 'is-active' : '' }}" href="{{ path('tournee_history') }}"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Historique des tournées</span></a>
 {% elseif is_granted('ROLE_USER') %}
     <div class="sb-nav-label">Commandes</div>
     <a data-sb-panel class="sb-nav-link {{ current_route == 'user_app_commande_new' ? 'is-active' : '' }}" href="{{ path('user_app_commande_new') }}"><i class="bi bi-plus-square" aria-hidden="true"></i><span>Nouvelle commande</span></a>

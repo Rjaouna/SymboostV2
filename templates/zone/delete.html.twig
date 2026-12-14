@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+{% block title %}Supprimer la zone · {{ zone.nom }}{% endblock %}
+{% block body %}
+<section class="sb-zone-delete app-card" aria-labelledby="zone-delete-heading">
+    <header class="sb-zone-delete-heading">
+        <span class="sb-zone-delete-icon" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+        <div>
+            <span class="sb-page-eyebrow app-eyebrow">Gestion des zones</span>
+            <h1 id="zone-delete-heading">Supprimer « {{ zone.nom }} »</h1>
+            <p>Vérifiez les éléments concernés avant de confirmer.</p>
+        </div>
+    </header>
+
+    {% if delete_error %}<p class="sb-zone-delete-error sb-flash-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ delete_error }}</span></p>{% endif %}
+
+    <div class="sb-zone-delete-summary">
+        <div><span>Clients rattachés</span><strong>{{ assigned_count }}</strong></div>
+        <div><span>Tournées et historiques supprimés</span><strong>{{ tour_count }}</strong></div>
+    </div>
+
+    <div class="sb-zone-delete-details">
+        <p><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>{% if assigned_count > 0 %}Les {{ assigned_count }} compte{{ assigned_count != 1 ? 's' : '' }} associé{{ assigned_count != 1 ? 's' : '' }} seront transférés vers la zone choisie.{% else %}Aucun compte n’est actuellement rattaché à cette zone.{% endif %}</span></p>
+        <p><i class="bi bi-archive" aria-hidden="true"></i><span>Les tournées clôturées et leur historique seront supprimés définitivement.</span></p>
+        <p><i class="bi bi-receipt" aria-hidden="true"></i><span>Les ventes terrain et les factures resteront conservées ; leur lien avec les tournées supprimées sera retiré.</span></p>
+    </div>
+
+    {% if open_tours is not empty %}
+        <div class="sb-zone-delete-blocker" role="alert">
+            <strong>Suppression temporairement bloquée</strong>
+            <p>Clôturez ou annulez les tournées encore ouvertes avant de supprimer cette zone.</p>
+            <ul>{% for tour in open_tours %}<li><a data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}">Tournée #{{ tour.id }} · {{ tour.completed ? 'à clôturer' : 'en cours' }}</a></li>{% endfor %}</ul>
+        </div>
+    {% elseif assigned_count > 0 and target_zones is empty %}
+        <div class="sb-zone-delete-blocker" role="status">
+            <strong>Aucune zone de destination disponible</strong>
+            <p>Créez d’abord une autre zone, puis revenez ici pour y transférer les clients.</p>
+            <a class="btn btn-secondary app-btn" data-sb-panel href="{{ path('zone_new') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Créer une zone</a>
+        </div>
+    {% else %}
+        <form class="app-form sb-zone-delete-form" method="post" action="{{ path('zone_delete', {id: zone.id}) }}" data-sb-confirm="Confirmer la suppression de « {{ zone.nom }} » ? Les tournées clôturées et leur historique seront supprimés. Les ventes et les factures seront conservées.">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete-zone-' ~ zone.id) }}">
+            {% if assigned_count > 0 %}
+                <div class="form-floating sb-field-floating">
+                    <select class="form-select app-form-select" id="zone-delete-target" name="target_zone_id" required>
+                        <option value="" disabled{{ selected_target_id == 0 ? ' selected' : '' }}>Choisissez une zone existante</option>
+                        {% for target in target_zones %}<option value="{{ target.id }}"{{ selected_target_id == target.id ? ' selected' : '' }}>{{ target.nom }}</option>{% endfor %}
+                    </select>
+                    <label for="zone-delete-target">Zone de destination pour les clients</label>
+                </div>
+                <p class="sb-zone-delete-field-help">Tous les comptes rattachés à « {{ zone.nom }} » seront transférés vers cette zone.</p>
+            {% endif %}
+            <footer class="sb-zone-delete-actions">
+                <a class="btn btn-secondary app-btn" data-sb-cancel href="{{ path('zone_show', {id: zone.id}) }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Annuler</a>
+                <button class="btn btn-danger app-btn" type="submit"><i class="bi bi-trash3 me-2" aria-hidden="true"></i>Supprimer la zone</button>
+            </footer>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

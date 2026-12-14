@@ -9,7 +9,12 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final class TourneeLifecycle
 {
-    public function __construct(private readonly EntityManagerInterface $manager, private readonly CommercialVisitCompletion $visits, private readonly TourneeOverview $overview) {}
+    public function __construct(
+        private readonly EntityManagerInterface $manager,
+        private readonly CommercialVisitCompletion $visits,
+        private readonly TourneeOverview $overview,
+        private readonly TourneeHistoryRecorder $history,
+    ) {}
 
     private function lock(): void
     {
@@ -55,6 +60,7 @@ final class TourneeLifecycle
             if (!$plan['zones']) throw new \DomainException('Aucune zone ne contient de revendeur activé à desservir.');
             $expected = array_map(static fn ($z) => (string) $z['id'], $plan['zones']); $provided = array_map('strval', array_keys($assignments)); sort($expected); sort($provided);
             if ($provided !== $expected) throw new \DomainException('Les zones ont changé. Actualisez le récapitulatif avant de générer les tournées.');
+            $createdTours = [];
             foreach ($plan['zones'] as $row) {
                 if (!is_scalar($counts[$row['id']] ?? null) || (string) $counts[$row['id']] !== (string) $row['eligible']) throw new \DomainException('Le nombre de revendeurs a changé. Vérifiez à nouveau le récapitulatif.');
                 $id = $assignments[$row['id']];
@@ -62,15 +68,24 @@ final class TourneeLifecycle
                 if (!$seller) throw new \DomainException('Choisissez un commercial disponible pour chaque tournée.');
                 $tour = (new Tournee())->setZone($this->manager->find(Zone::class, $row['id']))->setCommercial($seller);
                 $this->createLocked($tour);
+                $createdTours[] = $tour;
             }
             $this->manager->flush();
-            return count($plan['zones']);
+            foreach ($createdTours as $tour) $this->history->recordAssignments($tour, $tour->getClients());
+            $this->manager->flush();
+            return count($createdTours);
         });
     }
 
     public function create(Tournee $tour): void
     {
-        $this->transaction(function () use ($tour): void { $this->lock(); $this->createLocked($tour); $this->manager->flush(); });
+        $this->transaction(function () use ($tour): void {
+            $this->lock();
+            $this->createLocked($tour);
+            $this->manager->flush();
+            $this->history->recordAssignments($tour, $tour->getClients());
+            $this->manager->flush();
+        });
     }
 
     private function createLocked(Tournee $tour): void
@@ -89,7 +104,7 @@ final class TourneeLifecycle
             if ($client->getTournee() && $client->getTournee()->getStatus() !== 'closed') throw new \DomainException('Un revendeur de cette zone appartient déjà à une tournée ouverte.');
             $tour->addClient($client); $client->setDelivered(false);
         }
-        $tour->setCompleted(false)->setStatus('pending'); $zone->setStatut('encours')->setLanced(true);
+        $tour->setCompleted(false)->setStatus('pending')->setStartedAt(new \DateTimeImmutable()); $zone->setStatut('encours')->setLanced(true);
         $this->manager->persist($tour);
     }
 
@@ -118,7 +133,7 @@ final class TourneeLifecycle
                 if (!$cancel && (!$tour->isCompleted() || $remaining)) throw new \DomainException('Terminez toutes les visites avant de clôturer cette tournée.');
                 foreach ($clients as $client) { if (!$client->isDelivered()) ++$result['released']; $client->setTournee(null); }
                 $cancelled = !$tour->isCompleted();
-                $tour->setStatus('closed');
+                $tour->setStatus('closed')->setClosedAt(new \DateTimeImmutable());
                 ++$result[$cancelled ? 'cancelled' : 'closed'];
                 $zone = $tour->getZone(); $this->manager->refresh($zone, LockMode::PESSIMISTIC_WRITE);
                 // Persist this closure before testing for another historical open tour of the same zone.
