@@ -26,6 +26,7 @@ import './styles/design-system/components.css';
 import './styles/design-system/layout.css';
 import './styles/design-system/charts.css';
 import './styles/design-system/responsive.css';
+import './styles/commercial_navigation.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { disposeUi } from './lib/async_ui.js';
 import { initializeFeedback } from './lib/feedback.js';

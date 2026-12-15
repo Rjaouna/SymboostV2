@@ -14,6 +14,7 @@ final class TourneeLifecycle
         private readonly CommercialVisitCompletion $visits,
         private readonly TourneeOverview $overview,
         private readonly TourneeHistoryRecorder $history,
+        private readonly FieldSaleCancellation $fieldSales,
     ) {}
 
     private function lock(): void
@@ -108,29 +109,32 @@ final class TourneeLifecycle
         $this->manager->persist($tour);
     }
 
-    /** Cancellation releases outstanding visits; it never invents deliveries or deletes sales. */
-    public function close(?Tournee $single = null, bool $cancel = false, ?string $expectedScope = null): array
+    /** Cancelling a tour also cancels unbilled sales for clients who were not visited. */
+    public function close(?Tournee $single = null, bool $cancel = false, ?string $expectedScope = null, ?User $actor = null): array
     {
-        return $this->transaction(function () use ($single, $cancel, $expectedScope): array {
+        return $this->transaction(function () use ($single, $cancel, $expectedScope, $actor): array {
             $this->lock();
             if ($single === null) $this->assertScope($expectedScope, $this->overview->metrics()['revision']);
             $query = $this->manager->createQueryBuilder()->select('t')->from(Tournee::class, 't')->where("t.status IS NULL OR t.status <> 'closed'")->orderBy('t.id');
             if ($single) $query->andWhere('t.id = :id')->setParameter('id', $single->getId());
             elseif (!$cancel) $query->andWhere('t.completed = true');
             $tours = $query->getQuery()->getResult();
-            $result = ['closed' => 0, 'cancelled' => 0, 'released' => 0];
+            $result = ['closed' => 0, 'cancelled' => 0, 'released' => 0, 'salesCancelled' => 0];
             foreach ($tours as $tour) {
                 $this->visits->lock($tour);
                 $clients = $this->manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where('u.tournee = :tour')->setParameter('tour', $tour)->orderBy('u.id')->getQuery()->getResult();
                 foreach ($clients as $client) $this->manager->refresh($client, LockMode::PESSIMISTIC_WRITE);
                 $this->manager->refresh($tour, LockMode::PESSIMISTIC_WRITE);
                 if ($tour->getStatus() === 'closed') continue;
+                $remaining = array_filter($clients, static fn ($u) => !$u->isDelivered());
+                if (!$cancel && (!$tour->isCompleted() || $remaining)) throw new \DomainException('Terminez toutes les visites avant de clôturer cette tournée.');
+                if ($cancel && $remaining) {
+                    foreach ($remaining as $client) $result['salesCancelled'] += $this->fieldSales->cancelRemainingTourSales($tour, $client, $actor);
+                }
                 $unbilled = $this->manager->createQueryBuilder()->select('o.id')->from(Commande::class, 'o')->leftJoin('o.user', 'owner')
                     ->where('o.canalVente = :channel AND (o.factured = false OR o.factured IS NULL) AND o.status <> :cancelled')->andWhere('(o.fieldTour = :tour OR (o.fieldTour IS NULL AND owner.tournee = :tour))')
                     ->setParameter('channel', Commande::CANAL_TERRAIN)->setParameter('tour', $tour)->setParameter('cancelled', 'annulee')->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult();
-                if ($unbilled) throw new \DomainException('Des ventes terrain restent à facturer sur la tournée #'.$tour->getId().'. Facturez-les avant de clôturer ou d’annuler. Aucune tournée n’a été modifiée.');
-                $remaining = array_filter($clients, static fn ($u) => !$u->isDelivered());
-                if (!$cancel && (!$tour->isCompleted() || $remaining)) throw new \DomainException('Terminez toutes les visites avant de clôturer cette tournée.');
+                if ($unbilled) throw new \DomainException('Des ventes terrain de visites déjà réalisées ou à traiter restent non facturées sur la tournée #'.$tour->getId().'. Aucune tournée n’a été modifiée.');
                 foreach ($clients as $client) { if (!$client->isDelivered()) ++$result['released']; $client->setTournee(null); }
                 $cancelled = !$tour->isCompleted();
                 $tour->setStatus('closed')->setClosedAt(new \DateTimeImmutable());

@@ -1,7 +1,7 @@
 <?php
 namespace App\Tests\Ui;
 
-use App\Entity\{Commande, Tournee, User, Zone};
+use App\Entity\{CarteSim, Chapelet, Commande, LignesCommande, Tournee, Usage, User, Zone};
 use App\Service\{CommercialVisitCompletion, TourneeLifecycle, TourneeOverview};
 use App\Tests\Support\{AsyncUiEnvironment, SurpriseGiftEnvironment};
 use Doctrine\Common\EventManager;
@@ -20,7 +20,9 @@ final class TourManagementTest extends WebTestCase
         self::assertTrue($this->manager->getConnection()->getParams()['memory'] ?? false);
         $isolated = SurpriseGiftEnvironment::manager($this->manager->getConnection());
         $isolated = new EntityManager($this->manager->getConnection(), $isolated->getConfiguration(), new EventManager());
-        SurpriseGiftEnvironment::schema($isolated); $this->fixture = AsyncUiEnvironment::seed($isolated);
+        SurpriseGiftEnvironment::schema($isolated);
+        $isolated->getConnection()->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50) DEFAULT NULL, client_code VARCHAR(50) DEFAULT NULL, city VARCHAR(50) DEFAULT NULL, visited BOOLEAN NOT NULL DEFAULT 0, visited_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, UNIQUE (tournee_id, client_id))');
+        $this->fixture = AsyncUiEnvironment::seed($isolated);
         $this->browser->loginUser($this->fixture['admin']);
     }
     private function lifecycle(): TourneeLifecycle { return static::getContainer()->get(TourneeLifecycle::class); }
@@ -58,11 +60,11 @@ final class TourManagementTest extends WebTestCase
     {
         $before = $this->reseller()->getLastVisite();
         $result = $this->lifecycle()->close(cancel:true);
-        self::assertSame(['closed' => 0, 'cancelled' => 1, 'released' => 1], $result);
+        self::assertSame(['closed' => 0, 'cancelled' => 1, 'released' => 1, 'salesCancelled' => 0], $result);
         self::assertNull($this->reseller()->getTournee()); self::assertFalse($this->reseller()->isDelivered()); self::assertSame($before, $this->reseller()->getLastVisite());
         self::assertSame('closed', $this->tour()->getStatus()); self::assertFalse($this->tour()->isCompleted());
         self::assertSame(0, static::getContainer()->get(TourneeOverview::class)->metrics()['active']);
-        self::assertSame(['closed' => 0, 'cancelled' => 0, 'released' => 0], $this->lifecycle()->close(cancel:true));
+        self::assertSame(['closed' => 0, 'cancelled' => 0, 'released' => 0, 'salesCancelled' => 0], $this->lifecycle()->close(cancel:true));
         $page = $this->browser->request('GET', '/tournee/gestion/generer');
         self::assertResponseIsSuccessful();
         $data = $page->filter('#main-content form')->form()->getPhpValues();
@@ -80,16 +82,63 @@ final class TourManagementTest extends WebTestCase
         self::assertResponseRedirects('/tournee/', 303); $this->browser->followRedirect();
         self::assertSelectorNotExists('[data-tour-id]'); self::assertSame('closed', $this->tour()->getStatus()); self::assertNull($this->tour()->getZone()->getStatut());
     }
-    public function testCancellationCannotOrphanAnUnbilledSaleAndRollsBackEveryTour(): void
+    public function testCancellationDoesNotOrphanAnUnassignedToursSaleAndRollsBackEveryTour(): void
     {
         $zone = (new Zone())->setNom('Autre zone')->setCodeZone('OTHER')->setStatut('encours'); $this->manager->persist($zone);
         $tour = (new Tournee())->setZone($zone)->setCommercial($this->manager->find(\App\Entity\Commercial::class, $this->fixture['commercial']->getId()))->setStatus('pending'); $this->manager->persist($tour);
         $type = $this->manager->find(\App\Entity\SimType::class, $this->fixture['types'][0]->getId());
         $order = (new Commande())->setNumero('TERRAIN-UNBILLED')->setUser($this->reseller())->setCodeClient('C12345679')->setTypeSim($type)->setSimType('Carte Sim 5')->setQte(5)->setQtevalidee(5)->setTotal('12.35')->setMontantHt(10.29)->setStatus('validee')->setCanalVente(Commande::CANAL_TERRAIN)->setFieldTour($tour)->setFactured(false); $this->manager->persist($order); $this->manager->flush();
-        try { $this->lifecycle()->close(cancel:true); self::fail('Unbilled sales must be settled.'); } catch (\DomainException $error) { self::assertStringContainsString('restent à facturer', $error->getMessage()); }
+        try { $this->lifecycle()->close(cancel:true); self::fail('An unassigned tour sale must block the bulk cancellation.'); } catch (\DomainException $error) { self::assertStringContainsString('restent non facturées', $error->getMessage()); }
         self::assertSame(2, (int) $this->manager->getConnection()->fetchOne("SELECT COUNT(*) FROM tournee WHERE status <> 'closed'"));
         self::assertSame($this->fixture['tour']->getId(), (int) $this->manager->getConnection()->fetchOne('SELECT tournee_id FROM user WHERE id = ?', [$this->fixture['reseller']->getId()]));
         self::assertSame(1, (int) $this->manager->getConnection()->fetchOne("SELECT COUNT(*) FROM commande WHERE numero = 'TERRAIN-UNBILLED' AND factured = 0"));
+    }
+
+    public function testCancellationCancelsRemainingClientSaleAndReturnsItsBundleToStock(): void
+    {
+        $client = $this->reseller();
+        $type = $this->manager->find(\App\Entity\SimType::class, $this->fixture['types'][0]->getId());
+        $bundle = $this->manager->getRepository(Chapelet::class)->findOneBy(['codeChapelet' => '02GBA000000001']);
+        self::assertNotNull($bundle);
+        $cards = $this->manager->getRepository(CarteSim::class)->findBy(['chapelet' => $bundle], ['id' => 'ASC']);
+        self::assertCount(5, $cards);
+        $number = 'TERRAIN-CANCELLED-BY-ADMIN';
+        $sale = (new Commande())->setNumero($number)->setUser($client)->setCodeClient('C12345679')->setTypeSim($type)
+            ->setSimType('Carte Sim 5')->setQte(5)->setQtevalidee(5)->setTotal('12.35')->setMontantHt(10.29)
+            ->setStatus('validee')->setCanalVente(Commande::CANAL_TERRAIN)->setFieldTour($this->tour())
+            ->setFieldSeller($this->manager->getRepository(User::class)->findOneBy(['email' => 'commercial-ajax@example.test']))
+            ->setFieldCounterGeneration(1)->setFactured(false);
+        $this->manager->persist($sale);
+        foreach ($cards as $card) {
+            $card->setReserved(true)->setPurchasedBy($client)->setUser($client)->setCanalVente('Vente Terrain')->setSoldBy('Commercial test');
+            $this->manager->persist((new LignesCommande())->setCommande($sale)->setCartesSims($card)
+                ->setTypeSim($type)->setPrixUnitaire('2.47')->setSerialNumber($card->getSerialNumber())
+                ->setNumeroCommande($number)->setCreatedAt(new \DateTimeImmutable()));
+        }
+        $bundle->setReserved(true)->setSoldBy('Commercial test');
+        $usage = (new Usage())->setUser($client)->setType($type)->setConsomation(5)->setCounterGeneration(1);
+        $this->manager->persist($usage);
+        $this->manager->flush();
+
+        $admin = $this->manager->find(User::class, $this->fixture['admin']->getId());
+        $result = $this->lifecycle()->close(cancel: true, actor: $admin);
+
+        self::assertSame(1, $result['cancelled']);
+        self::assertSame(1, $result['salesCancelled']);
+        self::assertNull($client->getTournee());
+        self::assertFalse($client->isDelivered());
+        self::assertSame('closed', $this->tour()->getStatus());
+        self::assertSame('annulee', $sale->getStatus());
+        self::assertSame($admin->getId(), $sale->getFieldCancelledBy()?->getId());
+        self::assertNotNull($sale->getFieldCancelledAt());
+        self::assertFalse($bundle->isReserved());
+        self::assertSame(0, $usage->getConsomation());
+        foreach ($cards as $card) {
+            self::assertFalse($card->isReserved());
+            self::assertNull($card->getUser());
+            self::assertNull($card->getPurchasedBy());
+        }
+        foreach ($this->manager->getRepository(LignesCommande::class)->findBy(['commande' => $sale]) as $line) self::assertNull($line->getCartesSims());
     }
     public function testBulkActionsRequireAnAdminAndCsrfAndNeverUseGetForWrites(): void
     {

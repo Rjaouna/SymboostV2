@@ -1,14 +1,14 @@
 {
     "app": {
-        "path": "\/assets\/app-dd_snuq.js",
+        "path": "\/assets\/app-VN_z_b-.js",
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap--81Qz4b.js",
+        "path": "\/assets\/bootstrap-wBq74VH.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-2z-WjL6.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-GI14IXX.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -69,6 +69,10 @@
     },
     "\/assets\/controllers\/commercial_list_controller.js": {
         "path": "\/assets\/controllers\/commercial_list_controller-N7Vr6GV.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/commercial_navigation_controller.js": {
+        "path": "\/assets\/controllers\/commercial_navigation_controller-DbVxVWE.js",
         "type": "js"
     },
     "\/assets\/controllers\/commercial_tour_count_controller.js": {
@@ -345,6 +349,10 @@
     },
     "\/assets\/styles\/design-system\/responsive.css": {
         "path": "\/assets\/styles\/design-system\/responsive-DikGpvh.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/commercial_navigation.css": {
+        "path": "\/assets\/styles\/commercial_navigation-0Aeh7HM.css",
         "type": "css"
     },
     "\/assets\/lib\/async_workspace.js": {

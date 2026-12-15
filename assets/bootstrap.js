@@ -47,6 +47,7 @@ import AdminNavigationController from './controllers/admin_navigation_controller
 import DeliveryListController from './controllers/delivery_list_controller.js';
 import StripeCheckoutController from './controllers/stripe_checkout_controller.js';
 import ZoneCodeCopyController from './controllers/zone_code_copy_controller.js';
+import CommercialNavigationController from './controllers/commercial_navigation_controller.js';
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
@@ -98,5 +99,6 @@ if (!window.__symBoostStimulusApp) {
     app.register('delivery-list', DeliveryListController);
     app.register('stripe-checkout', StripeCheckoutController);
     app.register('zone-code-copy', ZoneCodeCopyController);
+    app.register('commercial-navigation', CommercialNavigationController);
     window.__symBoostStimulusApp = app;
 }

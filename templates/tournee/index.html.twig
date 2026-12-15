@@ -8,18 +8,10 @@
 {% block body %}
 <div data-sb-refresh-region="tour-index">
     {% if is_commercial %}
-        <section class="sb-commercial-screen sb-commercial-tour-index" aria-labelledby="commercial-tours-title"
+        <section class="sb-commercial-screen sb-commercial-tour-index" aria-label="Mes tournées"
                  data-controller="commercial-tour-live"
                  data-commercial-tour-live-url-value="{{ path('tournee_commercial_live') }}"
                  data-commercial-tour-live-interval-value="5000">
-            <header class="sb-commercial-screen-heading">
-                <span class="sb-commercial-screen-icon" aria-hidden="true"><i class="bi bi-map"></i></span>
-                <div class="sb-commercial-screen-heading-copy">
-                    <h1 id="commercial-tours-title">Mes tournées</h1>
-                    <p>Suivez vos visites et ouvrez un point de vente à servir.</p>
-                </div>
-            </header>
-
             <nav class="sb-commercial-tour-toolbar" aria-label="Actions des tournées">
                 <a class="sb-commercial-tour-toolbar-button is-secondary" href="{{ path('tournee_history') }}" data-sb-panel>
                     <i class="bi bi-clock-history" aria-hidden="true"></i><span>Historique</span>

@@ -1,0 +1,7 @@
+.gradle/
+.gradle-home/
+**/build/
+/.android-sdk/
+*.jks
+*.keystore
+AppSymboost.apk

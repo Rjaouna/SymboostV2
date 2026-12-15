@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Service\TourneeLifecycle;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request, Response};
@@ -33,9 +34,13 @@ final class TourManagementController extends AbstractController
         $cancel = $request->attributes->get('_route') === 'tournee_cancel_all';
         if (!$this->isCsrfTokenValid($cancel ? 'tournee_cancel_all' : 'tournee_close_all', $request->request->getString('_token'))) throw $this->createAccessDeniedException('La confirmation a expiré.');
         try {
-            $result = $lifecycle->close(cancel: $cancel, expectedScope: $request->request->getString('_scope'));
+            $actor = $this->getUser();
+            if (!$actor instanceof User) throw $this->createAccessDeniedException('Session administrateur invalide.');
+            $result = $lifecycle->close(cancel: $cancel, expectedScope: $request->request->getString('_scope'), actor: $actor);
             $total = $result['closed'] + $result['cancelled'];
-            $this->addFlash($total ? 'success' : 'info', $total ? sprintf('%d tournée(s) clôturée(s), %d annulée(s). %d visite(s) restante(s) libérée(s).', $result['closed'], $result['cancelled'], $result['released']) : 'Aucune tournée à traiter.');
+            $message = sprintf('%d tournée(s) clôturée(s), %d annulée(s). %d visite(s) restante(s) libérée(s).', $result['closed'], $result['cancelled'], $result['released']);
+            if ($cancel && $result['salesCancelled'] > 0) $message .= sprintf(' %d vente(s) terrain annulée(s) et remise(s) en stock.', $result['salesCancelled']);
+            $this->addFlash($total ? 'success' : 'info', $total ? $message : 'Aucune tournée à traiter.');
         } catch (\DomainException $error) { $this->addFlash('danger', $error->getMessage()); }
         return $this->redirectToRoute('tournee_index', [], 303);
     }
