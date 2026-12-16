@@ -509,6 +509,19 @@
 .sb-commercial-account-logout:focus-visible { outline: 3px solid var(--app-primary-border); outline-offset: 3px; }
 .sb-commercial-account-logout i { font-size: 1.05rem; }
 .sb-commercial-account-logout i:last-child { margin-left: auto; }
+.sb-commercial-account-install { display: grid; gap: 14px; border-color: #e8dfe4; background: linear-gradient(145deg, #fff 0%, #fff8f9 100%); }
+.sb-commercial-install-heading { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.sb-commercial-install-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border: 1px solid #f1d6dc; border-radius: 14px; background: #fff0f3; color: var(--app-primary); font-size: 1.2rem; }
+.sb-commercial-install-heading > div { min-width: 0; }
+.sb-commercial-install-heading .sb-commercial-account-kicker { display: block; margin: 1px 0 4px; }
+.sb-commercial-install-heading h2 { margin: 0 0 5px; color: #1c2432; font-size: 1.05rem; font-weight: var(--app-weight-semibold); letter-spacing: -.02em; }
+.sb-commercial-install-heading p { margin: 0; color: var(--app-text-secondary); font-size: .83rem; line-height: 1.45; }
+.sb-commercial-install-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 48px; padding: 11px 15px; border: 1px solid #c8102e; border-radius: 13px; background: linear-gradient(110deg, #ed1c3c, #c8102e); color: #fff; box-shadow: 0 7px 16px rgb(200 16 46 / 15%); font: inherit; font-size: .88rem; font-weight: var(--app-weight-semibold); cursor: pointer; transition: filter .16s ease, transform .16s ease, box-shadow .16s ease; }
+.sb-commercial-install-button:hover { transform: translateY(-1px); filter: brightness(.97); box-shadow: 0 9px 20px rgb(200 16 46 / 20%); }
+.sb-commercial-install-button:focus-visible { outline: 3px solid var(--app-primary-border); outline-offset: 3px; }
+.sb-commercial-install-help { display: grid; gap: 5px; padding: 12px 13px; border: 1px solid #e6eaf1; border-radius: 12px; background: #f7f8fb; color: #556176; font-size: .78rem; line-height: 1.5; }
+.sb-commercial-install-help strong { color: #273246; font-size: .8rem; }
+.sb-commercial-install-help[hidden] { display: none; }
 .sb-commercial-account-identity { display: grid; gap: 17px; overflow: hidden; border-color: #e8dfe4; background: linear-gradient(145deg, #fff 0%, #fff9fa 100%); }
 .sb-commercial-identity-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .sb-commercial-identity-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border: 1px solid #f1d6dc; border-radius: 14px; background: #fff0f3; color: var(--app-primary); font-size: 1.2rem; }

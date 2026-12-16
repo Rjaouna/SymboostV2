@@ -6,9 +6,10 @@
                 <span class="sb-commercial-home-brand-divider" aria-hidden="true"></span>
                 <span>Espace commercial</span>
             </a>
-            <a class="sb-commercial-home-avatar" href="{{ path('app_profile') }}" aria-label="Ouvrir mon compte">
-                {{ (app.user.nomResponsable|default('C'))|slice(0, 1)|upper }}
-            </a>
+            <button class="sb-commercial-home-avatar sb-commercial-home-menu-toggle" type="button" data-commercial-navigation-target="toggle" data-action="click->commercial-navigation#toggle" aria-controls="commercial-navigation" aria-expanded="false" aria-label="Ouvrir le menu commercial">
+                <i class="bi bi-list" data-commercial-navigation-target="openIcon" aria-hidden="true"></i>
+                <i class="bi bi-x-lg" data-commercial-navigation-target="closeIcon" aria-hidden="true" hidden></i>
+            </button>
         </div>
         <div class="sb-commercial-welcome">
             <div class="sb-commercial-welcome-copy">

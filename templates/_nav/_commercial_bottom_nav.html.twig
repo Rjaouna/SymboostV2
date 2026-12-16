@@ -3,28 +3,37 @@
 {% set is_scan_route = current_route in ['select_advinced_client_for_commercial', 'advinced_biper_commande_comptoir'] %}
 {% set is_client_list = current_route == 'commercial_clients' %}
 {% set is_direct_sale = is_client_list and app.request.query.get('mode') == 'standalone' %}
-<div class="sb-commercial-navigation" data-controller="commercial-navigation">
-    <button class="sb-commercial-nav-backdrop" type="button" data-commercial-navigation-target="backdrop" data-action="click->commercial-navigation#close" aria-label="Fermer le menu" hidden></button>
-    <nav class="sb-commercial-dock" id="commercial-navigation" aria-label="Navigation commerciale" data-commercial-navigation-target="nav">
+<div class="sb-commercial-navigation">
+    <nav class="sb-commercial-dock" id="commercial-navigation" aria-label="Navigation commerciale" aria-labelledby="commercial-menu-title" data-commercial-navigation-target="nav">
         <div class="sb-commercial-dock-brand">
             <img src="{{ asset(symboost_logo_path()) }}" alt="SYM Boost">
+            <span id="commercial-menu-title">Espace commercial</span>
+            <button class="sb-commercial-menu-close" type="button" data-commercial-navigation-target="closeButton" data-action="click->commercial-navigation#close" aria-label="Fermer le menu commercial">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="sb-commercial-menu-profile">
+            <strong>{{ app.user.nomResponsable|default('Commercial') }}</strong>
             <span>Espace commercial</span>
         </div>
         <div class="sb-commercial-dock-inner">
             <a class="sb-commercial-dock-item{{ current_route == 'app_syma_business' ? ' is-active' : '' }}" href="{{ path('app_syma_business') }}" aria-label="Accueil" title="Accueil"{% if current_route == 'app_syma_business' %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-house-door" aria-hidden="true"></i><span>Accueil</span>
             </a>
-            <a class="sb-commercial-dock-item{{ is_tour_route ? ' is-active' : '' }}" href="{{ path('tournee_index') }}" aria-label="Tournées" title="Tournées"{% if is_tour_route %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
-                <i class="bi bi-map" aria-hidden="true"></i><span>Tournées</span>
-            </a>
             <a class="sb-commercial-dock-item{{ is_scan_route or (is_client_list and not is_direct_sale) ? ' is-active' : '' }}" href="{{ path('commercial_clients') }}" aria-label="Servir" title="Servir"{% if is_scan_route or (is_client_list and not is_direct_sale) %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-upc-scan" aria-hidden="true"></i><span>Servir</span>
+            </a>
+            <a class="sb-commercial-dock-item{{ is_tour_route ? ' is-active' : '' }}" href="{{ path('tournee_index') }}" aria-label="Mes tournées" title="Mes tournées"{% if is_tour_route %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
+                <i class="bi bi-map" aria-hidden="true"></i><span>Mes tournées</span>
             </a>
             <a class="sb-commercial-dock-item{{ is_direct_sale ? ' is-active' : '' }}" href="{{ path('commercial_clients', {mode: 'standalone'}) }}" aria-label="Hors tournée" title="Hors tournée"{% if is_direct_sale %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-shop" aria-hidden="true"></i><span>Hors tournée</span>
             </a>
-            <a class="sb-commercial-dock-item{{ current_route in ['app_profile', 'app_profile_change_password'] ? ' is-active' : '' }}" href="{{ path('app_profile') }}" aria-label="Compte" title="Compte"{% if current_route in ['app_profile', 'app_profile_change_password'] %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
-                <i class="bi bi-person-circle" aria-hidden="true"></i><span>Compte</span>
+            <a class="sb-commercial-dock-item{{ current_route in ['app_profile', 'app_profile_change_password'] ? ' is-active' : '' }}" href="{{ path('app_profile') }}" aria-label="Mon profil" title="Mon profil"{% if current_route in ['app_profile', 'app_profile_change_password'] %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
+                <i class="bi bi-person" aria-hidden="true"></i><span>Mon profil</span>
+            </a>
+            <a class="sb-commercial-dock-item is-logout" href="{{ path('app_logout') }}" aria-label="Déconnexion" title="Déconnexion">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Déconnexion</span>
             </a>
         </div>
         <div class="sb-commercial-dock-footer">
@@ -33,8 +42,10 @@
             </button>
         </div>
     </nav>
-    <button class="sb-commercial-nav-toggle" type="button" data-commercial-navigation-target="toggle" data-action="click->commercial-navigation#toggle" aria-controls="commercial-navigation" aria-expanded="false" aria-label="Afficher le menu commercial">
-        <i class="bi bi-list" data-commercial-navigation-target="openIcon" aria-hidden="true"></i>
-        <i class="bi bi-chevron-bar-left" data-commercial-navigation-target="closeIcon" aria-hidden="true" hidden></i>
-    </button>
+    {% if current_route != 'app_syma_business' %}
+        <button class="sb-commercial-nav-toggle" type="button" data-commercial-navigation-target="toggle" data-action="click->commercial-navigation#toggle" aria-controls="commercial-navigation" aria-expanded="false" aria-label="Ouvrir le menu commercial">
+            <i class="bi bi-list" data-commercial-navigation-target="openIcon" aria-hidden="true"></i>
+            <i class="bi bi-x-lg" data-commercial-navigation-target="closeIcon" aria-hidden="true" hidden></i>
+        </button>
+    {% endif %}
 </div>
