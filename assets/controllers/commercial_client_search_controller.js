@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { commercialSkeleton } from '../lib/commercial_skeleton.js';
 
 export default class extends Controller {
     static targets = ['form', 'input', 'results', 'status', 'clear'];
@@ -12,6 +13,7 @@ export default class extends Controller {
 
     disconnect() {
         window.clearTimeout(this.timer);
+        window.clearTimeout(this.skeletonTimer);
         this.requestController?.abort();
     }
 
@@ -70,6 +72,14 @@ export default class extends Controller {
         const requestController = new AbortController();
         this.requestController = requestController;
         this.resultsTarget.setAttribute('aria-busy', 'true');
+        window.clearTimeout(this.skeletonTimer);
+        if (!this.resultsTarget.children.length) {
+            this.skeletonTimer = window.setTimeout(() => {
+                if (this.requestController !== requestController) return;
+                const skeleton = commercialSkeleton('list');
+                if (skeleton) this.resultsTarget.replaceChildren(skeleton);
+            }, 180);
+        }
         this.updateClearButton();
 
         const url = new URL(this.formTarget.action, window.location.origin);
@@ -101,6 +111,8 @@ export default class extends Controller {
             }
         } finally {
             if (this.requestController === requestController) {
+                window.clearTimeout(this.skeletonTimer);
+                this.resultsTarget.querySelector('.sb-skeleton-status')?.remove();
                 this.resultsTarget.setAttribute('aria-busy', 'false');
                 this.requestController = null;
             }

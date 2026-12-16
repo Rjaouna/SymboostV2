@@ -39,7 +39,10 @@ export default class extends Controller {
         event?.preventDefault();
         if (!this.connected || this.busy) return;
         this.busy = true;
-        if (this.hasRefreshTarget) this.refreshTarget.disabled = true;
+        if (this.hasRefreshTarget) {
+            this.refreshTarget.disabled = true;
+            this.refreshTarget.setAttribute('aria-busy', 'true');
+        }
         this.snapshotTarget.setAttribute('aria-busy', 'true');
         this.request = new AbortController();
         try {
@@ -66,6 +69,7 @@ export default class extends Controller {
             this.busy = false;
             if (this.connected) {
                 this.refreshTarget.disabled = false;
+                this.refreshTarget.removeAttribute('aria-busy');
                 this.snapshotTarget.setAttribute('aria-busy', 'false');
             }
         }

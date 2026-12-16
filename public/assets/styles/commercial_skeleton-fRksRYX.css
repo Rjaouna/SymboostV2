@@ -1,0 +1,25 @@
+/* Loaded everywhere, displayed only inside the Android commercial WebView. */
+.sb-android-commercial .sb-skeleton { display: grid; gap: 12px; padding: 4px 0; }
+.sb-android-commercial .sb-skeleton-card { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 18px; border: 1px solid #e0e1e9; border-radius: 20px; background: #f7f7fa; }
+.sb-android-commercial .sb-skeleton-icon,
+.sb-android-commercial .sb-skeleton-line { position: relative; overflow: hidden; background: #dfe0e8; }
+.sb-android-commercial .sb-skeleton-icon { flex: 0 0 48px; height: 48px; border-radius: 14px; }
+.sb-android-commercial .sb-skeleton-copy { display: grid; flex: 1; min-width: 0; gap: 10px; }
+.sb-android-commercial .sb-skeleton-line { display: block; width: 82%; height: 10px; border-radius: 8px; }
+.sb-android-commercial .sb-skeleton-line:first-child { width: 58%; height: 15px; background: #d2d4df; }
+.sb-android-commercial .sb-skeleton-line:nth-child(3) { width: 66%; }
+.sb-android-commercial .sb-skeleton--home .sb-skeleton-card:first-child { min-height: 132px; }
+.sb-android-commercial .sb-skeleton-icon::after,
+.sb-android-commercial .sb-skeleton-line::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 10%, rgb(255 255 255 / 55%) 50%, transparent 90%); transform: translateX(-100%); animation: sb-shimmer 1.8s ease-in-out infinite; }
+.sb-android-commercial .sb-skeleton-status { animation: sb-content-in .18s ease-out both; }
+.sb-android-commercial .sb-skeleton-pending { position: relative; }
+.sb-android-commercial .sb-skeleton-pending > .sb-skeleton-status { position: absolute; inset: 0; z-index: 1; padding: 12px; background: var(--sb-color-canvas, #f5f6fa); }
+.sb-android-commercial .sb-entity-content:not([aria-busy="true"]) > :not(.sb-skeleton-status) { animation: sb-content-in .18s ease-out; }
+@keyframes sb-shimmer { 0%, 15% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
+@keyframes sb-content-in { from { opacity: .65; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .sb-android-commercial .sb-skeleton-icon::after,
+    .sb-android-commercial .sb-skeleton-line::after,
+    .sb-android-commercial .sb-skeleton-status,
+    .sb-android-commercial .sb-entity-content > * { animation: none !important; }
+}

@@ -4,7 +4,7 @@
 {% set is_client_list = current_route == 'commercial_clients' %}
 {% set is_direct_sale = is_client_list and app.request.query.get('mode') == 'standalone' %}
 <div class="sb-commercial-navigation">
-    <nav class="sb-commercial-dock" id="commercial-navigation" aria-label="Navigation commerciale" aria-labelledby="commercial-menu-title" data-commercial-navigation-target="nav">
+    <dialog open class="sb-commercial-dock" id="commercial-navigation" aria-labelledby="commercial-menu-title" data-commercial-navigation-target="nav">
         <div class="sb-commercial-dock-brand">
             <img src="{{ asset(symboost_logo_path()) }}" alt="SYM Boost">
             <span id="commercial-menu-title">Espace commercial</span>
@@ -41,11 +41,5 @@
                 <i class="bi bi-download" aria-hidden="true"></i><span>Installer l’application</span>
             </button>
         </div>
-    </nav>
-    {% if current_route != 'app_syma_business' %}
-        <button class="sb-commercial-nav-toggle" type="button" data-commercial-navigation-target="toggle" data-action="click->commercial-navigation#toggle" aria-controls="commercial-navigation" aria-expanded="false" aria-label="Ouvrir le menu commercial">
-            <i class="bi bi-list" data-commercial-navigation-target="openIcon" aria-hidden="true"></i>
-            <i class="bi bi-x-lg" data-commercial-navigation-target="closeIcon" aria-hidden="true" hidden></i>
-        </button>
-    {% endif %}
+    </dialog>
 </div>

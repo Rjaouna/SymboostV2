@@ -2,6 +2,12 @@
     <div class="sb-entity-heading app-modal-header">
         <h2 id="sb-entity-title" data-entity-title>Consultation et modification</h2>
         <div class="sb-entity-heading-tools">
+            {% if uses_commercial_shell|default(false) %}
+                <button class="sb-commercial-mobile-toggle sb-commercial-panel-toggle" type="button" data-commercial-navigation-target="toggle" data-action="click->commercial-navigation#toggle" aria-controls="commercial-navigation" aria-expanded="false" aria-label="Ouvrir le menu commercial">
+                    <i class="bi bi-list" data-commercial-navigation-target="openIcon" aria-hidden="true"></i>
+                    <i class="bi bi-x-lg" data-commercial-navigation-target="closeIcon" aria-hidden="true" hidden></i>
+                </button>
+            {% endif %}
             <button type="button" class="btn btn-secondary btn-sm app-btn" data-sb-panel-back hidden title="Revenir à la fiche précédente" aria-label="Revenir à la fiche précédente"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Retour</button>
             {% if uses_reseller_quota|default(false) %}{{ include('components/_reseller_quota.html.twig', {quota: quota_summary, context: 'dialog'}) }}{% endif %}
             <button type="button" class="btn btn-secondary sb-row-action app-btn-icon app-btn" data-sb-panel-close aria-label="Fermer la fiche"><i class="bi bi-x-lg" aria-hidden="true"></i></button>

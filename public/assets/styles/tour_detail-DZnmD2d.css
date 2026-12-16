@@ -1,0 +1,57 @@
+/* Shared tour detail for every role. */
+.sb-tour-summary { padding: clamp(16px, 3vw, 26px); background: #fff; border: 1px solid #d5dbe5; border-radius: 18px; }
+.sb-tour-summary-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sb-tour-summary .sb-commercial-tour-show-heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.sb-tour-summary .sb-commercial-tour-show-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 14px; color: #c8102e; background: #fce9ed; font-size: 1.4rem; }
+.sb-tour-summary .sb-commercial-tour-show-divider { width: 1px; height: 44px; background: #d5dbe5; }
+.sb-tour-summary .sb-commercial-tour-show-copy { min-width: 0; padding: 0; }
+.sb-tour-summary h2 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.sb-tour-summary p { margin: 3px 0 0; color: #596477; }
+.sb-tour-summary .sb-commercial-tour-show-status { position: static; flex-shrink: 0; }
+.sb-tour-progress { display: flex; align-items: center; gap: 14px; margin-top: 16px; color: #596477; font-size: .9rem; }
+.sb-tour-progress progress { flex: 1; min-width: 0; height: 9px; border: 0; border-radius: 10px; overflow: hidden; background: #d5dbe5; accent-color: #c8102e; }
+.sb-tour-progress progress::-webkit-progress-bar { background: #d5dbe5; }
+.sb-tour-progress progress::-webkit-progress-value { background: #c8102e; }
+.sb-commercial-tour-detail { display: grid; gap: 18px; min-width: 0; }
+.sb-commercial-tour-detail .sb-commercial-tour-show-copy h2 { color: #171d2a; font-weight: 600; }
+.sb-commercial-tour-detail .sb-commercial-tour-show-copy p { color: #596477; }
+.sb-commercial-tour-detail .sb-commercial-tour-show-heading { display: flex; align-items: center; min-width: 0; }
+.sb-commercial-tour-detail .sb-commercial-tour-show-status { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; min-height: 32px; border-radius: 999px; background: #e8f1ff; color: #1268bd; font-size: .85rem; }
+.sb-commercial-tour-detail .sb-commercial-tour-show-status i,
+.sb-commercial-tour-detail .sb-commercial-tour-client-status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-status { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #f1d594; border-radius: 999px; padding: 4px 9px; color: #915900; background: #fff7e2; white-space: nowrap; font-size: .8rem; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-status.is-delivered { color: #187647; background: #eef9f2; border-color: #bde5cd; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-address,
+.sb-commercial-tour-detail .sb-commercial-tour-client-distance { display: flex; align-items: center; color: #596477; margin: 0; overflow-wrap: anywhere; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-heading > strong a { color: inherit; text-decoration: none; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-index { grid-column: auto; grid-row: auto; font-size: .95rem; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-content { grid-column: auto; }
+.sb-commercial-tour-detail .sb-commercial-tour-position-wrap { display: grid; justify-items: center; }
+.sb-commercial-tour-detail .sb-commercial-tour-position { min-height: 44px; width: auto; padding: 8px 18px; color: #c8102e; background: #fff; border: 1px solid #c8102e; border-radius: 12px; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-intro { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sb-tour-sort { color: #596477; font-size: .9rem; white-space: nowrap; }
+.sb-tour-position-tools { display: flex; align-items: center; gap: 10px; }
+.sb-tour-position-button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid #aeb8c7; border-radius: 10px; background: #fff; color: #c8102e; font-size: 1.4rem; }
+.sb-tour-position-button:hover { background: #fff0f3; border-color: #c8102e; }
+.sb-tour-position-button:focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+.sb-tour-position-button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 380px) {
+    .sb-commercial-tour-detail .sb-commercial-tour-client-intro { flex-wrap: wrap; }
+    .sb-tour-position-tools { margin-left: auto; gap: 6px; }
+}
+.sb-commercial-tour-detail .sb-commercial-tour-clients { display: grid; gap: 16px; }
+.sb-commercial-tour-detail .sb-commercial-tour-client { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.sb-commercial-tour-detail .sb-commercial-tour-client::before { content: ''; position: absolute; top: 30px; bottom: -16px; left: 14px; width: 2px; background: #ccd3de; }
+.sb-commercial-tour-detail .sb-commercial-tour-client:last-child::before { display: none; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-index { position: relative; display: grid; place-items: center; width: 30px; height: 30px; background: white; border: 2px solid #c8102e; color: #c8102e; border-radius: 50%; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-content { display: grid; gap: 10px; padding: clamp(12px, 2.5vw, 22px); border: 1px solid #d5dbe5; border-radius: 17px; background: #fff; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 8px; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-heading > strong { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; font-size: 1rem; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-status { min-height: 30px; padding: 4px 9px; font-size: .8rem; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-address,
+.sb-commercial-tour-detail .sb-commercial-tour-client-distance { font-size: .95rem; gap: 8px; }
+.sb-tour-client-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-route,
+.sb-commercial-tour-detail .sb-commercial-tour-serve { display: inline-flex; flex: 1 1 100px; justify-content: center; align-items: center; gap: 8px; min-height: 42px; padding: 8px; border-radius: 10px; font-size: .95rem; text-decoration: none; }
+.sb-commercial-tour-detail .sb-commercial-tour-client-route { border: 1px solid #aeb8c7; color: #293344; background: #fff; }
+.sb-commercial-tour-detail .sb-commercial-tour-serve { color: #fff; background: #d51132; }

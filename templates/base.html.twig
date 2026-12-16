@@ -32,9 +32,10 @@
     {% set uses_public_shell = public_registration_flow|default(false) or public_auth_shell|default(false) %}
     {% set uses_portal_shell = app.user and not uses_public_shell %}
     {% set uses_commercial_shell = uses_portal_shell and is_granted('ROLE_COMMERCIAL') and not is_granted('ROLE_ADMIN') %}
+    {% set uses_android_commercial = uses_commercial_shell and 'AppSymboost/1' in app.request.headers.get('User-Agent', '') %}
     {% set uses_reseller_quota = uses_portal_shell and app.user.type == 'Revendeur' and not is_granted('ROLE_COMMERCIAL') %}
     {% set quota_summary = uses_reseller_quota ? reseller_quota(app.user) : null %}
-    <body class="app-ui {{ app.user and not uses_public_shell ? 'sb-authenticated' : 'sb-guest' }}{{ uses_portal_shell ? ' sb-portal' : '' }}{{ uses_portal_shell and is_granted('ROLE_ADMIN') ? ' sb-portal-admin' : '' }}{{ uses_reseller_quota ? ' sb-portal-reseller' : '' }}{{ uses_commercial_shell ? ' sb-commercial-app' : '' }}"{% if uses_reseller_quota %} data-controller="reseller-quota" data-reseller-quota-url-value="{{ path('api_reseller_quota') }}"{% endif %}>
+    <body class="app-ui {{ app.user and not uses_public_shell ? 'sb-authenticated' : 'sb-guest' }}{{ uses_portal_shell ? ' sb-portal' : '' }}{{ uses_portal_shell and is_granted('ROLE_ADMIN') ? ' sb-portal-admin' : '' }}{{ uses_reseller_quota ? ' sb-portal-reseller' : '' }}{{ uses_commercial_shell ? ' sb-commercial-app' : '' }}{{ uses_android_commercial ? ' sb-android-commercial' : '' }}"{% if uses_commercial_shell %} data-controller="commercial-navigation"{% elseif uses_reseller_quota %} data-controller="reseller-quota" data-reseller-quota-url-value="{{ path('api_reseller_quota') }}"{% endif %}>
         <a class="sb-skip-link" href="#main-content">Aller au contenu principal</a>
         <aside class="app-connection-status" id="app-connection-status" data-health-url="{{ path('app_health') }}" role="status" aria-live="polite" aria-atomic="true" hidden>
             <span class="app-connection-status-icon" data-connection-icon aria-hidden="true"><i class="bi bi-wifi-off"></i></span>
@@ -43,12 +44,24 @@
         </aside>
 
         {% if app.user and not uses_public_shell %}
-            <div class="sb-app-shell"{% if uses_commercial_shell %} data-controller="commercial-navigation"{% endif %}>
+            <div class="sb-app-shell">
                 {% if not uses_commercial_shell %}
                     {{ include(is_granted('ROLE_ADMIN') ? '_nav/_admin_portal.html.twig' : '_nav/_portal.html.twig') }}
                 {% endif %}
 
                 <div class="sb-workspace">
+                    {% if uses_commercial_shell and app.request.attributes.get('_route') != 'app_syma_business' %}
+                        <header class="sb-commercial-mobile-bar">
+                            <a href="{{ path('app_syma_business') }}" class="sb-commercial-mobile-brand" aria-label="Accueil SYM Boost">
+                                <span><img src="{{ asset(brand_logo_path) }}" alt="SYM Boost"></span>
+                                <strong>Espace commercial</strong>
+                            </a>
+                            <button class="sb-commercial-mobile-toggle" type="button" data-commercial-navigation-target="toggle" data-action="click->commercial-navigation#toggle" aria-controls="commercial-navigation" aria-expanded="false" aria-label="Ouvrir le menu commercial">
+                                <i class="bi bi-list" data-commercial-navigation-target="openIcon" aria-hidden="true"></i>
+                                <i class="bi bi-x-lg" data-commercial-navigation-target="closeIcon" aria-hidden="true" hidden></i>
+                            </button>
+                        </header>
+                    {% endif %}
                     {% if app.user.codeClient is null and not uses_commercial_shell %}
                         <div class="sb-account-notice" role="status">
                             <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
@@ -88,6 +101,7 @@
         {% endif %}
 
         {{ include('components/_async_workspace.html.twig') }}
+        {% if uses_android_commercial %}{{ include('components/ui/_commercial_skeleton.html.twig') }}{% endif %}
         {% if uses_reseller_quota %}{{ include('components/_reseller_quota_dialog.html.twig', {quota: quota_summary}) }}{% endif %}
 
         {% if app.environment == 'prod' %}

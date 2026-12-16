@@ -1,0 +1,35 @@
+<article class="sb-tour-admin-card sb-tour-list-card" data-tour-id="{{ tour.id }}">
+    <div class="sb-tour-admin-hero">
+        <div class="sb-tour-admin-heading">
+            <span class="sb-tour-admin-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+            <span class="sb-tour-card-divider" aria-hidden="true"></span>
+            <div class="sb-tour-admin-title">
+                <h2><a data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}">Tournée #{{ tour.id }}</a></h2>
+                <p><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ tour.zone }}</span></p>
+            </div>
+        </div>
+        <div class="sb-tour-admin-actions">
+            <span class="sb-tour-admin-status {{ tour.completed ? 'is-pending' : 'is-active' }}"><i class="bi bi-circle-fill" aria-hidden="true"></i>{{ tour.completed ? 'À clôturer' : 'En cours' }}</span>
+            {% if show_actions|default(false) %}
+                <div class="dropdown sb-tour-admin-menu">
+                    <button class="sb-tour-admin-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Plus d’actions pour la tournée {{ tour.id }}"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}"><i class="bi bi-eye" aria-hidden="true"></i>Ouvrir la tournée</a></li>
+                        <li><a class="dropdown-item" data-sb-panel href="{{ path('tournee_history', {q: tour.zone}) }}"><i class="bi bi-clock-history" aria-hidden="true"></i>Historique de la zone</a></li>
+                        {% if is_admin|default(false) and tour.completed %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><form class="app-form" action="{{ path('tournee_delete', {id: tour.id}) }}" method="post" data-sb-stay data-sb-confirm="Clôturer cette tournée et libérer sa zone ?"><input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour.id) }}"><button class="dropdown-item text-primary" type="submit"><i class="bi bi-archive" aria-hidden="true"></i>Clôturer la tournée</button></form></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="sb-tour-admin-content">
+        <div class="sb-tour-admin-details">
+            <div><i class="bi bi-person" aria-hidden="true"></i><div><span class="sb-tour-admin-detail-label">Commercial</span><span class="sb-tour-admin-detail-value">{{ tour.commercial }}</span></div></div>
+            <div><i class="bi bi-people" aria-hidden="true"></i><div><span class="sb-tour-admin-detail-label">Revendeurs à visiter</span><span class="sb-tour-admin-detail-value">{{ tour.clients }}</span></div></div>
+        </div>
+        <a class="sb-tour-admin-cta" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}"><i class="bi bi-eye" aria-hidden="true"></i><span>Voir la tournée</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+    </div>
+</article>

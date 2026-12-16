@@ -5,12 +5,15 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Shader;
+import android.os.SystemClock;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -24,8 +27,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.ProgressBar;
-import android.widget.TextView;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 public final class MainActivity extends Activity {
     private static final String APP_HOST = "sym-boost.com";
@@ -34,7 +38,9 @@ public final class MainActivity extends Activity {
     private static final int LOCATION_PERMISSION_REQUEST = 7102;
 
     private WebView webView;
-    private ProgressBar progressBar;
+    private LoadingSkeleton loadingSkeleton;
+    private long navigationSequence;
+    private String fullscreenScript;
     private ValueCallback<Uri[]> pendingFileCallback;
     private GeolocationPermissions.Callback pendingLocationCallback;
     private String pendingLocationOrigin;
@@ -42,6 +48,16 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                getAssets().open("commercial_fullscreen.js"), StandardCharsets.UTF_8))) {
+            StringBuilder script = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) script.append(line).append('\n');
+            fullscreenScript = script.toString();
+        } catch (java.io.IOException error) {
+            android.util.Log.e("AppSymboost", "Impossible de charger le style plein écran", error);
+        }
 
         getWindow().setStatusBarColor(Color.rgb(200, 16, 46));
         getWindow().setNavigationBarColor(Color.WHITE);
@@ -60,6 +76,10 @@ public final class MainActivity extends Activity {
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setUserAgentString(settings.getUserAgentString() + " AppSymboost/1");
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(false);
+        settings.setTextZoom(100);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setGeolocationEnabled(true);
@@ -76,22 +96,14 @@ public final class MainActivity extends Activity {
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(webView, false);
 
-        progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progressBar.setMax(100);
-        progressBar.setProgressTintList(ColorStateList.valueOf(Color.rgb(213, 17, 50)));
-        progressBar.setProgressBackgroundTintList(ColorStateList.valueOf(Color.rgb(255, 225, 231)));
-        progressBar.setIndeterminate(false);
+        loadingSkeleton = new LoadingSkeleton();
 
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
-        FrameLayout.LayoutParams progressLayout = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(3),
-                Gravity.TOP
-        );
-        root.addView(progressBar, progressLayout);
+        root.addView(loadingSkeleton, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
         if (savedInstanceState == null) {
@@ -136,11 +148,21 @@ public final class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView == null) {
+            super.onBackPressed();
             return;
         }
-        super.onBackPressed();
+        webView.evaluateJavascript("(function(){"
+                + "var menu=document.querySelector('.sb-commercial-dock:modal');"
+                + "if(menu){var close=menu.querySelector('.sb-commercial-menu-close');if(close)close.click();else menu.close();return true;}"
+                + "var dialog=document.querySelector('dialog:modal');"
+                + "if(dialog){if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})) && dialog.open)dialog.close();return true;}"
+                + "var close=document.querySelector('.sb-commercial-navigation.is-open .sb-commercial-menu-close');"
+                + "if(close){close.click();return true;}return false;})()", handled -> {
+            if ("true".equals(handled) || isFinishing()) return;
+            if (webView != null && webView.canGoBack()) webView.goBack();
+            else MainActivity.super.onBackPressed();
+        });
     }
 
     @Override
@@ -225,9 +247,15 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void applyCommercialFullscreen(WebView view, String url) {
+        if (fullscreenScript != null && url != null && isAppOrigin(url)) {
+            view.evaluateJavascript(fullscreenScript, null);
+        }
+    }
+
     private void showNetworkError() {
         if (webView == null || isFinishing()) return;
-        progressBar.setVisibility(View.GONE);
+        loadingSkeleton.setVisibility(View.GONE);
         String page = "<!doctype html><html lang='fr'><meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<meta charset='utf-8'><body style='margin:0;background:#f5f6fa;font:16px Arial;color:#172033'>"
                 + "<main style='min-height:100vh;display:grid;place-content:center;padding:24px;text-align:center'>"
@@ -241,6 +269,66 @@ public final class MainActivity extends Activity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    /** Lightweight viewport placeholder used while the WebView has no rendered page. */
+    private final class LoadingSkeleton extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final long started = SystemClock.uptimeMillis();
+
+        LoadingSkeleton() {
+            super(MainActivity.this);
+            setClickable(true);
+            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            setContentDescription("Chargement de l’espace commercial");
+        }
+
+        private void block(Canvas canvas, float left, float top, float right, float bottom, int color) {
+            if (right <= left) return;
+            paint.setShader(null);
+            paint.setColor(color);
+            canvas.drawRoundRect(left, top, right, bottom, dp(14), dp(14), paint);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float width = getWidth();
+            float margin = dp(14);
+            canvas.drawColor(Color.rgb(245, 246, 250));
+            paint.setColor(Color.rgb(200, 16, 46));
+            canvas.drawRect(0, 0, width, dp(58), paint);
+            block(canvas, margin, dp(10), margin + dp(82), dp(48), Color.WHITE);
+            paint.setColor(Color.rgb(200, 16, 46));
+            paint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            paint.setTextSize(dp(21));
+            canvas.drawText("SYM", margin + dp(12), dp(36), paint);
+            paint.setColor(Color.WHITE);
+            paint.setTextSize(dp(14));
+            canvas.drawText("Espace commercial", margin + dp(94), dp(34), paint);
+            block(canvas, width - dp(50), dp(10), width - margin, dp(48), Color.WHITE);
+            paint.setColor(Color.rgb(200, 16, 46));
+            for (int i = 0; i < 3; i++) canvas.drawRect(width - dp(40), dp(21 + i * 5), width - dp(24), dp(23 + i * 5), paint);
+            int card = Color.rgb(234, 235, 241);
+            int line = Color.rgb(213, 215, 225);
+            float top = dp(78);
+            for (int i = 0; i < 3; i++) {
+                float height = dp(i == 0 ? 116 : 78);
+                block(canvas, margin, top, width - margin, top + height, card);
+                float icon = top + (height - dp(40)) / 2;
+                block(canvas, margin + dp(12), icon, margin + dp(52), icon + dp(40), line);
+                float left = margin + dp(66);
+                block(canvas, left, icon + dp(2), left + (width - left - margin) * .63f, icon + dp(12), line);
+                block(canvas, left, icon + dp(21), left + (width - left - margin) * .85f, icon + dp(29), line);
+                top += height + dp(12);
+            }
+            float phase = (SystemClock.uptimeMillis() - started) % 1800 / 1800f;
+            float x = -width + phase * width * 3;
+            paint.setShader(new LinearGradient(x, 0, x + width, 0,
+                    new int[]{0x00ffffff, 0x55ffffff, 0x00ffffff}, null, Shader.TileMode.CLAMP));
+            canvas.drawRect(0, dp(62), width, getHeight(), paint);
+            paint.setShader(null);
+            if (getVisibility() == View.VISIBLE && android.animation.ValueAnimator.areAnimatorsEnabled()) postInvalidateDelayed(32);
+        }
     }
 
     private final class CommercialWebViewClient extends WebViewClient {
@@ -263,14 +351,32 @@ public final class MainActivity extends Activity {
 
         @Override
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-            progressBar.setProgress(0);
-            progressBar.setVisibility(View.VISIBLE);
+            navigationSequence++;
+            loadingSkeleton.animate().cancel();
+            loadingSkeleton.setAlpha(1f);
+            loadingSkeleton.setVisibility(View.VISIBLE);
+        }
+
+        @Override
+        public void onPageCommitVisible(WebView view, String url) {
+            applyCommercialFullscreen(view, url);
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
+            applyCommercialFullscreen(view, url);
             CookieManager.getInstance().flush();
-            progressBar.setVisibility(View.GONE);
+            long sequence = navigationSequence;
+            view.postVisualStateCallback(0, new WebView.VisualStateCallback() {
+                @Override public void onComplete(long requestId) {
+                    if (webView != view || loadingSkeleton == null || sequence != navigationSequence) return;
+                    if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                        loadingSkeleton.animate().alpha(0f).setDuration(140).withEndAction(() -> {
+                            if (sequence == navigationSequence) loadingSkeleton.setVisibility(View.GONE);
+                        }).start();
+                    } else loadingSkeleton.setVisibility(View.GONE);
+                }
+            });
         }
 
         @Override
@@ -280,12 +386,6 @@ public final class MainActivity extends Activity {
     }
 
     private final class CommercialWebChromeClient extends WebChromeClient {
-        @Override
-        public void onProgressChanged(WebView view, int newProgress) {
-            progressBar.setProgress(newProgress);
-            progressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
-        }
-
         @Override
         public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
             requestWebLocation(origin, callback);

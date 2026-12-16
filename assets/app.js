@@ -27,7 +27,11 @@ import './styles/design-system/layout.css';
 import './styles/design-system/charts.css';
 import './styles/design-system/responsive.css';
 import './styles/commercial_navigation.css';
+import './styles/tour_detail.css';
+import './styles/tour_cards.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
+import { initializeCommercialSkeleton } from './lib/commercial_skeleton.js';
+import './styles/commercial_skeleton.css';
 import { disposeUi } from './lib/async_ui.js';
 import { initializeFeedback } from './lib/feedback.js';
 import { initializeConnectionStatus } from './lib/connection_status.js';
@@ -225,6 +229,7 @@ function initializeDataTables() {
 }
 
 function initializeApplicationUi() {
+    initializeCommercialSkeleton();
     initializeAsyncWorkspace();
     initializeConnectionStatus();
     initializeFrontendMonitor();

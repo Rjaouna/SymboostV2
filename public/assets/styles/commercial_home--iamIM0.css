@@ -999,6 +999,35 @@
     .sb-commercial-app .sb-commercial-tour-client-heading > strong { flex: 1 1 100%; }
 }
 
+/* Keep the commercial screens readable inside narrow WebViews and panels. */
+.sb-commercial-app .sb-commercial-tour-show-copy,
+.sb-commercial-app .sb-commercial-tour-client-content,
+.sb-commercial-app .sb-commercial-account-grid > *,
+.sb-commercial-app .sb-commercial-account-side,
+.sb-commercial-app .sb-commercial-standalone,
+.sb-commercial-app .sb-commercial-client-card-title { min-width: 0; }
+.sb-commercial-app .sb-commercial-client-card h3,
+.sb-commercial-app .sb-commercial-tour-client-heading > strong { overflow-wrap: anywhere; }
+.sb-commercial-app .sb-commercial-tour-index > [data-commercial-tour-live-target="snapshot"] { display: grid; gap: 16px; min-width: 0; }
+.sb-commercial-app .sb-commercial-tour-index .sb-commercial-tour-empty { margin-top: 0; }
+@media (max-width: 420px) {
+    .sb-commercial-app .sb-commercial-tour-show-hero { grid-template-columns: minmax(0, 1fr) auto; align-items: start; min-height: 0; padding: 16px 13px 22px; }
+    .sb-commercial-app .sb-commercial-tour-show-status { position: static; align-self: start; min-height: 32px; padding: 5px 8px; font-size: .75rem; }
+    .sb-commercial-app .sb-commercial-tour-show-heading { align-self: start; gap: 8px; }
+    .sb-commercial-app .sb-commercial-tour-show-icon { flex-basis: 38px; width: 38px; height: 38px; border-radius: 12px; font-size: 1.2rem; }
+    .sb-commercial-app .sb-commercial-tour-show-divider { width: 1px; flex-basis: 1px; height: 38px; }
+    .sb-commercial-app .sb-commercial-tour-show-copy { padding-right: 0; }
+    .sb-commercial-app .sb-commercial-tour-show-copy h2 { font-size: 1.15rem; }
+    .sb-commercial-app .sb-commercial-tour-show-copy p { font-size: .85rem; }
+    .sb-commercial-app .sb-commercial-tour-client { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 13px 10px; }
+    .sb-commercial-app .sb-commercial-tour-client-index { width: 30px; height: 30px; }
+    .sb-commercial-app .sb-commercial-tour-client-heading > strong { flex: 1 1 100%; }
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap > .sb-commercial-client-metric { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-inline: 5px; }
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-recap .sb-commercial-client-metric-icon { display: none; }
+    .sb-commercial-app .sb-commercial-client-card .sb-commercial-client-card-footer { grid-template-columns: minmax(0, 1fr); }
+    .sb-commercial-app .sb-commercial-client-cta { min-height: 46px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sb-commercial-app .sb-commercial-tour-position,
     .sb-commercial-app .sb-commercial-tour-serve { transition: none; }

@@ -1,4 +1,5 @@
 import * as Turbo from '@hotwired/turbo';
+import { commercialSkeleton } from './commercial_skeleton.js';
 import { renderErrorState, safeFetch, userErrorMessage } from '../lib/error_state.js';
 import { announce, captureTables, confirmAction, disposeUi, fetchHtml, initializeContent, mutation } from './async_ui.js';
 
@@ -98,7 +99,9 @@ export class AsyncWorkspace {
         this.content.setAttribute('aria-busy', 'true');
         this.updateBackButton(true);
         disposeUi(this.content);
-        this.content.innerHTML = '<div class="sb-entity-loading" role="status"><span class="spinner-border" aria-hidden="true"></span><p>Chargement…</p></div>';
+        const skeleton = commercialSkeleton(/tournee|clients/.test(url) ? 'list' : 'detail');
+        if (skeleton) this.content.replaceChildren(skeleton);
+        else this.content.innerHTML = '<div class="sb-entity-loading" role="status"><span class="spinner-border" aria-hidden="true"></span><p>Chargement…</p></div>';
         dialog.querySelector('[data-entity-title]').textContent = trigger?.dataset.sbTitle || 'Consultation et modification';
         dialog.querySelector('[data-sb-panel-close]').focus();
         try {

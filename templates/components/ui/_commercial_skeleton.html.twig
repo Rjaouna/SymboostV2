@@ -1,0 +1,14 @@
+{% macro cards(kind) %}
+    <div class="sb-skeleton sb-skeleton--{{ kind }}" aria-hidden="true">
+        {% for i in 1..(kind == 'home' ? 3 : 2) %}
+            <div class="sb-skeleton-card">
+                <span class="sb-skeleton-icon"></span>
+                <div class="sb-skeleton-copy"><span class="sb-skeleton-line"></span><span class="sb-skeleton-line"></span>{% if kind == 'detail' %}<span class="sb-skeleton-line"></span>{% endif %}</div>
+            </div>
+        {% endfor %}
+    </div>
+{% endmacro %}
+{% import _self as skeleton %}
+<template id="sb-commercial-skeleton-home">{{ skeleton.cards('home') }}</template>
+<template id="sb-commercial-skeleton-list">{{ skeleton.cards('list') }}</template>
+<template id="sb-commercial-skeleton-detail">{{ skeleton.cards('detail') }}</template>

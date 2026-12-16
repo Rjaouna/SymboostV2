@@ -27,6 +27,7 @@ export default class extends Controller {
         this.busy = true;
         this.stale = false;
         this.refreshTarget.disabled = true;
+        this.refreshTarget.setAttribute('aria-busy', 'true');
         this.contentTarget.setAttribute('aria-busy', 'true');
         this.request = new AbortController();
         try {
@@ -47,6 +48,7 @@ export default class extends Controller {
             this.busy = false;
             if (this.connected) {
                 this.refreshTarget.disabled = false;
+                this.refreshTarget.removeAttribute('aria-busy');
                 this.contentTarget.removeAttribute('aria-busy');
                 if (this.stale && !document.hidden) void this.refresh();
             }
