@@ -1,7 +1,7 @@
 {% set reset_suffix = reset_context|default('index') == 'edit' ? '-edit' : '' %}
 <section id="sb-database-reset{{ reset_suffix }}" class="sb-maintenance-card sb-database-reset mt-4"
          data-controller="database-reset" data-database-reset-url-value="{{ path('app_database_reset') }}"
-         data-database-reset-enabled-value="{{ database_reset_available ? 'true' : 'false' }}"
+         data-database-reset-preview-url-value="{{ path('app_database_reset_preview') }}" data-database-reset-enabled-value="{{ database_reset_available ? 'true' : 'false' }}"
          data-action="turbo:before-cache@document->database-reset#beforeCache"
          aria-labelledby="database-reset-title{{ reset_suffix }}">
     <div class="sb-maintenance-card-copy">
@@ -9,7 +9,7 @@
         <div>
             <span class="sb-reset-eyebrow">Maintenance</span>
             <h2 id="database-reset-title{{ reset_suffix }}">Réinitialiser les données opérationnelles</h2>
-            <p>Effacez l’activité, le catalogue, les cadeaux et les bonus en conservant les comptes et les profils de quota.</p>
+            <p>Choisissez les données à supprimer. Les administrateurs et profils de quota sont protégés.</p>
         </div>
     </div>
     <button type="button" class="btn btn-secondary sb-maintenance-open app-btn" data-action="database-reset#open"
@@ -38,58 +38,55 @@
                 <div class="sb-reset-overview">
                     <section aria-labelledby="database-reset-removed{{ reset_suffix }}">
                         <div class="sb-reset-section-heading">
-                            <h3 id="database-reset-removed{{ reset_suffix }}">Ce qui sera supprimé</h3>
-                            <span class="sb-reset-tag">Définitivement</span>
+                            <h3 id="database-reset-removed{{ reset_suffix }}">Données à réinitialiser</h3>
+                            <span class="sb-reset-tag" data-database-reset-target="selectionCount" aria-live="polite"></span>
                         </div>
-                        <ul class="sb-reset-categories">
-                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-receipt"></i></span><div><h4>Commandes et documents</h4><p>Commandes, lignes de commande, factures et avoirs.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
-                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-sim"></i></span><div><h4>Catalogue et stock de cartes SIM</h4><p>Tous les types, leurs visuels, tarifs, plafonds, cartes et chapelets.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
-                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-gift"></i></span><div><h4>Cadeaux et campagnes</h4><p>Toutes les campagnes, leurs créneaux, les gains et les statistiques de participation.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
-                            <li><span class="sb-reset-category-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></span><div><h4>Bonus et consommations</h4><p>Historique, soldes de bonus, échanges et compteurs des revendeurs.</p></div><i class="bi bi-dash" aria-hidden="true"></i></li>
-                        </ul>
+                        <p class="sb-reset-help">Sélectionnez les données. Les éléments liés sont cochés automatiquement.</p>
+                        <div class="sb-reset-selection-actions">
+                            <button type="button" class="btn btn-sm btn-secondary" data-action="database-reset#selectAll">Tout sélectionner</button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-action="database-reset#selectNone">Tout désélectionner</button>
+                        </div>
+                        <div class="sb-reset-payment-warning" data-database-reset-target="paymentWarning" role="status" hidden>
+                            <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                            <div>
+                                <strong>Paiements réels ou en attente</strong>
+                                <p data-database-reset-target="paymentMessage"></p>
+                                                                <label class="sb-reset-payment-consent">
+                                    <input type="checkbox" class="form-check-input" name="include_protected_payments" value="1"
+                                           data-database-reset-target="paymentConsent" data-action="change->database-reset#updateConfirmationState">
+                                    <span>Inclure ces paiements dans la suppression</span>
+                                </label>
+                                <small>Les paiements chez le prestataire restent actifs. Vérifiez les transactions avant de supprimer leurs données locales.</small>
+                            </div>
+                        </div>
+                        <div class="sb-reset-groups">
+                        {% set group_icons = {'Comptes et terrain': 'people', 'Ventes et stock': 'box-seam', 'Activité': 'activity', 'Configuration': 'sliders'} %}
+                        {% for group, entries in database_reset_groups %}
+                            <fieldset class="sb-reset-selection-group">
+                                <legend><i class="bi bi-{{ group_icons[group] }}" aria-hidden="true"></i> {{ group }}</legend>
+                                <ul class="sb-reset-categories">
+                                    {% for key, entry in entries %}
+                                        <li>
+                                            <label class="sb-reset-option">
+                                                <input type="checkbox" class="form-check-input" name="selections[]" value="{{ key }}"
+                                                       data-database-reset-target="option" data-action="change->database-reset#selectionChanged"
+                                                       data-dependencies="{{ entry[1]|json_encode|e('html_attr') }}"
+                                                       {% if key in database_reset_defaults %}checked{% endif %}
+                                                       {% if not database_reset_available %}disabled{% endif %}>
+                                                <span>{{ entry[0] }}<small data-dependency-note hidden>Lié à une sélection</small></span>
+                                            </label>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </fieldset>
+                        {% endfor %}
+                        </div>
                     </section>
-
-                    <section class="sb-reset-preserved" aria-labelledby="database-reset-kept{{ reset_suffix }}">
-                        <h3 id="database-reset-kept{{ reset_suffix }}"><i class="bi bi-shield-check" aria-hidden="true"></i> Ce qui reste en place</h3>
-                        <ul>
-                            {% for label in ['Comptes utilisateurs', 'Profils de quota et remises', 'Quotas attribués aux comptes', 'Réglages', 'Séquences de facturation'] %}
-                                <li><i class="bi bi-check2" aria-hidden="true"></i>{{ label }}</li>
-                            {% endfor %}
-                        </ul>
+                    <section class="sb-reset-preserved">
+                        <h3><i class="bi bi-shield-check" aria-hidden="true"></i> Toujours protégés</h3>
+                        <ul><li><i class="bi bi-check2" aria-hidden="true"></i>Comptes administrateurs</li>
+                            <li><i class="bi bi-check2" aria-hidden="true"></i>Profils de quota et remises</li></ul>
                     </section>
-
-                    <details class="sb-reset-details" data-database-reset-target="details">
-                        <summary>Détail des opérations <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                        <ol class="sb-reset-steps">
-                            {% for step in [
-                                {key: 'checkout_items', label: 'Lignes des paiements de test clôturés'},
-                                {key: 'checkouts', label: 'Paiements de test clôturés'},
-                                {key: 'user_balances', label: 'Soldes de bonus et anciens compteurs des comptes'},
-                                {key: 'bonus_history', label: 'Historique des bonus attribués'},
-                                {key: 'gift_history', label: 'Historique des cadeaux attribués'},
-                                {key: 'gift_appearances', label: 'Créneaux des cadeaux surprises'},
-                                {key: 'gift_activity', label: 'Statistiques de participation aux cadeaux'},
-                                {key: 'gift_audiences', label: 'Revendeurs sélectionnés dans les campagnes'},
-                                {key: 'gift_campaigns', label: 'Toutes les campagnes de cadeaux'},
-                                {key: 'invoice_links', label: 'Liens des avoirs aux factures'},
-                                {key: 'invoice_lines', label: 'Lignes de facture'},
-                                {key: 'invoices', label: 'Factures et avoirs'},
-                                {key: 'requested_items', label: 'Lignes des commandes groupées'},
-                                {key: 'order_lines', label: 'Lignes de commande'},
-                                {key: 'orders', label: 'Commandes'},
-                                {key: 'sim_cards', label: 'Cartes SIM'},
-                                {key: 'pending_sim_cards', label: 'Cartes SIM en attente'},
-                                {key: 'chapelets', label: 'Chapelets'},
-                                {key: 'legacy_usage', label: 'Historique des consommations'},
-                                {key: 'type_usage', label: 'Consommations et échanges de bonus par type'},
-                                {key: 'type_prices', label: 'Barèmes tarifaires des cartes'},
-                                {key: 'type_quotas', label: 'Plafonds associés aux types de cartes'},
-                                {key: 'sim_types', label: 'Tous les types de cartes SIM'}
-                            ] %}
-                                <li data-database-reset-target="step" data-database-reset-step-key="{{ step.key }}"><span>{{ step.label }}</span><strong data-database-reset-step-result>En attente</strong></li>
-                            {% endfor %}
-                        </ol>
-                    </details>
                 </div>
 
                 <aside class="sb-reset-confirmation" aria-labelledby="database-reset-confirm-title{{ reset_suffix }}">

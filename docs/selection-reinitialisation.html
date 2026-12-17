@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SymBoost · Sélection de réinitialisation</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#f1f3f7;color:#202b3c;margin:0;padding:20px}main{max-width:860px;margin:auto}h1{font-size:26px;margin:0 0 8px}p{color:#56657a}section{background:white;border:1px solid #d9e0e9;border-radius:14px;padding:16px;margin:14px 0}h2{font-size:18px;margin:0 0 10px}label{display:flex;align-items:center;gap:12px;padding:10px 6px;border-top:1px solid #edf0f4;cursor:pointer}input{accent-color:#c81032;width:20px;height:20px;flex-shrink:0}button{border:1px solid #cbd4df;background:white;color:#243148;padding:9px 14px;border-radius:9px;cursor:pointer;font:inherit}button.primary{background:#c81032;color:white;border:0}aside{background:#fff3dc;border-radius:10px;padding:12px}textarea{width:100%;min-height:84px;border:1px solid #ccd5e0;border-radius:8px;padding:10px;font:inherit}footer{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}small{color:#56657a}
+</style>
+<main><h1>Choisir les données à réinitialiser</h1><p>Cochez les catégories souhaitées. Ce formulaire prépare uniquement votre sélection.</p>
+<aside>Les comptes administrateurs, les profils de quota et leurs remises seront conservés.</aside>
+<footer><button id="all">Tout sélectionner</button><button id="none">Tout décocher</button></footer>
+<div id="groups"></div>
+<section><h2>Votre sélection <small id="count"></small></h2><textarea id="result" readonly></textarea><footer><button class="primary" id="copy">Copier la sélection</button></footer><small id="feedback" role="status"></small></section></main>
+<script>
+const groups = {
+  'Comptes et terrain': ['Comptes revendeurs','Comptes commerciaux et fiches commerciaux','Tournées et historique des visites','Zones et affectations'],
+  'Ventes et stock': ['Factures, avoirs et lignes de facture','Commandes et lignes de commande','Cartes SIM et stock en attente','Chapelets','Types de cartes SIM','Formats et préfixes des codes','Tarifs et plafonds associés aux types'],
+  'Activité': ['Bonus, soldes et consommations','Campagnes cadeaux, gains et statistiques','Paiements et paniers de commande','Adresses de livraison','Demandes d’inscription et de réinitialisation'],
+  'Configuration': ['Historique des e-mails','Modèles d’e-mails personnalisés','Bannières et visuels','Paramètres société et formats de facturation','Séquences de numérotation des factures']
+};
+let n=0;
+for(const [title,items] of Object.entries(groups)){
+ const section=document.createElement('section'), heading=document.createElement('h2');heading.textContent=title;section.append(heading);
+ for(const item of items){const label=document.createElement('label'), box=document.createElement('input');box.type='checkbox';box.value=String(++n);label.append(box,document.createTextNode(n+'. '+item));section.append(label);}
+ document.querySelector('#groups').append(section);
+}
+const boxes=[...document.querySelectorAll('input[type=checkbox]')], result=document.querySelector('#result');
+function update(){const selected=boxes.filter(b=>b.checked);result.value=selected.length?selected.map(b=>b.value).join(', '):'Aucune sélection';document.querySelector('#count').textContent='· '+selected.length+' / '+boxes.length;document.querySelector('#feedback').textContent='';}
+boxes.forEach(b=>b.addEventListener('change',update));
+document.querySelector('#all').onclick=()=>{boxes.forEach(b=>b.checked=true);update();};
+document.querySelector('#none').onclick=()=>{boxes.forEach(b=>b.checked=false);update();};
+document.querySelector('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(result.value);document.querySelector('#feedback').textContent='Sélection copiée.';}catch{result.focus();result.select();document.querySelector('#feedback').textContent='Sélectionnez et copiez le texte.';}};
+update();
+</script></html>

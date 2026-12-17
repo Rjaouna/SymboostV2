@@ -54,9 +54,21 @@ class TourneeController extends AbstractController
 		return $this->render('tournee/index.html.twig', [
 			'tournees' => $tournees,
 			'tour_metrics' => $this->isGranted('ROLE_ADMIN') ? $overview->metrics() : null,
+			'pending_tours' => $this->isGranted('ROLE_ADMIN') ? $overview->awaitingClosure() : [],
 			'commercial_metrics' => $commercialMetrics,
 		]);
 	}
+
+    #[Route('/closed-live', name: 'tournee_closed_live', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function closedLive(TourneeOverview $overview): JsonResponse
+    {
+        $pending = $overview->awaitingClosure();
+        return $this->json([
+            'count' => count($pending),
+            'html' => $this->renderView('tournee/_closed_list.html.twig', ['pending_tours' => $pending]),
+        ], Response::HTTP_OK, ['Cache-Control' => 'private, no-store']);
+    }
 
 	#[Route('/commercial-live', name: 'tournee_commercial_live', methods: ['GET'])]
 	public function commercialLive(CommercialRepository $commercialRepository, TourneeOverview $overview): JsonResponse

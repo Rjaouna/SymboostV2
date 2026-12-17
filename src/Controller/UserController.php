@@ -62,9 +62,35 @@ final class UserController extends AbstractController
     {
         // Récupérer les utilisateurs avec un type différent de Commercial et Revendeur
         $users = $userRepository->findBy(['type' => 'Revendeur']);
+        $metrics = ['active' => 0, 'quota' => 0, 'on_tour' => 0];
+        $quotaCounts = [];
+        $pendingPayments = [];
+        foreach ($this->entityManager->createQuery(
+            'SELECT IDENTITY(c.user) AS userId, COUNT(c.id) AS paymentCount, SUM(c.amountCents) AS totalCents
+             FROM App\\Entity\\OrderCheckout c WHERE c.status = :status GROUP BY c.user'
+        )->setParameter('status', 'pending')->getArrayResult() as $payment) {
+            $pendingPayments[$payment['userId']] = [
+                'count' => (int) $payment['paymentCount'],
+                'cents' => (int) $payment['totalCents'],
+            ];
+        }
+        foreach ($users as $user) {
+            $active = $user->isVerified() && (bool) $user->getCodeClient();
+            if ($active) ++$metrics['active'];
+            if ($quota = $user->getQuotas()) {
+                ++$metrics['quota'];
+                $id = $quota->getId();
+                if (!isset($quotaCounts[$id])) $quotaCounts[$id] = ['name' => $quota->getNom(), 'count' => 0];
+                ++$quotaCounts[$id]['count'];
+            }
+            if ($user->getTournee() && !$user->getTournee()->isCompleted()) ++$metrics['on_tour'];
+        }
 
         return $this->render('user/revendeurs.html.twig', [
-            'users' => $users
+            'users' => $users,
+            'metrics' => $metrics,
+            'quota_counts' => array_values($quotaCounts),
+            'pending_payments' => $pendingPayments,
         ]);
     }
 

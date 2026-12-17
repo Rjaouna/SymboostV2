@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\User;
+use App\Security\PasswordPolicy;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\Email;
@@ -128,8 +129,9 @@ class RegistrationFormType extends AbstractType
                 'mapped' => false,
                 'attr' => [
                     'autocomplete' => 'new-password',
-                    'placeholder' => '6 caractères minimum',
+                    'placeholder' => '6 caractères minimum, lettres et chiffres',
                 ],
+                'help' => PasswordPolicy::SIMPLE_HELP,
                 'constraints' => [
                     new NotBlank([
                         'message' => 'Veuillez saisir un mot de passe.',
@@ -140,6 +142,7 @@ class RegistrationFormType extends AbstractType
                         // max length allowed by Symfony for security reasons
                         'max' => 4096,
                     ]),
+                    new Regex(pattern: PasswordPolicy::SIMPLE_PATTERN, message: 'Utilisez au moins une lettre et un chiffre.'),
                 ],
             ])
         ;

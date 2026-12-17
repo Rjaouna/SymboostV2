@@ -10,6 +10,7 @@ use App\Repository\SymaBusinessConfigRepository;
 use App\Service\BrandLogoUploader;
 use App\Service\CompanyLookupService;
 use App\Service\DatabaseResetPolicy;
+use App\Service\DatabaseResetCatalog;
 use App\Service\InvoiceNumberingService;
 use App\Service\SimTypeCatalogImporter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -42,6 +43,8 @@ final class SymaBusinessConfigController extends AbstractController
         return $this->render('syma_business_config/index.html.twig', [
             'syma_business_configs' => $symaBusinessConfigRepository->findAll(),
             'database_reset_available' => $databaseResetPolicy->isEnabled(),
+            'database_reset_groups' => DatabaseResetCatalog::groups(),
+            'database_reset_defaults' => DatabaseResetCatalog::defaults(),
         ]);
     }
 
@@ -143,6 +146,8 @@ final class SymaBusinessConfigController extends AbstractController
             'syma_business_config' => $symaBusinessConfig,
             'form' => $form,
             'database_reset_available' => $databaseResetPolicy->isEnabled(),
+            'database_reset_groups' => DatabaseResetCatalog::groups(),
+            'database_reset_defaults' => DatabaseResetCatalog::defaults(),
         ]);
     }
 

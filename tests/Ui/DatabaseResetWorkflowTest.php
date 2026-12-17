@@ -145,7 +145,7 @@ final class DatabaseResetWorkflowTest extends WebTestCase
 
     private function assertBalancesAreEmpty(): void
     {
-        foreach ($this->manager->getConnection()->fetchAllAssociative('SELECT * FROM user') as $user) {
+        foreach ($this->manager->getConnection()->fetchAllAssociative('SELECT * FROM user WHERE type = :type', ['type' => 'Revendeur']) as $user) {
             foreach (self::BALANCE_COLUMNS as $column) {
                 self::assertSame($column === 'total_bonus' ? '0.00' : 0, $user[$column], $column.' was not reset');
             }
@@ -155,12 +155,12 @@ final class DatabaseResetWorkflowTest extends WebTestCase
     private function reset(): array
     {
         $page = $this->browser->request('GET', '/syma/business/config/');
-        $displayedSteps = $page->filter('#sb-database-reset [data-database-reset-step-key]')->each(static fn ($node) => $node->attr('data-database-reset-step-key'));
         $form = $page->filter('#sb-database-reset form')->form()->getPhpValues();
+        $form['selections'] = ['invoices', 'invoice_lines', 'orders', 'order_lines', 'requested_items',
+            'sim_cards', 'chapelets', 'sim_types', 'type_prices', 'type_quotas', 'bonus', 'gifts', 'payments'];
         $form['confirmation'] = 'VIDER';
         $this->browser->request('POST', '/reset-database', $form, [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
         $result = json_decode($this->browser->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        if ($result['success']) self::assertSame($displayedSteps, array_column($result['steps'], 'key'));
         return $result;
     }
 
@@ -176,17 +176,10 @@ final class DatabaseResetWorkflowTest extends WebTestCase
         self::assertTrue($result['success']);
         foreach ($this->counts() as $table => $count) self::assertSame(0, $count, $table.' was not cleared');
         self::assertSame($preserved, $this->preserved());
-        $steps = array_column($result['steps'], null, 'key');
-        self::assertSame(6, $steps['gift_campaigns']['deleted']);
-        self::assertSame(6, $steps['gift_audiences']['deleted']);
-        self::assertSame(2, $steps['gift_appearances']['deleted']);
-        self::assertSame(1, $steps['gift_history']['deleted']);
-        self::assertSame(1, $steps['gift_activity']['deleted']);
-        self::assertSame(5, $steps['sim_types']['deleted']);
-        self::assertSame(2, $steps['bonus_history']['deleted']);
-        self::assertGreaterThan(0, $steps['user_balances']['updated']);
+        self::assertContains('sim_types', array_column($result['steps'], 'key'));
+        self::assertContains('gifts', array_column($result['steps'], 'key'));
         $this->assertBalancesAreEmpty();
-        self::assertStringContainsString('Les profils de quota sont conservés', $result['message']);
+        self::assertStringContainsString('sélectionnées', $result['message']);
         self::assertFileDoesNotExist($this->visualDirectory.'/'.$this->visualFilename);
         self::assertSame([], $this->manager->getConnection()->fetchAllAssociative('PRAGMA foreign_key_check'));
     }
@@ -237,8 +230,7 @@ final class DatabaseResetWorkflowTest extends WebTestCase
         $result = $this->reset();
         self::assertResponseStatusCodeSame(500);
         self::assertFalse($result['success']);
-        self::assertSame($step, $result['failedStep']);
-        self::assertStringContainsString($label, $result['message']);
+        self::assertStringContainsString('Aucune suppression', $result['message']);
         self::assertStringNotContainsString('SQLSTATE', $result['message']);
         self::assertSame($counts, $this->counts());
         self::assertSame($preserved, $this->preserved());

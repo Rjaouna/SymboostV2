@@ -13,6 +13,7 @@ use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\PasswordStrength;
+use Symfony\Component\Validator\Constraints\Regex;
 
 final class ProfilePasswordFormType extends AbstractType
 {
@@ -46,7 +47,8 @@ final class ProfilePasswordFormType extends AbstractType
                             'max' => 4096,
                         ]),
                         ...($options['require_strong_password'] ? [new PasswordStrength(['message' => 'Le mot de passe doit être plus robuste.'])] : []),
-                        new NotCompromisedPassword(['message' => 'Ce mot de passe a été compromis. Veuillez en choisir un autre.']),
+                        ...(!$options['require_strong_password'] ? [new Regex(pattern: PasswordPolicy::SIMPLE_PATTERN, message: 'Utilisez au moins une lettre et un chiffre.')] : []),
+                        ...($options['require_strong_password'] ? [new NotCompromisedPassword(['message' => 'Ce mot de passe a été compromis. Veuillez en choisir un autre.'])] : []),
                     ],
                 ],
                 'second_options' => ['label' => 'Confirmer le nouveau mot de passe'],

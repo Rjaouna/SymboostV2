@@ -78,5 +78,8 @@
         </div>
     </div>
 
-    <p class="sb-tour-pilot-note"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ tour_metrics.open > 0 ? 'Terminez et clôturez toutes les tournées ouvertes avant de générer un nouveau cycle.' : 'Toutes les tournées sont clôturées. Vous pouvez générer un nouveau cycle.' }}</p>
+    <section class="sb-closed-tours" data-controller="closed-tours" data-closed-tours-url-value="{{ path('tournee_closed_live') }}">
+        <header><span class="sb-closed-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><div><h3>Tournées en attente de clôture</h3><small>Tournées prêtes à être clôturées</small></div><span class="sb-pending-count" data-closed-tours-target="count">{{ pending_tours|length }} tournée{{ pending_tours|length != 1 ? 's' : '' }}</span></header>
+        <div data-closed-tours-target="list">{% include 'tournee/_closed_list.html.twig' %}</div>
+    </section>
 </section>

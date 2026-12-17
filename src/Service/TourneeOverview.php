@@ -9,6 +9,27 @@ final class TourneeOverview
 {
     public function __construct(private readonly EntityManagerInterface $manager) {}
 
+    public function awaitingClosure(): array
+    {
+        $rows = $this->manager->createQueryBuilder()
+            ->select('t.id', 'z.nom AS zone', 'c.nom AS commercial')
+            ->from(Tournee::class, 't')->leftJoin('t.zone', 'z')->leftJoin('t.commercial', 'c')
+            ->where('t.completed = true')->andWhere("(t.status IS NULL OR t.status <> 'closed')")
+            ->orderBy('t.id', 'DESC')->getQuery()->getArrayResult();
+        $db = $this->manager->getConnection();
+        $counts = [];
+        if ($rows && $db->createSchemaManager()->tablesExist(['tournee_client_history'])) {
+            foreach ($db->fetchAllAssociative('SELECT tournee_id, COUNT(*) AS cards, SUM(visited = 1) AS visited FROM tournee_client_history GROUP BY tournee_id') as $count) {
+                $counts[$count['tournee_id']] = $count;
+            }
+        }
+        foreach ($rows as &$row) {
+            $row['cards'] = (int) ($counts[$row['id']]['cards'] ?? 0);
+            $row['visited'] = (int) ($counts[$row['id']]['visited'] ?? 0);
+        }
+        return $rows;
+    }
+
     public function metrics(): array
     {
         $db = $this->manager->getConnection();

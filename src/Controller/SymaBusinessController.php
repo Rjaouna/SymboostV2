@@ -135,6 +135,7 @@ class SymaBusinessController extends AbstractController
             'reseller_dashboard' => $dashboardMetrics->forUser($user),
             'dashboard_summary' => $dashboardSummary,
             'tour_metrics' => $this->isGranted('ROLE_ADMIN') ? $tourneeOverview->metrics() : null,
+            'pending_tours' => $this->isGranted('ROLE_ADMIN') ? $tourneeOverview->awaitingClosure() : [],
             'online_clients' => $onlineClients,
             'online_clients_count' => $onlineClientsCount,
             'incomplete_registrations' => $incompleteRegistrations,

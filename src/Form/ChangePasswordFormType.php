@@ -12,6 +12,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\PasswordStrength;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class ChangePasswordFormType extends AbstractType
 {
@@ -41,9 +42,10 @@ class ChangePasswordFormType extends AbstractType
                         ...($options['require_strong_password'] ? [new PasswordStrength([
                             'message' => 'Le mot de passe doit être plus robuste.',
                         ])] : []),
-                        new NotCompromisedPassword([
+                        ...(!$options['require_strong_password'] ? [new Regex(pattern: PasswordPolicy::SIMPLE_PATTERN, message: 'Utilisez au moins une lettre et un chiffre.')] : []),
+                        ...($options['require_strong_password'] ? [new NotCompromisedPassword([
                             'message' => 'Ce mot de passe a été compromis. Veuillez en choisir un autre.',
-                        ]),
+                        ])] : []),
                     ],
                     'label' => 'Nouveau mot de passe',
                 ],

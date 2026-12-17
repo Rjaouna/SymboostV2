@@ -13,6 +13,7 @@ import './styles/portal.css';
 import './styles/reseller_quota.css';
 import './styles/admin_navigation.css';
 import './styles/sim_catalog.css';
+import './styles/account_detail.css';
 import './styles/maintenance.css';
 import './styles/delivery_orders.css';
 import './styles/order_detail.css';

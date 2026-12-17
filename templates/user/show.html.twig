@@ -5,7 +5,7 @@
 
 {% block body %}
     {% set account_active = user.isVerified and user.codeClient %}
-    <div{% if user.type == 'Revendeur' %} data-controller="account-status"
+    <div class="sb-account-detail" {% if user.type == 'Revendeur' %} data-controller="account-status"
         data-account-status-active-value="{{ account_active ? 'true' : 'false' }}"
         data-account-status-activate-url-value="{{ path('app_user_approve', {id: user.id}) }}"
         data-account-status-deactivate-url-value="{{ path('app_user_deactivate', {id: user.id}) }}"
@@ -26,8 +26,9 @@
 
     <section class="sb-identity-panel" aria-labelledby="user-identity-title">
         <div class="sb-identity-main">
-            <span class="sb-identity-avatar" aria-hidden="true">{{ user.nomResponsable|slice(0, 2)|upper }}</span>
+            <span class="sb-identity-avatar" aria-hidden="true"><i class="bi {{ user.type == 'Commercial' ? 'bi-person-badge' : 'bi-shop' }}"></i></span>
             <div>
+                <span class="sb-page-eyebrow">Fiche {{ user.type|default('compte')|lower }}</span>
                 <h2 class="sb-identity-title" id="user-identity-title">{{ user.nomResponsable }}</h2>
                 <p class="sb-identity-meta">{{ user.nomSociete|default('Société non renseignée') }} · {{ user.codeClient|default('Code client à attribuer') }}</p>
             </div>
@@ -43,6 +44,7 @@
     <div class="sb-detail-grid">
         <section class="sb-panel app-card" aria-labelledby="personal-information-title">
             <div class="sb-section-header app-section-header">
+                <span class="sb-account-section-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
                 <h2 class="sb-section-title app-section-title" id="personal-information-title">Informations personnelles</h2>
             </div>
             <dl class="sb-description-list">
@@ -62,6 +64,7 @@
         {% if user.type != 'Commercial' %}
             <section class="sb-panel app-card" aria-labelledby="company-information-title">
                 <div class="sb-section-header app-section-header">
+                    <span class="sb-account-section-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
                     <h2 class="sb-section-title app-section-title" id="company-information-title">Société et adresse</h2>
                 </div>
                 <dl class="sb-description-list">
@@ -83,6 +86,7 @@
     {% if user.type != 'Commercial' %}
         <section class="sb-panel mt-3 app-card" aria-labelledby="quota-information-title">
             <div class="sb-section-header app-section-header">
+                <span class="sb-account-section-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
                 <div>
                     <h2 class="sb-section-title app-section-title" id="quota-information-title">Quota attribué</h2>
                     <p class="sb-section-description app-section-description">Offre actuellement appliquée à ce compte.</p>

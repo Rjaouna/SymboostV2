@@ -15,6 +15,33 @@
     } %}
     <div data-sb-refresh-region="user-revendeurs">
 
+    <section class="sb-commercial-summary" aria-label="Synthèse des revendeurs">
+        {% for stat in [
+            {label: 'Revendeurs', value: users|length, icon: 'bi-people', style: ''},
+            {label: 'Comptes actifs', value: metrics.active, icon: 'bi-check2-circle', style: 'is-positive'},
+            {label: 'Quota attribué', value: metrics.quota, icon: 'bi-speedometer2', style: 'is-info'},
+            {label: 'En tournée', value: metrics.on_tour, icon: 'bi-truck', style: 'is-info'}
+        ] %}
+            <article class="sb-commercial-stat {{ stat.style }}">
+                <i class="bi {{ stat.icon }}" aria-hidden="true"></i>
+                <div><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></div>
+            </article>
+        {% endfor %}
+    </section>
+    {% if quota_counts %}
+        <section class="sb-reseller-quota-summary" aria-label="Répartition par quota">
+            <strong><i class="bi bi-speedometer2" aria-hidden="true"></i> Répartition par quota</strong>
+            <div class="d-flex flex-wrap gap-2">
+                {% for quota in quota_counts %}
+                    <span class="sb-status sb-status-info">{{ quota.name }} · {{ quota.count }}</span>
+                {% endfor %}
+                {% if metrics.quota < users|length %}
+                    <span class="sb-status sb-status-warning">Sans quota · {{ users|length - metrics.quota }}</span>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
     {% if users is empty %}
         {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-shop', title: 'Aucun revendeur', description: 'Créez un premier compte revendeur pour commencer.', action_label: 'Ajouter un revendeur', action_url: path('app_user_new_commercial'), action_icon: 'bi bi-plus-lg'} %}
     {% else %}
@@ -22,7 +49,7 @@
             <div class="table-responsive">
                 <table id="myDataTable" class="table table-hover align-middle app-table">
                     <thead>
-                        <tr><th>Code client</th><th>Boutique</th><th>Contact</th><th>Zone</th><th>Dernière visite</th><th>Accès</th><th>Suivi</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr>
+                        <tr><th>Code client</th><th>Boutique</th><th>Contact</th><th>Zone</th><th>Dernière visite</th><th>Accès</th><th>Suivi</th><th>Paiement en attente</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr>
                     </thead>
                     <tbody>
                     {% for user in users %}
@@ -33,7 +60,14 @@
                             data-account-status-deactivate-url-value="{{ path('app_user_deactivate', {id: user.id}) }}"
                             data-account-status-activate-token-value="{{ csrf_token('approve-user-' ~ user.id) }}"
                             data-account-status-deactivate-token-value="{{ csrf_token('deactivate-user-' ~ user.id) }}">
-                            <td>{% if user.codeClient %}<strong class="sb-code-value">{{ user.codeClient }}</strong>{% else %}<span class="sb-status sb-status-warning app-badge app-badge-warning">À attribuer</span>{% endif %}</td>
+                            <td>
+                                {% set quota_name = user.quotas ? user.quotas.nom|lower|trim : '' %}
+                                {% set quota_color = quota_name in ['extreme', 'extrême', 'supreme'] ? 'extreme' : (quota_name == 'premium' ? 'premium' : (quota_name == 'advanced' ? 'advanced' : (quota_name in ['basic', 'starter'] ? 'basic' : 'unknown'))) %}
+                                <span class="sb-reseller-code">
+                                    <span class="sb-quota-dot is-{{ quota_color }}" role="img" aria-label="Quota : {{ user.quotas ? user.quotas.nom : 'Aucun' }}" title="Quota : {{ user.quotas ? user.quotas.nom : 'Aucun' }}"></span>
+                                    {% if user.codeClient %}<strong class="sb-code-value">{{ user.codeClient }}</strong>{% else %}<span class="sb-status sb-status-warning app-badge app-badge-warning">À attribuer</span>{% endif %}
+                                </span>
+                            </td>
                             <td><strong>{{ user.nomSociete|default('Société non renseignée') }}</strong><span class="d-block text-muted small">{{ user.nomResponsable }}</span></td>
                             <td><a href="mailto:{{ user.email }}">{{ user.email }}</a><span class="d-block text-muted small">{{ user.telephoneMobile|default('Téléphone non renseigné') }}</span></td>
                             <td>{{ user.codeZone|default('Non attribuée') }}</td>
@@ -76,6 +110,17 @@
                                         <small>{{ user.tournee ? 'Affecté à une tournée' : 'Aucune tournée en cours' }}</small>
                                     </span>
                                 </div>
+                            </td>
+                            {% set payment = pending_payments[user.id]|default(null) %}
+                            <td data-order="{{ payment ? payment.cents : 0 }}">
+                                {% if payment %}
+                                    <div class="sb-table-metric is-attention">
+                                        <i class="bi bi-credit-card" aria-hidden="true"></i>
+                                        <span><strong>{{ (payment.cents / 100)|number_format(2, ',', ' ') }} €</strong><small>{{ payment.count }} tentative{{ payment.count > 1 ? 's' : '' }} en attente</small></span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted" aria-label="Aucun paiement en attente">—</span>
+                                {% endif %}
                             </td>
                             <td class="text-end">
                                 <div class="sb-row-actions app-table-actions">
