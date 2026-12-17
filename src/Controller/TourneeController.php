@@ -378,6 +378,22 @@ class TourneeController extends AbstractController
 		return $this->redirectToRoute('tournee_index');
 	}
 
+    #[Route('/{id}/revendeurs', name: 'tournee_clients', methods: ['GET'], requirements: ['id' => '\\d+'])]
+    public function clients(Tournee $tournee, CommercialDeliverySummary $summaries): Response
+    {
+        $this->denyAccessUnlessCanManageTournee($tournee);
+        $actor = $this->getUser();
+        if (!$actor instanceof User) throw $this->createAccessDeniedException();
+        $clients = array_values(array_filter($tournee->getClients()->toArray(), static fn (User $client) => $client->getType() === 'Revendeur'));
+        usort($clients, static fn (User $a, User $b) => ($a->isDelivered() <=> $b->isDelivered())
+            ?: strnatcasecmp($a->getNomSociete() ?? $a->getNomResponsable() ?? '', $b->getNomSociete() ?? $b->getNomResponsable() ?? ''));
+        return $this->render('tournee/clients.html.twig', [
+            'tournee' => $tournee, 'clients' => $clients,
+            'summaries' => $summaries->forClients(array_map(static fn (User $client) => $client->getId(), $clients), $actor, $tournee),
+            'is_admin' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN'),
+        ], new Response('', 200, ['Cache-Control' => 'private, no-store']));
+    }
+
 	#[Route('/tournee/{id}', name: 'tournee_show', methods: ['GET'])]
 	public function show(Tournee $tournee, DistanceCalculator $distanceCalculator, CommercialDeliverySummary $summaries): Response
 	{

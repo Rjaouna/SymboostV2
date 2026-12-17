@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% block title %}Revendeurs · Tournée #{{ tournee.id }}{% endblock %}
+{% block body %}
+    {% set visited = clients|filter(client => client.isDelivered())|length %}
+    <div class="sb-tour-client-fiche">
+        <header class="sb-tour-client-fiche-header">
+            <span class="sb-tour-client-fiche-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+            <div>
+                <span class="sb-page-eyebrow">Suivi des visites</span>
+                <h1>Revendeurs · Tournée #{{ tournee.id }}</h1>
+                <p><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ tournee.zone.nom|default('Zone non renseignée') }} · {{ tournee.commercial.nom|default('Commercial non renseigné') }}</p>
+            </div>
+        </header>
+        <section class="sb-tour-client-progress" aria-label="Progression des visites">
+            <div><strong>{{ visited }} / {{ clients|length }}</strong> clients servis</div>
+            <progress value="{{ visited }}" max="{{ clients|length ?: 1 }}" aria-label="Clients servis"></progress>
+            <div class="sb-tour-client-progress-labels"><span>À visiter <strong>{{ clients|length - visited }}</strong></span><span>Visités <strong>{{ visited }}</strong></span></div>
+        </section>
+        <h2 class="sb-section-title">Liste des revendeurs</h2>
+        {% if clients is empty %}
+            <p class="sb-empty-inline">Aucun revendeur actuellement rattaché à cette tournée.</p>
+        {% else %}
+            <div class="sb-tour-client-fiche-list">
+                {% for client in clients %}
+                    {% set recap = summaries[client.id]|default(null) %}
+                    <article class="sb-tour-client-fiche-card">
+                        <div class="sb-tour-client-fiche-card-head">
+                            <span class="sb-tour-client-fiche-shop" aria-hidden="true"><i class="bi bi-shop"></i></span>
+                            <div class="sb-tour-client-fiche-identity">
+                                <h3>{{ client.nomSociete|default(client.nomResponsable|default('Revendeur')) }}</h3>
+                                <p>{{ client.nomResponsable|default('Responsable non renseigné') }}{% if client.codeClient %} · {{ client.codeClient }}{% endif %}</p>
+                            </div>
+                            <span class="sb-tour-client-fiche-status {{ client.isDelivered() ? 'is-visited' : '' }}"><i class="bi bi-circle-fill" aria-hidden="true"></i>{{ client.isDelivered() ? 'Visité' : 'À visiter' }}</span>
+                        </div>
+                        <p class="sb-tour-client-fiche-address"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ client.adresse|default('Adresse non renseignée') }}{% if client.ville and client.ville not in (client.adresse|default('')) %} · {{ client.ville }}{% endif %}</p>
+                        {% if recap %}
+                            <div class="sb-tour-client-fiche-stats">
+                                <div><span>SIM offertes restantes</span><strong>{{ recap.gift.remaining }} SIM</strong></div>
+                                <div><span>Commandes ouvertes</span><strong>{{ recap.orders.count }}</strong></div>
+                                <div><span>Ventes à facturer</span><strong>{{ recap.sales.count }}</strong></div>
+                            </div>
+                        {% endif %}
+                        <div class="sb-tour-client-fiche-actions">
+                            {% if client.latitude is not null and client.longitude is not null %}
+                                <a class="btn btn-secondary app-btn" href="https://waze.com/ul?ll={{ client.latitude|url_encode }},{{ client.longitude|url_encode }}&amp;navigate=yes" target="_blank" rel="noopener noreferrer"><i class="bi bi-send" aria-hidden="true"></i> Itinéraire</a>
+                            {% endif %}
+                            {% if is_admin %}
+                                <a class="btn btn-secondary app-btn" data-sb-panel href="{{ path('app_user_show', {id: client.id}) }}"><i class="bi bi-person" aria-hidden="true"></i> Fiche client</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <a class="btn btn-secondary app-btn" data-sb-cancel href="{{ path('tournee_show', {id: tournee.id}) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à la tournée</a>
+    </div>
+{% endblock %}

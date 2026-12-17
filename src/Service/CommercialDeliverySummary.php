@@ -14,7 +14,7 @@ final class CommercialDeliverySummary
     public function __construct(private EntityManagerInterface $manager) {}
 
     /** Bounded client pages share these queries; no query is issued per card. */
-    public function forClients(array $clientIds, User $commercial): array
+    public function forClients(array $clientIds, User $commercial, ?Tournee $tour = null): array
     {
         $clientIds = array_values(array_unique(array_map('intval', $clientIds)));
         if ($clientIds === []) return [];
@@ -117,7 +117,13 @@ final class CommercialDeliverySummary
             ->setParameter('clients', $clientIds)->setParameter('channel', Commande::CANAL_TERRAIN)
             ->setParameter('cancelled', 'annulee')
             ->groupBy('o.user');
-        $sales = FieldSaleOwnership::apply($salesQuery, $commercial)->getQuery()->getArrayResult();
+        if ($tour !== null) {
+            // The caller must authorize access to the tour before requesting its summary.
+            $salesQuery->andWhere('o.fieldTour = :summaryTour')->setParameter('summaryTour', $tour);
+        } else {
+            FieldSaleOwnership::apply($salesQuery, $commercial);
+        }
+        $sales = $salesQuery->getQuery()->getArrayResult();
         foreach ($sales as $row) {
             $summaries[$row['client']]['sales'] = ['count' => (int) $row['scans'], 'cards' => (int) $row['cards'], 'total' => (float) $row['total']];
         }

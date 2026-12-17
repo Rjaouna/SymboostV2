@@ -45,12 +45,22 @@ final class TourneeOverview
 
     public function tours(?int $commercialId = null): array
     {
-        $query = $this->manager->createQueryBuilder()->select('t.id', 't.completed', 'z.id AS zoneId', 'z.nom AS zone', 'c.nom AS commercial', 'c.email AS ownerEmail', 'COUNT(DISTINCT u.id) AS clients')
+        $query = $this->manager->createQueryBuilder()->select('t.id', 't.completed', 'z.id AS zoneId', 'z.nom AS zone', 'c.id AS commercialId', 'c.nom AS commercial', 'c.email AS ownerEmail', 'COUNT(DISTINCT u.id) AS clients')
             ->from(Tournee::class, 't')->join('t.zone', 'z')->join('t.commercial', 'c')
             ->leftJoin('t.clients', 'u', 'WITH', "u.type = 'Revendeur' AND (u.delivered = false OR u.delivered IS NULL)")
-            ->where("t.status IS NULL OR t.status <> 'closed'")->groupBy('t.id, t.completed, z.id, z.nom, c.nom, c.email')->orderBy('t.completed', 'DESC')->addOrderBy('t.id', 'DESC');
+            ->where("t.status IS NULL OR t.status <> 'closed'")->groupBy('t.id, t.completed, z.id, z.nom, c.id, c.nom, c.email')->orderBy('t.completed', 'DESC')->addOrderBy('t.id', 'DESC');
         if ($commercialId !== null) $query->andWhere('c.id = :commercial')->setParameter('commercial', $commercialId);
         $rows = $query->getQuery()->getArrayResult();
+
+        $emails = array_values(array_filter(array_column($rows, 'ownerEmail')));
+        $accounts = [];
+        if ($emails !== []) {
+            foreach ($this->manager->createQueryBuilder()->select('u.id', 'u.email')->from(User::class, 'u')
+                ->where('u.email IN (:emails)')->andWhere('u.type = :type')
+                ->setParameter('emails', $emails)->setParameter('type', 'Commercial')->getQuery()->getArrayResult() as $account) {
+                $accounts[mb_strtolower($account['email'])] = $account['id'];
+            }
+        }
 
         $historyByTour = [];
         $connection = $this->manager->getConnection();
@@ -64,6 +74,7 @@ final class TourneeOverview
         }
 
         foreach ($rows as &$row) {
+            $row['commercialAccountId'] = $accounts[mb_strtolower($row['ownerEmail'] ?? '')] ?? null;
             $pending = (int) ($row['clients'] ?? 0);
             $history = $historyByTour[(int) $row['id']] ?? null;
             $row['clients'] = $pending;
