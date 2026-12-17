@@ -5128,3 +5128,37 @@ img { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .app-error-state-spinning, .app-connection-status-icon.is-spinning i { animation-duration: 1.8s; } }
 
+/* Administrative scan orders */
+.sb-scan-open-orders .sb-live-order-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--app-space-3);
+}
+.sb-scan-open-orders .sb-live-order {
+    border-radius: var(--sb-radius);
+    border: 1px solid var(--sb-color-border);
+    background: var(--sb-color-surface);
+    box-shadow: var(--app-shadow-sm);
+}
+.sb-scan-open-orders .sb-live-order-heading {
+    padding: var(--app-space-3) var(--app-space-4);
+}
+.sb-scan-open-orders .sb-live-order-details {
+    padding: var(--app-space-3) var(--app-space-4);
+}
+.sb-order-scan-lines {
+    display: grid;
+    padding: 0 var(--app-space-4);
+}
+.sb-order-scan-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--app-space-3);
+    padding: var(--app-space-2) 0;
+    color: var(--sb-color-text);
+    font-size: var(--app-font-control);
+}
+.sb-order-scan-line + .sb-order-scan-line { border-top: 1px solid var(--sb-color-border); }
+.sb-order-scan-line > span { min-width: 0; overflow-wrap: anywhere; }
+.sb-order-scan-line > strong { flex-shrink: 0; color: var(--sb-color-text-muted); font-weight: var(--app-weight-semibold); }
+
