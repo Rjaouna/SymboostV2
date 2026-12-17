@@ -40,6 +40,7 @@ final class CommercialWorkspaceTest extends WebTestCase
         $isolated = SurpriseGiftEnvironment::manager($applicationManager->getConnection());
         $this->manager = new EntityManager($applicationManager->getConnection(), $isolated->getConfiguration(), new EventManager());
         SurpriseGiftEnvironment::schema($this->manager);
+        $this->manager->getConnection()->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50) DEFAULT NULL, client_code VARCHAR(50) DEFAULT NULL, city VARCHAR(50) DEFAULT NULL, visited BOOLEAN NOT NULL DEFAULT 0, visited_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, UNIQUE (tournee_id, client_id))');
         $this->fixture = AsyncUiEnvironment::seed($this->manager);
         $this->commercialUser = $this->manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where('u.email = :email')->setParameter('email', 'commercial-ajax@example.test')->getQuery()->getSingleResult();
         $other = (new Commercial())->setNom('Autre commercial')->setEmail('other-commercial@example.test');
@@ -67,11 +68,72 @@ final class CommercialWorkspaceTest extends WebTestCase
 
         $this->browser->request('GET', '/');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('.sb-commercial-home .sb-reseller-banner');
-        self::assertSelectorExists('a[data-sb-panel][href="/commercial/clients"]');
-        self::assertSelectorTextContains('[data-sb-refresh-region="commercial-home"]', 'Boutique AJAX');
+        self::assertSelectorExists('.sb-commercial-home .sb-commercial-home-hero');
+        self::assertSelectorExists('.sb-commercial-today .sb-commercial-today-heading');
+        self::assertSelectorExists('.sb-commercial-today .sb-commercial-today-serve');
+        self::assertSelectorTextContains('.sb-commercial-home-progress', 'Boutique AJAX');
         self::assertSelectorTextNotContains('#main-content', 'Boutique privée');
         self::assertSelectorNotExists('[data-controller="reseller-dashboard"]');
+    }
+
+    public function testTourAndDeliveryUseTheSharedClientCard(): void
+    {
+        $tourId = $this->fixture['tour']->getId();
+        $clientId = $this->fixture['reseller']->getId();
+        $this->browser->request('GET', '/tournee/tournee/'.$tourId);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.commercial-client-card .commercial-client-location');
+        self::assertSelectorExists('.commercial-client-card .commercial-client-stats');
+        self::assertSelectorTextContains('.commercial-client-card .commercial-client-action', 'Servir ce client');
+        $this->browser->request('GET', '/management/advinced/list/commande/comptoir/s45'.$clientId.'214');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.commercial-client-card .commercial-client-identity');
+        $this->browser->request('GET', '/advinced/api/commandes/'.$clientId.'?deliverySummary=1');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('commercial-client-card', json_decode($this->browser->getResponse()->getContent(), true)['summaryHtml']);
+    }
+
+    public function testHomeProgressTracksVisitsAndIsScopedToCommercial(): void
+    {
+        $this->browser->request('GET', '/commercial/home-progress');
+        self::assertResponseIsSuccessful();
+        $html = json_decode($this->browser->getResponse()->getContent(), true)['html'];
+        self::assertStringContainsString('0/1', $html);
+        self::assertStringContainsString('Boutique AJAX', $html);
+        self::assertStringNotContainsString('Boutique privée', $html);
+        self::assertStringContainsString('waze.com/ul?', $html);
+
+        $visits = static::getContainer()->get(\App\Service\CommercialVisitCompletion::class);
+        $applicationManager = static::getContainer()->get(EntityManagerInterface::class);
+        $visits->finish($applicationManager->find(User::class, $this->fixture['reseller']->getId()),
+            $applicationManager->find(Tournee::class, $this->fixture['tour']->getId()));
+        $this->browser->request('GET', '/commercial/home-progress');
+        self::assertResponseIsSuccessful();
+        $html = json_decode($this->browser->getResponse()->getContent(), true)['html'];
+        self::assertStringContainsString('1/1', $html);
+        self::assertStringContainsString('100 %', $html);
+        self::assertStringNotContainsString('Prochain client', $html);
+
+        $this->browser->loginUser($this->fixture['reseller']);
+        $this->browser->catchExceptions(true);
+        $this->browser->request('GET', '/commercial/home-progress');
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testHomeProgressWithoutToursAndWithYesterdayVisits(): void
+    {
+        $progress = static::getContainer()->get(\App\Service\CommercialHomeProgress::class);
+        $tour = $this->fixture['tour'];
+        $client = $this->fixture['reseller'];
+        $client->setTournee(null);
+        $this->manager->flush();
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+        (new \App\Service\TourneeHistoryRecorder($this->manager))->recordVisit($tour, $client,
+            $now->modify('-1 day')->setTimezone(new \DateTimeZone(date_default_timezone_get())));
+        $data = $progress->forUser($this->commercialUser, $now);
+        self::assertSame(0, $data['served']);
+        self::assertSame(0, $data['total']);
+        self::assertNull($data['next']);
     }
 
     public function testClientSearchAndPaginationRemainScoped(): void
@@ -85,7 +147,7 @@ final class CommercialWorkspaceTest extends WebTestCase
         $this->browser->request('GET', '/commercial/clients');
         self::assertResponseIsSuccessful();
         self::assertSelectorCount(20, '.sb-commercial-client-card');
-        self::assertSelectorExists('turbo-frame#commercial-clients form[method="get"][data-turbo-frame="commercial-clients"]');
+        self::assertSelectorExists('turbo-frame#commercial-clients form[method="get"]');
         self::assertSelectorTextContains('#commercial-clients', 'Page 1 sur 2');
         self::assertSelectorTextNotContains('#commercial-clients', 'Boutique privée');
         $this->browser->request('GET', '/commercial/clients?q=C20000021', [], [], ['HTTP_TURBO_FRAME' => 'commercial-clients']);
@@ -233,14 +295,14 @@ final class CommercialWorkspaceTest extends WebTestCase
         self::assertSame(0, $rows[$this->foreignClient->getId()]['orders']['remaining']);
         $this->browser->request('GET', '/commercial/clients');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.sb-commercial-client-recap', '3 chapelets');
+        self::assertSelectorTextContains('.commercial-client-stats', '3 chapelets');
         self::assertSelectorTextNotContains('#commercial-clients', 'Boutique privée');
         $this->browser->request('GET', '/management/advinced/list/commande/comptoir/s45'.$id.'214');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-delivery-gift-remaining="15"]');
         self::assertSelectorExists('[data-delivery-order-remaining="8"]');
         self::assertSelectorTextContains('#delivery-pending-title', 'En préparation');
-        self::assertSelectorTextContains('.sb-delivery-pending-list', 'Cadeau jeu');
+        self::assertSelectorTextContains('.sb-delivery-pending-list', 'Carte Sim 5');
         $usage->setConsomation(20);
         $this->manager->flush();
         self::assertSame(15, $service->forClient($this->fixture['reseller'], $this->commercialUser)['gift']['remaining']);
@@ -271,6 +333,21 @@ final class CommercialWorkspaceTest extends WebTestCase
         self::assertStringContainsString('5 <small>SIM</small>', $payload['summaryHtml']);
     }
 
+    public function testStandaloneSearchFindsOwnTourClientAndKeepsOtherToursPrivate(): void
+    {
+        $client = $this->fixture['reseller'];
+        $this->browser->request('GET', '/commercial/clients', ['mode' => 'standalone', 'q' => $client->getCodeClient()]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(1, '.sb-commercial-client-card');
+        self::assertSelectorTextContains('.sb-commercial-client-card', 'En tournée');
+        self::assertSelectorTextContains('.sb-commercial-client-card', 'Ouvrir la livraison');
+
+        $this->browser->request('GET', '/commercial/clients', ['mode' => 'standalone', 'q' => $this->foreignClient->getCodeClient()]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(0, '.sb-commercial-client-card');
+        self::assertSelectorTextContains('#commercial-clients', 'Aucun client');
+    }
+
     public function testStandaloneSelectionIsAvailableWithoutAnActiveTourAndKeepsItsMode(): void
     {
         $this->fixture['reseller']->setTournee(null)->setDelivered(true);
@@ -283,14 +360,14 @@ final class CommercialWorkspaceTest extends WebTestCase
         self::assertSelectorExists('a[href="/commercial/clients?mode=standalone"]');
         $this->browser->request('GET', '/commercial/clients?mode=standalone');
         self::assertResponseIsSuccessful();
-        self::assertSelectorCount(20, '.sb-commercial-client-card');
+        self::assertSelectorCount(0, '.sb-commercial-client-card');
         self::assertSelectorExists('input[name="mode"][value="standalone"]');
-        self::assertSelectorTextContains('#commercial-clients', 'Hors tournée · tarif normal');
         self::assertSelectorTextNotContains('#commercial-clients', 'Boutique privée');
-        self::assertSelectorExists('nav a[href*="mode=standalone"]');
+        self::assertSelectorExists('#commercial-navigation a[href*="mode=standalone"]');
         $this->browser->request('GET', '/commercial/clients?mode=standalone&q=C30000021');
         self::assertSelectorCount(1, '.sb-commercial-client-card');
         self::assertSelectorTextContains('#commercial-clients', 'Hors tournée 21');
+        self::assertSelectorTextContains('#commercial-clients', 'Hors tournée · tarif normal');
         $this->browser->request('GET', '/commercial/advinced/select-client');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('select', 'Hors tournée 21');

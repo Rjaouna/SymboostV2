@@ -19,6 +19,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use App\Service\DistanceCalculator;
 use App\Service\CommercialVisitCompletion;
+use App\Service\CommercialDeliverySummary;
 use App\Service\{TourneeLifecycle, TourneeOverview};
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -366,7 +367,7 @@ class TourneeController extends AbstractController
 	}
 
 	#[Route('/tournee/{id}', name: 'tournee_show', methods: ['GET'])]
-	public function show(Tournee $tournee, DistanceCalculator $distanceCalculator): Response
+	public function show(Tournee $tournee, DistanceCalculator $distanceCalculator, CommercialDeliverySummary $summaries): Response
 	{
 		$this->denyAccessUnlessCanManageTournee($tournee);
 
@@ -399,6 +400,8 @@ class TourneeController extends AbstractController
 			'tournee' => $tournee,
 			'clients' => $clients,
 			'hasCurrentPosition' => $canCalculateDistance,
+            'client_summaries' => $this->isGranted('ROLE_COMMERCIAL') && $this->getUser() instanceof User
+                ? $summaries->forClients(array_map(static fn (User $client) => $client->getId(), $clients), $this->getUser()) : [],
 		]);
 	}
 

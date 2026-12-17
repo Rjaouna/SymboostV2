@@ -1,6 +1,6 @@
 .sb-tournee-grid,
 .sb-commercial-tour-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.sb-tour-list-card { display: flex; flex-direction: column; min-width: 0; padding: 14px; border: 1px solid #d5dbe5; border-radius: 20px; background: #fff; box-shadow: 0 4px 14px rgb(34 45 63 / 5%); }
+.sb-tour-list-card { display: flex; flex-direction: column; min-width: 0; padding: 14px; overflow: visible; border: 1px solid #d5dbe5; border-radius: 20px; background: #fff; box-shadow: 0 4px 14px rgb(34 45 63 / 5%); }
 .sb-tour-list-card .sb-tour-admin-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0; overflow: visible; background: none; }
 .sb-tour-list-card .sb-tour-admin-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sb-tour-list-card .sb-tour-admin-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; color: #c8102e; background: #fce9ed; font-size: 1.3rem; }

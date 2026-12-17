@@ -100,6 +100,7 @@ export default class extends Controller {
             const remoteResults = frame?.querySelector('[data-commercial-client-search-target="results"]');
             const remoteStatus = frame?.querySelector('[data-commercial-client-search-target="status"]');
             if (!remoteResults || !remoteStatus) throw new Error('Search response is incomplete');
+            if (this.requestController !== requestController || this.inputTarget.value.trim() !== query) return;
 
             this.resultsTarget.replaceChildren(...Array.from(remoteResults.childNodes, (node) => node.cloneNode(true)));
             this.resultsTarget.dataset.resultTotal = remoteResults.dataset.resultTotal || '0';
@@ -129,6 +130,8 @@ export default class extends Controller {
     }
 
     updateHistory(url = null) {
+        // A panel has its own URL history. Keep the underlying page unchanged.
+        if (this.element.closest('dialog[open]')) return;
         const nextUrl = url || new URL(this.formTarget.action, window.location.origin);
         if (!url) nextUrl.search = new URLSearchParams(new FormData(this.formTarget)).toString();
         window.history.replaceState(window.history.state, '', `${nextUrl.pathname}${nextUrl.search}`);

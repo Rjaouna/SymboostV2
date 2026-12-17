@@ -49,6 +49,7 @@ services:
     App\Logging\EmailFailureLogger:
         arguments:
             $logger: '@monolog.logger.email'
+            $events: '@App\Monitoring\AppEventLogger'
             $mailerDsn: '%env(MAILER_DSN)%'
 
     App\Monitoring\AppEventLogger:

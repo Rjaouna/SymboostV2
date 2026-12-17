@@ -1,0 +1,64 @@
+/* Shared commercial client card, including search results and tour visits. */
+.commercial-client-card.sb-commercial-client-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+    padding: clamp(13px, 2.4vw, 22px);
+    border: 1px solid #d5dbe3;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgb(34 45 63 / 5%);
+    color: #202630;
+    overflow-wrap: anywhere;
+}
+.commercial-client-header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.commercial-client-avatar {
+    display: grid; width: 48px; height: 48px; place-items: center;
+    border-radius: 13px; background: #e3f3eb; color: #229365; font-size: 1.5rem;
+}
+.commercial-client-identity { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.sb-commercial-client-card .commercial-client-identity h3 { margin: 0; color: #202630; font-size: clamp(1rem, 2vw, 1.22rem); font-weight: 600; line-height: 1.25; }
+.sb-commercial-client-card .commercial-client-identity p { margin: 0; color: #626b78; font-size: .92rem; line-height: 1.35; }
+.commercial-client-route, .commercial-client-status {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+    border-radius: 20px; background: #eef0f3; color: #555f6e; font-size: .78rem; font-weight: 600;
+}
+.commercial-client-status { background: #e7f0ff; color: #155eb4; }
+.commercial-client-location {
+    display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #e5b7c1;
+    border-radius: 12px; color: #c80a32; background: #fff; font-size: 1.2rem; text-decoration: none;
+}
+.commercial-client-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+    border-top: 1px solid #dce1e8; padding-top: 12px;
+}
+.commercial-client-stat { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 0 9px; }
+.commercial-client-stat:first-child { padding-left: 0; }
+.commercial-client-stat + .commercial-client-stat { border-left: 1px solid #dce1e8; }
+.commercial-client-stat-label { display: flex; align-items: baseline; gap: 5px; color: #626b78; font-size: clamp(.68rem, 1.4vw, .92rem); line-height: 1.25; }
+.commercial-client-stat-label i { flex: 0 0 auto; color: #697586; }
+.commercial-client-stat.is-gift :is(.commercial-client-stat-label i, strong) { color: #c90832; }
+.commercial-client-stat strong { color: #202630; font-size: clamp(1.05rem, 2.5vw, 1.55rem); font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.commercial-client-stat.is-gift strong { color: #c90832; }
+.commercial-client-stat strong small { font-size: .68em; font-weight: 500; color: #626b78; }
+.commercial-client-stat-detail { color: #626b78; font-size: clamp(.65rem, 1.3vw, .85rem); line-height: 1.3; }
+.commercial-client-address { display: flex; flex-wrap: wrap; gap: 6px 15px; color: #626b78; font-size: .86rem; }
+.commercial-client-action {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 45px; padding: 9px 13px; border-radius: 12px; background: #cc0730; color: #fff;
+    font-weight: 600; text-decoration: none; text-align: center;
+}
+.commercial-client-action > i:last-child { position: absolute; right: 12px; }
+.commercial-client-action { padding-inline: 34px; }
+.commercial-client-action:hover { background: #ad0629; color: #fff; }
+.commercial-client-card :is(a, button):focus-visible { outline: 2px solid #c90832; outline-offset: 3px; }
+.sb-commercial-tour-clients > .commercial-client-card { width: 100%; }
+.sb-commercial-delivery-amount { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; color: #626b78; font-size: .9rem; }
+@media (max-width: 380px) {
+    .commercial-client-header { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px; }
+    .commercial-client-avatar { width: 38px; height: 38px; font-size: 1.2rem; }
+    .commercial-client-location { width: 34px; height: 34px; }
+    .commercial-client-stat { padding-inline: 5px; }
+    .commercial-client-stat-label { gap: 3px; }
+}

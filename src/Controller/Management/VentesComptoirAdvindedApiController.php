@@ -92,6 +92,9 @@ class VentesComptoirAdvindedApiController extends AbstractController
         return $this->render('interfaces_admin/advinced/ventes_comptoir.html.twig', [
             'clientId' => $clientId,
             'client' => $client,
+            'client_card' => ['id' => $client->getId(), 'company' => $client->getNomSociete(), 'name' => $client->getNomResponsable(),
+                'code' => $client->getCodeClient(), 'address' => $client->getAdresse(), 'latitude' => $client->getLatitude(),
+                'longitude' => $client->getLongitude(), 'tourId' => $tour?->getId()],
             'active_tour' => $tour,
             'initial_sales' => $workspace->sales($client, $this->getUser()),
             'delivery_summary' => $summaries->forClient($client, $this->getUser()),

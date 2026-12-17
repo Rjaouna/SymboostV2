@@ -24,19 +24,15 @@
     </header>
 
     <section class="sb-scan-workspace" data-scan-station aria-labelledby="scan-chapelet-title">
-        <div class="sb-scan-workspace-heading">
-            <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
-            <div>
-                <h2 class="sb-section-title app-section-title" id="scan-chapelet-title">Poste de scan</h2>
-                <p class="sb-section-description app-section-description">Client : <strong id="clientEnCours" data-legacy-scan-target="client">chargement en cours</strong></p>
-            </div>
-        </div>
+        <h2 class="visually-hidden" id="scan-chapelet-title">Poste de scan</h2>
+        <p class="sb-section-description app-section-description">Client : <strong id="clientEnCours" data-legacy-scan-target="client">chargement en cours</strong></p>
 
         <div class="sb-scan-feedback" id="responseMessage" data-legacy-scan-target="feedback" role="status" aria-live="polite">
             Prêt à scanner un chapelet.
         </div>
 
-        <form class="app-form" id="biperForm" data-action="submit->legacy-scan#submit">
+        <form class="app-form sb-delivery-scan-form" id="biperForm" data-action="submit->legacy-scan#submit">
+            <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
             <div class="form-floating sb-field-floating mb-3 position-relative">
                 <input class="form-control app-form-control"
                        type="text"

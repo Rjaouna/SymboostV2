@@ -149,6 +149,25 @@ final class TourManagementTest extends WebTestCase
         $this->browser->request('GET', '/zone/'); self::assertResponseStatusCodeSame(403);
         self::assertSame('pending', $this->tour()->getStatus());
     }
+
+    public function testIndividualCancellationRequiresCsrfAndLeavesOtherToursOpen(): void
+    {
+        $zone = (new Zone())->setNom('Autre zone')->setCodeZone('OTHER')->setStatut('encours');
+        $other = (new Tournee())->setZone($zone)->setCommercial($this->manager->find(\App\Entity\Commercial::class, $this->fixture['commercial']->getId()))->setStatus('pending');
+        $this->manager->persist($zone); $this->manager->persist($other); $this->manager->flush();
+        $id = $this->tour()->getId();
+        $page = $this->browser->request('GET', '/tournee/');
+        $form = $page->filter('form[action="/tournee/gestion/'.$id.'/annuler"]')->form();
+        $this->browser->request('POST', '/tournee/gestion/'.$id.'/annuler', ['_token' => 'invalid']);
+        self::assertResponseStatusCodeSame(403);
+        $this->browser->submit($form);
+        self::assertResponseRedirects('/tournee/', 303);
+        $other = $this->manager->find(Tournee::class, $other->getId());
+        $this->manager->refresh($other);
+        self::assertSame('pending', $other->getStatus());
+        self::assertSame('closed', $this->tour()->getStatus());
+        self::assertNull($this->reseller()->getTournee());
+    }
     public function testAChangedGenerationPreviewCannotCreateAPartialCycle(): void
     {
         $this->lifecycle()->close(cancel:true);

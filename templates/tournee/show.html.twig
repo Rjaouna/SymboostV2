@@ -51,6 +51,17 @@
                     {% else %}
                         <div class="sb-commercial-tour-clients">
                             {% for client in clients %}
+                                {% if is_granted('ROLE_COMMERCIAL') and not is_granted('ROLE_ADMIN') %}
+                                    {% set can_serve = not client.isDelivered() and not tournee.isCompleted() and tournee.status != 'closed' %}
+                                    {% include 'interfaces_commercial/_client_card.html.twig' with {
+                                        client: {id: client.id, company: client.nomSociete, name: client.nomResponsable, code: client.codeClient, address: client.adresse, latitude: client.latitude, longitude: client.longitude, tourId: tournee.id, distance: client.distanceFromUser},
+                                        recap: client_summaries[client.id], show_address: true,
+                                        status: client.isDelivered() ? 'Livré' : 'À livrer',
+                                        action_label: can_serve ? 'Servir ce client' : '',
+                                        action_url: can_serve ? path('advinced_biper_commande_comptoir', {clientId: client.id}) : '',
+                                        action_icon: 'bi-upc-scan'
+                                    } only %}
+                                {% else %}
                                 <article class="sb-commercial-tour-client">
                                     <span class="sb-commercial-tour-client-index" aria-hidden="true">{{ loop.index }}</span>
                                     <div class="sb-commercial-tour-client-content">
@@ -79,6 +90,7 @@
                                         </div>
                                     </div>
                                 </article>
+                                {% endif %}
                             {% endfor %}
                         </div>
                     {% endif %}

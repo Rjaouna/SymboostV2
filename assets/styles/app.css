@@ -5001,12 +5001,6 @@ img { max-width: 100%; }
 @media (max-width: 479.98px) {
     .sb-kpi { min-height: 116px; }
 
-    .sb-flash-stack {
-        top: 70px;
-        right: 12px;
-        width: calc(100vw - 24px);
-    }
-
     .sb-row-actions { gap: 3px; }
 }
 

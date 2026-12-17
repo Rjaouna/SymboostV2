@@ -1,41 +1,48 @@
-<article class="sb-commercial-client-card sb-commercial-client-card--selected{{ standalone ? ' sb-commercial-client-card--standalone' : '' }}">
-    <header class="sb-commercial-client-card-heading">
-        <span class="sb-commercial-client-card-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
-        <div class="sb-commercial-client-card-title">
-            <h3>{{ client.company ?: client.name }}</h3>
-            <p>{{ client.name }} <span aria-hidden="true">·</span> {{ client.code }}</p>
+{% set title = client.company|default('', true) ?: client.name|default('Client', true) %}
+{% set address = client.address|default('', true) %}
+{% set coordinates = client.latitude is defined and client.longitude is defined and client.latitude is not null and client.longitude is not null %}
+{% set destination = coordinates ? client.latitude ~ ',' ~ client.longitude : address %}
+<article class="sb-commercial-client-card commercial-client-card">
+    <header class="commercial-client-header">
+        <span class="commercial-client-avatar" aria-hidden="true"><i class="bi bi-shop"></i></span>
+        <div class="commercial-client-identity">
+            <h3>{{ title }}</h3>
+            {% if client.tourId|default(null) %}
+                {% if status is not defined %}<span class="commercial-client-status">En tournée</span>{% endif %}
+            {% elseif standalone|default(false) %}
+                <span class="commercial-client-route"><i class="bi bi-map" aria-hidden="true"></i> Hors tournée · tarif normal</span>
+            {% endif %}
+            {% if status|default('') %}<span class="commercial-client-status">{{ status }}</span>{% endif %}
         </div>
-        {% if standalone %}
-            <span class="sb-commercial-client-status"><i aria-hidden="true"></i>Hors tournée</span>
-        {% endif %}
-        {% if client.address|default('', true) %}
-            <a
-                class="sb-commercial-client-waze"
-                href="https://waze.com/ul?q={{ client.address|url_encode }}&amp;navigate=yes"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Ouvrir l’itinéraire vers {{ client.address }} dans Waze"
-                title="Ouvrir dans Waze"
-            >
-                <i class="bi bi-geo-alt" aria-hidden="true"></i>
-            </a>
-        {% else %}
-            <button class="sb-commercial-client-waze" type="button" disabled aria-label="Adresse non renseignée" title="Adresse non renseignée">
-                <i class="bi bi-geo-alt" aria-hidden="true"></i>
-            </button>
+        {% if destination %}
+            <a class="commercial-client-location" href="https://waze.com/ul?{{ coordinates ? 'll' : 'q' }}={{ destination|url_encode }}&amp;navigate=yes" target="_blank" rel="noopener noreferrer" aria-label="Itinéraire Waze vers {{ title }}" title="Ouvrir dans Waze"><i class="bi bi-geo-alt" aria-hidden="true"></i></a>
         {% endif %}
     </header>
-
-    <div class="sb-commercial-client-recap" aria-label="Récapitulatif pour {{ client.company ?: client.name }}">
-        <div class="sb-commercial-client-metric is-gift"><span class="sb-commercial-client-metric-icon"><i class="bi bi-gift" aria-hidden="true"></i></span><span class="sb-commercial-client-metric-copy"><small>Offertes à remettre</small><strong>{{ recap.gift.remaining }} <small>SIM</small></strong><span>{{ recap.gift.remainingChapelets }} chapelet{{ recap.gift.remainingChapelets > 1 ? 's' : '' }}</span></span></div>
-        <div class="sb-commercial-client-metric is-orders"><span class="sb-commercial-client-metric-icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span><span class="sb-commercial-client-metric-copy"><small>En préparation</small><strong>{{ recap.orders.remaining }} <small>SIM</small></strong><span>{{ recap.orders.count }} commande{{ recap.orders.count > 1 ? 's' : '' }}</span></span></div>
-        <div class="sb-commercial-client-metric is-scanned"><span class="sb-commercial-client-metric-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span class="sb-commercial-client-metric-copy"><small>Déjà scannées</small><strong>{{ recap.sales.cards }} <small>SIM</small></strong><span>{{ recap.sales.count }} scan{{ recap.sales.count > 1 ? 's' : '' }}</span></span></div>
-    </div>
-
-    <footer class="sb-commercial-client-card-footer">
-        <span class="sb-commercial-client-route"><i class="bi bi-map" aria-hidden="true"></i>{{ standalone ? 'Hors tournée · tarif normal' : 'Tournée #' ~ client.tourId }}</span>
-        <a class="sb-commercial-client-cta" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}">
-            <i class="bi bi-arrow-right" aria-hidden="true"></i><span>{{ standalone ? 'Commencer la vente' : 'Ouvrir la livraison' }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+    {% if recap is defined and recap is not null %}
+        <div class="commercial-client-stats" aria-label="Récapitulatif pour {{ title }}">
+            {% for stat in [
+                {label: 'À remettre', icon: 'bi-gift', value: recap.gift.remaining, detail: recap.gift.remainingChapelets ~ ' chapelet' ~ (recap.gift.remainingChapelets > 1 ? 's' : ''), kind: 'gift'},
+                {label: 'En préparation', icon: 'bi-bag-check', value: recap.orders.remaining, detail: recap.orders.count ~ ' commande' ~ (recap.orders.count > 1 ? 's' : ''), kind: 'orders'},
+                {label: 'Déjà scannées', icon: 'bi-check2-circle', value: recap.sales.cards, detail: recap.sales.count ~ ' scan' ~ (recap.sales.count > 1 ? 's' : ''), kind: 'scanned'}
+            ] %}
+                <div class="commercial-client-stat is-{{ stat.kind }}">
+                    <span class="commercial-client-stat-label"><i class="bi {{ stat.icon }}" aria-hidden="true"></i>{{ stat.label }}</span>
+                    <strong>{{ stat.value }} <small>SIM</small></strong><span class="commercial-client-stat-detail">{{ stat.detail }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% if show_address|default(false) %}
+        <div class="commercial-client-address">
+            {% if address %}<span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ address }}</span>{% endif %}
+            {% if client.distance is defined and client.distance is not null %}<span><i class="bi bi-signpost" aria-hidden="true"></i> {{ client.distance|number_format(2, ',', ' ') }} km</span>{% endif %}
+        </div>
+    {% endif %}
+    {% if action_label is not defined or action_label %}
+        <a class="commercial-client-action" data-sb-panel href="{{ action_url|default(path('advinced_biper_commande_comptoir', {clientId: client.id})) }}">
+            <i class="bi {{ action_icon|default(client.tourId|default(null) ? 'bi-truck' : 'bi-arrow-right') }}" aria-hidden="true"></i>
+            <span>{{ action_label|default(client.tourId|default(null) ? 'Ouvrir la livraison' : 'Commencer la vente') }}</span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
         </a>
-    </footer>
+    {% endif %}
 </article>

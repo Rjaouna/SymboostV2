@@ -130,6 +130,17 @@
     overflow: auto;
     overscroll-behavior: contain;
     background: #f5f6fa;
+    padding: var(--app-space-4);
+}
+
+/* The panel title replaces the page title. An empty page header still takes
+   up space in flex layouts, especially on the delivery scanner screen. */
+.sb-commercial-app .sb-entity-content .sb-page-header:has(h1.visually-hidden):not(:has(.sb-page-actions, .sb-page-description, .app-page-subtitle, .sb-page-actions, p, a, button)) {
+    display: none;
+}
+.sb-commercial-app .sb-entity-content .sb-page-header:has(h1.visually-hidden) {
+    padding-top: 0;
+    margin-bottom: var(--app-space-3);
 }
 
 /* Commercial panels occupy the WebView viewport, including nested dialogs. */
@@ -170,3 +181,31 @@
     .sb-commercial-nav-toggle,
     .sb-commercial-app .sb-workspace { transition: none; }
 }
+
+/* Commercial workspace headers: matching menu and close controls. */
+.sb-commercial-app .sb-entity-heading .sb-entity-heading-tools { display: flex; align-items: center; gap: 12px; }
+.sb-commercial-app .sb-entity-heading .sb-commercial-panel-toggle,
+.sb-commercial-app .sb-entity-heading [data-sb-panel-close] {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid #d5dae2;
+    border-radius: 9px;
+    background: #eef0f3;
+    color: #647184;
+    box-shadow: none;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+.sb-commercial-app .sb-entity-heading [data-sb-panel-close] {
+    border-color: #efc5cb;
+    background: #fbe8eb;
+    color: #d81036;
+}
+.sb-commercial-app .sb-entity-heading :is(.sb-commercial-panel-toggle, [data-sb-panel-close]) i { margin: 0; font-size: inherit; }
+.sb-commercial-app .sb-entity-heading :is(.sb-commercial-panel-toggle, [data-sb-panel-close]):focus-visible { outline: 2px solid var(--app-primary); outline-offset: 3px; }
+.sb-commercial-app .sb-entity-heading .sb-commercial-panel-toggle [hidden] { display: none; }

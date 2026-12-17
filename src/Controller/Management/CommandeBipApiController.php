@@ -47,11 +47,14 @@ class CommandeBipApiController extends AbstractController
     {
         $client = $users->find($clientId);
         if (!$client) return $this->json(['error' => 'Client introuvable.'], 404);
-        $workspace->assertClientAccess($client);
+        $tour = $workspace->assertClientAccess($client);
         $sales = $workspace->sales($client, $this->getUser());
         if ($request->query->getBoolean('deliverySummary')) {
             return $this->json(['sales' => $sales, 'summaryHtml' => $this->renderView('interfaces_commercial/_delivery_summary.html.twig', [
                 'delivery_summary' => $summaries->forClient($client, $this->getUser()),
+                'client_card' => ['id' => $client->getId(), 'company' => $client->getNomSociete(), 'name' => $client->getNomResponsable(),
+                    'code' => $client->getCodeClient(), 'address' => $client->getAdresse(), 'latitude' => $client->getLatitude(),
+                    'longitude' => $client->getLongitude(), 'tourId' => $tour?->getId()],
             ])]);
         }
         return $this->json($sales);

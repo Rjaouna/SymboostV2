@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Entity\User;
+use App\Entity\{Tournee, User};
 use App\Service\TourneeLifecycle;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request, Response};
@@ -42,6 +42,30 @@ final class TourManagementController extends AbstractController
             if ($cancel && $result['salesCancelled'] > 0) $message .= sprintf(' %d vente(s) terrain annulée(s) et remise(s) en stock.', $result['salesCancelled']);
             $this->addFlash($total ? 'success' : 'info', $total ? $message : 'Aucune tournée à traiter.');
         } catch (\DomainException $error) { $this->addFlash('danger', $error->getMessage()); }
+        return $this->redirectToRoute('tournee_index', [], 303);
+    }
+
+    #[Route('/{id}/annuler', name: 'tournee_cancel', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function cancel(Tournee $tour, Request $request, TourneeLifecycle $lifecycle): Response
+    {
+        if (!$this->isCsrfTokenValid('tournee_cancel_'.$tour->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('La confirmation a expiré.');
+        }
+        $actor = $this->getUser();
+        if (!$actor instanceof User) throw $this->createAccessDeniedException('Session administrateur invalide.');
+        if ($tour->getStatus() === 'closed') {
+            $this->addFlash('info', 'Cette tournée est déjà clôturée.');
+            return $this->redirectToRoute('tournee_index', [], 303);
+        }
+        try {
+            $result = $lifecycle->close(single: $tour, cancel: true, actor: $actor);
+            $this->addFlash('success', sprintf(
+                'Tournée #%d clôturée. %d visite(s) libérée(s), %d vente(s) terrain annulée(s).',
+                $tour->getId(), $result['released'], $result['salesCancelled']
+            ));
+        } catch (\DomainException $error) {
+            $this->addFlash('danger', $error->getMessage());
+        }
         return $this->redirectToRoute('tournee_index', [], 303);
     }
 }

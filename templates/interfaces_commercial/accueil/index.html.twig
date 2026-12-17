@@ -13,17 +13,10 @@
         </div>
         <div class="sb-commercial-welcome">
             <div class="sb-commercial-welcome-copy">
-                <span class="sb-commercial-eyebrow">VOTRE ESPACE TERRAIN</span>
                 <h1>Bonjour{% if app.user.nomResponsable|default('') %} {{ app.user.nomResponsable }},{% endif %}</h1>
-                <p>Que souhaitez-vous faire aujourd’hui&nbsp;?</p>
+                <p>Votre espace terrain</p>
             </div>
-            <svg class="sb-commercial-home-skyline" viewBox="0 0 420 220" aria-hidden="true" focusable="false">
-                <path d="M0 183h420v37H0zM30 183v-48h39v48m11 0v-75h28v75m9 0v-45h43v45m13 0v-89h25v89m8 0v-58h48v58m12 0v-105h31v105m11 0v-71h47v71m11 0v-53h40v53" fill="currentColor" opacity=".14"/>
-                <path d="M276 78h34v105h-34zM285 52h16v26h-16zm5-25h6v25h-6zm-4 64h14m-14 17h14m-14 17h14m-14 17h14" fill="none" stroke="currentColor" stroke-width="5" opacity=".28"/>
-                <path d="M0 182c62-39 113-20 174-3s116 2 173-35 47-27 73-43" fill="none" stroke="currentColor" stroke-width="5" opacity=".65"/>
-                <path d="M70 174c20-11 38-15 58-13m34 11 15 3m35-2c12 0 21-1 33-5m29-11 13-9m24-15 12-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 10"/>
-                <path d="M354 66c-12 0-21 9-21 21 0 16 21 39 21 39s21-23 21-39c0-12-9-21-21-21Zm0 28a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z" fill="#fff"/>
-            </svg>
+            <i class="bi bi-geo-alt-fill sb-commercial-home-pin" aria-hidden="true"></i>
         </div>
     </header>
 
@@ -33,13 +26,6 @@
             <span class="sb-commercial-action-divider" aria-hidden="true"></span>
             <span class="sb-commercial-action-copy"><strong>Servir un client</strong><small>Enregistrer une vente ou une remise pendant une tournée.</small></span>
             <i class="bi bi-chevron-right sb-commercial-action-arrow" aria-hidden="true"></i>
-            <span class="sb-commercial-route-art" aria-hidden="true">
-                <svg viewBox="0 0 220 70" preserveAspectRatio="none" focusable="false">
-                    <path d="M4 57 C38 63 42 37 78 46 S127 57 150 33 S186 13 218 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 7"/>
-                    <path d="M49 10c-7 0-12 5.2-12 11.7 0 9 12 21.3 12 21.3s12-12.3 12-21.3C61 15.2 56 10 49 10Zm0 16a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z" fill="currentColor"/>
-                    <path d="M177 0c-7 0-12 5.2-12 11.7 0 9 12 21.3 12 21.3s12-12.3 12-21.3C189 5.2 184 0 177 0Zm0 16a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z" fill="currentColor"/>
-                </svg>
-            </span>
         </a>
         <a class="sb-commercial-action sb-commercial-action--tour" data-sb-panel href="{{ path('tournee_index') }}"
            data-controller="commercial-tour-count"
@@ -59,4 +45,11 @@
             <i class="bi bi-chevron-right sb-commercial-action-arrow" aria-hidden="true"></i>
         </a>
     </nav>
+    <section class="sb-commercial-home-progress" data-controller="commercial-home-progress"
+             data-commercial-home-progress-url-value="{{ path('commercial_home_progress') }}" aria-label="Suivi du jour">
+        <div data-commercial-home-progress-target="content">
+            {% include 'interfaces_commercial/accueil/_progress.html.twig' with {progress: commercial_home_progress} only %}
+        </div>
+        <p class="sb-commercial-home-progress-error" data-commercial-home-progress-target="error" role="status" hidden>Actualisation indisponible. Nouvelle tentative automatique.</p>
+    </section>
 </div>

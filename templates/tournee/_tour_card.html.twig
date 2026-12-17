@@ -16,6 +16,16 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}"><i class="bi bi-eye" aria-hidden="true"></i>Ouvrir la tournée</a></li>
                         <li><a class="dropdown-item" data-sb-panel href="{{ path('tournee_history', {q: tour.zone}) }}"><i class="bi bi-clock-history" aria-hidden="true"></i>Historique de la zone</a></li>
+                        {% if is_admin|default(false) and not tour.completed %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form class="app-form" action="{{ path('tournee_cancel', {id: tour.id}) }}" method="post" data-sb-stay
+                                      data-sb-confirm="Annuler et clôturer cette tournée ? Les visites restantes seront libérées et leurs ventes terrain non facturées annulées avec remise en stock. Les factures et visites réalisées seront conservées.">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('tournee_cancel_' ~ tour.id) }}">
+                                    <button class="dropdown-item text-danger" type="submit"><i class="bi bi-x-circle" aria-hidden="true"></i>Annuler cette tournée</button>
+                                </form>
+                            </li>
+                        {% endif %}
                         {% if is_admin|default(false) and tour.completed %}
                             <li><hr class="dropdown-divider"></li>
                             <li><form class="app-form" action="{{ path('tournee_delete', {id: tour.id}) }}" method="post" data-sb-stay data-sb-confirm="Clôturer cette tournée et libérer sa zone ?"><input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour.id) }}"><button class="dropdown-item text-primary" type="submit"><i class="bi bi-archive" aria-hidden="true"></i>Clôturer la tournée</button></form></li>

@@ -224,7 +224,12 @@ export class AsyncWorkspace {
             if (this.isSessionTransition(result.page)) { this.visitResult(result); return; }
             const failure = result.page.querySelector('.sb-flash-error, .sb-flash-danger, .alert-danger[role="alert"], .is-invalid, [aria-invalid="true"]');
             if (result.response.redirected && failure) {
-                this.showFormError(form, this.flashText(result.page, '.sb-flash-error, .sb-flash-danger, .alert-danger[role="alert"]') || 'Vérifiez les informations saisies.');
+                const message = this.flashText(result.page, '.sb-flash-error, .sb-flash-danger, .alert-danger[role="alert"]') || 'Vérifiez les informations saisies.';
+                if (form.hasAttribute('data-sb-stay') && form.closest('.dropdown-menu')) {
+                    announce(message, true, 'error');
+                } else {
+                    this.showFormError(form, message);
+                }
                 return;
             }
             const success = result.response.ok && !failure && (result.response.redirected || result.page.querySelector('[data-sb-mutation-success]'));

@@ -56,9 +56,11 @@ class CommercialWorkspace
 
     public function clients(User $user, string $search, int $page, bool $standalone = false): array
     {
-        $query = $this->clientQuery($user->getUserIdentifier(), $standalone ? 'standalone' : 'tour');
+        // Show an assigned client as a tour visit when a search from the
+        // standalone screen finds one. Access to another seller's tour stays denied.
+        $query = $this->clientQuery($user->getUserIdentifier(), $standalone ? 'all' : 'tour');
         $search = mb_substr(trim($search), 0, 100);
-        if ($standalone && mb_strlen($search) < 2) {
+        if ($standalone && $search === '') {
             return ['clients' => [], 'standalone' => true, 'total' => 0, 'page' => 1, 'pages' => 1, 'search' => $search];
         }
         if ($search !== '') {
@@ -68,7 +70,10 @@ class CommercialWorkspace
         $total = (int) (clone $query)->select('COUNT(u.id)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult();
         if ($standalone) {
             $rows = $this->clientRows($query->setMaxResults(2));
-            foreach ($rows as &$row) $row['tourId'] = null;
+            foreach ($rows as &$row) {
+                if ($row['tourCompleted'] || $row['tourStatus'] === 'closed') $row['tourId'] = null;
+                unset($row['tourCompleted'], $row['tourStatus']);
+            }
             return ['clients' => $rows, 'standalone' => true, 'total' => $total, 'page' => 1, 'pages' => 1, 'search' => $search];
         }
         $pages = max(1, (int) ceil($total / 20));
@@ -80,7 +85,7 @@ class CommercialWorkspace
 
     private function clientRows(QueryBuilder $query): array
     {
-        return $query->select('u.id', 'u.nomSociete AS company', 'u.nomResponsable AS name', 'u.codeClient AS code', 'u.adresse AS address', 't.id AS tourId')
+        return $query->select('u.id', 'u.nomSociete AS company', 'u.nomResponsable AS name', 'u.codeClient AS code', 'u.adresse AS address', 'u.latitude AS latitude', 'u.longitude AS longitude', 't.id AS tourId', 't.completed AS tourCompleted', 't.status AS tourStatus')
             ->getQuery()->getArrayResult();
     }
 

@@ -1,0 +1,23 @@
+.sb-tournee-grid,
+.sb-commercial-tour-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.sb-tour-list-card { display: flex; flex-direction: column; min-width: 0; padding: 14px; overflow: visible; border: 1px solid #d5dbe5; border-radius: 20px; background: #fff; box-shadow: 0 4px 14px rgb(34 45 63 / 5%); }
+.sb-tour-list-card .sb-tour-admin-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0; overflow: visible; background: none; }
+.sb-tour-list-card .sb-tour-admin-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sb-tour-list-card .sb-tour-admin-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; color: #c8102e; background: #fce9ed; font-size: 1.3rem; }
+.sb-tour-card-divider { width: 1px; height: 36px; background: #d5dbe5; flex-shrink: 0; }
+.sb-tour-list-card .sb-tour-admin-title h2 { font-size: 1.05rem; font-weight: 650; }
+.sb-tour-list-card .sb-tour-admin-title p { font-size: .82rem; }
+.sb-tour-list-card .sb-tour-admin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.sb-tour-list-card .sb-tour-admin-status { padding: 5px 8px; font-size: .7rem; }
+.sb-tour-list-card .sb-tour-admin-more { width: 28px; height: 30px; border: 0; box-shadow: none; }
+.sb-tour-list-card .sb-tour-admin-content { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 16px 0 0; }
+.sb-tour-list-card .sb-tour-admin-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 1; }
+.sb-tour-list-card .sb-tour-admin-details > div { display: flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; min-width: 0; }
+.sb-tour-list-card .sb-tour-admin-details > div + div { border-left: 1px solid #d5dbe5; padding-left: 8px; }
+.sb-tour-list-card .sb-tour-admin-details > div > i { color: #596477; font-size: 1.15rem; flex-shrink: 0; }
+.sb-tour-list-card .sb-tour-admin-detail-label { font-size: .73rem; }
+.sb-tour-list-card .sb-tour-admin-detail-value { font-size: .92rem; overflow-wrap: anywhere; }
+.sb-tour-list-card .sb-tour-admin-cta { min-height: 42px; padding: 8px 12px; border-radius: 11px; }
+@media (max-width: 767.98px) {
+    .sb-tournee-grid, .sb-commercial-tour-list { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}

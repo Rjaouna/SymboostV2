@@ -32,17 +32,13 @@
     </section>
 
     <section class="sb-scan-workspace" aria-labelledby="counter-scan-title">
-        <div class="sb-scan-workspace-heading">
-            <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
-            <div>
-                <h2 class="sb-section-title app-section-title" id="counter-scan-title">Scanner le chapelet vendu</h2>
-                <p class="sb-section-description app-section-description">Le code doit correspondre à un format de chapelet configuré. L’attribution est enregistrée dès sa validation.</p>
-            </div>
-        </div>
+        <h2 class="visually-hidden" id="counter-scan-title">Scanner le chapelet vendu</h2>
+        <p class="sb-section-description app-section-description">Le code doit correspondre à un format de chapelet configuré. L’attribution est enregistrée dès sa validation.</p>
 
         <div class="sb-scan-feedback" id="responseMessage" data-legacy-scan-target="feedback" role="status" aria-live="polite">Prêt à scanner.</div>
 
-        <form class="app-form" id="biperForm" data-action="submit->legacy-scan#submit">
+        <form class="app-form sb-delivery-scan-form" id="biperForm" data-action="submit->legacy-scan#submit">
+            <span class="sb-scan-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
             <div class="form-floating sb-field-floating mb-3 position-relative">
                 <input class="form-control form-control-lg app-form-control"
                        type="text"

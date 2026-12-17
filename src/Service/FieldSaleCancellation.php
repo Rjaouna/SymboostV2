@@ -95,7 +95,15 @@ final class FieldSaleCancellation
                 || $sale->getFieldTour() !== null && $sale->getFieldTour()?->getId() !== $tour->getId()) {
                 throw new \DomainException('Une vente n’est plus rattachée au client et à la tournée attendus. Aucune tournée n’a été modifiée.');
             }
-            $this->cancelLockedSale($sale, $client, $actor, $tour);
+            try {
+                $this->cancelLockedSale($sale, $client, $actor, $tour);
+            } catch (\DomainException $error) {
+                throw new \DomainException(sprintf(
+                    'Tournée #%d, client %s, vente %s : %s Aucune tournée n’a été modifiée.',
+                    $tour->getId(), $client->getCodeClient() ?? $client->getId(),
+                    $sale->getNumero() ?? $sale->getId(), $error->getMessage()
+                ), 0, $error);
+            }
         }
 
         return count($ids);

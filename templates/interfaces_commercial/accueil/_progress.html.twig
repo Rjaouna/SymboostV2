@@ -1,0 +1,46 @@
+<div class="sb-commercial-today">
+    {% set percent = max(0, min(100, progress.percent)) %}
+    <div class="sb-commercial-today-heading">
+        <h2>Tournée du jour</h2>
+        <p><strong>{{ progress.served }}/{{ progress.total }}</strong> <span>clients servis</span></p>
+    </div>
+    <div class="sb-commercial-today-progress">
+        <div class="sb-commercial-today-track" role="progressbar" aria-label="Clients servis aujourd’hui"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}" style="--progress: {{ percent }}%">
+            {% set segments = max(1, min(12, progress.total)) %}
+            {% for index in 1..segments %}
+                <span class="sb-commercial-today-segment" aria-hidden="true">
+                    <span style="--segment-fill: {{ max(0, min(100, percent * segments - (index - 1) * 100)) }}%"></span>
+                </span>
+            {% endfor %}
+        </div>
+        <span class="sb-commercial-today-percent">{{ percent|number_format(percent == percent|round ? 0 : 1, ',', ' ') }} %</span>
+    </div>
+    {% if progress.next %}
+        {% set client = progress.next %}
+        {% set destination = client.latitude is defined and client.longitude is defined and client.latitude is not null and client.longitude is not null ? client.latitude ~ ',' ~ client.longitude : client.address|default('') %}
+        <section class="sb-commercial-today-next" aria-label="Prochain client">
+            <div class="sb-commercial-today-client">
+                <h3>Prochain client</h3>
+                <p class="sb-commercial-today-name">{{ client.company|default('', true) ?: client.name|default('Client', true) }}</p>
+                {% if client.address|default('') %}<p class="sb-commercial-today-address">{{ client.address }}</p>{% endif %}
+                {% if client.distance is defined and client.distance is not null %}
+                    <p class="sb-commercial-today-distance">{{ client.distance|number_format(2, ',', ' ') }} km</p>
+                {% endif %}
+            </div>
+            <div class="sb-commercial-today-actions">
+                {% if destination %}
+                    <a class="sb-commercial-today-route" href="https://waze.com/ul?{{ client.latitude is defined and client.longitude is defined and client.latitude is not null and client.longitude is not null ? 'll' : 'q' }}={{ destination|url_encode }}&amp;navigate=yes"
+                       target="_blank" rel="noopener noreferrer" aria-label="Itinéraire Waze vers {{ client.company|default('', true) ?: client.name|default('le client', true) }}">
+                        <span><i class="bi bi-send" aria-hidden="true"></i></span><small>Itinéraire</small>
+                    </a>
+                {% endif %}
+                <a class="sb-commercial-today-serve" data-sb-panel href="{{ path('advinced_biper_commande_comptoir', {clientId: client.id}) }}">
+                    <span><i class="bi bi-upc-scan" aria-hidden="true"></i></span><small>Servir</small>
+                </a>
+            </div>
+        </section>
+    {% elseif progress.total == 0 %}
+        <p class="sb-commercial-today-empty">Aucun client prévu pour le moment.</p>
+    {% endif %}
+</div>

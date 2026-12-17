@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /** Keeps framework exception details out of asynchronous responses. */
 final class SafeAjaxExceptionSubscriber implements EventSubscriberInterface
@@ -34,7 +35,7 @@ final class SafeAjaxExceptionSubscriber implements EventSubscriberInterface
         $exception = $event->getThrowable();
         $status = $exception instanceof HttpExceptionInterface
             ? $exception->getStatusCode()
-            : JsonResponse::HTTP_INTERNAL_SERVER_ERROR;
+            : ($exception instanceof AccessDeniedException ? JsonResponse::HTTP_FORBIDDEN : JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
 
         if ($status >= 500) {
             $this->logger->error('Unhandled asynchronous request failure.', [

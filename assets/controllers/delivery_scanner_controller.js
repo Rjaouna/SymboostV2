@@ -506,7 +506,7 @@ export default class extends Controller {
 
     showFeedback(message, state = '') {
         this.feedbackTarget.textContent = state === 'error' ? userErrorMessage(message, 'La demande n’a pas pu être confirmée. Vérifiez son résultat avant de réessayer.') : message;
-        this.feedbackTarget.className = `sb-scan-feedback${state ? ` is-${state}` : ''}`;
+        this.feedbackTarget.className = state ? `sb-scan-feedback is-${state}` : 'sb-delivery-ready';
     }
 
     normalizeCode(value) {

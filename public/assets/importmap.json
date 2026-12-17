@@ -1,14 +1,14 @@
 {
     "app": {
-        "path": "\/assets\/app-P3Z0RZS.js",
+        "path": "\/assets\/app-M7hGDC_.js",
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap-wBq74VH.js",
+        "path": "\/assets\/bootstrap-_hoVGAN.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
-        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-GI14IXX.js",
+        "path": "\/assets\/@symfony\/stimulus-bundle\/controllers-cUgU68T.js",
         "type": "js"
     },
     "\/assets\/@symfony\/ux-turbo\/turbo_controller.js": {
@@ -60,7 +60,7 @@
         "type": "js"
     },
     "\/assets\/controllers\/commercial_client_search_controller.js": {
-        "path": "\/assets\/controllers\/commercial_client_search_controller-IDqCzJD.js",
+        "path": "\/assets\/controllers\/commercial_client_search_controller-rnnbs9N.js",
         "type": "js"
     },
     "\/assets\/lib\/commercial_skeleton.js": {
@@ -69,6 +69,10 @@
     },
     "\/assets\/controllers\/commercial_dashboard_controller.js": {
         "path": "\/assets\/controllers\/commercial_dashboard_controller-BYW5Fh5.js",
+        "type": "js"
+    },
+    "\/assets\/controllers\/commercial_home_progress_controller.js": {
+        "path": "\/assets\/controllers\/commercial_home_progress_controller-or6T0PW.js",
         "type": "js"
     },
     "\/assets\/controllers\/commercial_list_controller.js": {
@@ -108,7 +112,7 @@
         "type": "js"
     },
     "\/assets\/controllers\/delivery_scanner_controller.js": {
-        "path": "\/assets\/controllers\/delivery_scanner_controller-oDfsTdz.js",
+        "path": "\/assets\/controllers\/delivery_scanner_controller-FDcFT02.js",
         "type": "js"
     },
     "\/assets\/lib\/gift_celebration.js": {
@@ -256,7 +260,7 @@
         "type": "css"
     },
     "\/assets\/styles\/app.css": {
-        "path": "\/assets\/styles\/app-Obtq-L0.css",
+        "path": "\/assets\/styles\/app-EjkaZMc.css",
         "type": "css"
     },
     "\/assets\/styles\/surprises.css": {
@@ -268,7 +272,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_home.css": {
-        "path": "\/assets\/styles\/commercial_home-OLGAfQu.css",
+        "path": "\/assets\/styles\/commercial_home-fJJ3u0C.css",
         "type": "css"
     },
     "\/assets\/styles\/account_workspace.css": {
@@ -276,7 +280,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_delivery.css": {
-        "path": "\/assets\/styles\/commercial_delivery-8gjyXY8.css",
+        "path": "\/assets\/styles\/commercial_delivery-gquT_dA.css",
         "type": "css"
     },
     "\/assets\/styles\/order_wizard.css": {
@@ -352,11 +356,11 @@
         "type": "css"
     },
     "\/assets\/styles\/design-system\/responsive.css": {
-        "path": "\/assets\/styles\/design-system\/responsive-DikGpvh.css",
+        "path": "\/assets\/styles\/design-system\/responsive-DsrEpkb.css",
         "type": "css"
     },
     "\/assets\/styles\/commercial_navigation.css": {
-        "path": "\/assets\/styles\/commercial_navigation-W1gdFXY.css",
+        "path": "\/assets\/styles\/commercial_navigation-h4xAyjo.css",
         "type": "css"
     },
     "\/assets\/styles\/tour_detail.css": {
@@ -364,11 +368,23 @@
         "type": "css"
     },
     "\/assets\/styles\/tour_cards.css": {
-        "path": "\/assets\/styles\/tour_cards-1SlLH1z.css",
+        "path": "\/assets\/styles\/tour_cards-gqdQ0yv.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/zone_cards.css": {
+        "path": "\/assets\/styles\/zone_cards-jKrTqPP.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/commercial_client_card.css": {
+        "path": "\/assets\/styles\/commercial_client_card-EUYuiMv.css",
+        "type": "css"
+    },
+    "\/assets\/styles\/commercial_today.css": {
+        "path": "\/assets\/styles\/commercial_today-ivzrUAM.css",
         "type": "css"
     },
     "\/assets\/lib\/async_workspace.js": {
-        "path": "\/assets\/lib\/async_workspace-jkzajsS.js",
+        "path": "\/assets\/lib\/async_workspace-8lknRmM.js",
         "type": "js"
     },
     "\/assets\/styles\/commercial_skeleton.css": {

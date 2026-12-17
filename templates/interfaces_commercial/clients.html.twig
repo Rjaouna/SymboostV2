@@ -3,7 +3,7 @@
 {% block title %}{{ standalone ? 'Vente hors tournée' : 'Mes clients à servir' }}{% endblock %}
 
 {% block body %}
-    <turbo-frame id="commercial-clients" data-controller="commercial-client-search" data-commercial-client-search-minimum-length-value="{{ standalone ? 2 : 1 }}" data-action="input->commercial-client-search#search submit->commercial-client-search#submit click->commercial-client-search#clear">
+    <turbo-frame id="commercial-clients" data-controller="commercial-client-search" data-commercial-client-search-minimum-length-value="1" data-action="input->commercial-client-search#search submit->commercial-client-search#submit click->commercial-client-search#clear">
         {% if standalone %}
             <section class="sb-panel sb-commercial-clients sb-commercial-standalone app-card" aria-labelledby="commercial-clients-title">
                 <div class="sb-commercial-standalone-heading">
@@ -29,10 +29,10 @@
                     </div>
                 </form>
 
-                <p class="sb-commercial-standalone-status" data-commercial-client-search-target="status" role="status" aria-live="polite"{% if search|length < 2 %} hidden{% endif %}>
-                    {% if search|length >= 2 and total > 2 %}
+                <p class="sb-commercial-standalone-status" data-commercial-client-search-target="status" role="status" aria-live="polite"{% if search is empty %} hidden{% endif %}>
+                    {% if search is not empty and total > 2 %}
                         2 résultats affichés sur {{ total }}. Affinez votre recherche pour trouver le bon client.
-                    {% elseif search|length >= 2 %}
+                    {% elseif search is not empty %}
                         {{ total }} résultat{{ total > 1 ? 's' : '' }}.
                     {% endif %}
                 </p>
@@ -41,7 +41,7 @@
                     {% for client in clients %}
                         {% include 'interfaces_commercial/_client_card.html.twig' with {client: client, recap: delivery_summaries[client.id], standalone: true} only %}
                     {% else %}
-                        {% if search|length >= 2 %}
+                        {% if search is not empty %}
                             <div class="sb-commercial-standalone-empty"><i class="bi bi-search" aria-hidden="true"></i><span>Aucun client ne correspond à cette recherche.</span></div>
                         {% endif %}
                     {% endfor %}
