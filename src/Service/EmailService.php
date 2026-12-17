@@ -5,14 +5,14 @@ namespace App\Service;
 use App\Entity\User;
 use App\Logging\EmailFailureLogger;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
 
 class EmailService
 {
 	public function __construct(
-		private MailerInterface $mailer,
+		private ManagedMailer $mailer,
 		private Environment $twig,
 		private EmailFailureLogger $emailFailureLogger,
 	) {}
@@ -33,7 +33,11 @@ class EmailService
 		}
 
 		try {
-			$this->mailer->send($email);
+			$assigned = isset($context['quota']);
+            $values = ['nom' => $user->getNomResponsable() ?? '', 'lien' => $context['clientDashboardUrl'] ?? '', 'date' => ($context['lastUpdatedQuotaAt'] ?? $context['updateDate'] ?? new \DateTimeImmutable())->format('d/m/Y')];
+            if ($assigned) $values['quota'] = $context['quota'];
+            else { $values['ancien_quota'] = (string) ($context['oldQuota'] ?? ''); $values['nouveau_quota'] = (string) ($context['newQuota'] ?? ''); }
+            $this->mailer->send($assigned ? 'quota.assigned' : 'quota.changed', $email, $values);
 		} catch (\Throwable $exception) {
 			$this->emailFailureLogger->logFailure('quota_change', $user, $template, $exception);
 			if (!$exception instanceof TransportExceptionInterface) {

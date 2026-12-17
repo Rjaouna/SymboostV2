@@ -13,7 +13,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
@@ -23,7 +23,7 @@ final class MonitoringAlertsCommand extends Command
     public function __construct(
         private readonly MonitoringRepository $monitoring,
         private readonly CacheItemPoolInterface $cache,
-        private readonly MailerInterface $mailer,
+        private readonly ManagedMailer $mailer,
         private readonly LoggerInterface $logger,
         private readonly string $defaultRecipient,
         private readonly string $publicUrl,
@@ -112,11 +112,11 @@ final class MonitoringAlertsCommand extends Command
         $lines[] = 'Connectez-vous au centre de supervision pour consulter les événements associés.';
 
         try {
-            $this->mailer->send((new Email())
+            $this->mailer->send('monitoring.alert', (new Email())
                 ->from(new Address('no-reply@'.$domain, 'SYM Boost · Supervision'))
                 ->to($recipient)
                 ->subject('Alerte de supervision · SYM Boost')
-                ->text(implode("\n", $lines)));
+                ->text(implode("\n", $lines)), ['details' => implode("\n", $lines)]);
         } catch (\Throwable $exception) {
             $this->logger->error('Monitoring alert email could not be sent.', ['exception_class' => $exception::class, 'alert_types' => array_keys($alerts)]);
             $io->error('L’alerte n’a pas pu être envoyée. Consultez les logs serveur.');

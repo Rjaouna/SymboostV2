@@ -9,6 +9,16 @@ class EmailTemplate
 {
     #[ORM\Id, ORM\Column(name: '`key`', length: 80)]
     public string $key;
+    #[ORM\Column(length: 180)]
+    public string $name;
+    #[ORM\Column(length: 100)]
+    public string $category;
+    #[ORM\Column(length: 255)]
+    public string $description;
+    #[ORM\Column(type: 'json')]
+    public array $variables;
+    #[ORM\Column]
+    public \DateTimeImmutable $createdAt;
     #[ORM\Column(type: 'json')]
     public array $original;
     #[ORM\Column(type: 'json', nullable: true)]
@@ -27,8 +37,11 @@ class EmailTemplate
     public function __construct(string $key, array $original)
     {
         $this->key = $key;
+        $definition = \App\Email\EmailCatalog::get($key);
+        [$this->name, $this->category, $this->description] = $definition;
+        $this->variables = $definition[4];
         $this->original = $original;
-        $this->updatedAt = new \DateTimeImmutable();
+        $this->createdAt = $this->updatedAt = new \DateTimeImmutable();
     }
 
     public function save(array $content, string $author, bool $publish): void

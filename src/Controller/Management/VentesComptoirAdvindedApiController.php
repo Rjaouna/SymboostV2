@@ -29,7 +29,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use App\Repository\LignesCommandeRepository;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -111,7 +111,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
         EntityManagerInterface $entityManager,
         UserRepository $userRepo,
         UsageRepository $usageRepository,
-        MailerInterface $mailer,
+        ManagedMailer $mailer,
         LoggerInterface $logger,
         ChapeletCodeFormatValidator $codeFormatValidator,
         ChapeletScanDetailsPresenter $scanDetailsPresenter,
@@ -149,8 +149,9 @@ class VentesComptoirAdvindedApiController extends AbstractController
         }
 
         $notification = null;
+        $notificationValues = [];
         try {
-            $result = $reservation->run($client, $chapelet, function (array $cartesSim) use ($client, $chapelet, $workspace, $usageRepository, $orderNumbering, $entityManager, $scanDetailsPresenter, $tourPricing, $assignedTour, &$notification): JsonResponse {
+            $result = $reservation->run($client, $chapelet, function (array $cartesSim) use ($client, $chapelet, $workspace, $usageRepository, $orderNumbering, $entityManager, $scanDetailsPresenter, $tourPricing, $assignedTour, &$notification, &$notificationValues): JsonResponse {
                 // Recheck assignments after acquiring the account lock.
                 if ($client->getTournee()) $entityManager->refresh($client->getTournee(), \Doctrine\DBAL\LockMode::PESSIMISTIC_READ);
                 $tournee = $workspace->assertClientAccess($client);
@@ -172,6 +173,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 if ($tournee && $chapelet->getTypeCartes()->isGiftOnly()) {
                     if ($quote['remainingChapelets'] === 0) {
                         // Only prepare the notification here. Sending happens after commit.
+                        $notificationValues = ['commercial' => $this->getUser()->getNomResponsable(), 'quantite' => $chapelet->getTypeCartes()->getQuotaSimOffertes(), 'type' => $chapelet->getTypeCartes()->getNom(), 'client' => $client->getNomSociete(), 'date' => (new \DateTimeImmutable())->format('d/m/Y')];
                         $notification = (new Email())->from('service@sym-boost.com')->to('promobile59810@gmail.com')
                             ->subject('Quota de Chapelets Atteint')
                             ->text(sprintf('Le commercial %s a livré %d chapelets offerts de %s pour %s le %s.',
@@ -239,7 +241,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
             return $this->json(['error' => 'Le chapelet vient d’être traité par une autre opération. Actualisez les ventes avant de réessayer.'], 409);
         }
         if ($notification !== null) {
-            try { $mailer->send($notification); }
+            try { $mailer->send('delivery.gifts', $notification, $notificationValues); }
             catch (\Throwable $error) { $logger->error('Notification de livraison non envoyée après enregistrement.', ['exception' => $error]); }
         }
         return $result;

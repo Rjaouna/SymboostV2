@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -48,7 +48,7 @@ final class RegistrationController extends AbstractController
         UserRepository $userRepository,
         RegistrationRequestRepository $registrationRepository,
         EntityManagerInterface $entityManager,
-        MailerInterface $mailer,
+        ManagedMailer $mailer,
         LoggerInterface $logger,
         RegistrationAbuseGuard $abuseGuard,
         RegistrationHumanChallenge $humanChallenge,
@@ -125,7 +125,7 @@ final class RegistrationController extends AbstractController
                 ]);
 
             try {
-                $mailer->send($message);
+                $mailer->send('registration.verify', $message, ['lien' => $registrationUrl, 'expiration' => $registration->getExpiresAt()->format('d/m/Y à H:i')]);
             } catch (TransportExceptionInterface $exception) {
                 $registration->supersede();
                 $entityManager->flush();

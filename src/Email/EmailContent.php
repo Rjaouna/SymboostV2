@@ -7,7 +7,8 @@ final class EmailContent
     public function original(string $key): array
     {
         $definition = EmailCatalog::get($key);
-        return ['subject' => $definition[6], 'preview' => '', 'html' => $definition[7], 'logo' => '', 'footer' => 'L’équipe SymBoost'];
+        $html = $definition[7];
+        return ['subject' => $definition[6], 'preview' => '', 'html' => $html, 'text' => $this->plainText($html), 'logo' => '', 'footer' => 'L’équipe SymBoost'];
     }
 
     public function validate(string $key, array $content): array
@@ -30,7 +31,7 @@ final class EmailContent
             throw new \InvalidArgumentException('Les secrets et liens sécurisés sont réservés au contenu.');
         }
         // HTML parsers percent-encode spaces in URL attributes.
-        $html = preg_replace('/{{(?:\\s*)([a-z_]+)(?:\\s*)}}/', '{{$1}}', $html);
+        $html = preg_replace('/{{\s*([a-z_]+)\s*}}/', '{{$1}}', $html);
         $html = $this->sanitize($html);
         foreach ($definition[5] as $required) {
             if (!preg_match('/{{\s*'.preg_quote($required, '/').'\s*}}/', $html)) {
@@ -38,7 +39,7 @@ final class EmailContent
             }
         }
         if (in_array($key, ['registration.verify', 'account.approved', 'account.welcome', 'account.reset'], true)
-            && !preg_match('~href="{{\\s*lien\\s*}}"~', $html)) {
+            && !preg_match('~href="{{\s*lien\s*}}"~', $html)) {
             throw new \InvalidArgumentException('Le lien sécurisé doit rester présent dans un bouton ou un lien.');
         }
         $logo = trim((string) ($content['logo'] ?? ''));
@@ -46,7 +47,14 @@ final class EmailContent
         if (($logo !== '' && (!filter_var($logo, FILTER_VALIDATE_URL) || !str_starts_with($logo, 'https://'))) || strlen($footer) > 250) {
             throw new \InvalidArgumentException('Logo HTTPS ou pied de page invalide.');
         }
-        return compact('subject', 'preview', 'html', 'logo', 'footer');
+        $text = $this->plainText($html);
+        return compact('subject', 'preview', 'html', 'text', 'logo', 'footer');
+    }
+
+    private function plainText(string $html): string
+    {
+        $html = preg_replace('~<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>~is', '$2 ($1)', $html);
+        return trim(html_entity_decode(strip_tags(str_ireplace(['</p>', '</div>', '</h1>', '</h2>', '</li>', '<br>', '<br/>', '<br />'], "\n", $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     private function sanitize(string $html): string
@@ -64,8 +72,10 @@ final class EmailContent
                     foreach (iterator_to_array($child->attributes) as $attr) {
                         $name = strtolower($attr->name); $value = trim($attr->value);
                         $ok = in_array($name, ['alt','width','height','colspan','rowspan','align','role','cellpadding','cellspacing','border'], true);
-                        if ($name === 'href' && $child->tagName === 'a') $ok = preg_match('~^(https?://[^\s]+|{{\s*lien\s*}})$~iD', $value);
-                        if ($name === 'src' && $child->tagName === 'img') $ok = preg_match('~^https://[^\s]+$~iD', $value);
+                        if ($name === 'href' && $child->tagName === 'a') {
+                            $ok = preg_match('~^{{\s*lien\s*}}$~D', $value) || $this->validUrl($value);
+                        }
+                        if ($name === 'src' && $child->tagName === 'img') $ok = $this->validUrl($value, true);
                         if ($name === 'style') {
                             $ok = true;
                             foreach (explode(';', $value) as $rule) {
@@ -93,7 +103,7 @@ final class EmailContent
         foreach (EmailCatalog::get($key)[5] as $required) {
             if (!isset($values[$required]) || (string) $values[$required] === '') throw new \InvalidArgumentException('Donnée obligatoire absente.');
         }
-        if (isset($values['lien']) && !preg_match('~^https?://[^\s]+$~iD', (string) $values['lien'])) {
+        if (isset($values['lien']) && !$this->validUrl((string) $values['lien'])) {
             throw new \InvalidArgumentException('Lien invalide.');
         }
         $replace = static function (string $text, bool $html) use ($values, $allowed): string {
@@ -105,7 +115,16 @@ final class EmailContent
         };
         $subject = $replace($content['subject'], false);
         if (preg_match('/[\r\n]/', $subject)) throw new \InvalidArgumentException('Objet invalide.');
-        return ['subject' => $subject, 'preview' => $replace($content['preview'], true), 'html' => $replace($content['html'], true), 'logo' => $content['logo'], 'footer' => $content['footer']];
+        return ['subject' => $subject, 'preview' => $replace($content['preview'], true), 'html' => $replace($content['html'], true), 'text' => $replace($content['text'], false), 'logo' => $content['logo'], 'footer' => $content['footer']];
+    }
+
+    private function validUrl(string $url, bool $httpsOnly = false): bool
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        return filter_var($url, FILTER_VALIDATE_URL) !== false
+            && in_array($scheme, $httpsOnly ? ['https'] : ['http', 'https'], true)
+            && !str_contains($url, '{') && !str_contains($url, '}')
+            && !preg_match('/[\r\n]/', $url);
     }
 
     public function examples(string $key): array

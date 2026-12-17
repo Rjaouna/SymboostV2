@@ -2,8 +2,6 @@
 
 namespace App\Email;
 
-use App\Entity\EmailDeliveryLog;
-use App\Entity\EmailTemplate;
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -19,26 +17,21 @@ final class ManagedMailer
         EmailCatalog::get($key);
         $version = 0;
         $fallback = false;
-        $logSubject = EmailCatalog::get($key)[0];
-        try {
-            if ($test) throw new \LogicException('Test de modèle');
+        $logSubject = (string) ($email->getSubject() ?? EmailCatalog::get($key)[6]);
+        if (!$test) try {
             $row = $this->db->fetchAssociative('SELECT published, version FROM email_template WHERE `key` = ?', [$key]);
             if ($row && $row['published'] !== null) {
                 $published = json_decode($row['published'], true, 512, JSON_THROW_ON_ERROR);
                 $rendered = $this->content->render($key, $published, $values);
                 if ($email instanceof TemplatedEmail) $email->markAsRendered();
                 $html = $this->wrap($rendered['html'], $rendered['preview'], $rendered['logo'], $rendered['footer']);
-                $email->subject($rendered['subject'])->html($html)->text(html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>'], "\n", $rendered['html'])), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $email->subject($rendered['subject'])->html($html)->text($rendered['text']);
                 $version = (int) $row['version'];
                 $logSubject = $published['subject'];
             } else $fallback = true;
         } catch (\Throwable $error) {
-            if ($test) {
-                $fallback = false;
-            } else {
             $fallback = true;
             $this->logger->warning('Email template fallback.', ['template' => $key, 'exception_class' => $error::class]);
-            }
         }
         $headers = $email->getHeaders();
         $headers->addTextHeader('X-SymBoost-Template', $key);
@@ -49,7 +42,10 @@ final class ManagedMailer
         try {
             $this->mailer->send($email);
         } catch (\Throwable $error) {
-            $this->record($email, 'failed', $error::class);
+            // Symfony transport dispatches FailedMessageEvent for transport failures.
+            if (!$error instanceof \Symfony\Component\Mailer\Exception\TransportExceptionInterface) {
+                $this->record($email, 'failed', $error::class);
+            }
             throw $error;
         }
     }

@@ -6,7 +6,7 @@ use App\Logging\EmailFailureLogger;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class MonthlyUsageResetService
@@ -14,7 +14,7 @@ final class MonthlyUsageResetService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UserRepository $userRepository,
-        private readonly MailerInterface $mailer,
+        private readonly ManagedMailer $mailer,
         private readonly EmailFailureLogger $emailFailureLogger,
         private readonly UrlGeneratorInterface $urls,
     ) {
@@ -53,7 +53,7 @@ final class MonthlyUsageResetService
                     ]);
 
                 $stage = 'send';
-                $this->mailer->send($email);
+                $this->mailer->send('usage.reset', $email, ['nom' => $user->getNomResponsable(), 'lien' => $this->urls->generate('app_syma_business', [], UrlGeneratorInterface::ABSOLUTE_URL)]);
                 ++$notificationsSent;
             } catch (\Throwable $exception) {
                 ++$notificationsFailed;

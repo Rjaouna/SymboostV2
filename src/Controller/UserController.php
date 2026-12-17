@@ -15,7 +15,7 @@ use App\Repository\CommercialRepository;
 use App\Repository\QuotaRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\HttpFoundation\Response;
@@ -157,7 +157,7 @@ final class UserController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
-        MailerInterface $mailer,
+        ManagedMailer $mailer,
         QuotaRepository $quota,
         CodeClientGenerator $codeClientGenerator,
         GeocodingService $geocodingService
@@ -262,7 +262,7 @@ final class UserController extends AbstractController
     }
 
     // Fonction pour envoyer l'e-mail avec le mot de passe
-    private function sendPasswordEmail(MailerInterface $mailer, User $user, string $plainPassword): void
+    private function sendPasswordEmail(ManagedMailer $mailer, User $user, string $plainPassword): void
     {
         try {
             $email = (new Email())
@@ -274,7 +274,7 @@ final class UserController extends AbstractController
                 'password' => $plainPassword,
             ]));
 
-            $mailer->send($email);
+            $mailer->send('account.welcome', $email, ['nom' => $user->getNomResponsable(), 'email' => $user->getEmail(), 'mot_de_passe' => $plainPassword, 'lien' => $this->generateUrl('app_login', [], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL)]);
         } catch (\Exception $e) {
             // Log l'erreur ou prendre une autre action appropriée
             $this->addFlash('warning', 'Utilisateur créé, mais l\'envoi de l\'e-mail a échoué.');
@@ -296,7 +296,7 @@ final class UserController extends AbstractController
         Request $request,
         User $user,
         CodeClientGenerator $codeClientGenerator,
-        MailerInterface $mailer,
+        ManagedMailer $mailer,
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
     ): Response {
@@ -339,7 +339,7 @@ final class UserController extends AbstractController
                     'temporaryPassword' => $temporaryPassword,
                 ]);
 
-            $mailer->send($message);
+            $mailer->send('account.approved', $message, ['nom' => $user->getNomResponsable(), 'email' => $user->getEmail(), 'mot_de_passe' => $temporaryPassword, 'lien' => $this->generateUrl('app_login', [], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL)]);
         } catch (TransportExceptionInterface $exception) {
             return $this->accountStatusResponse(
                 $request,

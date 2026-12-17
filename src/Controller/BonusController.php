@@ -12,7 +12,7 @@ use App\Form\BonusType;
 use Symfony\Component\Mime\Email;
 use App\Repository\BonusRepository;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -34,7 +34,7 @@ final class BonusController extends AbstractController
     }
 
     #[Route('/new', name: 'app_bonus_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, MailerInterface $mailer, \Twig\Environment $twig, BonusGrantService $grants, EmailFailureLogger $emailFailures): Response
+    public function new(Request $request, ManagedMailer $mailer, \Twig\Environment $twig, BonusGrantService $grants, EmailFailureLogger $emailFailures): Response
     {
         $bonu = new Bonus();
         $form = $this->createForm(BonusType::class, $bonu);
@@ -53,7 +53,10 @@ final class BonusController extends AbstractController
                     'user' => $user, 'bonu' => $bonu, 'bonusDate' => $bonu->getCreatedAt(),
                     'clientDashboardUrl' => $this->generateUrl('app_user_Bonus_Controller', [], UrlGeneratorInterface::ABSOLUTE_URL),
                 ]);
-                $mailer->send((new Email())->from('service@sym-boost.com')->to($user->getEmail())->subject('Bonus info')->html($emailContent));
+                $mailer->send('bonus.granted', (new Email())->from('service@sym-boost.com')->to($user->getEmail())->subject('Bonus info')->html($emailContent), [
+                    'nom' => $user->getNomResponsable(), 'montant' => $bonu->getValeur(), 'date' => $bonu->getCreatedAt()->format('d/m/Y'),
+                    'total' => $user->getTotalBonus(), 'lien' => $this->generateUrl('app_user_Bonus_Controller', [], UrlGeneratorInterface::ABSOLUTE_URL),
+                ]);
             } catch (\Throwable $error) {
                 $emailFailures->logFailure('bonus_grant', $user, 'emails/bonus/index.html.twig', $error);
                 $this->addFlash('warning', 'Le bonus a été attribué. La notification n’a pas pu être envoyée.');

@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Email\ManagedMailer;
 use Symfony\Component\Mime\Email;
 use App\Service\DistanceCalculator;
 use App\Service\CommercialVisitCompletion;
@@ -406,7 +406,7 @@ class TourneeController extends AbstractController
 	}
 
 	#[Route('/tournee/{id}/delete', name: 'tournee_delete', methods: ['POST'])]
-	public function delete(Tournee $tournee, Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer, TourneeLifecycle $lifecycle): Response
+	public function delete(Tournee $tournee, Request $request, EntityManagerInterface $entityManager, ManagedMailer $mailer, TourneeLifecycle $lifecycle): Response
 	{
 		$this->denyAccessUnlessCanManageTournee($tournee);
 
@@ -442,7 +442,7 @@ class TourneeController extends AbstractController
 
 
 				try {
-					$mailer->send($email);
+					$mailer->send('tour.closed', $email, ['zone' => $tournee->getZone()->getNom(), 'commercial' => $tournee->getCommercial()->getNom()]);
 					$this->addFlash('success', 'La tournée a été cloturée avec succès. Un email de notification a été envoyé.');
 				} catch (\Exception $e) {
 					$this->addFlash('warning', 'La tournée a été clôturée, mais l’email de notification n’a pas pu être envoyé.');

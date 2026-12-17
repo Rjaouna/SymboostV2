@@ -42,7 +42,7 @@ class UserQuotaListener
 				'user' => $entity,
 				'quota' => $newQuota->getNom(),
 				'lastUpdatedQuotaAt' => $entity->getLastUpdatedQuotaAt(),
-				'clientDashboardUrl' => $this->router->generate('app_user_Bonus_Controller'),
+				'clientDashboardUrl' => $this->router->generate('app_user_Bonus_Controller', [], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL),
 			];
 
 			$this->emailService->sendQuotaChangeEmail(
@@ -60,7 +60,7 @@ class UserQuotaListener
 			'oldQuota' => $oldQuota,
 			'newQuota' => $newQuota,
 			'updateDate' => new \DateTimeImmutable(),
-			'clientDashboardUrl' => $this->router->generate('app_user_Bonus_Controller'),
+			'clientDashboardUrl' => $this->router->generate('app_user_Bonus_Controller', [], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL),
 		];
 
 		$this->emailService->sendQuotaChangeEmail($entity, $template, $context);

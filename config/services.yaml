@@ -75,6 +75,11 @@ services:
 
     App\Controller\Management\CommandeBipApiController:
         tags: ['controller.service_arguments']
+
+    App\Controller\EmailTemplateController:
+        arguments:
+            $emailTestCache: '@cache.app'
+        tags: ['controller.service_arguments']
     
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
