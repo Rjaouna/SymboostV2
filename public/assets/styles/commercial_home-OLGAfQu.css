@@ -590,7 +590,7 @@
     isolation: isolate;
     min-width: 0;
     overflow: hidden;
-    border-radius: 30px;
+    border-radius: 0 0 30px 30px;
     background: linear-gradient(122deg, #c90d31 0%, #e8113b 52%, #fa2448 100%);
     color: #fff;
     box-shadow: 0 14px 34px rgb(191 14 46 / 17%);

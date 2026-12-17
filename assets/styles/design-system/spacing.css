@@ -34,7 +34,7 @@
     /* Align the hero with the action cards and the daily tour card. */
     .sb-commercial-home .sb-commercial-home-hero {
         margin-inline: var(--sb-home-gutter);
-        border-radius: 22px;
+        border-radius: 0 0 22px 22px;
     }
     .sb-commercial-home :is(.sb-commercial-actions, .sb-commercial-home-progress) {
         padding-inline: var(--sb-home-gutter);
