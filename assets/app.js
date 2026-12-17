@@ -32,6 +32,7 @@ import './styles/tour_cards.css';
 import './styles/zone_cards.css';
 import './styles/commercial_client_card.css';
 import './styles/commercial_today.css';
+import './styles/design-system/spacing.css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { initializeCommercialSkeleton } from './lib/commercial_skeleton.js';
 import './styles/commercial_skeleton.css';

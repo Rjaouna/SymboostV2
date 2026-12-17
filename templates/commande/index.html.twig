@@ -133,7 +133,7 @@
     </section>
 
     <section class="sb-panel p-0 overflow-hidden app-card" aria-labelledby="orders-table-title">
-        <div class="sb-section-header p-3 mb-0 app-section-header">
+        <div class="sb-section-header py-3 app-card-padding mb-0 app-section-header">
             <div>
                 <h2 class="sb-section-title app-section-title" id="orders-table-title">Résultats</h2>
                 <p class="sb-section-description mb-0 app-section-description">{{ pagination.total }} commande{{ pagination.total > 1 ? 's' : '' }} trouvée{{ pagination.total > 1 ? 's' : '' }}.</p>
@@ -179,7 +179,7 @@
                 </div>
             {% endif %}
         {% else %}
-            <div class="p-4">{{ include('partials/empty_state.html.twig', {icon: 'bi bi-search', title: 'Aucune commande trouvée', description: 'Modifiez ou réinitialisez les filtres pour élargir la recherche.'}) }}</div>
+            <div class="py-4 app-card-padding">{{ include('partials/empty_state.html.twig', {icon: 'bi bi-search', title: 'Aucune commande trouvée', description: 'Modifiez ou réinitialisez les filtres pour élargir la recherche.'}) }}</div>
         {% endif %}
     </section>
     </div>

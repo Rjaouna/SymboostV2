@@ -779,7 +779,6 @@
     .sb-commercial-action-copy { gap: 5px; padding-right: 20px; }
     .sb-commercial-action-copy strong { font-size: 1.06rem; }
     .sb-commercial-action-copy small { font-size: .84rem; }
-    .sb-commercial-app .sb-main > :not(.sb-commercial-home):not(.sb-commercial-account) { margin-inline: 14px; }
     .sb-commercial-app .sb-page-header { padding-top: 10px; }
     .sb-commercial-app .sb-commercial-clients { padding: 16px; }
     .sb-commercial-client-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }

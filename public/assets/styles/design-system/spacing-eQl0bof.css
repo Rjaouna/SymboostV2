@@ -1,0 +1,76 @@
+/* Horizontal spacing shared by the portal, public pages and overlays. */
+:root {
+    --app-page-gutter: var(--app-space-6);
+    --app-card-padding: var(--app-space-4);
+    --app-section-gap: var(--app-space-4);
+    --app-modal-gutter: var(--app-space-4);
+}
+
+.app-page-gutter { padding-inline: var(--app-page-gutter); }
+.app-card-padding { padding-inline: var(--app-card-padding); }
+.app-section-gap { gap: var(--app-section-gap); }
+.app-modal-gutter { padding-inline: var(--app-modal-gutter); }
+
+@media (max-width: 767.98px) {
+    :root {
+        --app-page-gutter: 8px;
+        --app-card-padding: 8px;
+        --app-section-gap: 12px;
+        --app-modal-gutter: 8px;
+    }
+
+    .app-ui :is(.sb-main, .sb-guest-main),
+    .app-ui.sb-portal .sb-main,
+    .app-ui.sb-portal.sb-commercial-app .sb-main {
+        min-width: 0;
+        padding-inline: max(var(--app-page-gutter), env(safe-area-inset-left, 0px)) max(var(--app-page-gutter), env(safe-area-inset-right, 0px));
+    }
+    .app-ui .sb-portal-topbar {
+        padding-inline: max(var(--app-page-gutter), env(safe-area-inset-left, 0px)) max(var(--app-page-gutter), env(safe-area-inset-right, 0px));
+    }
+    /* Home has its own full-bleed header and internal page gutter. */
+    .app-ui.sb-commercial-app .sb-main:has(> .sb-commercial-home) { padding-inline: 0; }
+    .sb-commercial-home { --sb-home-gutter: max(var(--app-page-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+    .sb-commercial-home :is(.sb-commercial-actions, .sb-commercial-home-progress) {
+        padding-inline: var(--sb-home-gutter);
+    }
+    .app-ui .sb-commercial-dock {
+        padding-inline: max(var(--app-page-gutter), env(safe-area-inset-left, 0px)) max(var(--app-page-gutter), env(safe-area-inset-right, 0px));
+    }
+    /* The main container already supplies the page gutter. */
+    .app-ui.sb-commercial-app .sb-main > :not(.sb-commercial-home):not(.sb-commercial-account) {
+        margin-inline: 0;
+    }
+    .app-ui :is(.sb-panel, .app-card-body, .app-card-header, .app-card-footer, .sb-dashboard-section,
+        .sb-entity-heading, .sb-entity-content, .sb-form-section, .sb-delivery-plan,
+        .commercial-client-card.sb-commercial-client-card, .sb-commercial-today) {
+        padding-inline: var(--app-card-padding);
+    }
+    .app-ui.sb-commercial-app :is(.sb-commercial-clients, .sb-commercial-standalone, .sb-commercial-today,
+        .commercial-client-card.sb-commercial-client-card, .sb-delivery-plan),
+    .app-ui .sb-sector-grid > .sb-sector-card,
+    .app-ui .sb-tour-list-card {
+        padding-inline: var(--app-card-padding);
+    }
+    .app-ui :is(.sb-commercial-client-grid, .sb-commercial-tour-clients, .app-kpi-grid, .sb-dashboard-kpis,
+        .sb-tournee-grid, .sb-commercial-home-progress-grid) {
+        gap: var(--app-section-gap);
+    }
+    .app-ui :is(.modal-header, .modal-body, .modal-footer) { padding-inline: var(--app-modal-gutter); }
+    .app-ui .modal-dialog:not(.modal-fullscreen) {
+        width: calc(100% - 2 * var(--app-modal-gutter));
+        max-width: calc(100% - 2 * var(--app-modal-gutter));
+        margin-inline: auto;
+    }
+    .app-ui .sb-entity-dialog { width: 100%; max-width: 100%; }
+    .app-ui .sb-confirm-dialog { width: min(480px, calc(100% - 2 * var(--app-modal-gutter))); padding-inline: var(--app-modal-gutter); }
+    .app-ui .container, .app-ui .container-fluid {
+        --bs-gutter-x: calc(2 * var(--app-page-gutter));
+    }
+    /* Nested Bootstrap containers inherit the space provided by their parent. */
+    .app-ui :is(.sb-main, .sb-entity-content) :is(.container, .container-fluid) {
+        width: 100%;
+        max-width: 100%;
+        padding-inline: 0;
+    }
+}
