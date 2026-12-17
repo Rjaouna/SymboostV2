@@ -21,7 +21,8 @@
 @media (max-width: 767.98px) {
     .sb-tournee-grid, .sb-commercial-tour-list { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
-.sb-tour-detail-link { color: var(--app-primary); text-decoration: underline; text-underline-offset: 3px; }
+.sb-tour-list-card .sb-tour-detail-link { color: var(--app-text); text-decoration: none; transition: color .15s ease; }
+.sb-tour-list-card .sb-tour-detail-link:hover, .sb-tour-list-card .sb-tour-detail-link:focus-visible { color: var(--app-primary); text-decoration: none; }
 .sb-tour-detail-link i { font-size: .75em; }
 .sb-tour-detail-link:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 3px; }
 .sb-tour-client-fiche { display: grid; gap: var(--app-space-4); min-width: 0; }
