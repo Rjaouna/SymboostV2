@@ -268,6 +268,9 @@
 .sb-delivery-page .sb-delivery-product { padding: var(--app-space-3); background: var(--app-info-soft); border-color: var(--app-info-border); }
 .sb-delivery-page .sb-delivery-product .sb-delivery-quantity { padding: var(--app-space-3) 0 0; }
 .sb-delivery-page .sb-delivery-product .sb-delivery-quantity > span { flex: 1; margin: 0; padding-left: var(--app-space-3); border-left: 1px solid var(--app-border); color: var(--app-text); font-weight: var(--app-weight-semibold); }
+.sb-delivery-page--commercial .sb-delivery-plan .sb-delivery-product + .sb-delivery-product {
+    margin-top: 12px;
+}
 .sb-delivery-page .sb-delivery-progress { margin-top: var(--app-space-4); }
 .sb-delivery-page .sb-delivery-progress-label { margin: var(--app-space-2) 0 0; font-size: var(--app-font-sm); }
 .sb-delivery-page .sb-delivery-progress-label strong { font-weight: var(--app-weight-medium); }
