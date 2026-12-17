@@ -30,7 +30,7 @@ final class EmailServiceTest extends TestCase
         }));
 
         $user = (new User())->setEmail('revendeur@example.test');
-        $service = new EmailService($mailer, $twig, new EmailFailureLogger($logger));
+        $service = new EmailService(\App\Tests\Support\TestManagedMailer::wrap($mailer), $twig, \App\Tests\Support\TestEmailFailureLogger::create($logger));
 
         $service->sendQuotaChangeEmail($user, 'email.html.twig', []);
 
@@ -50,7 +50,7 @@ final class EmailServiceTest extends TestCase
                 && $context['exception']['class'] === \Twig\Error\LoaderError::class
                 && $context['exception']['message'] === 'Template not found';
         }));
-        $service = new EmailService($mailer, $twig, new EmailFailureLogger($logger));
+        $service = new EmailService(\App\Tests\Support\TestManagedMailer::wrap($mailer), $twig, \App\Tests\Support\TestEmailFailureLogger::create($logger));
 
         $this->expectExceptionObject($exception);
         $service->sendQuotaChangeEmail((new User())->setEmail('revendeur@example.test'), 'missing.html.twig', []);
@@ -65,7 +65,7 @@ final class EmailServiceTest extends TestCase
         $twig->method('render')->willReturn('<p>Notification</p>');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('error');
-        $service = new EmailService($mailer, $twig, new EmailFailureLogger($logger));
+        $service = new EmailService(\App\Tests\Support\TestManagedMailer::wrap($mailer), $twig, \App\Tests\Support\TestEmailFailureLogger::create($logger));
 
         $this->expectExceptionObject($exception);
         $service->sendQuotaChangeEmail((new User())->setEmail('revendeur@example.test'), 'email.html.twig', []);

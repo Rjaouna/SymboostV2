@@ -29,7 +29,11 @@ final class TourneeClosureTest extends TestCase
         SurpriseGiftEnvironment::schema($entityManager); $fixture = AsyncUiEnvironment::seed($entityManager);
         $zone = $fixture['zone']; $tour = $fixture['tour'];
         $fixture['reseller']->setTournee(null)->setDelivered(true); $tour->setCompleted(true); $entityManager->flush();
-        $lifecycle = new TourneeLifecycle($entityManager, new CommercialVisitCompletion($entityManager), new TourneeOverview($entityManager));
+        $history = new \App\Service\TourneeHistoryRecorder($entityManager);
+        $visits = new CommercialVisitCompletion($entityManager, $history);
+        $workspace = new \App\Service\CommercialWorkspace($entityManager, $this->createMock(\App\Repository\UserRepository::class), new \Symfony\Bundle\SecurityBundle\Security(new Container()));
+        $lifecycle = new TourneeLifecycle($entityManager, $visits, new TourneeOverview($entityManager), $history,
+            new \App\Service\FieldSaleCancellation($entityManager, $workspace, $visits));
 
         $request = Request::create('/tournee/tournee/42/delete', 'POST', ['_token' => 'valid']);
         $request->setSession(new Session(new MockArraySessionStorage()));
@@ -53,7 +57,8 @@ final class TourneeClosureTest extends TestCase
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())->method('send');
 
-        $response = $controller->delete($tour, $request, $entityManager, $mailer, $lifecycle);
+        $managed = \App\Tests\Support\TestManagedMailer::wrap($mailer);
+        $response = $controller->delete($tour, $request, $entityManager, $managed, $lifecycle);
 
         self::assertSame(303, $response->getStatusCode());
         self::assertTrue($tour->isCompleted());
@@ -61,7 +66,7 @@ final class TourneeClosureTest extends TestCase
         self::assertNull($zone->getStatut());
 
         $zone->setStatut('encours');
-        $controller->delete($tour, $request, $entityManager, $mailer, $lifecycle);
+        $controller->delete($tour, $request, $entityManager, $managed, $lifecycle);
         self::assertSame('encours', $zone->getStatut());
         self::assertSame(1, (int) $entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM tournee'));
     }

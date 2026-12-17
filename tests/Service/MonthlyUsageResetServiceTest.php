@@ -124,7 +124,7 @@ final class MonthlyUsageResetServiceTest extends TestCase
 
         $urls = $this->createMock(\Symfony\Component\Routing\Generator\UrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('https://symboost.test/');
-        return new MonthlyUsageResetService($manager, $repository, $mailer, new EmailFailureLogger(new Logger('email', [$handler])), $urls);
+        return new MonthlyUsageResetService($manager, $repository, \App\Tests\Support\TestManagedMailer::wrap($mailer), \App\Tests\Support\TestEmailFailureLogger::create(new Logger('email', [$handler])), $urls);
     }
 
     private function users(int $count): array

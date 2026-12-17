@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+{% block title %}Gestion Email · SymBoost{% endblock %}
+{% block body %}
+<div class="email-manager">
+  <h1>Gestion Email</h1>
+  <div class="email-tabs">
+    <a class="{{ not history ? 'active' }}" href="{{ path('admin_email_templates', {modele: key}) }}">Modèles d’e-mails</a>
+    <a class="{{ history ? 'active' }}" href="{{ path('admin_email_templates', {modele: key, historique: 1}) }}">Historique des envois</a>
+  </div>
+  {% if history %}
+    <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Modèle</th><th>Destinataire</th><th>Objet</th><th>Version</th><th>Statut</th></tr></thead><tbody>
+      {% for log in logs %}<tr><td>{{ log.createdAt|date('d/m/Y H:i') }}</td><td>{{ log.templateKey }}</td><td>{{ log.recipient }}</td><td>{{ log.subject }}</td><td>{{ log.version }}</td><td>{{ log.status }} {{ log.error }} {{ log.fallback ? '· secours' }}</td></tr>
+      {% else %}<tr><td colspan="6">Aucun envoi enregistré.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}
+  <div class="email-layout">
+    <aside class="email-list">
+      <label for="email-filter">Rechercher un modèle</label>
+      <input id="email-filter" class="form-control" type="search" placeholder="Nom ou catégorie">
+      {% set category = '' %}
+      {% for id, item in catalog %}
+        {% if category != item[1] %}{% set category = item[1] %}<h3>{{ category }}</h3>{% endif %}
+        <a data-email-item="{{ (item[0] ~ ' ' ~ item[1])|lower }}" class="{{ id == key ? 'active' }}" href="{{ path('admin_email_templates', {modele: id}) }}"><i class="bi bi-envelope" aria-hidden="true"></i> {{ item[0] }}</a>
+      {% endfor %}
+    </aside>
+    <section class="email-editor">
+      <h2>{{ definition[0] }}</h2>
+      <p class="text-secondary">{{ definition[2] }} · {{ definition[3] }}</p>
+      <p class="text-secondary">{{ row ? 'Modifié le ' ~ row.updatedAt|date('d/m/Y H:i') : 'Modèle initial' }} · {{ row and row.published ? 'Publié, version ' ~ row.version : 'Sans personnalisation publiée' }}</p>
+      <form method="post" action="{{ path('admin_email_template_save', {key: key}) }}" id="email-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('email-' ~ key) }}">
+        <label for="email-subject">Objet de l’e-mail</label>
+        <input id="email-subject" class="form-control" name="subject" required maxlength="200" value="{{ content.subject }}">
+        <label for="email-preview">Texte de prévisualisation</label>
+        <input id="email-preview" class="form-control" name="preview" maxlength="250" value="{{ content.preview }}">
+        <label for="email-logo">Logo HTTPS facultatif</label>
+        <input id="email-logo" class="form-control" type="url" name="logo" value="{{ content.logo|default('') }}" placeholder="https://">
+        <label for="email-html">Contenu de l’e-mail</label>
+        <div class="email-toolbar" aria-label="Mise en forme">
+          {% for tag, label in {'strong':'Gras','em':'Italique','h2':'Titre','p':'Paragraphe','a':'Lien','hr':'Séparateur','table':'Tableau'} %}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-tag="{{ tag }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+        <div class="email-toolbar">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-command="bold">B</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-command="italic">I</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyLeft">Gauche</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyCenter">Centre</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertUnorderedList">Liste</button>
+          <label>Couleur <input type="color" data-color value="#c81032"></label>
+          <label>Taille <select data-font-size><option value="3">Normale</option><option value="2">Petite</option><option value="5">Grande</option></select></label>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-image>Image</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-source>Code HTML</button>
+        </div>
+        <div id="email-visual" contenteditable="true" role="textbox" aria-label="Éditeur visuel" aria-multiline="true"></div>
+        <textarea id="email-html" class="form-control" name="html" rows="12" required>{{ content.html }}</textarea>
+        <label for="email-footer">Pied de page</label>
+        <input id="email-footer" class="form-control" name="footer" maxlength="250" value="{{ content.footer|default('L’équipe SymBoost') }}">
+        <h3>Variables disponibles</h3>
+        <div class="email-toolbar">{% for name, description in definition[4] %}<button type="button" class="btn btn-sm btn-outline-secondary" data-variable="{{ name }}" title="{{ description }}{{ name in definition[5] ? ' · obligatoire' }}">{{ '{{ ' ~ name ~ ' }}' }}</button>{% endfor %}</div>
+        <p class="text-secondary">Les variables obligatoires protègent les informations essentielles.</p>
+        <label for="email-recipient">Adresse pour un test</label>
+        <input id="email-recipient" class="form-control" name="recipient" type="email" placeholder="test@example.com">
+        <div class="email-toolbar email-actions">
+          <button class="btn btn-outline-secondary" name="action" value="restore" formnovalidate>Restaurer l’original</button>
+          <button class="btn btn-outline-secondary" name="action" value="test">Envoyer un test</button>
+          <button class="btn btn-outline-secondary" name="action" value="draft">Enregistrer le brouillon</button>
+          <button class="btn btn-danger" name="action" value="publish">Publier</button>
+        </div>
+        {% if row and row.versions %}
+          <label for="email-version">Historique des versions</label>
+          <select class="form-select" id="email-version" name="version">{% for version in row.versions|reverse %}<option value="{{ version.version }}">Version {{ version.version }} · {{ version.date }} · {{ version.author }}</option>{% endfor %}</select>
+          <button class="btn btn-outline-secondary" name="action" value="version" formnovalidate>Restaurer dans le brouillon</button>
+        {% endif %}
+      </form>
+    </section>
+    <section class="email-preview">
+      <h2>Aperçu de l’e-mail</h2><p class="text-secondary">Données de démonstration</p>
+      <div class="email-toolbar"><button type="button" class="btn btn-outline-secondary" data-size="desktop">Ordinateur</button><button type="button" class="btn btn-outline-secondary" data-size="mobile">Mobile</button></div>
+      <iframe id="email-frame" title="Aperçu sécurisé" sandbox=""></iframe>
+    </section>
+  </div>
+  <script type="application/json" id="email-examples">{{ examples|json_encode|raw }}</script>
+  <script src="{{ asset('email-manager.js') }}" defer></script>
+  {% endif %}
+</div>
+<style>
+.email-manager{padding:16px;min-width:0}.email-manager h1{font-size:1.55rem}.email-manager h2{font-size:1.2rem}.email-manager h3{font-size:1rem;margin:16px 0 8px}.email-tabs,.email-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.email-tabs{border-bottom:1px solid #dce1e8;margin-bottom:16px}.email-tabs a{padding:10px;color:inherit;text-decoration:none}.email-tabs .active,.email-list .active{color:#c81032;background:#fff0f3}.email-layout{display:grid;grid-template-columns:minmax(160px, .75fr) minmax(0,1.5fr) minmax(0,1.25fr);gap:12px}.email-list,.email-editor,.email-preview{background:#fff;border:1px solid #dce1e8;border-radius:12px;padding:14px;min-width:0}.email-list a{display:block;color:inherit;text-decoration:none;padding:7px;border-radius:6px}.email-list a[hidden]{display:none}.email-editor label,.email-list label{display:block;margin:10px 0 5px;font-weight:600}.email-toolbar{margin:8px 0}.email-actions{margin-top:16px}.email-preview iframe{width:100%;height:440px;border:1px solid #dce1e8;border-radius:8px;margin:12px auto;display:block;background:white}.email-preview iframe.mobile{max-width:320px}#email-visual{min-height:220px;border:1px solid #dce1e8;border-radius:8px;padding:12px;overflow-wrap:anywhere}#email-visual img{max-width:100%}#email-html[hidden]{display:none}@media(max-width:900px){.email-layout{grid-template-columns:1fr}.email-manager{padding:8px}}
+</style>
+{% endblock %}

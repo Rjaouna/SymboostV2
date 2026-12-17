@@ -14,7 +14,7 @@ final class EmailFailureLoggerTest extends TestCase
     public function testFailureContainsRecipientTemplateAndTheOriginalCause(): void
     {
         $handler = new TestHandler();
-        $logger = new EmailFailureLogger(new Logger('email', [$handler]));
+        $logger = \App\Tests\Support\TestEmailFailureLogger::create(new Logger('email', [$handler]));
         $user = (new User())->setEmail('reseller@example.test');
         (new \ReflectionProperty(User::class, 'id'))->setValue($user, 42);
         $cause = new TransportException('535 5.7.8 Authentication failed');
@@ -39,7 +39,7 @@ final class EmailFailureLoggerTest extends TestCase
         $handler = new TestHandler();
         $password = 'smtp-secret-for-tests';
         $dsn = 'smtp://service@example.test:'.$password.'@mail.example.test:465';
-        $logger = new EmailFailureLogger(new Logger('email', [$handler]), $dsn);
+        $logger = \App\Tests\Support\TestEmailFailureLogger::create(new Logger('email', [$handler]), $dsn);
         $user = (new User())->setEmail('reseller@example.test')->setPassword('private-user-password');
         $error = new TransportException('Cannot connect using '.$dsn.'; password '.$password);
         $error->appendDebug("> AUTH LOGIN\r\n> ".base64_encode($password)."\r\n< 535 Authentication failed\r\n");
@@ -59,7 +59,7 @@ final class EmailFailureLoggerTest extends TestCase
     public function testCredentialUrlsAreRedactedEvenWhenDifferentFromTheConfiguredDsn(): void
     {
         $handler = new TestHandler();
-        $logger = new EmailFailureLogger(new Logger('email', [$handler]));
+        $logger = \App\Tests\Support\TestEmailFailureLogger::create(new Logger('email', [$handler]));
         $error = new \RuntimeException('Unsupported smtp://other@example.test:encoded%21password@mail.example.test:465');
 
         $logger->logFailure('quota_change', (new User())->setEmail('reseller@example.test'), 'email.html.twig', $error);
@@ -75,7 +75,7 @@ final class EmailFailureLoggerTest extends TestCase
         $password = 'test!password@with+symbols';
         $encoded = rawurlencode($password);
         $dsn = 'smtps://service%40example.test:'.$encoded.'@mail.example.test:465';
-        $logger = new EmailFailureLogger(new Logger('email', [$handler]), $dsn);
+        $logger = \App\Tests\Support\TestEmailFailureLogger::create(new Logger('email', [$handler]), $dsn);
         $cause = new \RuntimeException('Credentials: '.$password.' '.$encoded.' '.base64_encode($password));
 
         $logger->logFailure('monthly_usage_reset', (new User())->setEmail('reseller@example.test'), 'email.html.twig', new \RuntimeException('Send failed', 0, $cause));
