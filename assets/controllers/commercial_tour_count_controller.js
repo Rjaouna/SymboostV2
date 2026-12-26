@@ -4,6 +4,7 @@ export default class extends Controller {
     static targets = ['badge'];
     static values = {
         url: String,
+        kind: { type: String, default: 'tours' },
         interval: { type: Number, default: 5000 },
     };
 
@@ -43,7 +44,9 @@ export default class extends Controller {
             if (!this.connected || !Number.isSafeInteger(count) || count < 0) return;
 
             this.badgeTarget.textContent = String(count);
-            this.element.setAttribute('aria-label', `Mes tournées, ${count} tournée${count === 1 ? '' : 's'} ouverte${count === 1 ? '' : 's'}`);
+            this.element.setAttribute('aria-label', this.kindValue === 'orders'
+                ? `Pointage des commandes, ${count} commande${count === 1 ? '' : 's'} à pointer`
+                : `Mes tournées, ${count} tournée${count === 1 ? '' : 's'} ouverte${count === 1 ? '' : 's'}`);
         } catch (error) {
             if (error.name !== 'AbortError') {
                 // Keep the last confirmed count visible while the network is unavailable.

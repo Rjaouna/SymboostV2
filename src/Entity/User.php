@@ -18,6 +18,27 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[UniqueEntity(fields: ['codeClient'], message: 'Il existe déjà un compte avec ce code client.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    public const COMMERCIAL_MODULES = ['pointage', 'tournees', 'hors_tournee'];
+
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $commercialModules = null;
+
+    /** Existing accounts retain their access until an administrator configures them. */
+    public function getCommercialModules(): array
+    {
+        return $this->commercialModules ?? self::COMMERCIAL_MODULES;
+    }
+
+    public function setCommercialModules(?array $modules): static
+    {
+        $this->commercialModules = $modules === null ? null : array_values(array_intersect(self::COMMERCIAL_MODULES, $modules));
+        return $this;
+    }
+
+    public function hasCommercialModule(string $module): bool
+    {
+        return in_array($module, $this->getCommercialModules(), true);
+    }
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

@@ -15,8 +15,8 @@
             <h2>{{ sim_type.operator|default('Carte SIM') }}</h2>
             <p>Conditionnement par chapelet de <strong>{{ sim_type.cardsPerBundle }} cartes SIM</strong>.</p>
             <dl class="sb-sim-detail-prices">
-                <div><dt>Prix par carte</dt><dd>{{ sim_type.prix|number_format(2, ',', ' ') }} <span>€ TTC</span></dd></div>
-                <div><dt>Prix du chapelet</dt><dd>{{ (sim_type.prix * sim_type.cardsPerBundle)|number_format(2, ',', ' ') }} <span>€ TTC</span></dd></div>
+                <div><dt>Prix par carte</dt><dd>{{ sim_type.prix|number_format(2, ',', ' ') }} <span>€ HT</span></dd></div>
+                <div><dt>Prix du chapelet</dt><dd>{{ (sim_type.prix * sim_type.cardsPerBundle)|number_format(2, ',', ' ') }} <span>€ HT</span></dd></div>
                 <div><dt>Cartes par chapelet</dt><dd>{{ sim_type.cardsPerBundle }} <span>SIM</span></dd></div>
             </dl>
             {% set offeredBundles = sim_type.quotaSimOffertes|default(0) %}

@@ -122,7 +122,7 @@ class VentesComptoirApiController extends AbstractController
                 $commande->setQtevalidee(count($cartesSim));
                 $unitPrice = $pricing->baseUnitPriceCents($chapelet->getTypeCartes()) / 100;
                 $commande->setTotal(number_format(count($cartesSim) * $unitPrice, 2, '.', ''));
-                $commande->setMontantHt(20);
+                $commande->setPriceBasis('ht')->setMontantHt(count($cartesSim) * $unitPrice);
                 $commande->setStatus('validee');
                 $commande->setCanalVente(Commande::CANAL_COMPTOIR);
                 $commande->setCreatedAt(new \DateTimeImmutable());

@@ -47,7 +47,7 @@ class InvoiceService
     /** Reuse the monthly invoice, preserving legacy orders and snapshotting new product lines. */
     public function addSalesOrders(Facture $invoice, array $orders): void
     {
-        $htCents = $vatCents = $legacyHtCents = 0;
+        $htCents = $vatCents = $legacyHtCents = $legacyVatCents = 0;
         $legacy = [];
         foreach ($orders as $order) {
             $invoice->addOrder($order);
@@ -60,13 +60,16 @@ class InvoiceService
                         ->setPrixUnitaireHT($lineHt / 100 / $item->getQuantity())->setMontantTotalHT($lineHt / 100);
                     $invoice->addLigneFacture($line);
                     $htCents += $lineHt;
-                    $vatCents += $item->getTotalCents() - $lineHt;
+                    $vatCents += $item->getVatCents();
                 }
             } else {
                 $type = $order->getTypeSim();
                 if ($type === null) { throw new \DomainException('Une commande ne contient aucun type de SIM facturable.'); }
                 $reference = $order->getFieldReferenceCents();
                 $amount = (int) round((float) $order->getTotal() * 100);
+                $originalAmount = $amount;
+                $historicalTtc = $order->getCanalVente() === Commande::CANAL_CLIENT && $order->getPriceBasis() === 'legacy';
+                if ($historicalTtc) $amount = intdiv($amount * 5 + 3, 6);
                 if ($order->isFieldGift() && ($amount !== 0 || ($reference !== null && $reference < 0))) throw new \DomainException('Le montant d’une vente offerte doit être vérifié.');
                 $key = ($type->getId() ?? spl_object_id($type)).($order->isFieldGift() ? ':offered:'.($reference === null ? 'unknown' : 'known') : ':normal');
                 $legacy[$key] ??= ['type' => $type, 'quantity' => 0, 'amount' => 0, 'offered' => $order->isFieldGift(), 'discount' => 0];
@@ -74,6 +77,7 @@ class InvoiceService
                 $legacy[$key]['amount'] += $amount;
                 if ($order->isFieldGift()) $legacy[$key]['discount'] += $reference ?? 0;
                 $legacyHtCents += $amount;
+                $legacyVatCents += $historicalTtc ? $originalAmount - $amount : intdiv($amount + 2, 5);
             }
         }
         foreach ($legacy as $item) {
@@ -85,7 +89,7 @@ class InvoiceService
             $invoice->addLigneFacture($line);
         }
         $htCents += $legacyHtCents;
-        $vatCents += (int) round($legacyHtCents * .2);
+        $vatCents += $legacyVatCents;
         $invoice->setMontantHT($htCents / 100)->setMontantTVA($vatCents / 100)->setMontantTTC(($htCents + $vatCents) / 100);
     }
 

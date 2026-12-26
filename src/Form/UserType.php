@@ -21,6 +21,12 @@ class UserType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        if ($options['commercial_modules']) {
+            $builder->add('commercialModules', ChoiceType::class, [
+                'label' => 'Accès à l’espace commercial', 'expanded' => true, 'multiple' => true,
+                'required' => false, 'choices' => ['Pointage des commandes' => 'pointage', 'Mes tournées' => 'tournees', 'Vente hors tournée' => 'hors_tournee'],
+            ]);
+        }
         $officialCompanyDataAttributes = static function (array $attributes = []) use ($options): array {
             return array_merge(
                 ['class' => 'form-control-lg'],
@@ -180,8 +186,10 @@ class UserType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,
             'protect_official_company_data' => false,
+            'commercial_modules' => false,
         ]);
         $resolver->setAllowedTypes('protect_official_company_data', 'bool');
+        $resolver->setAllowedTypes('commercial_modules', 'bool');
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void

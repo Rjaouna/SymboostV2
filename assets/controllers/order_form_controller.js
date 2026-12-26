@@ -136,7 +136,7 @@ export default class extends Controller {
         if (this.hasPreviewDiscountTarget) this.previewDiscountTarget.textContent = hasDiscount ? `−${money(selected.discount)}` : '';
         if (this.hasPreviewDiscountLabelTarget) this.previewDiscountLabelTarget.textContent = selected.discountBasisPoints > 0
             ? `Remise quota (−${new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2}).format(selected.discountBasisPoints / 100)} %)` : 'Remise quota';
-        if (this.hasPreviewTotalLabelTarget) this.previewTotalLabelTarget.textContent = hasDiscount ? 'Total TTC après remise' : 'Total TTC';
+        if (this.hasPreviewTotalLabelTarget) this.previewTotalLabelTarget.textContent = hasDiscount ? 'Total HT après remise' : 'Total HT';
         if (this.hasPreviewDetailsTarget) this.previewDetailsTarget.hidden = !validQuantity;
         if (this.hasPreviewEmptyTarget) this.previewEmptyTarget.hidden = validQuantity;
         const remaining = step === 2 && validQuantity ? selected.remaining - selected.quantity : selected.remaining;

@@ -223,7 +223,7 @@ final class OrderCheckoutServiceTest extends TestCase
         self::assertSame(2, $this->fixture['reseller']->usageFor($this->type)->getUsed());
         self::assertSame(1, $this->availability->getRemainingChapelets($this->fixture['reseller'], $this->type));
         self::assertSame('Payé', $checkout->getInvoice()->getStatutPaiement());
-        self::assertSame('Stripe', $checkout->getInvoice()->getModePaiement());
+        self::assertSame('CB', $checkout->getInvoice()->getModePaiement());
         self::assertTrue($checkout->getOrder()->isFactured());
         $id = $checkout->getId();
         $this->manager->clear();

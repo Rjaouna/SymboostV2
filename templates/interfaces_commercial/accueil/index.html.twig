@@ -21,12 +21,19 @@
     </header>
 
     <nav class="sb-commercial-actions" aria-label="Opérations commerciales">
-        <a class="sb-commercial-action sb-commercial-action--serve" data-sb-panel href="{{ path('commercial_clients') }}">
+        {% if app.user.hasCommercialModule('pointage') or is_granted('ROLE_ADMIN') %}
+        <a class="sb-commercial-action sb-commercial-action--serve" data-sb-panel href="{{ path('commercial_order_picking') }}"
+           data-controller="commercial-tour-count" data-commercial-tour-count-kind-value="orders"
+           data-commercial-tour-count-url-value="{{ path('commercial_order_picking_count') }}"
+           aria-label="Pointage des commandes, {{ commercial_picking_count|default(0) }} commandes à pointer">
             <span class="sb-commercial-action-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
             <span class="sb-commercial-action-divider" aria-hidden="true"></span>
-            <span class="sb-commercial-action-copy"><strong>Servir un client</strong><small>Enregistrer une vente ou une remise pendant une tournée.</small></span>
+            <span class="sb-commercial-action-copy"><strong>Pointage des commandes</strong><small>Pointer les commandes des clients de votre tournée.</small></span>
             <i class="bi bi-chevron-right sb-commercial-action-arrow" aria-hidden="true"></i>
+            <span class="sb-commercial-tour-count" data-commercial-tour-count-target="badge" aria-hidden="true">{{ commercial_picking_count|default(0) }}</span>
         </a>
+        {% endif %}
+        {% if app.user.hasCommercialModule('tournees') or is_granted('ROLE_ADMIN') %}
         <a class="sb-commercial-action sb-commercial-action--tour" data-sb-panel href="{{ path('tournee_index') }}"
            data-controller="commercial-tour-count"
            data-commercial-tour-count-url-value="{{ path('tournee_commercial_count') }}"
@@ -38,13 +45,17 @@
             <i class="bi bi-chevron-right sb-commercial-action-arrow" aria-hidden="true"></i>
             <span class="sb-commercial-tour-count" data-commercial-tour-count-target="badge" aria-hidden="true">{{ commercial_tour_count|default(0) }}</span>
         </a>
+        {% endif %}
+        {% if app.user.hasCommercialModule('hors_tournee') or is_granted('ROLE_ADMIN') %}
         <a class="sb-commercial-action sb-commercial-action--outside" data-sb-panel href="{{ path('commercial_clients', {mode: 'standalone'}) }}">
             <span class="sb-commercial-action-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
             <span class="sb-commercial-action-divider" aria-hidden="true"></span>
             <span class="sb-commercial-action-copy"><strong>Vente hors tournée</strong><small>Vendre à un client hors tournée, au tarif normal.</small></span>
             <i class="bi bi-chevron-right sb-commercial-action-arrow" aria-hidden="true"></i>
         </a>
+        {% endif %}
     </nav>
+    {% if app.user.hasCommercialModule('tournees') or is_granted('ROLE_ADMIN') %}
     <section class="sb-commercial-home-progress" data-controller="commercial-home-progress"
              data-commercial-home-progress-url-value="{{ path('commercial_home_progress') }}" aria-label="Suivi du jour">
         <div data-commercial-home-progress-target="content">
@@ -52,4 +63,5 @@
         </div>
         <p class="sb-commercial-home-progress-error" data-commercial-home-progress-target="error" role="status" hidden>Actualisation indisponible. Nouvelle tentative automatique.</p>
     </section>
+    {% endif %}
 </div>

@@ -69,7 +69,7 @@ final class GroupedResellerOrderTest extends TestCase
         self::assertCount(2, $order->getRequestedItems());
         self::assertSame(25, $order->getQte());
         self::assertSame('61.75', $order->getTotal());
-        self::assertSame(51.46, $order->getMontantHt());
+        self::assertSame(61.75, $order->getMontantHt());
         self::assertNull($order->getTypeSim());
         self::assertSame([$before[0] + 2, $before[1] + 3], [$user->usageFor($this->fixture['types'][0])->getUsed(), $user->usageFor($this->fixture['types'][1])->getUsed()]);
         $id = $order->getId();
@@ -211,7 +211,7 @@ final class GroupedResellerOrderTest extends TestCase
         self::assertTrue($legacy->getRequestedItems()->isEmpty());
     }
 
-    public function testInvoiceUsesSavedProductPricesAndTheSameTtcTotal(): void
+    public function testInvoiceAddsVatToSavedHtPrices(): void
     {
         $order = $this->create([0 => 2, 1 => 3]);
         $this->fixture['types'][0]->setPrix('999.00');
@@ -220,14 +220,14 @@ final class GroupedResellerOrderTest extends TestCase
             $this->createMock(FactureRepository::class), new InvoiceNumberingService($this->manager->getConnection(), $this->createMock(SymaBusinessConfigRepository::class)));
         $invoices->addSalesOrders($invoice, [$order]);
         self::assertCount(2, $invoice->getLigneFactures());
-        self::assertSame(51.46, $invoice->getMontantHT());
-        self::assertSame(10.29, $invoice->getMontantTVA());
-        self::assertSame(61.75, $invoice->getMontantTTC());
+        self::assertSame(61.75, $invoice->getMontantHT());
+        self::assertSame(12.35, $invoice->getMontantTVA());
+        self::assertSame(74.10, $invoice->getMontantTTC());
         self::assertEqualsWithDelta($invoice->getMontantHT(), array_sum($invoice->getLigneFactures()->map(fn ($i) => $i->getMontantTotalHT())->toArray()), .000001);
         $legacy = $this->manager->find(Commande::class, 1);
         $invoices->addSalesOrders($invoice = new Facture(), [$legacy]);
-        self::assertSame(12.35, $invoice->getMontantHT());
-        self::assertSame(14.82, $invoice->getMontantTTC());
+        self::assertSame(10.29, $invoice->getMontantHT());
+        self::assertSame(12.35, $invoice->getMontantTTC());
     }
 
     public function testDeliverySummaryCountsTheOrderOnceAndListsBothTypes(): void

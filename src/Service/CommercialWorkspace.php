@@ -13,7 +13,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 class CommercialWorkspace
 {
-    public function __construct(private EntityManagerInterface $manager, private UserRepository $users, private Security $security) {}
+    public function __construct(private EntityManagerInterface $manager, private UserRepository $users, private Security $security, private CommercialAccess $access) {}
 
     public static function emptyDashboard(): array
     {
@@ -58,7 +58,7 @@ class CommercialWorkspace
     {
         // Show an assigned client as a tour visit when a search from the
         // standalone screen finds one. Access to another seller's tour stays denied.
-        $query = $this->clientQuery($user->getUserIdentifier(), $standalone ? 'all' : 'tour');
+        $query = $this->clientQuery($user->getUserIdentifier(), $standalone ? ($this->access->allowed('tournees') ? 'all' : 'standalone') : 'tour');
         $search = mb_substr(trim($search), 0, 100);
         if ($standalone && $search === '') {
             return ['clients' => [], 'standalone' => true, 'total' => 0, 'page' => 1, 'pages' => 1, 'search' => $search];
@@ -114,8 +114,10 @@ class CommercialWorkspace
         $user = $this->security->getUser();
         $tour = $client->getTournee();
         if ($user instanceof User && $client->getType() === 'Revendeur' && $client->getCodeClient() !== null) {
-            if (!$tour || $tour->isCompleted() || $tour->getStatus() === 'closed') return null;
-            if ($this->security->isGranted('ROLE_ADMIN') || $tour->getCommercial()?->getEmail() === $user->getUserIdentifier()) return $tour;
+            if (!$tour || $tour->isCompleted() || $tour->getStatus() === 'closed') { $this->access->require('hors_tournee'); return null; }
+            if ($this->security->isGranted('ROLE_ADMIN') || $tour->getCommercial()?->getEmail() === $user->getUserIdentifier()) {
+                $this->access->require('tournees'); return $tour;
+            }
         }
         throw new AccessDeniedException('Ce client appartient à une autre tournée active ou n’est pas autorisé à commander.');
     }

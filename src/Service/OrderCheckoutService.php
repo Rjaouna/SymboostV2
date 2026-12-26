@@ -51,7 +51,8 @@ final class OrderCheckoutService
                 : (new ShippingAddressBook($this->manager))->resolve($user, $input['shippingAddress'] ?? null);
             if ($expectedShipping !== null && !$this->shippingMatches($shipping, $expectedShipping)) throw new \DomainException('L’adresse de livraison a changé. Vérifiez à nouveau le récapitulatif avant de confirmer.');
             if ($this->cart->quote($lines) !== $quote) throw new \DomainException('Les tarifs ou la réduction ont changé. Vérifiez à nouveau le récapitulatif avant de confirmer.');
-            $amount = array_sum(array_column($lines, 'totalCents'));
+            $amount = array_sum(array_map(static fn (array $line): int =>
+                $line['totalCents'] + intdiv($line['totalCents'] + 2, 5), $lines));
             if ($amount > 0) {
                 if ($amount < 50 || $amount > 99999999) throw new \DomainException('Le total payable par carte doit être compris entre 0,50 € et 999 999,99 €.');
                 $this->stripe->assertReady();

@@ -62,9 +62,9 @@ final class OrderPreparationService
     private function nextOrder(string $client, SimType $type, int $quantity, array $orderIds = []): Commande
     {
         $query = $this->manager->createQueryBuilder()->select('c')->from(Commande::class, 'c')->leftJoin('c.requestedItems', 'i')
-            ->where('c.code_client = :client AND c.status IN (:statuses)')
+            ->where('c.code_client = :client AND c.status IN (:statuses) AND c.canalVente = :channel AND c.gift = false')
             ->andWhere('((i.simType = :type AND i.quantity - i.validatedQuantity >= :quantity) OR (c.requestedItems IS EMPTY AND c.TypeSim = :type AND c.qte - COALESCE(c.qtevalidee, 0) >= :quantity))')
-            ->setParameter('client', $client)->setParameter('statuses', ['en_attente', 'en_cours'])->setParameter('type', $type)->setParameter('quantity', $quantity)
+            ->setParameter('client', $client)->setParameter('channel', Commande::CANAL_CLIENT)->setParameter('statuses', ['en_attente', 'en_cours'])->setParameter('type', $type)->setParameter('quantity', $quantity)
             ->orderBy('c.createdAt', 'ASC')->addOrderBy('c.id', 'ASC')->setMaxResults(1);
         if ($orderIds !== []) $query->andWhere('c.id IN (:orderIds)')->setParameter('orderIds', $orderIds);
         $order = $query->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getOneOrNullResult();

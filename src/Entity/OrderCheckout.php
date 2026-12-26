@@ -19,6 +19,8 @@ class OrderCheckout
     private string $status = 'pending';
     #[ORM\Column]
     private int $amountCents;
+    #[ORM\Column(length: 12, options: ['default' => 'legacy'])]
+    private string $priceBasis = 'legacy';
     #[ORM\Column]
     private bool $liveMode;
     #[ORM\Column(length: 16, options: ['default' => 'hosted_page'])]
@@ -58,13 +60,22 @@ class OrderCheckout
         $this->createdAt = new \DateTimeImmutable();
         $this->expiresAt = $this->createdAt->modify('+1 hour');
         $this->items = new ArrayCollection();
-        $this->amountCents = array_sum(array_column($lines, 'totalCents'));
+        $this->priceBasis = 'ht';
+        $this->amountCents = array_sum(array_map(static fn (array $line): int =>
+            $line['totalCents'] + intdiv($line['totalCents'] + 2, 5), $lines));
         foreach ($lines as $line) $this->items->add(new OrderCheckoutItem($this, $line));
     }
     public function getId(): string { return $this->id; }
     public function getUser(): User { return $this->user; }
     public function getStatus(): string { return $this->status; }
     public function getAmountCents(): int { return $this->amountCents; }
+    public function getPriceBasis(): string { return $this->priceBasis; }
+    public function getSubtotalHtCents(): int
+    {
+        return array_sum($this->items->map(fn (OrderCheckoutItem $item): int =>
+            $this->priceBasis === 'ht' ? $item->line()['totalCents'] : intdiv($item->line()['totalCents'] * 5 + 3, 6)
+        )->toArray());
+    }
     public function isLiveMode(): bool { return $this->liveMode; }
     public function getUiMode(): string { return $this->uiMode; }
     public function isEmbedded(): bool { return in_array($this->uiMode, ['embedded_page', 'embedded_card', 'elements_card'], true); }

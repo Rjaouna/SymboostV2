@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}Commandes à pointer{% endblock %}
+{% block body %}
+<main class="container-fluid py-3" data-controller="commercial-order-picking">
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <div><h1 class="h4 mb-1">Commandes à pointer</h1><p class="text-muted mb-0">Commandes des clients de votre tournée active.</p></div>
+        <button type="button" class="btn btn-outline-danger" data-action="commercial-order-picking#locate" aria-label="Localiser les clients"><i class="bi bi-crosshair"></i></button>
+    </div>
+    <p class="small text-muted" role="status" data-commercial-order-picking-target="status"></p>
+    {% for order in orders %}
+        {% set client = order.user %}
+        <article class="card rounded-3 mb-2" data-commercial-order-picking-target="card"
+                 data-lat="{{ client.latitude ?? '' }}" data-lon="{{ client.longitude ?? '' }}">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="bi bi-shop text-success fs-4"></i>
+                    <div class="flex-grow-1" style="min-width:0;overflow-wrap:anywhere">
+                        <strong>{{ client.nomSociete ?: client.nomResponsable }}</strong>
+                        <div class="small text-muted">{{ order.numero }} · {{ client.codeClient }}</div>
+                        {% if client.adresse %}<div class="small text-muted">{{ client.adresse }}</div>{% endif %}
+                        <div class="small text-muted" data-distance></div>
+                    </div>
+                </div>
+                <div class="small my-2">{{ order.qtevalidee ?? 0 }} / {{ order.qte }} SIM pointées</div>
+                <a class="btn btn-danger w-100" href="{{ path('commercial_order_scan', {id: order.id}) }}"><i class="bi bi-upc-scan"></i> Pointer la commande</a>
+            </div>
+        </article>
+    {% else %}
+        <p class="text-muted">Aucune commande à pointer pour votre tournée.</p>
+    {% endfor %}
+    <button type="button" class="btn btn-link btn-sm" hidden data-commercial-order-picking-target="more" data-action="commercial-order-picking#showAll">Afficher les autres commandes</button>
+</main>
+{% endblock %}

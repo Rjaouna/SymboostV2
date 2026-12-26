@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Pointer la commande {{ order.numero }}{% endblock %}
+{% block body %}
+<main class="container-fluid py-3" data-controller="commercial-order-scan">
+    <a class="btn btn-outline-secondary btn-sm mb-3" href="{{ path('commercial_order_picking') }}"><i class="bi bi-arrow-left"></i> Commandes à pointer</a>
+    <h1 class="h4">{{ order.numero }}</h1>
+    <p>{{ order.user.nomSociete ?: order.user.nomResponsable }}</p>
+    <form class="card card-body mb-3" data-action="submit->commercial-order-scan#scan">
+        <input type="hidden" name="_token" value="{{ csrf_token('commercial_pick_' ~ order.id) }}">
+        <label class="form-label" for="pick-code">Code chapelet</label>
+        <input class="form-control mb-2" id="pick-code" name="code" required autocomplete="off" data-commercial-order-scan-target="code" autofocus>
+        <button class="btn btn-danger" data-commercial-order-scan-target="submit">Pointer</button>
+        <p class="mt-2 mb-0 small" role="status" data-commercial-order-scan-target="status"></p>
+    </form>
+    <div class="card card-body" data-commercial-order-scan-target="lines">
+        {% for line in order.preparationLines %}
+            <div>{{ line.type.nom }} · {{ line.validated }} / {{ line.quantity }} SIM</div>
+        {% endfor %}
+    </div>
+    <a class="btn btn-outline-danger mt-3" hidden data-commercial-order-scan-target="done" href="{{ path('commercial_order_picking') }}">Retour aux commandes</a>
+</main>
+{% endblock %}

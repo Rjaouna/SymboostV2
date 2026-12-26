@@ -425,6 +425,7 @@ final class UserController extends AbstractController
         $previousAddress = $geocodingService->buildAddress($user);
         $form = $this->createForm(UserType::class, $user, [
             'protect_official_company_data' => true,
+            'commercial_modules' => $user->getType() === 'Commercial',
         ]);
         $form->handleRequest($request);
 

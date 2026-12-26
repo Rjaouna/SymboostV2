@@ -15,6 +15,28 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[ORM\Index(name: 'IDX_FIELD_TOUR_ALLOWANCE', columns: ['user_id', 'field_tour_id', 'type_sim_id'])]
 class Commande
 {
+    // Historical client orders used TTC unit prices. New orders explicitly use HT.
+    #[ORM\Column(length: 12, options: ['default' => 'legacy'])]
+    private string $priceBasis = 'legacy';
+
+    public function getPriceBasis(): string { return $this->priceBasis; }
+    /** Display order amounts before tax, including historical client orders. */
+    public function getDisplayHtCents(): int
+    {
+        if (!$this->requestedItems->isEmpty()) {
+            return array_sum($this->requestedItems->map(static fn (CommandeItem $item): int => $item->getHtCents())->toArray());
+        }
+        if ($this->gift) return (int) round((float) $this->montantHt * 100);
+        $amount = (int) round((float) $this->total * 100);
+        return $this->priceBasis === 'legacy' && $this->canalVente === self::CANAL_CLIENT
+            ? intdiv($amount * 5 + 3, 6) : $amount;
+    }
+    public function setPriceBasis(string $basis): static
+    {
+        if (!in_array($basis, ['legacy', 'ht'], true)) throw new \InvalidArgumentException('Base tarifaire invalide.');
+        $this->priceBasis = $basis;
+        return $this;
+    }
     public const CANAL_COMPTOIR = 'comptoir';
     public const CANAL_TERRAIN = 'terrain';
     public const CANAL_CLIENT = 'client';

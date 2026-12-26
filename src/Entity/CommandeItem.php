@@ -57,7 +57,12 @@ class CommandeItem
     public function getDiscountBasisPoints(): int { return $this->discountBasisPoints; }
     public function getTypeName(): string { return $this->typeName ?? (string) $this->simType->getNom(); }
     public function getTotalCents(): int { return $this->quantity * $this->unitPriceCents; }
-    public function getHtCents(): int { return intdiv($this->getTotalCents() * 5 + 3, 6); }
+    public function getDisplayUnitPriceHtCents(): int
+    {
+        return $this->commande->getPriceBasis() === 'ht' ? $this->unitPriceCents : intdiv($this->unitPriceCents * 5 + 3, 6);
+    }
+    public function getHtCents(): int { return $this->commande->getPriceBasis() === 'ht' ? $this->getTotalCents() : intdiv($this->getTotalCents() * 5 + 3, 6); }
+    public function getVatCents(): int { return $this->commande->getPriceBasis() === 'ht' ? intdiv($this->getHtCents() + 2, 5) : $this->getTotalCents() - $this->getHtCents(); }
     public function prepare(int $quantity): void
     {
         if ($quantity < 1 || $quantity > $this->getRemaining()) { throw new \DomainException('La quantité scannée dépasse le reste à préparer pour ce type.'); }

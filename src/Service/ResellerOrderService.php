@@ -42,15 +42,15 @@ final class ResellerOrderService
     /** Payment service holds the user lock; record the paid quote, even if the catalogue has since changed. */
     public function confirmCheckout(OrderCheckout $checkout): Commande
     {
-        return $this->record($checkout->getUser(), $checkout->getItems()->map(static fn ($item): array => $item->line())->toArray(), $checkout->getId(), $checkout->getShippingAddressSnapshot());
+        return $this->record($checkout->getUser(), $checkout->getItems()->map(static fn ($item): array => $item->line())->toArray(), $checkout->getId(), $checkout->getShippingAddressSnapshot(), $checkout->getPriceBasis());
     }
 
-    private function record(User $user, array $lines, ?string $token, ?array $shipping = null): Commande
+    private function record(User $user, array $lines, ?string $token, ?array $shipping = null, string $basis = 'ht'): Commande
     {
             $total = array_sum(array_column($lines, 'totalCents'));
             $order = (new Commande())->setNumero($this->numbering->nextNumber())->setUser($user)->setCodeClient($user->getCodeClient())
-                ->setClientRequestToken($token)->setCanalVente(Commande::CANAL_CLIENT)->setStatus('en_attente')->setQtevalidee(0)
-                ->setQte(array_sum(array_column($lines, 'simQuantity')))->setTotal(number_format($total / 100, 2, '.', ''))->setMontantHt(round($total / 120, 2))
+                ->setClientRequestToken($token)->setPriceBasis($basis)->setCanalVente(Commande::CANAL_CLIENT)->setStatus('en_attente')->setQtevalidee(0)
+                ->setQte(array_sum(array_column($lines, 'simQuantity')))->setTotal(number_format($total / 100, 2, '.', ''))->setMontantHt($total / 100)
                 ->setTypeSim(count($lines) === 1 ? $lines[0]['type'] : null)->setSimType(count($lines) === 1 ? ($lines[0]['name'] ?? $lines[0]['type']->getNom()) : 'Commande groupée ('.count($lines).' types)');
             if ($shipping !== null) $order->setShippingAddressSnapshot($shipping);
             foreach ($lines as $line) {

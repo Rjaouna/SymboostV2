@@ -7,6 +7,7 @@ use App\Service\ProfileCompletionService;
 use App\Service\ResellerDashboardMetrics;
 use App\Service\TourneeOverview;
 use App\Service\CommercialHomeProgress;
+use App\Service\CommercialOrderPicking;
 use App\Repository\CommercialRepository;
 use App\Repository\BannerRepository;
 use App\Repository\CarteSimRepository;
@@ -46,6 +47,7 @@ class SymaBusinessController extends AbstractController
         ResellerDashboardMetrics $dashboardMetrics,
         TourneeOverview $tourneeOverview,
         CommercialHomeProgress $commercialHomeProgress,
+        CommercialOrderPicking $commercialOrderPicking,
     ): Response
     {
         if (!$this->businessConfigChecker->isConfigComplete() && $this->isGranted('ROLE_ADMIN')) {
@@ -68,6 +70,7 @@ class SymaBusinessController extends AbstractController
             return $this->render('syma_business/index.html.twig', [
                 'factures' => [],
                 'commercial_tour_count' => $commercial ? $tourneeRepository->countOpenByCommercial($commercial->getId()) : 0,
+                'commercial_picking_count' => $user->hasCommercialModule('pointage') ? $commercialOrderPicking->count($user) : 0,
                 'commercial_home_progress' => $progress,
             ]);
         }

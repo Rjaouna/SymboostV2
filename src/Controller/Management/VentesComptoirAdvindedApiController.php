@@ -196,7 +196,7 @@ class VentesComptoirAdvindedApiController extends AbstractController
                 $commande->setQte(count($cartesSim));
                 $commande->setQtevalidee(count($cartesSim));
                 $commande->setTotal(number_format($totalPrice, 2, '.', ''));
-                $commande->setMontantHt($totalPrice); // Vous pouvez ajuster en fonction de la TVA
+                $commande->setPriceBasis('ht')->setMontantHt($totalPrice);
                 $commande->setStatus('validee');
                 $commande->setCanalVente(Commande::CANAL_TERRAIN);
                 $soldByUser = $this->getUser();

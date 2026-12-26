@@ -29,8 +29,9 @@ class TourneeController extends AbstractController
 {
 
 	#[Route('/', name: 'tournee_index', methods: ['GET'])]
-	public function index(TourneeRepository $tourneeRepository, CommercialRepository $commercialRepository, TourneeOverview $overview): Response
+	public function index(TourneeRepository $tourneeRepository, CommercialRepository $commercialRepository, TourneeOverview $overview, \App\Service\CommercialAccess $access): Response
 	{
+		if ($this->isGranted('ROLE_COMMERCIAL')) $access->require('tournees');
 		$user = $this->getUser();
 		$tournees = [];
 		$commercialMetrics = null;
@@ -100,6 +101,9 @@ class TourneeController extends AbstractController
 
 	private function denyUnlessCommercial(): void
 	{
+		if ($this->getUser() instanceof \App\Entity\User && !$this->getUser()->hasCommercialModule('tournees')) {
+			throw $this->createAccessDeniedException('Le module tournées ne vous est pas attribué.');
+		}
 		if (!$this->isGranted('ROLE_COMMERCIAL') || $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN')) {
 			throw $this->createAccessDeniedException('Cette actualisation est réservée à l’espace commercial.');
 		}
@@ -126,6 +130,9 @@ class TourneeController extends AbstractController
 		$isAdministrator = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPER_ADMIN');
 		if (!$isAdministrator && !$this->isGranted('ROLE_COMMERCIAL')) {
 			throw $this->createAccessDeniedException('L’historique des tournées est réservé à l’administration et aux commerciaux.');
+		}
+		if (!$isAdministrator && $this->getUser() instanceof User && !$this->getUser()->hasCommercialModule('tournees')) {
+			throw $this->createAccessDeniedException('Le module tournées ne vous est pas attribué.');
 		}
 
 		$commercialId = null;
@@ -493,6 +500,9 @@ class TourneeController extends AbstractController
 		}
 
 		$user = $this->getUser();
+		if ($user instanceof \App\Entity\User && !$user->hasCommercialModule('tournees')) {
+			throw $this->createAccessDeniedException('Le module tournées ne vous est pas attribué.');
+		}
 		if (!$user || $tournee->getCommercial()?->getEmail() !== $user->getUserIdentifier()) {
 			throw $this->createAccessDeniedException('Vous ne pouvez pas accéder à cette tournée.');
 		}

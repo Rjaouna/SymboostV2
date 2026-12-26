@@ -91,6 +91,10 @@
         <div class="col-12">
             <section class="sb-form-section app-form-section" aria-labelledby="user-quota-form-title">
                 <h2 class="sb-form-section-title" id="user-quota-form-title">Paramètres commerciaux</h2>
+                {% if form.commercialModules is defined %}
+                    <p class="text-body-secondary">Choisissez les modules accessibles à ce commercial.</p>
+                    {{ form_row(form.commercialModules) }}
+                {% endif %}
                 {{ form_row(form.quotas, {label: 'Quota attribué', row_attr: {class: 'mb-0'}}) }}
             </section>
         </div>

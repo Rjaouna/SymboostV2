@@ -1,6 +1,6 @@
 {% set current_route = app.request.attributes.get('_route')|default('') %}
 {% set is_tour_route = current_route in ['tournee_index', 'tournee_show', 'tournee_history'] %}
-{% set is_scan_route = current_route in ['select_advinced_client_for_commercial', 'advinced_biper_commande_comptoir'] %}
+{% set is_scan_route = current_route in ['commercial_order_picking', 'commercial_order_scan'] %}
 {% set is_client_list = current_route == 'commercial_clients' %}
 {% set is_direct_sale = is_client_list and app.request.query.get('mode') == 'standalone' %}
 <div class="sb-commercial-navigation">
@@ -20,15 +20,21 @@
             <a class="sb-commercial-dock-item{{ current_route == 'app_syma_business' ? ' is-active' : '' }}" href="{{ path('app_syma_business') }}" aria-label="Accueil" title="Accueil"{% if current_route == 'app_syma_business' %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-house-door" aria-hidden="true"></i><span>Accueil</span>
             </a>
-            <a class="sb-commercial-dock-item{{ is_scan_route or (is_client_list and not is_direct_sale) ? ' is-active' : '' }}" href="{{ path('commercial_clients') }}" aria-label="Servir" title="Servir"{% if is_scan_route or (is_client_list and not is_direct_sale) %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
+            {% if app.user.hasCommercialModule('pointage') or is_granted('ROLE_ADMIN') %}
+            <a class="sb-commercial-dock-item{{ is_scan_route ? ' is-active' : '' }}" href="{{ path('commercial_order_picking') }}" aria-label="Servir" title="Servir"{% if is_scan_route %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-upc-scan" aria-hidden="true"></i><span>Servir</span>
             </a>
+            {% endif %}
+            {% if app.user.hasCommercialModule('tournees') or is_granted('ROLE_ADMIN') %}
             <a class="sb-commercial-dock-item{{ is_tour_route ? ' is-active' : '' }}" href="{{ path('tournee_index') }}" aria-label="Mes tournées" title="Mes tournées"{% if is_tour_route %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-map" aria-hidden="true"></i><span>Mes tournées</span>
             </a>
+            {% endif %}
+            {% if app.user.hasCommercialModule('hors_tournee') or is_granted('ROLE_ADMIN') %}
             <a class="sb-commercial-dock-item{{ is_direct_sale ? ' is-active' : '' }}" href="{{ path('commercial_clients', {mode: 'standalone'}) }}" aria-label="Hors tournée" title="Hors tournée"{% if is_direct_sale %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-shop" aria-hidden="true"></i><span>Hors tournée</span>
             </a>
+            {% endif %}
             <a class="sb-commercial-dock-item{{ current_route in ['app_profile', 'app_profile_change_password'] ? ' is-active' : '' }}" href="{{ path('app_profile') }}" aria-label="Mon profil" title="Mon profil"{% if current_route in ['app_profile', 'app_profile_change_password'] %} aria-current="page"{% endif %} data-action="click->commercial-navigation#close">
                 <i class="bi bi-person" aria-hidden="true"></i><span>Mon profil</span>
             </a>

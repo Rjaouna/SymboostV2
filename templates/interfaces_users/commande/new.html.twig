@@ -78,10 +78,10 @@
                     <p class="sb-order-preview-empty" data-order-form-target="previewEmpty" {{ order_valid ? 'hidden' : '' }}>Ajoutez des chapelets pour composer votre commande.</p>
                     <p class="visually-hidden" data-order-form-target="previewType">{{ order_lines|map(line => line.type.nom)|join(' + ') }}</p>
                     <dl class="sb-order-price-breakdown">
-                        <div><dt>Sous-total TTC</dt><dd data-order-form-target="previewSubtotal">{{ order_base_total|number_format(2, ',', ' ') }} €</dd></div>
+                        <div><dt>Sous-total HT</dt><dd data-order-form-target="previewSubtotal">{{ order_base_total|number_format(2, ',', ' ') }} €</dd></div>
                         <div data-order-form-target="previewPricing" {{ order_discount_basis_points == 0 and order_discount == 0 ? 'hidden' : '' }}><dt data-order-form-target="previewDiscountLabel">Remise quota{% if order_discount_basis_points > 0 %} (−{{ (order_discount_basis_points / 100)|number_format(2, ',', ' ') }} %){% endif %}</dt><dd data-order-form-target="previewDiscount">−{{ order_discount|number_format(2, ',', ' ') }} €</dd></div>
                     </dl>
-                    <div class="sb-order-preview-total"><span>Total TTC</span><strong data-order-form-target="previewTotal">{{ order_total|number_format(2, ',', ' ') }} €</strong></div>
+                    <div class="sb-order-preview-total"><span>Total HT</span><strong data-order-form-target="previewTotal">{{ order_total|number_format(2, ',', ' ') }} €</strong></div>
                     <button class="btn btn-primary sb-order-continue app-btn" type="submit" data-order-form-target="submit">{% if wizard_step == 2 %}<span>{{ order_total > 0 ? 'Payer et commander' : 'Confirmer la commande gratuite' }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% else %}<span>Continuer vers la confirmation</span><i class="bi bi-arrow-right" aria-hidden="true"></i>{% endif %}</button>
                     <div class="sb-order-preview-stock visually-hidden"><span>{{ wizard_step == 2 ? 'Quota restant par type' : 'Votre sélection' }}</span><strong data-order-form-target="availability">{{ order_lines|length }} type(s) de cartes</strong></div>
                     {% if wizard_step == 2 %}<dl class="sb-order-quota-list">{% for line in order_lines %}<div><dt>{{ line.type.nom }}</dt><dd data-order-remaining="{{ line.type.id }}">{{ line.remaining - line.quantity }} chapelets</dd></div>{% endfor %}</dl>{% endif %}

@@ -39,6 +39,11 @@ final class CommercialVisitCompletion
         if ($invoicedIds) $query->andWhere('o.id NOT IN (:ids)')->setParameter('ids', $invoicedIds);
         // A scan arriving after the preview must remain visible and billable.
         if ((int) $query->getQuery()->getSingleScalarResult() > 0) return false;
+        $pendingOrders = $this->manager->createQueryBuilder()->select('COUNT(o.id)')->from(Commande::class, 'o')
+            ->where('o.user = :client AND o.canalVente = :channel AND o.gift = false AND o.status IN (:statuses)')
+            ->setParameter('client', $client)->setParameter('channel', Commande::CANAL_CLIENT)
+            ->setParameter('statuses', ['en_attente', 'en_cours'])->getQuery()->getSingleScalarResult();
+        if ((int) $pendingOrders > 0) return false;
 
         $visitedAt = new \DateTimeImmutable();
         $client->setDelivered(true)->setLastVisite($visitedAt);
