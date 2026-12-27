@@ -45,7 +45,7 @@ export default class extends Controller {
 
             this.badgeTarget.textContent = String(count);
             this.element.setAttribute('aria-label', this.kindValue === 'orders'
-                ? `Pointage des commandes, ${count} commande${count === 1 ? '' : 's'} à pointer`
+                ? `Commandes SYMBOOST, ${count} commande${count === 1 ? '' : 's'} à pointer`
                 : `Mes tournées, ${count} tournée${count === 1 ? '' : 's'} ouverte${count === 1 ? '' : 's'}`);
         } catch (error) {
             if (error.name !== 'AbortError') {

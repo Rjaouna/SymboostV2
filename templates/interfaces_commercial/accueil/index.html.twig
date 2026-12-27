@@ -25,10 +25,10 @@
         <a class="sb-commercial-action sb-commercial-action--serve" data-sb-panel href="{{ path('commercial_order_picking') }}"
            data-controller="commercial-tour-count" data-commercial-tour-count-kind-value="orders"
            data-commercial-tour-count-url-value="{{ path('commercial_order_picking_count') }}"
-           aria-label="Pointage des commandes, {{ commercial_picking_count|default(0) }} commandes à pointer">
+           aria-label="Commandes SYMBOOST, {{ commercial_picking_count|default(0) }} commandes à pointer">
             <span class="sb-commercial-action-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
             <span class="sb-commercial-action-divider" aria-hidden="true"></span>
-            <span class="sb-commercial-action-copy"><strong>Pointage des commandes</strong><small>Pointer les commandes des clients de votre tournée.</small></span>
+            <span class="sb-commercial-action-copy"><strong>Commandes SYMBOOST</strong><small>Pointer les commandes des clients de votre tournée.</small></span>
             <i class="bi bi-chevron-right sb-commercial-action-arrow" aria-hidden="true"></i>
             <span class="sb-commercial-tour-count" data-commercial-tour-count-target="badge" aria-hidden="true">{{ commercial_picking_count|default(0) }}</span>
         </a>
