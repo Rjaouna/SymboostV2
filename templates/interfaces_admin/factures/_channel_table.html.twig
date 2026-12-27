@@ -1,0 +1,50 @@
+{% if factures is empty %}
+    {% include 'partials/empty_state.html.twig' with {icon: 'bi bi-receipt', title: 'Aucun document', description: 'Aucune facture ne correspond à cette sélection.'} %}
+{% else %}
+<div class="sb-billing-table app-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle app-table mb-0">
+            <thead><tr><th>Référence</th><th>Date</th><th>Client</th><th class="text-end">Montant HT</th><th class="text-end">TVA</th><th class="text-end">Total TTC</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            {% for facture in factures %}
+                {% set credit = facture.type == 'AVV' %}
+                {% set paid = not credit and (facture.statutPaiement == 'Payé' or facture.soldeeParAvoir) %}
+                <tr>
+                    <td><a data-action="click->invoice-workspace#open" data-invoice-id="{{ facture.id }}" href="{{ path('facture_detail', {id: facture.id}) }}">{{ facture.numeroFacture }}</a>{% if credit %}<small class="d-block text-muted">Avoir</small>{% endif %}</td>
+                    <td>{{ facture.createdAt ? facture.createdAt|date('d/m/Y') : '—' }}</td>
+                    <td>{{ facture.client ? (facture.client.nomSociete ?: facture.client.nomResponsable) : 'Client non renseigné' }}</td>
+                    <td class="text-end">{{ facture.montantHT|number_format(2, ',', ' ') }} €</td>
+                    <td class="text-end">{{ facture.montantTVA|number_format(2, ',', ' ') }} €</td>
+                    <td class="text-end"><strong>{{ facture.montantTTC|number_format(2, ',', ' ') }} €</strong></td>
+                    <td><span class="sb-status {{ credit ? 'sb-status-info' : (paid ? 'sb-status-success' : 'sb-status-warning') }}">{{ credit ? 'Avoir' : (paid ? 'Réglée' : 'À régler') }}</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary btn-sm" data-action="click->invoice-workspace#open" data-invoice-id="{{ facture.id }}" href="{{ path('facture_detail', {id: facture.id}) }}" aria-label="Consulter {{ facture.numeroFacture }}"><i class="bi bi-eye" aria-hidden="true"></i> Consulter</a>
+                        {% if not credit and not paid %}
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalPaiement{{ facture.id }}" aria-label="Valider le paiement de {{ facture.numeroFacture }}"><i class="bi bi-credit-card" aria-hidden="true"></i></button>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% for facture in factures %}
+    {% if facture.type != 'AVV' and facture.statutPaiement != 'Payé' and not facture.soldeeParAvoir %}
+        <div class="modal fade app-modal" id="modalPaiement{{ facture.id }}" tabindex="-1" aria-labelledby="modalPaiementLabel{{ facture.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                <form action="{{ path('facture_update_paiement', {id: facture.id}) }}" method="post" data-controller="invoice-payment" data-invoice-payment-invoice-id-value="{{ facture.id }}" data-action="submit->invoice-payment#submit">
+                    <input type="hidden" name="_token" value="{{ csrf_token('update-paiement-' ~ facture.id) }}">
+                    <div class="modal-header"><h2 class="modal-title fs-5" id="modalPaiementLabel{{ facture.id }}">Paiement · {{ facture.numeroFacture }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+                    <div class="modal-body"><label class="form-label" for="modePaiement{{ facture.id }}">Mode de paiement</label>
+                        <select name="modePaiement" id="modePaiement{{ facture.id }}" class="form-select">
+                            {% for mode in ['Carte', 'Virement', 'Chèque', 'Espèces'] %}<option value="{{ mode }}">{{ mode }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button><button type="submit" class="btn btn-primary">Confirmer le paiement</button></div>
+                </form>
+            </div></div>
+        </div>
+    {% endif %}
+{% endfor %}
+{% endif %}

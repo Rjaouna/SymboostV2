@@ -6,6 +6,7 @@ use App\Entity\Commande;
 use App\Form\CommandeType;
 use App\Repository\CommandeRepository;
 use App\Repository\ZoneRepository;
+use App\Service\OrderChannelWorkspace;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,15 +27,36 @@ final class CommandeController extends AbstractController
         Request $request,
         CommandeRepository $commandeRepository,
         ZoneRepository $zoneRepository,
+        OrderChannelWorkspace $workspace,
     ): Response
     {
+        $group = $request->query->getString('group');
+        if ($group !== '' && !isset(OrderChannelWorkspace::CHANNELS[$group])) throw $this->createNotFoundException();
+        $zoneKey = $request->query->getString('zone');
+        if ($group !== '' && $zoneKey !== '' && !preg_match('/^(unknown|[1-9][0-9]*)$/D', $zoneKey)) throw $this->createNotFoundException();
+        if (($group !== '' && $zoneKey === '') || ($group === '' && $request->query->count() === 0)) {
+            $channels = $workspace->overview();
+            return $this->render('commande/channels.html.twig', ['channels' => $channels, 'group' => $group ?: null, 'channel_labels' => OrderChannelWorkspace::CHANNELS]);
+        }
         $filters = $this->readFilters($request);
+        $filters['channelGroup'] = $group ?: null;
+        if ($group !== '' && $zoneKey === 'unknown') $filters['unknownZone'] = true;
+        $zoneLabel = null;
+        if ($group !== '' && $zoneKey !== '' && $zoneKey !== 'unknown') {
+            $zone = $zoneRepository->find((int) $zoneKey);
+            if (!$zone) throw $this->createNotFoundException('Zone introuvable.');
+            $zoneLabel = $zone->getNom();
+        }
         $total = $commandeRepository->countForOperations($filters);
         $pagination = $this->buildPagination($total, max(1, $request->query->getInt('page', 1)));
 
         return $this->render('commande/index.html.twig', [
             'commandes' => $commandeRepository->findForOperations($filters, $pagination['limit'], $pagination['offset']),
             'summary' => $commandeRepository->getOperationsSummary($filters),
+            'total_ht_cents' => $workspace->filteredHt($filters, $total),
+            'channel_group' => $group ?: null,
+            'channel_labels' => OrderChannelWorkspace::CHANNELS,
+            'zone_label' => $zoneLabel ?? ($zoneKey === 'unknown' ? 'Zone non renseignée' : null),
             'filters' => $filters,
             'filter_options' => [
                 'zones' => $zoneRepository->findBy([], ['nom' => 'ASC']),
@@ -97,7 +119,7 @@ final class CommandeController extends AbstractController
         return [
             'search' => trim($request->query->getString('search')),
             'status' => in_array($status, ['en_attente', 'en_cours', 'validee', 'livree', 'annulee'], true) ? $status : null,
-            'zone' => $request->query->getInt('zone') ?: null,
+            'zone' => ctype_digit($request->query->getString('zone')) ? ((int) $request->query->getString('zone') ?: null) : null,
             'canal' => in_array($canal, [Commande::CANAL_COMPTOIR, Commande::CANAL_TERRAIN, Commande::CANAL_CLIENT], true) ? $canal : null,
             'billed' => in_array($billed, ['yes', 'no'], true) ? $billed : null,
             'commercial' => '' !== $commercial ? $commercial : null,

@@ -1,49 +1,104 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Gestion des factures{% endblock %}
-
+{% block title %}Factures | SYMBOOST{% endblock %}
 {% block body %}
-<div data-controller="invoice-workspace"
+<div class="sb-billing" data-controller="invoice-workspace"
      data-invoice-workspace-modal-url-value="{{ path('app_facture_modal', {id: 0}) }}"
-     data-invoice-workspace-list-url-value="{{ path('app_facture_workspace_list') }}"
+     data-invoice-workspace-list-url-value="{{ path('app_facture_workspace_list', channel ? {canal: channel, zone: zone ?? ''} : {}) }}"
      data-invoice-workspace-generate-url-value="{{ path('generate_all_invoices_fac') }}"
-     data-invoice-workspace-generate-csrf-token-value="{{ csrf_token('invoice_generation') }}">
-    {% include 'partials/header_card.html.twig' with {
-        icon_class: 'bi bi-receipt',
-        section_title: 'Gestion des factures',
-        section_description: 'Générez les documents mensuels, suivez les règlements et consultez leur détail.',
-        button_text: 'Générer les factures',
-        button_link: path('generate_all_invoices_fac'),
-        button_style: 'primary',
-        button_icon_class: 'bi bi-plus-lg',
-        button_disabled: not invoice_generation_ready,
-        button_disabled_reason: invoice_generation_unavailable_reason,
-        button_action: 'click->invoice-workspace#generate',
-        button_extra_class: 'js-invoice-generate'
-    } %}
-
-    {{ include('interfaces_admin/factures/_generation_unavailable.html.twig') }}
-
-    <div class="sb-guidance mb-4" role="note">
-        <span class="sb-guidance-icon" aria-hidden="true"><i class="bi bi-calendar-check"></i></span>
-        <div>
-            <strong>Clôture mensuelle</strong>
-            <p>La génération couvre les commandes enregistrées du premier au dernier jour du mois. Vérifiez les validations avant de lancer l’opération.</p>
+     data-invoice-workspace-generate-csrf-token-value="{{ csrf_token('invoice_generation') }}"
+     data-invoice-workspace-navigation-value="true">
+    {% set current = channel ? channels[channel].label : null %}
+    {% if channel %}
+        <nav class="sb-billing-crumb" aria-label="Fil d’Ariane">
+            <a href="{{ path('app_facture_list') }}"><i class="bi bi-house" aria-hidden="true"></i> Factures</a>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            {% if zone %}<a href="{{ path('app_facture_list', {canal: channel}) }}">{{ current }}</a>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i><span aria-current="page">{{ zones[zone].label }}</span>
+            {% else %}<span aria-current="page">{{ current }}</span>{% endif %}
+        </nav>
+    {% endif %}
+    <header class="sb-billing-header">
+        <div class="sb-billing-heading">
+            <span class="sb-billing-icon"><i class="bi {{ zone ? 'bi-receipt' : (channel ? 'bi-geo-alt' : 'bi-file-earmark-text') }}" aria-hidden="true"></i></span>
+            <div>
+                <h1>{{ zone ? 'Factures – ' ~ current ~ ' / ' ~ zones[zone].label : (channel ? 'Zones – Canal ' ~ current : 'Factures') }}</h1>
+                <p>{{ zone ? 'Consultez les documents de cette zone.' : (channel ? 'Sélectionnez une zone pour consulter ses factures.' : 'Gérez et suivez vos factures en ligne et locales.') }}</p>
+            </div>
         </div>
+        <div class="sb-billing-actions">
+            {% if channel %}<a class="btn btn-outline-secondary" href="{{ path('app_facture_list', zone ? {canal: channel} : {}) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour</a>{% endif %}
+            {% if not channel %}
+                <button type="button" class="btn btn-primary" data-action="invoice-workspace#generate" {% if not invoice_generation_ready %}disabled title="{{ invoice_generation_unavailable_reason }}"{% endif %}><i class="bi bi-plus-lg" aria-hidden="true"></i> Générer les factures</button>
+            {% endif %}
+        </div>
+    </header>
+    {% if not channel %}
+        <div class="sb-billing-channels">
+            {% for item in [
+                {key: 'symboost', icon: 'bi-cart3', description: 'Factures des commandes en ligne depuis l’espace revendeur.'},
+                {key: 'local', icon: 'bi-shop', description: 'Factures des ventes enregistrées via l’interface interne.'},
+                {key: 'unknown', icon: 'bi-question-circle', description: 'Documents historiques sans commande rattachée.'}
+            ] %}
+                {% set key = item.key %}
+                {% if key != 'unknown' or channels[key].count > 0 %}
+                <a class="sb-billing-channel" href="{{ path('app_facture_list', {canal: key}) }}">
+                    <div class="sb-billing-channel-top">
+                        <span class="sb-billing-icon"><i class="bi {{ item.icon }}" aria-hidden="true"></i></span>
+                        <span class="sb-billing-copy"><strong>{{ channels[key].label }}</strong><small>{{ item.description }}</small></span>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </div>
+                    <div class="sb-billing-metrics">
+                        <span><i class="bi bi-receipt" aria-hidden="true"></i><b>{{ channels[key].count }}</b> documents</span>
+                        <span><i class="bi bi-database" aria-hidden="true"></i><span><small>Total HT</small><b>{{ (channels[key].ht / 100)|number_format(2, ',', ' ') }} €</b></span></span>
+                    </div>
+                    {% if channels[key].mixed %}<small class="sb-billing-note">{{ channels[key].mixed }} document(s) multicanaux inclus au montant intégral.</small>{% endif %}
+                </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {{ include('interfaces_admin/factures/_generation_unavailable.html.twig') }}
+    {% elseif not zone %}
+        <div class="sb-billing-zones">
+            {% for key, area in zones %}
+                <a class="sb-billing-zone" href="{{ path('app_facture_list', {canal: channel, zone: key}) }}">
+                    <div><span class="sb-billing-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><strong>{{ area.label }}</strong><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></div>
+                    <small><i class="bi bi-receipt" aria-hidden="true"></i> {{ area.count }} document(s)</small>
+                    <small><i class="bi bi-database" aria-hidden="true"></i> {{ (area.ht / 100)|number_format(2, ',', ' ') }} € HT</small>
+                    {% if area.shared %}<small class="sb-billing-note">{{ area.shared }} document(s) partagé(s), montant intégral inclus.</small>{% endif %}
+                </a>
+            {% else %}
+                <p class="sb-billing-empty">Aucun document pour ce canal.</p>
+            {% endfor %}
+        </div>
+        <p class="sb-billing-note">La zone de tournée est prioritaire. À défaut, la zone actuelle du client est utilisée.</p>
+    {% else %}
+        <div class="sb-billing-kpis">
+            <div><small>Documents</small><strong>{{ invoice_summary.total }}</strong></div>
+            <div><small>Total HT</small><strong>{{ invoice_summary.ht|number_format(2, ',', ' ') }} €</strong></div>
+            <div><small>Total TTC</small><strong>{{ invoice_summary.ttc|number_format(2, ',', ' ') }} €</strong></div>
+            <div class="is-success"><small>Réglés</small><strong>{{ invoice_summary.paid }}</strong></div>
+            <div class="is-pending"><small>À régler</small><strong>{{ invoice_summary.pending }}</strong></div>
+        </div>
+        <form class="sb-billing-filters" method="get" action="{{ path('app_facture_list') }}">
+            <input type="hidden" name="canal" value="{{ channel }}"><input type="hidden" name="zone" value="{{ zone }}">
+            <label>Rechercher<input class="form-control" name="search" value="{{ filters[0] }}" placeholder="Référence ou client"></label>
+            <label>Du<input class="form-control" type="date" name="from" value="{{ filters[2] }}"></label>
+            <label>Au<input class="form-control" type="date" name="to" value="{{ filters[3] }}"></label>
+            <label>Statut<select class="form-select" name="payment">
+                <option value="">Tous les statuts</option><option value="paid" {{ filters[1] == 'paid' ? 'selected' }}>Réglés</option><option value="pending" {{ filters[1] == 'pending' ? 'selected' }}>À régler</option>
+            </select></label>
+            <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrer</button>
+            <a class="btn btn-link" href="{{ path('app_facture_list', {canal: channel, zone: zone}) }}">Effacer</a>
+            <a class="btn btn-outline-secondary" data-turbo="false" href="{{ path('app_facture_channel_export', {canal: channel, zone: zone, search: filters[0], payment: filters[1], from: filters[2], to: filters[3]}) }}"><i class="bi bi-download" aria-hidden="true"></i> Exporter</a>
+        </form>
+        <div data-invoice-workspace-target="summary" class="sb-billing-note">{{ invoice_summary.total }} documents</div>
+        <div data-invoice-workspace-target="tableContainer">{{ include('interfaces_admin/factures/_channel_table.html.twig') }}</div>
+    {% endif %}
+    <div class="modal fade app-modal" id="invoiceWorkspaceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen"><div class="modal-content">
+            <div class="modal-header app-modal-header"><h2 class="modal-title fs-5">Document de facturation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+            <div class="modal-body app-modal-body" data-invoice-workspace-target="modalContent"></div>
+        </div></div>
     </div>
-
-    <section class="sb-invoice-workspace">
-        <div class="sb-invoice-filters" role="search">
-            <span class="sb-invoice-filter-label">Documents</span>
-            <label class="form-check"><input class="form-check-input" type="checkbox" checked data-invoice-workspace-target="invoice" data-action="change->invoice-workspace#refresh"> <span>Factures</span></label>
-            <label class="form-check"><input class="form-check-input" type="checkbox" checked data-invoice-workspace-target="credit" data-action="change->invoice-workspace#refresh"> <span>Avoirs</span></label>
-            <span class="sb-invoice-filter-label">Règlement</span>
-            <label class="form-check"><input class="form-check-input" type="checkbox" checked data-invoice-workspace-target="pending" data-action="change->invoice-workspace#refresh"> <span>À régler</span></label>
-            <label class="form-check"><input class="form-check-input" type="checkbox" data-invoice-workspace-target="paid" data-action="change->invoice-workspace#refresh"> <span>Réglées</span></label>
-        </div>
-        <div class="sb-invoice-summary" data-invoice-workspace-target="summary">{{ invoice_summary.total }} documents · {{ invoice_summary.pending }} à encaisser · {{ invoice_summary.outstanding|number_format(2, ',', ' ') }} € à recevoir</div>
-        <div data-invoice-workspace-target="tableContainer">{{ include('interfaces_admin/factures/_table.html.twig', {is_admin_view: true}) }}</div>
-        <div class="modal fade app-modal" id="invoiceWorkspaceModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-fullscreen"><div class="modal-content"><div class="modal-header app-modal-header"><h2 class="modal-title fs-5 app-modal-title">Document de facturation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div><div class="modal-body app-modal-body" data-invoice-workspace-target="modalContent"></div></div></div></div>
-    </section>
 </div>
 {% endblock %}

@@ -423,6 +423,10 @@
         "path": "\/assets\/styles\/design-system\/spacing-eQl0bof.css",
         "type": "css"
     },
+    "symboost-invoice-channels-css": {
+        "path": "\/assets\/styles\/invoice_channels-MU6IrEW.css",
+        "type": "css"
+    },
     "@hotwired\/stimulus": {
         "path": "\/assets\/vendor\/@hotwired\/stimulus\/stimulus.index-tbHQDkJ.js",
         "type": "js"

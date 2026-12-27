@@ -11,6 +11,18 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CommandeRepository extends ServiceEntityRepository
 {
+    /** Orders and their pricing snapshots for the channel and zone overview. */
+    public function findForChannelOverview(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->leftJoin('c.user', 'u')->addSelect('u')
+            ->leftJoin('u.codeZone', 'z')->addSelect('z')
+            ->leftJoin('c.fieldTour', 't')->addSelect('t')
+            ->leftJoin('t.zone', 'tz')->addSelect('tz')
+            ->leftJoin('c.requestedItems', 'i')->addSelect('i')
+            ->orderBy('c.id', 'DESC')->getQuery()->getResult();
+    }
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Commande::class);
@@ -73,7 +85,16 @@ class CommandeRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->setFirstResult($offset);
 
-        return $queryBuilder->getQuery()->getResult();
+        $orders = $queryBuilder->getQuery()->getResult();
+        if ($orders !== []) {
+            // Fetch line items after pagination to avoid truncating orders on a collection join.
+            $this->createQueryBuilder('orderWithItems')
+                ->leftJoin('orderWithItems.requestedItems', 'item')->addSelect('item')
+                ->andWhere('orderWithItems.id IN (:ids)')
+                ->setParameter('ids', array_map(static fn (Commande $order): int => $order->getId(), $orders))
+                ->getQuery()->getResult();
+        }
+        return $orders;
     }
 
     /**
@@ -138,6 +159,7 @@ class CommandeRepository extends ServiceEntityRepository
         $queryBuilder = $this->createQueryBuilder('c')
             ->leftJoin('c.user', 'u')->addSelect('u')
             ->leftJoin('u.codeZone', 'z')->addSelect('z')
+            ->leftJoin('c.fieldTour', 't')->addSelect('t')->leftJoin('t.zone', 'tz')->addSelect('tz')
             ->leftJoin('c.TypeSim', 'simType')->addSelect('simType');
 
         if ('' !== ($search = trim((string) ($filters['search'] ?? '')))) {
@@ -151,7 +173,18 @@ class CommandeRepository extends ServiceEntityRepository
         }
 
         if (null !== ($zone = $filters['zone'] ?? null)) {
-            $queryBuilder->andWhere('z.id = :zone')->setParameter('zone', $zone);
+            $queryBuilder->andWhere('COALESCE(tz.id, z.id) = :zone')->setParameter('zone', $zone);
+        }
+        if ($filters['unknownZone'] ?? false) {
+            $queryBuilder->andWhere('tz.id IS NULL AND z.id IS NULL');
+        }
+        if (($filters['channelGroup'] ?? null) === 'symboost') {
+            $queryBuilder->andWhere('c.canalVente = :groupClient')->setParameter('groupClient', Commande::CANAL_CLIENT);
+        } elseif (($filters['channelGroup'] ?? null) === 'local') {
+            $queryBuilder->andWhere('c.canalVente IN (:groupLocal)')->setParameter('groupLocal', [Commande::CANAL_TERRAIN, Commande::CANAL_COMPTOIR]);
+        } elseif (($filters['channelGroup'] ?? null) === 'unknown') {
+            $queryBuilder->andWhere('c.canalVente NOT IN (:knownChannels) OR c.canalVente IS NULL')
+                ->setParameter('knownChannels', [Commande::CANAL_CLIENT, Commande::CANAL_TERRAIN, Commande::CANAL_COMPTOIR]);
         }
 
         if (null !== ($type = $filters['simType'] ?? null)) {

@@ -9,6 +9,7 @@ export default class extends Controller {
         listUrl: String,
         generateUrl: String,
         generateCsrfToken: String,
+        navigation: Boolean,
     };
 
     connect() {
@@ -133,6 +134,11 @@ export default class extends Controller {
     }
 
     async reloadList() {
+        if (this.navigationValue) {
+            // Generation and payment can change channel totals and zone membership.
+            window.location.reload();
+            return;
+        }
         this.listController?.abort();
         const controller = new AbortController();
         this.listController = controller;

@@ -44,6 +44,10 @@ return [
         'path' => './assets/styles/design-system/spacing.css',
         'type' => 'css',
     ],
+    'symboost-invoice-channels-css' => [
+        'path' => './assets/styles/invoice_channels.css',
+        'type' => 'css',
+    ],
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
     ],

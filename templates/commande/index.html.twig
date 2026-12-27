@@ -4,12 +4,19 @@
 {% block title %}Commandes | SYM Boost{% endblock %}
 
 {% block body %}
+    {% if channel_group %}
+        <nav class="sb-billing-crumb mb-3" aria-label="Fil d’Ariane">
+            <a href="{{ path('app_commande_index') }}">Commandes</a><i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <a href="{{ path('app_commande_index', {group: channel_group}) }}">{{ channel_labels[channel_group] }}</a>
+            {% if zone_label %}<i class="bi bi-chevron-right" aria-hidden="true"></i><span aria-current="page">{{ zone_label }}</span>{% endif %}
+        </nav>
+    {% endif %}
     {% include 'partials/header_card.html.twig' with {
         icon_class: 'bi bi-bag-check',
-        section_title: 'Commandes',
+        section_title: channel_group ? 'Commandes – ' ~ channel_labels[channel_group] ~ ' / ' ~ (zone_label ?? 'Toutes les zones') : 'Commandes',
         section_description: 'Pilotez les volumes, les livraisons et les montants par période, zone et canal de vente.',
-        button_text: 'Faire une livraison',
-        button_link: path('select_advinced_client'),
+        button_text: channel_group ? 'Retour aux zones' : 'Faire une livraison',
+        button_link: channel_group ? path('app_commande_index', {group: channel_group}) : path('select_advinced_client'),
         button_panel: true,
         button_style: 'primary',
         button_icon_class: 'bi bi-truck'
@@ -26,9 +33,9 @@
         </article>
         <article class="sb-kpi">
             <span class="sb-kpi-icon"><i class="bi bi-currency-euro" aria-hidden="true"></i></span>
-            <strong class="sb-kpi-value">{{ summary.totalAmount|number_format(2, ',', ' ') }} €</strong>
-            <span class="sb-kpi-label">Montant total</span>
-            <span class="sb-kpi-meta">commandes filtrées</span>
+            <strong class="sb-kpi-value">{{ (total_ht_cents / 100)|number_format(2, ',', ' ') }} €</strong>
+            <span class="sb-kpi-label">Montant total HT</span>
+            <span class="sb-kpi-meta">hors commandes annulées</span>
         </article>
         <article class="sb-kpi">
             <span class="sb-kpi-icon"><i class="bi bi-sim" aria-hidden="true"></i></span>
@@ -56,6 +63,10 @@
         </div>
 
         <form method="get" action="{{ path('app_commande_index') }}" class="app-form sb-orders-filter-grid" data-orders-filter-target="form" data-action="submit->orders-filter#submit">
+            {% if channel_group %}
+                <input type="hidden" name="group" value="{{ channel_group }}">
+                {% if app.request.query.get('zone') %}<input type="hidden" name="zone" value="{{ app.request.query.get('zone') }}">{% endif %}
+            {% endif %}
             <div class="sb-orders-filter-search">
                 <label class="form-label app-form-label" for="order-search">Recherche</label>
                 <div class="sb-orders-search-control">
@@ -81,7 +92,7 @@
                     </div>
                 </div>
             </div>
-            <div class="sb-orders-filter-zone">
+            {% if not channel_group %}<div class="sb-orders-filter-zone">
                 <label class="form-label app-form-label" for="order-zone">Zone</label>
                 <select class="form-select app-form-select" id="order-zone" data-sb-preserve name="zone" data-action="change->orders-filter#apply">
                     <option value="">Toutes les zones</option>
@@ -89,7 +100,7 @@
                         <option value="{{ zone.id }}" {{ filters.zone == zone.id ? 'selected' : '' }}>{{ zone.nom }}</option>
                     {% endfor %}
                 </select>
-            </div>
+            </div>{% endif %}
             <div class="sb-orders-filter-status">
                 <label class="form-label app-form-label" for="order-status">Statut</label>
                 <select class="form-select app-form-select" id="order-status" data-sb-preserve name="status" data-action="change->orders-filter#apply">
@@ -101,7 +112,7 @@
                     <option value="annulee" {{ filters.status == 'annulee' ? 'selected' : '' }}>Annulée</option>
                 </select>
             </div>
-            <div class="sb-orders-filter-channel">
+            {% if not channel_group %}<div class="sb-orders-filter-channel">
                 <label class="form-label app-form-label" for="order-channel">Canal</label>
                 <select class="form-select app-form-select" id="order-channel" data-sb-preserve name="canal" data-action="change->orders-filter#apply">
                     <option value="">Tous les canaux</option>
@@ -109,7 +120,7 @@
                     <option value="terrain" {{ filters.canal == 'terrain' ? 'selected' : '' }}>Terrain</option>
                     <option value="comptoir" {{ filters.canal == 'comptoir' ? 'selected' : '' }}>Comptoir</option>
                 </select>
-            </div>
+            </div>{% endif %}
             <div class="sb-orders-filter-billing">
                 <label class="form-label app-form-label" for="order-billed">Facturation</label>
                 <select class="form-select app-form-select" id="order-billed" data-sb-preserve name="billed" data-action="change->orders-filter#apply">
@@ -146,7 +157,7 @@
                 <table class="table table-hover align-middle mb-0 app-table" data-sb-table="static">
                     <thead>
                         <tr>
-                            <th scope="col">Numéro</th><th scope="col">Client</th><th scope="col">Zone</th><th scope="col">Type SIM</th><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Facturation</th><th scope="col" class="text-end">Commandé</th><th scope="col" class="text-end">Validé</th><th scope="col" class="text-end">Total</th><th scope="col">Création</th><th scope="col" class="text-end">Actions</th>
+                            <th scope="col">Numéro</th><th scope="col">Client</th><th scope="col">Zone</th><th scope="col">Type SIM</th><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Facturation</th><th scope="col" class="text-end">Commandé</th><th scope="col" class="text-end">Validé</th><th scope="col" class="text-end">Total HT</th><th scope="col">Création</th><th scope="col" class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody data-orders-filter-target="rows">
@@ -157,12 +168,13 @@
                             <tr>
                                 <td><strong class="sb-code-value">{{ entity_link('order', commande.id, commande.numero) }}</strong>{% if commande.gift %}{% include 'surprise/_badge.html.twig' %}{% endif %}</td>
                                 <td><strong>{{ entity_link('user', client ? client.id : null, client ? client.nomResponsable|default('Client non renseigné') : 'Client non renseigné') }}</strong>{% if client and client.codeClient %}<small class="d-block text-body-secondary">{{ client.codeClient }}</small>{% endif %}</td>
-                                <td>{{ client and client.codeZone ? client.codeZone.nom : 'Non attribuée' }}</td>
+                                {% set order_zone = commande.fieldTour ? commande.fieldTour.zone : null %}
+                                <td>{{ order_zone ? order_zone.nom : (client and client.codeZone ? client.codeZone.nom : 'Non attribuée') }}</td>
                                 <td>{{ entity_link('sim_type', commande.requestedItems.empty and commande.typeSim ? commande.typeSim.id : null, commande.productSummary|default('-')) }}</td>
                                 <td><span class="sb-status {{ commande.venteTerrain ? 'sb-status-info' : (commande.canalVente == 'client' ? 'sb-status-success' : 'sb-status-neutral') }} app-badge">{{ commande.venteTerrain ? 'Terrain' : (commande.canalVente == 'client' ? 'Commande client' : 'Comptoir') }}</span></td>
                                 <td><span class="sb-status {{ status_classes[commande.status]|default('sb-status-neutral') }} app-badge">{{ status_labels[commande.status]|default(commande.status) }}</span></td>
                                 <td><span class="sb-status {{ commande.factured ? 'sb-status-success' : 'sb-status-warning' }} app-badge">{{ commande.factured ? 'Facturée' : 'À facturer' }}</span></td>
-                                <td class="text-end">{{ commande.qte }}</td><td class="text-end">{{ commande.qtevalidee|default(0) }}</td><td class="text-end app-text-emphasis">{{ commande.total|number_format(2, ',', ' ') }} €</td><td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : '-' }}</td>
+                                <td class="text-end">{{ commande.qte }}</td><td class="text-end">{{ commande.qtevalidee|default(0) }}</td><td class="text-end app-text-emphasis">{{ (commande.displayHtCents / 100)|number_format(2, ',', ' ') }} € HT</td><td>{{ commande.createdAt ? commande.createdAt|date('d/m/Y H:i') : '-' }}</td>
                                 <td class="text-end"><div class="sb-row-actions app-table-actions" aria-label="Actions pour la commande {{ commande.numero }}"><a data-sb-panel class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('app_commande_show', {id: commande.id}) }}" aria-label="Voir la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les détails"><i class="bi bi-eye" aria-hidden="true"></i></a><a data-sb-panel class="btn btn-primary btn-sm sb-row-action app-btn-icon app-btn" href="{{ path('lignes_commande_show', {numeroCommande: commande.numero}) }}" aria-label="Voir les lignes de la commande {{ commande.numero }}" data-bs-toggle="tooltip" data-bs-title="Voir les lignes"><i class="bi bi-list-check" aria-hidden="true"></i></a>{% if is_granted('ROLE_SUPER_ADMIN') and commande.status == 'en_attente' %}{{ include('commande/_delete_form.html.twig') }}{% endif %}</div></td>
                             </tr>
                         {% endfor %}

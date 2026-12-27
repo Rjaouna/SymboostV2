@@ -12,6 +12,27 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class FactureRepository extends ServiceEntityRepository
 {
+    /** Fetch the relationships needed for channel and zone navigation, including credit notes. */
+    public function findForChannelWorkspace(): array
+    {
+        return $this->createQueryBuilder('f')
+            ->leftJoin('f.client', 'c')->addSelect('c')
+            ->leftJoin('c.codeZone', 'cz')->addSelect('cz')
+            ->leftJoin('f.orderLinks', 'l')->addSelect('l')
+            ->leftJoin('l.order', 'o')->addSelect('o')
+            ->leftJoin('o.fieldTour', 't')->addSelect('t')
+            ->leftJoin('t.zone', 'z')->addSelect('z')
+            ->leftJoin('f.factureOrigine', 'origin')->addSelect('origin')
+            ->leftJoin('origin.client', 'oc')->addSelect('oc')
+            ->leftJoin('oc.codeZone', 'ocz')->addSelect('ocz')
+            ->leftJoin('origin.orderLinks', 'ol')->addSelect('ol')
+            ->leftJoin('ol.order', 'oo')->addSelect('oo')
+            ->leftJoin('oo.fieldTour', 'ot')->addSelect('ot')
+            ->leftJoin('ot.zone', 'oz')->addSelect('oz')
+            ->orderBy('f.createdAt', 'DESC')->addOrderBy('f.id', 'DESC')
+            ->getQuery()->getResult();
+    }
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Facture::class);

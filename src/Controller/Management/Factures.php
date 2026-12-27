@@ -36,19 +36,25 @@ class Factures extends AbstractController
 
 	#[Route('/app/factures', name: 'app_facture_list')]
 	#[IsGranted('ROLE_ADMIN')]
-	public function factureList(Request $request): Response
+	public function factureList(Request $request, \App\Service\InvoiceChannelWorkspace $workspace): Response
 	{
-		return $this->render('interfaces_admin/factures/index.html.twig', array_merge(
-			$this->getWorkspaceContext($request),
-			$this->getInvoiceGenerationContext()
-		));
+        [$channel, $zone, $filters] = $this->channelParameters($request);
+        $data = $workspace->build($channel, $zone, ...$filters);
+        if ($zone !== null && !isset($data['zones'][$zone])) throw $this->createNotFoundException('Zone introuvable pour ce canal.');
+        return $this->render('interfaces_admin/factures/index.html.twig', array_merge(
+            $data, ['channel' => $channel, 'zone' => $zone, 'filters' => $filters],
+            $zone !== null ? $this->documentContext($data['documents']) : [], $this->getInvoiceGenerationContext()
+        ));
 	}
 
 	#[Route('/app/factures/liste', name: 'app_facture_workspace_list', methods: ['GET'])]
 	#[IsGranted('ROLE_ADMIN')]
-	public function workspaceList(Request $request): Response
+	public function workspaceList(Request $request, \App\Service\InvoiceChannelWorkspace $workspace): Response
 	{
-		$context = $this->getWorkspaceContext($request);
+        [$channel, $zone, $filters] = $this->channelParameters($request);
+        $context = $channel !== null && $zone !== null
+            ? $this->documentContext($workspace->build($channel, $zone, ...$filters)['documents'])
+            : $this->getWorkspaceContext($request);
 
 		return $this->json([
 			'html' => $this->renderView('interfaces_admin/factures/_table.html.twig', [
@@ -59,6 +65,64 @@ class Factures extends AbstractController
 			'summary' => $context['invoice_summary'],
 		]);
 	}
+
+    /** @return array{?string, ?string, array{string,string,string,string}} */
+    private function channelParameters(Request $request): array
+    {
+        $channel = $request->query->getString('canal');
+        $zone = $request->query->getString('zone');
+        if ($channel !== '' && !isset(\App\Service\InvoiceChannelWorkspace::CHANNELS[$channel])) throw $this->createNotFoundException();
+        if ($zone !== '' && ($channel === '' || !preg_match('/^(z[1-9][0-9]*|unknown)$/D', $zone))) throw $this->createNotFoundException();
+        $dates = [$request->query->getString('from'), $request->query->getString('to')];
+        foreach ($dates as $date) {
+            if ($date !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) || !($d = \DateTimeImmutable::createFromFormat('!Y-m-d', $date)) || $d->format('Y-m-d') !== $date)) {
+                throw $this->createNotFoundException('Date invalide.');
+            }
+        }
+        return [$channel ?: null, $zone ?: null, [trim($request->query->getString('search')), $request->query->getString('payment'), ...$dates]];
+    }
+
+    #[Route('/app/factures/export-canal', name: 'app_facture_channel_export', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function exportChannel(Request $request, \App\Service\InvoiceChannelWorkspace $workspace): Response
+    {
+        [$channel, $zone, $filters] = $this->channelParameters($request);
+        if ($channel === null || $zone === null) throw $this->createNotFoundException();
+        $data = $workspace->build($channel, $zone, ...$filters);
+        if (!isset($data['zones'][$zone])) throw $this->createNotFoundException();
+        $response = new \Symfony\Component\HttpFoundation\StreamedResponse(static function () use ($data): void {
+            $output = fopen('php://output', 'wb');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, ['Référence', 'Date', 'Client', 'HT', 'TVA', 'TTC', 'Statut'], ';', '"', '');
+            foreach ($data['documents'] as $invoice) {
+                $client = $invoice->getClient();
+                $safe = static fn (?string $value): string => preg_match('/^[\s]*[=+@\-\t\r]/u', $value ?? '') ? "'".$value : ($value ?? '');
+                fputcsv($output, [$safe($invoice->getNumeroFacture()), $invoice->getCreatedAt()?->format('d/m/Y'),
+                    $safe($client?->getNomSociete() ?: $client?->getNomResponsable()),
+                    number_format($invoice->getMontantHT() ?? 0, 2, ',', ''), number_format($invoice->getMontantTVA() ?? 0, 2, ',', ''),
+                    number_format($invoice->getMontantTTC() ?? 0, 2, ',', ''), $safe($invoice->getStatutPaiement())], ';', '"', '');
+            }
+            fclose($output);
+        });
+        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+        $response->headers->set('Content-Disposition', 'attachment; filename="factures-'.$channel.'-'.$zone.'.csv"');
+        $response->headers->set('Cache-Control', 'private, no-store');
+        return $response;
+    }
+
+    private function documentContext(array $factures): array
+    {
+        $summary = ['total' => count($factures), 'pending' => 0, 'paid' => 0, 'outstanding' => 0.0, 'billed' => 0.0, 'ht' => 0.0, 'ttc' => 0.0];
+        foreach ($factures as $facture) {
+            $summary['ht'] += (float) $facture->getMontantHT();
+            $summary['ttc'] += (float) $facture->getMontantTTC();
+            if ($facture->getType() === 'AVV') continue;
+            $summary['billed'] += (float) $facture->getMontantTTC();
+            if ($facture->getStatutPaiement() === 'Payé' || $facture->isSoldeeParAvoir()) ++$summary['paid'];
+            else { ++$summary['pending']; $summary['outstanding'] += $facture->getMontantRestantTtc(); }
+        }
+        return ['factures' => $factures, 'invoice_summary' => $summary, 'invoice_fulfilment' => $this->fulfilment->summaries($factures)];
+    }
 
 	#[Route('/facture/{id}/update-paiement', name: 'facture_update_paiement', methods: ['POST'])]
 	#[IsGranted('ROLE_ADMIN')]

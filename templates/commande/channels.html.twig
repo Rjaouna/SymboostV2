@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+{% block title %}Commandes | SYMBOOST{% endblock %}
+{% block body %}
+<div class="sb-billing">
+    {% if group %}
+        <nav class="sb-billing-crumb" aria-label="Fil d’Ariane">
+            <a href="{{ path('app_commande_index') }}"><i class="bi bi-house" aria-hidden="true"></i> Commandes</a>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i><span aria-current="page">{{ channel_labels[group] }}</span>
+        </nav>
+    {% endif %}
+    <header class="sb-billing-header">
+        <div class="sb-billing-heading"><span class="sb-billing-icon"><i class="bi {{ group ? 'bi-geo-alt' : 'bi-bag-check' }}" aria-hidden="true"></i></span>
+            <div><h1>{{ group ? 'Zones – Canal ' ~ channel_labels[group] : 'Commandes' }}</h1>
+                <p>{{ group ? 'Sélectionnez une zone pour consulter ses commandes.' : 'Consultez les commandes en ligne et locales par zone.' }}</p></div>
+        </div>
+        {% if group %}<a class="btn btn-outline-secondary" href="{{ path('app_commande_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour</a>
+        {% else %}<a class="btn btn-primary" data-sb-panel href="{{ path('select_advinced_client') }}"><i class="bi bi-truck" aria-hidden="true"></i> Faire une livraison</a>{% endif %}
+    </header>
+    {% if not group %}
+        <div class="sb-billing-channels">
+            {% for key, label in channel_labels %}
+                {% if key != 'unknown' or channels[key].count > 0 %}
+                <a class="sb-billing-channel" href="{{ path('app_commande_index', {group: key}) }}">
+                    <div class="sb-billing-channel-top"><span class="sb-billing-icon"><i class="bi {{ key == 'symboost' ? 'bi-cart3' : (key == 'local' ? 'bi-shop' : 'bi-question-circle') }}" aria-hidden="true"></i></span>
+                        <span class="sb-billing-copy"><strong>{{ label }}</strong><small>{{ key == 'symboost' ? 'Commandes en ligne depuis l’espace revendeur.' : (key == 'local' ? 'Commandes enregistrées sur le terrain ou au comptoir.' : 'Commandes historiques sans canal reconnu.') }}</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></div>
+                    <div class="sb-billing-metrics"><span><i class="bi bi-receipt" aria-hidden="true"></i><b>{{ channels[key].count }}</b> commandes</span>
+                        <span><i class="bi bi-currency-euro" aria-hidden="true"></i><span><small>Total HT</small><b>{{ (channels[key].ht / 100)|number_format(2, ',', ' ') }} €</b></span></span></div>
+                </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="sb-billing-zones">
+            {% for key, zone in channels[group].zones %}
+                <a class="sb-billing-zone" href="{{ path('app_commande_index', {group: group, zone: key}) }}">
+                    <div><span class="sb-billing-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><strong>{{ zone.label }}</strong><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></div>
+                    <small><i class="bi bi-receipt" aria-hidden="true"></i> {{ zone.count }} commande(s)</small>
+                    <small><i class="bi bi-currency-euro" aria-hidden="true"></i> {{ (zone.ht / 100)|number_format(2, ',', ' ') }} € HT</small>
+                </a>
+            {% else %}<p class="sb-billing-empty">Aucune commande pour ce canal.</p>{% endfor %}
+        </div>
+        <p class="sb-billing-note">La zone de tournée est prioritaire. Les montants HT excluent les commandes annulées.</p>
+    {% endif %}
+</div>
+{% endblock %}
