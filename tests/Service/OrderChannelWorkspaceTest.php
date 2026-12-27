@@ -11,6 +11,14 @@ use PHPUnit\Framework\TestCase;
 
 final class OrderChannelWorkspaceTest extends TestCase
 {
+    public function testZoneLinksAcceptPrefixedAndNumericIds(): void
+    {
+        self::assertSame(9, OrderChannelWorkspace::zoneId('z9'));
+        self::assertSame(9, OrderChannelWorkspace::zoneId('9'));
+        self::assertNull(OrderChannelWorkspace::zoneId('z0'));
+        self::assertNull(OrderChannelWorkspace::zoneId('z9invalid'));
+    }
+
     public function testChannelZoneAndHtRespectTourAndCancellation(): void
     {
         $manager = SurpriseGiftEnvironment::manager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));

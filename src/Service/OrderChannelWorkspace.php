@@ -11,6 +11,12 @@ final class OrderChannelWorkspace
 
     public function __construct(private readonly CommandeRepository $orders) {}
 
+    /** Accept links generated with a zone prefix and older numeric links. */
+    public static function zoneId(string $key): ?int
+    {
+        return preg_match('/^z?([1-9][0-9]*)$/D', $key, $matches) ? (int) $matches[1] : null;
+    }
+
     /** @return array<string, array{count: int, ht: int, zones: array}> */
     public function overview(): array
     {

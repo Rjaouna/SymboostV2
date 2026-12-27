@@ -33,7 +33,7 @@ final class CommandeController extends AbstractController
         $group = $request->query->getString('group');
         if ($group !== '' && !isset(OrderChannelWorkspace::CHANNELS[$group])) throw $this->createNotFoundException();
         $zoneKey = $request->query->getString('zone');
-        if ($group !== '' && $zoneKey !== '' && !preg_match('/^(unknown|[1-9][0-9]*)$/D', $zoneKey)) throw $this->createNotFoundException();
+        if ($group !== '' && $zoneKey !== '' && $zoneKey !== 'unknown' && OrderChannelWorkspace::zoneId($zoneKey) === null) throw $this->createNotFoundException();
         if (($group !== '' && $zoneKey === '') || ($group === '' && $request->query->count() === 0)) {
             $channels = $workspace->overview();
             return $this->render('commande/channels.html.twig', ['channels' => $channels, 'group' => $group ?: null, 'channel_labels' => OrderChannelWorkspace::CHANNELS]);
@@ -43,8 +43,10 @@ final class CommandeController extends AbstractController
         if ($group !== '' && $zoneKey === 'unknown') $filters['unknownZone'] = true;
         $zoneLabel = null;
         if ($group !== '' && $zoneKey !== '' && $zoneKey !== 'unknown') {
-            $zone = $zoneRepository->find((int) $zoneKey);
+            $zoneId = OrderChannelWorkspace::zoneId($zoneKey);
+            $zone = $zoneRepository->find($zoneId);
             if (!$zone) throw $this->createNotFoundException('Zone introuvable.');
+            $filters['zone'] = $zoneId;
             $zoneLabel = $zone->getNom();
         }
         $total = $commandeRepository->countForOperations($filters);
