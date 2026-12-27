@@ -24,7 +24,7 @@ class UserType extends AbstractType
         if ($options['commercial_modules']) {
             $builder->add('commercialModules', ChoiceType::class, [
                 'label' => 'Accès à l’espace commercial', 'expanded' => true, 'multiple' => true,
-                'required' => false, 'choices' => ['Pointage des commandes' => 'pointage', 'Mes tournées' => 'tournees', 'Vente hors tournée' => 'hors_tournee'],
+                'required' => false, 'choices' => ['Commandes SYMBOOST' => 'pointage', 'Mes tournées' => 'tournees', 'Vente hors tournée' => 'hors_tournee'],
             ]);
         }
         $officialCompanyDataAttributes = static function (array $attributes = []) use ($options): array {
