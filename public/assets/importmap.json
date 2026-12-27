@@ -399,6 +399,14 @@
         "path": "\/assets\/controllers\/commercial_home_progress_controller-TY0XD0O.js",
         "type": "js"
     },
+    "symboost-commercial-order-scan": {
+        "path": "\/assets\/controllers\/commercial_order_scan_controller-YTwmZBn.js",
+        "type": "js"
+    },
+    "symboost-commercial-order-picking": {
+        "path": "\/assets\/controllers\/commercial_order_picking_controller-mLcJZH_.js",
+        "type": "js"
+    },
     "symboost-account-detail-css": {
         "path": "\/assets\/styles\/account_detail-PZExOCg.css",
         "type": "css"

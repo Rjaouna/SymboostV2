@@ -11,11 +11,17 @@ export default class extends Controller {
         this.statusTarget.textContent = 'Enregistrement…';
         const form = event.currentTarget;
         try {
-            const response = await fetch(window.location.href, {
+            const response = await fetch(form.action, {
                 method: 'POST', body: new FormData(form), credentials: 'same-origin',
+                redirect: 'manual',
                 headers: {Accept: 'application/json'},
             });
-            if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Session expirée. Rouvrez la commande.');
+            if (response.type === 'opaqueredirect' || response.status === 401) {
+                throw new Error('Session expirée. Reconnectez-vous puis rouvrez la commande.');
+            }
+            if (!response.headers.get('content-type')?.includes('application/json')) {
+                throw new Error('Résultat du pointage non confirmé. Vérifiez la commande avant de rescanner.');
+            }
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'Le scan a échoué.');
             this.linesTarget.replaceChildren(...data.lines.map(line => {

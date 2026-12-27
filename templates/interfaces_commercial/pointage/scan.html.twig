@@ -5,7 +5,7 @@
     <a class="btn btn-outline-secondary btn-sm mb-3" href="{{ path('commercial_order_picking') }}"><i class="bi bi-arrow-left"></i> Commandes à pointer</a>
     <h1 class="h4">{{ order.numero }}</h1>
     <p>{{ order.user.nomSociete ?: order.user.nomResponsable }}</p>
-    <form class="card card-body mb-3" data-action="submit->commercial-order-scan#scan">
+    <form class="card card-body mb-3" method="post" action="{{ path('commercial_order_scan', {id: order.id}) }}" data-sb-submit-owned data-action="submit->commercial-order-scan#scan">
         <input type="hidden" name="_token" value="{{ csrf_token('commercial_pick_' ~ order.id) }}">
         <label class="form-label" for="pick-code">Code chapelet</label>
         <input class="form-control mb-2" id="pick-code" name="code" required autocomplete="off" data-commercial-order-scan-target="code" autofocus>

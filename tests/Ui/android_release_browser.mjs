@@ -52,6 +52,16 @@ try {
     console.log('Browser result:', state);
     if (assetErrors.length) console.error('HTTP errors:', assetErrors);
     if (!state?.startsWith('PASS:') || assetErrors.length) process.exitCode = 1;
+    await send('Page.navigate', { url: 'http://127.0.0.1:18765/?compiled=1&scan=1' });
+    state = null;
+    for (let i = 0; i < 100; i++) {
+        await wait(100);
+        const response = await send('Runtime.evaluate', { expression: "document.querySelector('#test-result')?.textContent", returnByValue: true });
+        state = response.result?.result?.value;
+        if (state && state !== 'pending') break;
+    }
+    console.log('Scan result:', state);
+    if (!state?.startsWith('PASS:') || assetErrors.length) process.exitCode = 1;
 } finally {
     socket?.close();
     browser.kill();

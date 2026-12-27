@@ -19,6 +19,15 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 $root = dirname(__DIR__, 2);
 $request = Request::createFromGlobals();
 $path = $request->getPathInfo();
+// Simulate a scan in a workspace panel without modifying any real order.
+if ($path === '/commercial/pointage/42' && $request->isMethod('POST')) {
+    $valid = $request->request->getString('_token') === 'test-token'
+        && $request->request->getString('code') === 'test-code';
+    (new Symfony\Component\HttpFoundation\JsonResponse($valid
+        ? ['complete' => true, 'lines' => [['name' => 'SIM test', 'validated' => 6, 'quantity' => 6]]]
+        : ['error' => 'Données invalides.'], $valid ? 200 : 400))->send();
+    exit;
+}
 if (preg_match('#^/assets/[A-Za-z0-9_@./-]+\.(?:js|css)$#D', $path) && !str_contains($path, '..')) {
     $asset = $root.'/public'.$path;
     if (is_file($asset)) {
@@ -92,6 +101,28 @@ if ($compiled) {
 echo '<!doctype html><html><head><link rel="icon" href="data:,">'.$styles.'<script type="importmap">'.json_encode(['imports' => $imports], JSON_HEX_TAG).'</script></head><body>';
 echo $twig->render('_nav/_android_release_modal.html.twig');
 ?>
+<?php if ($request->query->getBoolean('scan')): ?>
+<form method="post" action="/commercial/pointage/42" data-sb-submit-owned data-controller="commercial-order-scan" data-action="submit->commercial-order-scan#scan">
+    <input type="hidden" name="_token" value="test-token">
+    <input name="code" data-commercial-order-scan-target="code" value="test-code">
+    <button data-commercial-order-scan-target="submit">Pointer</button>
+    <p data-commercial-order-scan-target="status"></p>
+    <div data-commercial-order-scan-target="lines"></div>
+    <a hidden data-commercial-order-scan-target="done">Retour</a>
+</form>
+<pre id="test-result">pending</pre>
+<script type="module">
+await import('app');
+await new Promise(resolve => setTimeout(resolve, 200));
+document.querySelector('form button').click();
+const status = document.querySelector('[data-commercial-order-scan-target="status"]');
+for (let i = 0; i < 100 && (!status.textContent || status.textContent === 'Enregistrement…'); i++) await new Promise(resolve => setTimeout(resolve, 50));
+document.querySelector('#test-result').textContent = status.textContent === 'Commande entièrement pointée.'
+    && !document.querySelector('[data-commercial-order-scan-target="done"]').hidden
+    ? 'PASS: pointage AJAX dans un panneau' : 'FAIL: ' + status.textContent;
+</script>
+</body></html>
+<?php exit; endif; ?>
 <pre id="test-result">pending</pre>
 <script type="module">
 if (new URL(location.href).searchParams.has('compiled')) {

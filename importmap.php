@@ -22,6 +22,12 @@ return [
     'symboost-commercial-home-progress' => [
         'path' => './assets/controllers/commercial_home_progress_controller.js',
     ],
+    'symboost-commercial-order-scan' => [
+        'path' => './assets/controllers/commercial_order_scan_controller.js',
+    ],
+    'symboost-commercial-order-picking' => [
+        'path' => './assets/controllers/commercial_order_picking_controller.js',
+    ],
     'symboost-account-detail-css' => [
         'path' => './assets/styles/account_detail.css',
         'type' => 'css',

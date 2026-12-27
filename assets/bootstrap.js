@@ -42,6 +42,8 @@ import AccountNotificationsController from './controllers/account_notifications_
 import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
 import CommercialTourCountController from './controllers/commercial_tour_count_controller.js';
 import CommercialHomeProgressController from 'symboost-commercial-home-progress';
+import CommercialOrderScanController from 'symboost-commercial-order-scan';
+import CommercialOrderPickingController from 'symboost-commercial-order-picking';
 import CommercialTourLiveController from './controllers/commercial_tour_live_controller.js';
 import TourHistoryFilterController from './controllers/tour_history_filter_controller.js';
 import PortalNavigationController from './controllers/portal_navigation_controller.js';
@@ -54,6 +56,8 @@ import CommercialNavigationController from './controllers/commercial_navigation_
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
     app.register('commercial-home-progress', CommercialHomeProgressController);
+    app.register('commercial-order-scan', CommercialOrderScanController);
+    app.register('commercial-order-picking', CommercialOrderPickingController);
     app.register('client-map', ClientMapController);
     app.register('dashboard-charts', DashboardChartsController);
     app.register('order-form', OrderFormController);
