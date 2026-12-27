@@ -123,8 +123,13 @@ export default class extends Controller {
                 const lines = document.createElement('div');
                 lines.className = 'sb-order-scan-lines';
                 order.items.forEach((item) => {
-                    const row = document.createElement('p');
-                    row.textContent = `${item.name} : ${item.validated} / ${item.quantity} SIM`;
+                    const row = document.createElement('div');
+                    row.className = 'sb-order-scan-line';
+                    const name = document.createElement('span');
+                    name.textContent = item.name;
+                    const quantity = document.createElement('strong');
+                    quantity.textContent = `${item.validated} / ${item.quantity} SIM`;
+                    row.append(name, quantity);
                     lines.append(row);
                 });
                 article.append(lines);

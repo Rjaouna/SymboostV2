@@ -16,6 +16,28 @@ return [
         'path' => './assets/app.js',
         'entrypoint' => true,
     ],
+    'symboost-android-release' => [
+        'path' => './assets/controllers/android_release_controller.js',
+    ],
+    'symboost-commercial-home-progress' => [
+        'path' => './assets/controllers/commercial_home_progress_controller.js',
+    ],
+    'symboost-account-detail-css' => [
+        'path' => './assets/styles/account_detail.css',
+        'type' => 'css',
+    ],
+    'symboost-commercial-client-card-css' => [
+        'path' => './assets/styles/commercial_client_card.css',
+        'type' => 'css',
+    ],
+    'symboost-commercial-today-css' => [
+        'path' => './assets/styles/commercial_today.css',
+        'type' => 'css',
+    ],
+    'symboost-spacing-css' => [
+        'path' => './assets/styles/design-system/spacing.css',
+        'type' => 'css',
+    ],
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
     ],

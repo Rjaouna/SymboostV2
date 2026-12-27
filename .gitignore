@@ -6,6 +6,7 @@
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
+/private/android-releases/*.tmp
 /config/reference.php
 /vendor/
 ###< symfony/framework-bundle ###

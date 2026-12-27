@@ -38,6 +38,12 @@ services:
         arguments:
             $baseUrl: '%env(resolve:COMPANY_LOOKUP_BASE_URL)%'
 
+    App\Service\AndroidRelease:
+        arguments:
+            $directory: '%kernel.project_dir%/private/android-releases'
+            $secret: '%kernel.secret%'
+            $publicUrl: '%env(APP_PUBLIC_URL)%'
+
     App\Service\StripeCheckoutGateway:
         arguments:
             $secretKey: '%env(STRIPE_SECRET_KEY)%'

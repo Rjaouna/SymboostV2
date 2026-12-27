@@ -1,4 +1,5 @@
 import { startStimulusApp } from '@symfony/stimulus-bundle';
+import AndroidReleaseController from 'symboost-android-release';
 import ClientMapController from './controllers/client_map_controller.js';
 import DashboardChartsController from './controllers/dashboard_charts_controller.js';
 import OrderFormController from './controllers/order_form_controller.js';
@@ -40,7 +41,7 @@ import PasswordVisibilityController from './controllers/password_visibility_cont
 import AccountNotificationsController from './controllers/account_notifications_controller.js';
 import CommercialDashboardController from './controllers/commercial_dashboard_controller.js';
 import CommercialTourCountController from './controllers/commercial_tour_count_controller.js';
-import CommercialHomeProgressController from './controllers/commercial_home_progress_controller.js';
+import CommercialHomeProgressController from 'symboost-commercial-home-progress';
 import CommercialTourLiveController from './controllers/commercial_tour_live_controller.js';
 import TourHistoryFilterController from './controllers/tour_history_filter_controller.js';
 import PortalNavigationController from './controllers/portal_navigation_controller.js';
@@ -94,6 +95,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('account-notifications', AccountNotificationsController);
     app.register('commercial-dashboard', CommercialDashboardController);
     app.register('commercial-tour-count', CommercialTourCountController);
+    app.register('android-release', AndroidReleaseController);
     app.register('commercial-tour-live', CommercialTourLiveController);
     app.register('tour-history-filter', TourHistoryFilterController);
     app.register('portal-navigation', PortalNavigationController);

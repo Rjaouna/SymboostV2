@@ -59,4 +59,11 @@ if (-not (Test-Path -LiteralPath $builtApkPath)) {
 }
 Copy-Item -LiteralPath $builtApkPath -Destination $apkPath -Force
 
+$metadataPath = Join-Path (Split-Path $builtApkPath) 'output-metadata.json'
+$metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
+$version = $metadata.elements[0].versionName
+$apkSigner = Join-Path $androidSdk 'build-tools\36.0.0\apksigner.bat'
+if (-not (Test-Path -LiteralPath $apkSigner)) { throw 'apksigner est introuvable. Publication annulée.' }
+& (Join-Path $PSScriptRoot 'publish.ps1') -ApkPath $apkPath -Version $version -ApkSigner $apkSigner
+
 Write-Host "APK prêt à installer : $apkPath"

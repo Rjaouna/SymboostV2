@@ -1,0 +1,36 @@
+{% set release = android_current_release() %}
+<div class="modal fade" id="androidReleaseModal" tabindex="-1" aria-labelledby="androidReleaseTitle" aria-hidden="true" data-controller="android-release" data-android-release-url-value="{{ path('android_release_qr') }}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="androidReleaseTitle"><i class="bi bi-android2 text-success me-2" aria-hidden="true"></i>SYMBOOST Android</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                {% if release %}
+                    <p class="text-muted small">Version {{ release.version }} · publiée le {{ release.publishedAt|date('d/m/Y à H:i') }}</p>
+                    <a class="btn btn-primary w-100" href="{{ path('android_release_download') }}" data-turbo="false" download="SYMBOOST.apk"><i class="bi bi-download me-2" aria-hidden="true"></i>Télécharger l’APK</a>
+                    <div class="border-top mt-4 pt-3">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                            <span class="small text-muted"><i class="bi bi-phone me-1" aria-hidden="true"></i>Mobile / Honeywell</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" data-action="android-release#generate" data-android-release-target="button">
+                                <i class="bi bi-qr-code me-1" aria-hidden="true"></i><span data-android-release-target="label">Générer le QR code</span>
+                            </button>
+                        </div>
+                        <div data-android-release-target="loading" class="small text-muted mt-3" role="status" hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Génération du QR code…</div>
+                        <p data-android-release-target="error" class="small text-danger mt-3 mb-0" role="alert" hidden>Impossible de générer le QR code. Réessayez.</p>
+                        <div data-android-release-target="result" class="text-center mt-3" hidden>
+                            <img data-android-release-target="qr" width="240" height="240" alt="QR code de téléchargement de l’APK" style="max-width: 100%; height: auto">
+                            <div class="small text-muted mt-2">Lien valable 10 minutes</div>
+                            <a class="small text-decoration-none d-inline-block mt-2" data-android-release-target="download" download="SYMBOOST-QR.png" data-turbo="false">
+                                <i class="bi bi-download me-1" aria-hidden="true"></i>Télécharger le QR code
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Aucune APK validée n’est encore publiée.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
