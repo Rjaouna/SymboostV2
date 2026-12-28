@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
+import { userErrorMessage } from '../../assets/lib/error_state.js';
 
 function node(tagName) {
     const element = { tagName, children: [], attributes: {}, className: '', textContent: '',
@@ -54,7 +55,8 @@ function environment({ network = false, confirm = true, readPayload = [], writeP
     const source = readFileSync(new URL('../../assets/controllers/delivery_scanner_controller.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace('export default class', 'globalThis.Scanner = class');
     const workspace = { dialog: { open: true }, content: { contains: () => true }, dirty: true };
-    const context = vm.createContext({ Controller: class {}, AbortController, Intl, CustomEvent, confirmAction: async () => confirm,
+    const context = vm.createContext({ Controller: class {}, AbortController, Intl, CustomEvent, Headers, userErrorMessage,
+        safeFetch: (...args) => context.fetch(...args), confirmAction: async () => confirm,
         document: { hidden: false, createElement: node, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: (name) => listeners.delete(name) },
         window: { __symBoostAsyncWorkspace: workspace, setInterval: () => 1, clearInterval() {} },
         mutation: (payload) => mutations.push(payload), parseJson: async (response) => response.payload,
@@ -94,7 +96,7 @@ test('two simultaneous scans send one CSRF-protected mutation and release the mo
     await Promise.all([env.controller.processScan(), env.controller.processScan()]);
     const writes = env.calls.filter(({ options }) => options.method === 'POST');
     assert.equal(writes.length, 1);
-    assert.equal(writes[0].options.headers['X-CSRF-TOKEN'], 'csrf-for-client-2');
+    assert.equal(writes[0].options.headers.get('X-CSRF-TOKEN'), 'csrf-for-client-2');
     assert.equal(writes[0].options.signal, undefined);
     assert.equal(env.mutations.length, 1);
     assert.equal(env.workspace.panelBusy, false);
@@ -107,7 +109,7 @@ test('an uncertain scan preserves the code and never retries the write', async (
     await env.controller.processScan();
     assert.equal(env.calls.length, 1);
     assert.equal(env.controller.inputTarget.value, '02GBA000000001');
-    assert.match(env.controller.feedbackTarget.textContent, /Vérifiez les ventes/);
+    assert.match(env.controller.feedbackTarget.textContent, /Vérifiez la liste des ventes/);
     assert.equal(env.controller.busy, false);
     assert.equal(env.workspace.panelBusy, false);
 });

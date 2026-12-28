@@ -276,7 +276,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_delivery.css": {
-        "path": "\/assets\/styles\/commercial_delivery-8gjyXY8.css",
+        "path": "\/assets\/styles\/commercial_delivery-e1i_5Ja.css",
         "type": "css"
     },
     "\/assets\/styles\/order_wizard.css": {
@@ -356,7 +356,7 @@
         "type": "css"
     },
     "\/assets\/styles\/commercial_navigation.css": {
-        "path": "\/assets\/styles\/commercial_navigation-W1gdFXY.css",
+        "path": "\/assets\/styles\/commercial_navigation--F473G-.css",
         "type": "css"
     },
     "\/assets\/styles\/tour_detail.css": {
@@ -372,7 +372,7 @@
         "type": "css"
     },
     "\/assets\/lib\/async_workspace.js": {
-        "path": "\/assets\/lib\/async_workspace-8lknRmM.js",
+        "path": "\/assets\/lib\/async_workspace-MT7KQ9m.js",
         "type": "js"
     },
     "\/assets\/styles\/commercial_skeleton.css": {
@@ -384,7 +384,7 @@
         "type": "js"
     },
     "\/assets\/lib\/connection_status.js": {
-        "path": "\/assets\/lib\/connection_status-ZlE-Vjt.js",
+        "path": "\/assets\/lib\/connection_status-XtmZYlc.js",
         "type": "js"
     },
     "\/assets\/lib\/frontend_monitor.js": {
@@ -408,7 +408,7 @@
         "type": "js"
     },
     "symboost-commercial-order-scan": {
-        "path": "\/assets\/controllers\/commercial_order_scan_controller-YTwmZBn.js",
+        "path": "\/assets\/controllers\/commercial_order_scan_controller-qVzXMB8.js",
         "type": "js"
     },
     "symboost-commercial-order-picking": {

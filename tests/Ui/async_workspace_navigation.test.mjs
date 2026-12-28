@@ -12,7 +12,7 @@ function environment() {
     } };
     const source = readFileSync(new URL('../../assets/lib/async_workspace.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace('export class AsyncWorkspace', 'globalThis.Workspace = class').replace('export function initializeAsyncWorkspace', 'function initializeAsyncWorkspace');
-    const context = vm.createContext({ URL, AbortController, window: { location: { href: 'https://symboost.test/stock/cartes/sim' } },
+    const context = vm.createContext({ URL, AbortController, commercialSkeleton: () => null, renderErrorState() {}, window: { location: { href: 'https://symboost.test/stock/cartes/sim' } },
         document: { addEventListener() {}, getElementById: (id) => id === 'sb-entity-dialog' ? dialog : { focus() {} }, createElement(tag) {
             const node = { tag, listeners: {}, setAttribute() {}, addEventListener(name, callback) { this.listeners[name] = callback; } };
             nodes.push(node); return node;
@@ -120,5 +120,16 @@ test('reloading the same detail does not duplicate history and closing starts a 
     assert.equal(env.dialog.open, false);
     assert.equal(env.workspace.panelHistory.length, 0);
     await env.workspace.open('/commande/1');
+    assert.equal(env.back.hidden, true);
+});
+
+test('returning from a completed scan replaces the detail without duplicating the list', async () => {
+    const env = environment();
+    await env.workspace.open('/commercial/pointage');
+    await env.workspace.open('/commercial/pointage/42');
+    assert.equal(env.workspace.panelHistory.length, 1);
+    await env.workspace.open('/commercial/pointage', null, { replace: true });
+    assert.equal(env.workspace.panelHistory.length, 0);
+    assert.equal(env.workspace.loadedPanelUrl, '/commercial/pointage');
     assert.equal(env.back.hidden, true);
 });

@@ -4,9 +4,9 @@
 <main class="container-fluid py-3" data-controller="commercial-order-picking">
     <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
         <div><h1 class="h4 mb-1">Commandes à pointer</h1><p class="text-muted mb-0">Commandes des clients de votre tournée active.</p></div>
-        <button type="button" class="btn btn-outline-danger" data-action="commercial-order-picking#locate" aria-label="Localiser les clients"><i class="bi bi-crosshair"></i></button>
+        {% if orders is not empty %}<button type="button" class="btn btn-outline-danger" data-action="commercial-order-picking#locate" aria-label="Localiser les clients"><i class="bi bi-crosshair"></i></button>{% endif %}
     </div>
-    <p class="small text-muted" role="status" data-commercial-order-picking-target="status"></p>
+    {% if orders is not empty %}<p class="small text-muted" role="status" data-commercial-order-picking-target="status"></p>{% endif %}
     {% for order in orders %}
         {% set client = order.user %}
         <article class="card rounded-3 mb-2" data-commercial-order-picking-target="card"
@@ -26,8 +26,13 @@
             </div>
         </article>
     {% else %}
-        <p class="text-muted">Aucune commande à pointer pour votre tournée.</p>
+        <section class="sb-commercial-tour-empty" aria-labelledby="picking-empty-title">
+            <span><i class="bi bi-clipboard2-check" aria-hidden="true"></i></span>
+            <h2 id="picking-empty-title">Aucune commande à pointer</h2>
+            <p>Les commandes de votre tournée sont à jour. Vous pourrez les retrouver ici dès qu’une nouvelle commande sera disponible.</p>
+            <a class="btn btn-primary app-btn" href="{{ path('app_syma_business') }}" data-sb-cancel><i class="bi bi-house-door" aria-hidden="true"></i> Retour à l’accueil</a>
+        </section>
     {% endfor %}
-    <button type="button" class="btn btn-link btn-sm" hidden data-commercial-order-picking-target="more" data-action="commercial-order-picking#showAll">Afficher les autres commandes</button>
+    {% if orders is not empty %}<button type="button" class="btn btn-link btn-sm" hidden data-commercial-order-picking-target="more" data-action="commercial-order-picking#showAll">Afficher les autres commandes</button>{% endif %}
 </main>
 {% endblock %}

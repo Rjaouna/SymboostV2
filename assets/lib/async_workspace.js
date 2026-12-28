@@ -12,10 +12,12 @@ export class AsyncWorkspace {
         document.addEventListener('click', (event) => this.click(event), true);
         document.addEventListener('submit', (event) => this.submit(event), true);
         document.addEventListener('input', (event) => {
+            if (event.target.closest('form')?.hasAttribute('data-sb-ignore-dirty')) return;
             if (event.target.closest('form')?.method === 'get') return;
             if (this.dialog?.contains(event.target)) { this.dirty = true; event.target.closest('form')?.setAttribute('data-sb-dirty', 'true'); }
         });
         document.addEventListener('change', (event) => {
+            if (event.target.closest('form')?.hasAttribute('data-sb-ignore-dirty')) return;
             if (event.target.closest('form')?.method === 'get') return;
             if (this.dialog?.contains(event.target)) { this.dirty = true; event.target.closest('form')?.setAttribute('data-sb-dirty', 'true'); }
         });
@@ -67,6 +69,10 @@ export class AsyncWorkspace {
         if (!inPanel && !link.hasAttribute('data-sb-panel')) return;
         if (link.dataset.turbo === 'false') return;
         event.preventDefault();
+        if (inPanel && link.hasAttribute('data-sb-panel-replace')) {
+            await this.open(url.href, link, { replace: true });
+            return;
+        }
         if (inPanel && (link.hasAttribute('data-sb-cancel') || url.href === this.originUrl)) {
             await this.close();
             return;
@@ -87,7 +93,7 @@ export class AsyncWorkspace {
             dialog.showModal();
             dialog.oncancel = (event) => { event.preventDefault(); void this.close(); };
         }
-        if (!options.back && this.loadedPanelUrl && new URL(url, window.location.href).href !== new URL(this.loadedPanelUrl, window.location.href).href) {
+        if (!options.back && !options.replace && this.loadedPanelUrl && new URL(url, window.location.href).href !== new URL(this.loadedPanelUrl, window.location.href).href) {
             this.panelHistory.push({ url: this.loadedPanelUrl, scrollTop: this.content.scrollTop });
         }
         this.loadedPanelUrl = null;
@@ -113,6 +119,8 @@ export class AsyncWorkspace {
             }
             this.panelUrl = result.response.url || url;
             if (options.back) this.panelHistory.pop();
+            if (options.replace && this.panelHistory.length &&
+                new URL(this.panelHistory.at(-1).url, window.location.href).href === new URL(url, window.location.href).href) this.panelHistory.pop();
             this.loadedPanelUrl = this.panelUrl;
             this.renderPanel(result.page);
             if (options.entry) this.content.scrollTop = options.entry.scrollTop;

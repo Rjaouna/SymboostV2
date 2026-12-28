@@ -156,7 +156,14 @@
     }
     .sb-commercial-app .sb-field-invoice-dialog > form { flex: 1; }
     .sb-commercial-app .sb-field-invoice-step { flex: 1; }
-    .sb-commercial-app .sb-confirm-dialog[open] { display: flex; flex-direction: column; justify-content: center; }
+    .sb-commercial-app .sb-confirm-dialog[open] {
+        display: flex; flex-direction: column; justify-content: center;
+        overflow: auto; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    }
+    .sb-commercial-app .sb-confirm-dialog .sb-form-actions {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch;
+    }
+    .sb-commercial-app .sb-confirm-dialog .sb-form-actions .btn { width: 100%; min-width: 0; white-space: normal; }
 }
 
 @media (min-width: 768px) {

@@ -1,4 +1,4 @@
-import { errorPresentation, safeFetch } from './error_state.js';
+import { errorPresentation } from './error_state.js';
 
 const PROBE_INTERVAL = 20000;
 
@@ -13,9 +13,10 @@ export function initializeConnectionStatus() {
     const retry = banner.querySelector('[data-connection-retry]');
     let checking = false;
     let retryTimer = null;
+    let failedProbes = 0;
 
     const stopSchedule = () => {
-        if (retryTimer !== null) window.clearInterval(retryTimer);
+        if (retryTimer !== null) window.clearTimeout(retryTimer);
         retryTimer = null;
     };
 
@@ -33,16 +34,22 @@ export function initializeConnectionStatus() {
     };
 
     const hide = () => {
+        failedProbes = 0;
         banner.hidden = true;
         banner.removeAttribute('data-state');
         stopSchedule();
     };
 
-    const schedule = () => {
-        if (retryTimer === null) retryTimer = window.setInterval(() => { if (!document.hidden) void probe(); }, PROBE_INTERVAL);
+    const schedule = (delay = PROBE_INTERVAL) => {
+        stopSchedule();
+        retryTimer = window.setTimeout(() => {
+            retryTimer = null;
+            if (!document.hidden) void probe();
+            else schedule();
+        }, delay);
     };
 
-    async function probe() {
+    async function probe(manual = false) {
         if (checking) return;
         if (!navigator.onLine) {
             show('offline');
@@ -50,22 +57,32 @@ export function initializeConnectionStatus() {
             return;
         }
         checking = true;
-        show('checking');
+        if (manual || !banner.hidden) show('checking');
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 8000);
         try {
-            const response = await safeFetch(banner.dataset.healthUrl || '/_health', {
+            // A probe must not emit the transport events that trigger probes.
+            const response = await window.fetch(banner.dataset.healthUrl || '/_health', {
                 method: 'GET',
                 cache: 'no-store',
+                credentials: 'same-origin',
+                signal: controller.signal,
                 headers: { Accept: 'application/json' },
-                timeoutMs: 8000,
             });
             if (!response.ok) throw new Error('Le service n’a pas confirmé sa disponibilité.');
             hide();
         } catch (error) {
-            if (error.name === 'AbortError') return;
-            if (!navigator.onLine) show('offline');
-            else show('unavailable', errorPresentation(error).description);
-            schedule();
+            failedProbes += 1;
+            if (!navigator.onLine) {
+                show('offline');
+                stopSchedule();
+            } else {
+                // Confirm a transient failure before displaying a global warning.
+                if (manual || failedProbes >= 2) show('unavailable', 'Le serveur ne répond pas pour le moment. Une nouvelle vérification sera effectuée.');
+                schedule(failedProbes === 1 ? 3000 : PROBE_INTERVAL);
+            }
         } finally {
+            window.clearTimeout(timeout);
             checking = false;
             if (!banner.hidden && retry) {
                 retry.disabled = false;
@@ -75,11 +92,11 @@ export function initializeConnectionStatus() {
         }
     }
 
-    window.addEventListener('offline', () => { show('offline'); stopSchedule(); });
+    window.addEventListener('offline', () => { failedProbes = 0; show('offline'); stopSchedule(); });
     window.addEventListener('online', () => { void probe(); });
     window.addEventListener('sb:transport-unavailable', () => {
         if (!navigator.onLine) show('offline');
-        else if (!checking) void probe();
+        else if (!checking && retryTimer === null) void probe();
     });
     window.addEventListener('sb:transport-recovered', () => {
         if (!banner.hidden && navigator.onLine && !checking) void probe();
@@ -87,7 +104,7 @@ export function initializeConnectionStatus() {
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !banner.hidden && navigator.onLine) void probe();
     });
-    retry?.addEventListener('click', () => { void probe(); });
+    retry?.addEventListener('click', () => { void probe(true); });
 
     if (!navigator.onLine) show('offline');
 }

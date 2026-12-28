@@ -92,6 +92,25 @@
     .sb-field-invoice-feedback { margin-inline: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .sb-field-invoice-step { animation: none; } .sb-field-invoice-methods label > span { transition: none; } }
+
+/* Keep the actions reachable at every step, including short WebView screens. */
+[data-commercial-order-scan-target="form"][hidden] { display: none !important; }
+[data-commercial-order-picking-target][hidden] { display: none !important; }
+.sb-field-invoice-dialog[open] { overflow: auto; overscroll-behavior: contain; }
+.sb-field-invoice-dialog > form { min-height: 0; overflow: hidden; flex: 1 1 auto; }
+.sb-field-invoice-step { min-height: 0; overflow: auto; animation: none; flex: 1 1 auto; }
+.sb-field-invoice-footer { flex-shrink: 0; }
+.sb-field-invoice-footer .btn { min-width: 0; white-space: normal; }
+@media (max-width: 575px) {
+    .sb-field-invoice-footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .sb-field-invoice-footer .btn-primary { margin-left: 0; }
+    .sb-field-invoice-footer [hidden] { display: none !important; }
+}
+@media (max-height: 480px) {
+    .sb-field-invoice-dialog[open] { display: block; }
+    .sb-field-invoice-dialog > form { display: block; overflow: visible; }
+    .sb-field-invoice-step { overflow: visible; }
+}
 .sb-delivery-page > .sb-page-header { margin-bottom: 0; }
 .sb-delivery-page .sb-live-order-identity { display: flex; align-items: center; gap: var(--app-space-2); min-width: 0; }
 .sb-delivery-page .sb-live-order-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--app-space-2); flex: 0 0 auto; }

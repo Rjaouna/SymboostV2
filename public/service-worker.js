@@ -1,4 +1,4 @@
-const CACHE_NAME = "symboost-cache-v4";
+const CACHE_NAME = "symboost-cache-v5";
 const urlsToCache = [
   "/manifest.json",
   "/icons/icon-192x192.png",
@@ -28,7 +28,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   const requestUrl = new URL(event.request.url);
-  if (requestUrl.origin !== self.location.origin) {
+  // Only serve the explicitly listed public files from cache. API and health
+  // requests must go directly to the network, including authenticated GETs.
+  if (requestUrl.origin !== self.location.origin || requestUrl.search ||
+      !urlsToCache.includes(requestUrl.pathname)) {
     return;
   }
 

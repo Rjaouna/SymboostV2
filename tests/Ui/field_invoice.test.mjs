@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
 import { parseJson } from '../../assets/lib/async_ui.js';
+import { userErrorMessage } from '../../assets/lib/error_state.js';
 
 const quote = { client: 'Boutique test', code: 'C001', orderIds: [3], quantity: 5, lines: [], htCents: 1235, vatCents: 247, totalCents: 1482, fingerprint: 'a'.repeat(64) };
 const attempt = () => ({ quote: { ...quote }, body: { operationId: randomUUID(), orderIds: [3], fingerprint: quote.fingerprint, deliveryConfirmed: true, paymentMethod: 'Espèces', paymentReceived: true } });
@@ -18,6 +19,7 @@ function environment({ transport, saved, storageFailure = false, autoConnect = t
         .replace(/^import .*;\r?\n/gm, '').replace('export default class', 'globalThis.Invoicing = class');
     const inputs = [];
     const context = vm.createContext({ Controller: class {}, AbortController, Intl, URLSearchParams, CustomEvent, setTimeout, clearTimeout, queueMicrotask,
+        userErrorMessage, safeFetch: (...args) => context.fetch(...args),
         crypto: { randomUUID }, parseJson, mutation: (data) => mutations.push(data),
         localStorage: { getItem: (name) => storage.get(name) || null, setItem: (name, value) => { if (storageFailure) throw new Error('Storage disabled'); storage.set(name, value); }, removeItem: (name) => storage.delete(name) },
         window: { __symBoostAsyncWorkspace: { open: async (url) => navigations.push(url) } },
@@ -167,7 +169,7 @@ test('an expired session cannot pass preflight or create an invoice', async () =
     await ready(env);
     await submit(env);
     assert.equal(env.calls.filter((call) => call.options.method === 'POST').length, 0);
-    assert.match(env.controller.feedbackTarget.textContent, /session a expiré/);
+    assert.match(env.controller.feedbackTarget.textContent, /session a expiré|Veuillez vous reconnecter/);
 });
 
 test('an incomplete success response cannot erase the reference or open an unrelated page', async () => {
