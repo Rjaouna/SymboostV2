@@ -15,16 +15,17 @@
         button_icon_class: 'bi bi-plus-lg'
     } %}
     <div data-sb-refresh-region="sim_type-index">
+    {% if sim_types is not empty %}<p class="sb-order-hint"><i class="bi bi-grip-vertical" aria-hidden="true"></i> Glissez les types ou utilisez les flèches pour modifier leur ordre.</p>{% endif %}
 
 
 
     {% if sim_types is not empty %}
         <div class="sb-table-shell app-card">
             <div class="table-responsive">
-            <table class="table table-hover align-middle app-table">
+            <table class="table table-hover align-middle app-table" data-sb-table="static" data-controller="sim-type-order" data-sim-type-order-url-value="{{ path('app_sim_type_order') }}" data-sim-type-order-token-value="{{ csrf_token('sim_type_order') }}">
                 <thead>
                     <tr>
-                        <th scope="col">Nom</th>
+                        <th scope="col" aria-label="Ordre"></th><th scope="col">Nom</th>
                         <th scope="col">Code</th>
                         <th scope="col" class="text-end">Prix par carte</th>
                         <th scope="col" class="text-end">Prix du chapelet</th>
@@ -36,7 +37,8 @@
                 </thead>
                 <tbody>
                     {% for sim_type in sim_types %}
-                        <tr data-sim-type-id="{{ sim_type.id }}">
+                        <tr data-sim-type-id="{{ sim_type.id }}" data-order-item="{{ sim_type.id }}">
+                            <td><span class="sb-order-controls"><button type="button" class="sb-order-grip" draggable="true" data-order-handle aria-label="Déplacer {{ sim_type.nom }}" title="Glisser pour déplacer"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button><span class="sb-order-arrows"><button type="button" data-action="sim-type-order#up" aria-label="Monter {{ sim_type.nom }}">↑</button><button type="button" data-action="sim-type-order#down" aria-label="Descendre {{ sim_type.nom }}">↓</button></span></span></td>
                             <td><div class="sb-sim-catalog-name"><img src="{{ asset(sim_type_visual(sim_type)) }}" alt="" width="52" height="72" loading="lazy"><div><strong>{{ entity_link('sim_type', sim_type.id, sim_type.nom) }}</strong>{% if sim_type.operator %}<small class="sb-table-subtext">{{ sim_type.operator }}</small>{% endif %}</div></div></td>
                             <td><span class="sb-code-value sb-sim-catalog-code" title="{{ sim_type.code }}">{{ sim_type.code }}</span></td>
                             <td class="text-end">

@@ -35,6 +35,7 @@ import 'symboost-commercial-client-card-css';
 import 'symboost-commercial-today-css';
 import 'symboost-spacing-css';
 import 'symboost-invoice-channels-css';
+import 'symboost-sim-type-order-css';
 import { initializeAsyncWorkspace } from './lib/async_workspace.js';
 import { initializeCommercialSkeleton } from './lib/commercial_skeleton.js';
 import './styles/commercial_skeleton.css';

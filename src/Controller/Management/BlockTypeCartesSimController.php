@@ -5,6 +5,7 @@ namespace App\Controller\Management;
 use App\Repository\CarteSimRepository;
 use App\Repository\ChapeletCodeFormatRepository;
 use App\Repository\CommandeRepository;
+use App\Repository\SimTypeRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,6 +20,7 @@ final class BlockTypeCartesSimController extends AbstractController
 		CarteSimRepository $carteSimRepository,
 		CommandeRepository $commandeRepository,
 		ChapeletCodeFormatRepository $codeFormatRepository,
+        SimTypeRepository $typeRepository,
 	): Response
 	{
 		// Récupérer toutes les commandes filtrées selon des critères
@@ -89,7 +91,12 @@ final class BlockTypeCartesSimController extends AbstractController
 			$stockByFormat[$prefix]['reservedChapelets'] += $isReservedChapelet ? 1 : 0;
 		}
 
-		// Passer les données au template
+        $positions = array_flip(array_map(static fn ($type) => $type->getId(), $typeRepository->findInDisplayOrder()));
+        foreach ($stockByFormat as &$format) {
+            uasort($format['types'], static fn ($a, $b) => ($positions[$a['id']] ?? PHP_INT_MAX) <=> ($positions[$b['id']] ?? PHP_INT_MAX));
+        }
+        unset($format);
+        // Passer les données au template
 		return $this->render('carte_sim/_block_sim_type.html.twig', [
 			'stock_by_format' => $stockByFormat,
 			'quantitesRestantes' => $quantitesRestantes

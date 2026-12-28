@@ -12,6 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'sim_type_code_unique', columns: ['code'])]
 class SimType
 {
+    #[ORM\Column(options: ['default' => 0])]
+    private int $displayPosition = 0;
+
+    public function getDisplayPosition(): int { return $this->displayPosition; }
+    public function setDisplayPosition(int $position): self { $this->displayPosition = $position; return $this; }
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

@@ -36,6 +36,7 @@
     {% include 'partials/header_card.html.twig' with {icon_class: 'bi bi-database', section_title: 'Base de production', section_description: 'Consultez les cartes disponibles et les cartes réservées, classées selon leur format de chapelet.', button_text: 'Alimenter le stock', button_link: path('scan_chapelet'), button_style: 'primary', button_icon_class: 'bi bi-upc-scan'} %}
     <div data-controller="stock-quantity">
     {% if stock_by_format is not empty %}
+        <p class="sb-order-hint"><i class="bi bi-grip-vertical" aria-hidden="true"></i> Glissez les types pour modifier leur ordre. Les flèches permettent aussi de les déplacer.</p>
         <div class="sb-stock-format-list">
             {% for format in stock_by_format %}
                 <section class="sb-stock-format" aria-labelledby="stock-format-{{ format.prefix|lower }}">
@@ -53,10 +54,14 @@
                             {{ stock.chapelet_metric(format.chapelets, path('app_chapelet_stock_list', {prefix: format.prefix}), 'le format ' ~ format.prefix) }}
                         </dl>
                     </header>
-                    <div class="sb-stock-type-list">
+                    <div class="sb-stock-type-list" data-controller="sim-type-order" data-sim-type-order-url-value="{{ path('app_sim_type_order') }}" data-sim-type-order-token-value="{{ csrf_token('sim_type_order') }}">
                         {% for type in format.types %}
                             {% set low_stock = type.availableCount < 30 %}
-                            <article class="sb-stock-type-item">
+                            <article class="sb-stock-type-item" data-order-item="{{ type.id }}">
+                                <span class="sb-order-controls">
+                                    <button type="button" class="sb-order-grip" draggable="true" data-order-handle aria-label="Déplacer {{ type.name }}" title="Glisser pour déplacer"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button>
+                                    <span class="sb-order-arrows"><button type="button" data-action="sim-type-order#up" aria-label="Monter {{ type.name }}">↑</button><button type="button" data-action="sim-type-order#down" aria-label="Descendre {{ type.name }}">↓</button></span>
+                                </span>
                                 <span class="sb-stock-type-icon" aria-hidden="true"><i class="bi bi-sim"></i></span>
                                 <div class="sb-stock-type-identity"><h3>{{ entity_link('sim_type', type.id, type.name) }}</h3><span>{{ type.code }}</span></div>
                                 <dl class="sb-stock-type-metrics">
@@ -68,6 +73,7 @@
                                 <a href="{{ path('app_carte_sim_by_type', {code: type.code, prefix: format.prefix}) }}" class="btn btn-secondary btn-sm sb-row-action app-btn-icon app-btn" aria-label="Voir les cartes {{ type.name }} du format {{ format.prefix }}" data-bs-toggle="tooltip" data-bs-title="Voir les cartes {{ format.prefix }}"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                             </article>
                         {% endfor %}
+                        <span class="sb-order-feedback" data-order-feedback role="status" aria-live="polite"></span>
                     </div>
                 </section>
             {% endfor %}

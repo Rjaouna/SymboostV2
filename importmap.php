@@ -16,6 +16,13 @@ return [
         'path' => './assets/app.js',
         'entrypoint' => true,
     ],
+    'symboost-sim-type-order' => [
+        'path' => './assets/controllers/sim_type_order_controller.js',
+    ],
+    'symboost-sim-type-order-css' => [
+        'path' => './assets/styles/sim_type_order.css',
+        'type' => 'css',
+    ],
     'symboost-android-release' => [
         'path' => './assets/controllers/android_release_controller.js',
     ],

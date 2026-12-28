@@ -391,6 +391,14 @@
         "path": "\/assets\/lib\/frontend_monitor-5khv2aL.js",
         "type": "js"
     },
+    "symboost-sim-type-order": {
+        "path": "\/assets\/controllers\/sim_type_order_controller-UeZwqic.js",
+        "type": "js"
+    },
+    "symboost-sim-type-order-css": {
+        "path": "\/assets\/styles\/sim_type_order-8_5Ot9X.css",
+        "type": "css"
+    },
     "symboost-android-release": {
         "path": "\/assets\/controllers\/android_release_controller-1s4Tjsc.js",
         "type": "js"

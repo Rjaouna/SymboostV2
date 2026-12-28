@@ -1,4 +1,5 @@
 import { startStimulusApp } from '@symfony/stimulus-bundle';
+import SimTypeOrderController from 'symboost-sim-type-order';
 import AndroidReleaseController from 'symboost-android-release';
 import ClientMapController from './controllers/client_map_controller.js';
 import DashboardChartsController from './controllers/dashboard_charts_controller.js';
@@ -55,6 +56,7 @@ import CommercialNavigationController from './controllers/commercial_navigation_
 
 if (!window.__symBoostStimulusApp) {
     const app = startStimulusApp();
+    app.register('sim-type-order', SimTypeOrderController);
     app.register('commercial-home-progress', CommercialHomeProgressController);
     app.register('commercial-order-scan', CommercialOrderScanController);
     app.register('commercial-order-picking', CommercialOrderPickingController);

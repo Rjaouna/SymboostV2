@@ -142,6 +142,11 @@ final class SimTypeController extends AbstractController
         } elseif ($form->get('removeImage')->getData()) { $type->setImageFilename(null); }
         try {
             $error = $manager->wrapInTransaction(function () use ($form, $type, $manager): ?array {
+                if ($type->getId() === null) {
+                    $lastPosition = $manager->createQueryBuilder()->select('MAX(t.displayPosition)')
+                        ->from(SimType::class, 't')->getQuery()->getSingleScalarResult();
+                    $type->setDisplayPosition((int) $lastPosition + 1);
+                }
                 if ($type->getId() !== null) $manager->lock($type, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
                 $originalSize = $manager->getUnitOfWork()->getOriginalEntityData($type)['cardsPerBundle'] ?? $type->getCardsPerBundle();
                 if ($originalSize !== $type->getCardsPerBundle() && $this->deletionGuard->reasonFor($type) !== null) {

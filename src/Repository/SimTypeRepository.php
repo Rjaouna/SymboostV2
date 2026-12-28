@@ -12,9 +12,15 @@ use Doctrine\Persistence\ManagerRegistry;
 class SimTypeRepository extends ServiceEntityRepository
 {
     /** @return list<SimType> */
+    public function findInDisplayOrder(): array
+    {
+        return $this->findBy([], ['displayPosition' => 'ASC', 'nom' => 'ASC', 'id' => 'ASC']);
+    }
+
+    /** @return list<SimType> */
     public function findCatalogWithQuotas(): array
     {
-        return $this->createQueryBuilder('t')->addSelect('l', 'q')->leftJoin('t.quotaLimits', 'l')->leftJoin('l.quota', 'q')->orderBy('t.nom', 'ASC')->getQuery()->getResult();
+        return $this->createQueryBuilder('t')->addSelect('l', 'q')->leftJoin('t.quotaLimits', 'l')->leftJoin('l.quota', 'q')->orderBy('t.displayPosition', 'ASC')->addOrderBy('t.nom', 'ASC')->addOrderBy('t.id', 'ASC')->getQuery()->getResult();
     }
     public function __construct(ManagerRegistry $registry)
     {
