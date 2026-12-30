@@ -40,7 +40,7 @@ final class CommercialWorkspaceTest extends WebTestCase
         $isolated = SurpriseGiftEnvironment::manager($applicationManager->getConnection());
         $this->manager = new EntityManager($applicationManager->getConnection(), $isolated->getConfiguration(), new EventManager());
         SurpriseGiftEnvironment::schema($this->manager);
-        $this->manager->getConnection()->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50) DEFAULT NULL, client_code VARCHAR(50) DEFAULT NULL, city VARCHAR(50) DEFAULT NULL, visited BOOLEAN NOT NULL DEFAULT 0, visited_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, UNIQUE (tournee_id, client_id))');
+        $this->manager->getConnection()->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50) DEFAULT NULL, client_code VARCHAR(50) DEFAULT NULL, city VARCHAR(50) DEFAULT NULL, visited BOOLEAN NOT NULL DEFAULT 0, visited_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, visit_reason VARCHAR(80), visit_comment TEXT, UNIQUE (tournee_id, client_id))');
         $this->fixture = AsyncUiEnvironment::seed($this->manager);
         $this->commercialUser = $this->manager->createQueryBuilder()->select('u')->from(User::class, 'u')->where('u.email = :email')->setParameter('email', 'commercial-ajax@example.test')->getQuery()->getSingleResult();
         $other = (new Commercial())->setNom('Autre commercial')->setEmail('other-commercial@example.test');

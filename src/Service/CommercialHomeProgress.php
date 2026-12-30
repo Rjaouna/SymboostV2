@@ -20,8 +20,8 @@ final class CommercialHomeProgress
         $start = ($now ?? new \DateTimeImmutable())->setTimezone(new \DateTimeZone('Europe/Paris'))->setTime(0, 0);
         $end = $start->modify('+1 day')->setTimezone($storageTimezone);
         $start = $start->setTimezone($storageTimezone);
-        $served = (int) $this->manager->getConnection()->fetchOne(
-            'SELECT COUNT(*) FROM tournee_client_history h
+        $visits = $this->manager->getConnection()->fetchAssociative(
+            'SELECT COUNT(*) AS handled, SUM(CASE WHEN h.visit_reason IS NULL THEN 1 ELSE 0 END) AS served FROM tournee_client_history h
              INNER JOIN tournee t ON t.id = h.tournee_id
              INNER JOIN commercial c ON c.id = t.commercial_id
              WHERE c.email = ? AND h.visited = 1 AND h.visited_at >= ? AND h.visited_at < ?',
@@ -49,12 +49,15 @@ final class CommercialHomeProgress
         unset($client);
         // Match the distance ordering used on the tour screen. Unknown distances go last.
         usort($remaining, static fn (array $a, array $b): int => ($a['distance'] ?? INF) <=> ($b['distance'] ?? INF));
-        $total = $served + count($remaining);
+        $served = (int) ($visits['served'] ?? 0);
+        $handled = (int) ($visits['handled'] ?? 0);
+        $total = $handled + count($remaining);
 
         return [
             'served' => $served,
+            'withoutSale' => $handled - $served,
             'total' => $total,
-            'percent' => $total > 0 ? round(100 * $served / $total, 1) : 0,
+            'percent' => $total > 0 ? round(100 * $handled / $total, 1) : 0,
             'next' => $remaining[0] ?? null,
         ];
     }

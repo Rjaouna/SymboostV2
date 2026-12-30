@@ -18,7 +18,7 @@ final class TourneeHistoryRecorder
         }
     }
 
-    public function recordVisit(Tournee $tournee, User $client, \DateTimeImmutable $visitedAt): void
+    public function recordVisit(Tournee $tournee, User $client, \DateTimeImmutable $visitedAt, ?string $reason = null, ?string $comment = null): void
     {
         $tourId = $tournee->getId();
         $clientId = $client->getId();
@@ -34,12 +34,15 @@ final class TourneeHistoryRecorder
 
         if ($exists === false) {
             $this->recordClient($tournee, $client, true, $visitedAt);
+            if ($reason !== null) $connection->update('tournee_client_history', ['visit_reason' => $reason, 'visit_comment' => $comment], ['tournee_id' => $tourId, 'client_id' => $clientId]);
             return;
         }
 
         $connection->update('tournee_client_history', [
             'visited' => 1,
             'visited_at' => $visitedAt->format('Y-m-d H:i:s'),
+            'visit_reason' => $reason,
+            'visit_comment' => $comment,
         ], ['tournee_id' => $tourId, 'client_id' => $clientId]);
     }
 

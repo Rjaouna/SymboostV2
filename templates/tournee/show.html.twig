@@ -4,7 +4,7 @@
 {% block title %}Tournée #{{ tournee.id }}{% endblock %}
 
 {% block body %}
-    <div data-controller="tournee-position"
+    <div data-controller="tournee-position tour-visit"
          data-tournee-position-url-value="{{ path('geoloc_save') }}"
          data-tournee-position-refresh-url-value="{{ path('tournee_show', {id: tournee.id}) }}"
          data-tournee-position-token-value="{{ csrf_token('geoloc') }}">
@@ -26,8 +26,17 @@
                     <span class="sb-commercial-tour-show-status {{ tournee.status == 'closed' ? (tournee.isCompleted() ? 'is-closed' : 'is-cancelled') : (tournee.isCompleted() ? 'is-awaiting' : 'is-active') }}"><i aria-hidden="true"></i>{{ tour_status }}</span>
                     </div>
                     <div class="sb-tour-progress">
-                        <progress value="{{ served_count }}" max="{{ clients|length ?: 1 }}" aria-label="Clients servis"></progress>
-                        <span>{{ served_count }}/{{ clients|length }} clients servis</span>
+                        <progress value="{{ visit_counts.handled }}" max="{{ (visit_counts.handled + clients|length) ?: 1 }}" aria-label="Visites traitées"></progress>
+                        <span>{{ visit_counts.served }} servis · {{ visit_counts.handled - visit_counts.served }} sans vente · {{ clients|length }} à visiter</span>
+                    </div>
+                    <div class="sb-form-actions app-form-actions">
+                        <button type="button" class="btn btn-secondary app-btn" data-action="tour-visit#recap" data-recap-url="{{ path('tournee_recap', {id: tournee.id}) }}"><i class="bi bi-clipboard-data me-2" aria-hidden="true"></i>Récapitulatif</button>
+                        {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() and tournee.status != 'closed' %}
+                            <form action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" data-sb-confirm="Clôturer définitivement cette tournée ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
+                                <button class="btn btn-danger app-btn"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </section>
                 <section class="sb-commercial-tour-client-section" aria-labelledby="tour-clients-title" data-tournee-position-target="clients">
@@ -97,35 +106,57 @@
                 </section>
             </div>
             {% if (is_granted('ROLE_ADMIN') or is_granted('ROLE_COMMERCIAL')) and not tournee.isCompleted() and tournee.status != 'closed' %}
-                <section class="sb-panel mt-4 app-card" aria-labelledby="tour-delivery-title">
+                <section class="sb-panel mt-4 app-card" data-controller="tour-visit" aria-labelledby="tour-delivery-title">
                     <div class="sb-section-header app-section-header">
-                        <div><h2 class="sb-section-title app-section-title" id="tour-delivery-title">Enregistrer une livraison</h2><p class="sb-section-description app-section-description">Sélectionnez le prochain client à servir.</p></div>
+                        <div><h2 class="sb-section-title app-section-title" id="tour-delivery-title">Visite sans vente</h2><p class="sb-section-description app-section-description">Sélectionnez le client puis indiquez le motif.</p></div>
                     </div>
-                    <form class="app-form" action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" data-sb-stay data-sb-confirm="Confirmer la remise des cartes et terminer la visite ? Les ventes terrain doivent déjà être facturées.">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
                         <div class="form-floating sb-field-floating">
-                            <select class="form-select app-form-select" id="client_id" name="client_id" required>
+                            <select class="form-select app-form-select" id="visit-client" required data-tour-visit-target="client">
                                 <option value="" disabled selected>Sélectionnez un client</option>
-                                {% for client in tournee.clients %}
-                                    {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomResponsable }}</option>{% endif %}
+                                {% for client in clients %}
+                                    {% if not client.isDelivered() %}<option value="{{ client.id }}">{{ client.nomSociete ?: client.nomResponsable }}</option>{% endif %}
                                 {% endfor %}
                             </select>
-                            <label for="client_id">Client à livrer</label>
+                            <label for="visit-client">Client à visiter</label>
                         </div>
-                        <div class="sb-form-actions app-form-actions"><button type="submit" class="btn btn-primary app-btn"><i class="bi bi-truck me-2" aria-hidden="true"></i>Confirmer la livraison</button></div>
-                    </form>
+                    <div class="sb-form-actions app-form-actions mt-3"><button type="button" class="btn btn-primary app-btn" data-action="tour-visit#open">Choisir le motif</button></div>
+                    <dialog class="sb-confirm-dialog app-modal sb-tour-visit-dialog" data-tour-visit-target="dialog" aria-labelledby="visit-reason-title">
+                        <header class="app-modal-header sb-tour-visit-header"><h2 id="visit-reason-title" class="app-modal-title">Motif de visite sans vente</h2><button type="button" class="btn-close" aria-label="Fermer" data-action="tour-visit#cancel"></button></header>
+                        <div class="app-modal-body sb-tour-visit-body">
+                        <p data-tour-visit-target="clientName"></p>
+                        <form method="post" action="{{ path('tournee_visit_without_sale', {id: tournee.id}) }}" class="app-form" data-sb-stay>
+                            <input type="hidden" name="_token" value="{{ csrf_token('visit_without_sale_' ~ tournee.id) }}">
+                            <input type="hidden" name="client_id" data-tour-visit-target="clientId">
+                            <fieldset><legend class="visually-hidden">Motif</legend>
+                            {% for key, label in visit_reasons %}
+                                <label class="d-flex align-items-center gap-2 py-2"><input class="form-check-input" type="radio" name="reason" value="{{ key }}" required data-action="change->tour-visit#reason"> {{ label }}</label>
+                            {% endfor %}
+                            </fieldset>
+                            <label class="form-label" for="visit-comment">Commentaire</label>
+                            <textarea id="visit-comment" name="comment" class="form-control" maxlength="1000" data-tour-visit-target="comment"></textarea>
+                            <div class="sb-form-actions app-form-actions mt-3">
+                                <button type="button" class="btn btn-secondary app-btn" data-action="tour-visit#cancel">Annuler</button>
+                                <button type="submit" class="btn btn-danger app-btn">Confirmer la visite</button>
+                            </div>
+                        </form>
+                        </div>
+                    </dialog>
                 </section>
+                <details class="sb-panel mt-4 app-card">
+                    <summary>Confirmer une remise de cartes déjà facturée</summary>
+                    <form class="app-form mt-3" action="{{ path('tournee_livrer', {id: tournee.id}) }}" method="post" data-sb-stay data-sb-confirm="Confirmer la remise des cartes et terminer la visite ? Les ventes terrain doivent déjà être facturées.">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('livrer_tournee') }}">
+                        <label class="form-label" for="delivery-client">Client livré</label>
+                        <select class="form-select" id="delivery-client" name="client_id" required>
+                            <option value="" selected disabled>Sélectionnez un client</option>
+                            {% for client in clients %}<option value="{{ client.id }}">{{ client.nomSociete ?: client.nomResponsable }}</option>{% endfor %}
+                        </select>
+                        <div class="sb-form-actions app-form-actions"><button class="btn btn-primary app-btn" type="submit">Confirmer la livraison</button></div>
+                    </form>
+                </details>
             {% endif %}
 
-            {% if is_granted('ROLE_ADMIN') and tournee.isCompleted() and tournee.status != 'closed' %}
-                <div class="sb-danger-zone mt-4">
-                    <div><strong>Clôturer cette tournée</strong><span>La tournée sera retirée de la liste active et conservée dans les statistiques du commercial.</span></div>
-                    <form class="app-form" action="{{ path('tournee_delete', {id: tournee.id}) }}" method="post" data-sb-confirm="Clôturer définitivement cette tournée ?">
-                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournee.id) }}">
-                        <button class="btn btn-danger app-btn"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
-                    </form>
-                </div>
-            {% endif %}
+            {% include 'tournee/_recap_dialog.html.twig' with {tour_id: tournee.id} only %}
 
     </div>
 {% endblock %}

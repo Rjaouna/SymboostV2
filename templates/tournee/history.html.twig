@@ -20,6 +20,8 @@
         {% include 'components/ui/kpi.html.twig' with {value: summary.completed, label: 'Tournées terminées', icon: 'bi bi-check2-circle', tone: 'success'} only %}
         {% include 'components/ui/kpi.html.twig' with {value: summary.cancelled, label: 'Tournées annulées', icon: 'bi bi-x-circle', tone: 'warning'} only %}
         {% include 'components/ui/kpi.html.twig' with {value: summary.visited_clients, label: 'Visites réalisées', icon: 'bi bi-shop', tone: 'info'} only %}
+        {% include 'components/ui/kpi.html.twig' with {value: summary.without_sale, label: 'Sans vente', icon: 'bi bi-chat-left-text', tone: 'warning'} only %}
+        {% include 'components/ui/kpi.html.twig' with {value: summary.absent_clients, label: 'Décideur absent', icon: 'bi bi-person-x', tone: 'warning'} only %}
     </section>
 
     <aside class="sb-tour-history-notice app-alert app-alert-info" role="note">
@@ -66,9 +68,9 @@
                 <div class="sb-tour-history-visit-summary">
                     <div><strong>{{ tour.client_count }}</strong><span>revendeur{{ tour.client_count != 1 ? 's' : '' }} concerné{{ tour.client_count != 1 ? 's' : '' }}</span></div>
                     <div><strong>{{ tour.visited_count }}<small> / {{ tour.client_count }}</small></strong><span>visite{{ tour.visited_count != 1 ? 's' : '' }} réalisée{{ tour.visited_count != 1 ? 's' : '' }}</span></div>
-                    <div class="sb-tour-history-progress" role="img" aria-label="{{ tour.visited_count }} visite(s) réalisée(s) sur {{ tour.client_count }}">
-                        <div class="sb-tour-history-progress-copy"><span>Avancement des visites</span><strong>{{ tour.client_count > 0 ? (tour.visited_count / tour.client_count * 100)|round : 0 }} %</strong></div>
-                        <div class="sb-tour-history-progress-track"><span style="width: {{ tour.client_count > 0 ? (tour.visited_count / tour.client_count * 100)|round : 0 }}%"></span></div>
+                    <div class="sb-tour-history-progress" role="img" aria-label="{{ tour.handled_count }} visite(s) traitée(s) sur {{ tour.client_count }}">
+                        <div class="sb-tour-history-progress-copy"><span>Avancement des visites</span><strong>{{ tour.client_count > 0 ? (tour.handled_count / tour.client_count * 100)|round : 0 }} %</strong></div>
+                        <div class="sb-tour-history-progress-track"><span style="width: {{ tour.client_count > 0 ? (tour.handled_count / tour.client_count * 100)|round : 0 }}%"></span></div>
                     </div>
                 </div>
 
@@ -82,8 +84,9 @@
                                 <li>
                                     <span class="sb-tour-history-client-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
                                     <span class="sb-tour-history-client-copy"><strong>{{ client.company_name ?: client.client_name }}</strong><small>{% if client.company_name and client.client_name != client.company_name %}{{ client.client_name }} · {% endif %}{% if client.client_code %}{{ client.client_code }}{% endif %}{% if client.city %}{{ client.client_code or client.company_name and client.client_name != client.company_name ? ' · ' : '' }}{{ client.city }}{% endif %}{% if not client.client_code and not client.city and not client.company_name %}Coordonnées non archivées{% endif %}</small></span>
-                                    {% if client.visited %}<span class="sb-status sb-status-success app-badge">Visitée{% if client.visited_at %} · {{ client.visited_at|date('d/m/Y H:i') }}{% endif %}</span>
+                                    {% if client.visited %}<span class="sb-status {{ client.visit_reason ? 'sb-status-warning' : 'sb-status-success' }} app-badge">{{ client.visit_reason ? (client.visit_reason == 'absent' ? 'Décideur absent' : 'Sans vente · ' ~ reasons[client.visit_reason]|default(client.visit_reason)) : 'Servi' }}{% if client.visited_at %} · {{ client.visited_at|date('d/m/Y H:i') }}{% endif %}</span>
                                     {% else %}<span class="sb-status sb-status-neutral app-badge">Non visitée</span>{% endif %}
+                                    {% if client.visit_comment %}<small>{{ client.visit_comment }}</small>{% endif %}
                                 </li>
                             {% endfor %}
                         </ul>

@@ -23,7 +23,7 @@ final class EmailAdminTest extends WebTestCase
         $base = SurpriseGiftEnvironment::manager($connection);
         $manager = new EntityManager($connection, $base->getConfiguration(), new EventManager());
         SurpriseGiftEnvironment::schema($manager);
-        $connection->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50), client_code VARCHAR(50), city VARCHAR(50), visited BOOLEAN DEFAULT 0 NOT NULL, visited_at DATETIME, recorded_at DATETIME NOT NULL, UNIQUE(tournee_id, client_id))');
+        $connection->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50), client_code VARCHAR(50), city VARCHAR(50), visited BOOLEAN DEFAULT 0 NOT NULL, visited_at DATETIME, recorded_at DATETIME NOT NULL, visit_reason VARCHAR(80), visit_comment TEXT, UNIQUE(tournee_id, client_id))');
         $fixture = AsyncUiEnvironment::seed($manager);
         $client->loginUser($fixture['admin']);
         $crawler = $client->request('GET', '/admin/gestion-email?modele=bonus.granted');

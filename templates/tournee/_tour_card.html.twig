@@ -1,4 +1,4 @@
-<article class="sb-tour-admin-card sb-tour-list-card" data-tour-id="{{ tour.id }}">
+<article class="sb-tour-admin-card sb-tour-list-card" data-tour-id="{{ tour.id }}" data-controller="tour-visit">
     <div class="sb-tour-admin-hero">
         <div class="sb-tour-admin-heading">
             <span class="sb-tour-admin-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
@@ -16,6 +16,7 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}"><i class="bi bi-eye" aria-hidden="true"></i>Ouvrir la tournée</a></li>
                         <li><a class="dropdown-item" data-sb-panel href="{{ path('tournee_history', {q: tour.zone}) }}"><i class="bi bi-clock-history" aria-hidden="true"></i>Historique de la zone</a></li>
+                        <li><button class="dropdown-item" type="button" data-action="tour-visit#recap" data-recap-url="{{ path('tournee_recap', {id: tour.id}) }}"><i class="bi bi-clipboard-data" aria-hidden="true"></i>Récapitulatif</button></li>
                         {% if is_admin|default(false) and not tour.completed %}
                             <li><hr class="dropdown-divider"></li>
                             <li>
@@ -41,5 +42,17 @@
             <div><i class="bi bi-people" aria-hidden="true"></i><div><span class="sb-tour-admin-detail-label">Revendeurs à visiter</span><a class="sb-tour-admin-detail-value sb-tour-detail-link" data-sb-panel data-sb-title="Revendeurs de la tournée" href="{{ path('tournee_clients', {id: tour.id}) }}" aria-label="Voir les revendeurs de la tournée {{ tour.id }}">{{ tour.clients }} <i class="bi bi-chevron-right" aria-hidden="true"></i></a></div></div>
         </div>
         <a class="sb-tour-admin-cta" data-sb-panel href="{{ path('tournee_show', {id: tour.id}) }}"><i class="bi bi-eye" aria-hidden="true"></i><span>Voir la tournée</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        {% if show_actions|default(false) %}
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button type="button" class="btn btn-secondary app-btn" data-action="tour-visit#recap" data-recap-url="{{ path('tournee_recap', {id: tour.id}) }}"><i class="bi bi-clipboard-data me-2" aria-hidden="true"></i>Récapitulatif</button>
+                {% if is_admin|default(false) and tour.completed %}
+                    <form action="{{ path('tournee_delete', {id: tour.id}) }}" method="post" data-sb-stay data-sb-confirm="Clôturer cette tournée et libérer sa zone ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour.id) }}">
+                        <button class="btn btn-danger app-btn" type="submit"><i class="bi bi-archive me-2" aria-hidden="true"></i>Clôturer</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% include 'tournee/_recap_dialog.html.twig' with {tour_id: tour.id} only %}
+        {% endif %}
     </div>
 </article>

@@ -21,7 +21,7 @@ final class TourManagementTest extends WebTestCase
         $isolated = SurpriseGiftEnvironment::manager($this->manager->getConnection());
         $isolated = new EntityManager($this->manager->getConnection(), $isolated->getConfiguration(), new EventManager());
         SurpriseGiftEnvironment::schema($isolated);
-        $isolated->getConnection()->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50) DEFAULT NULL, client_code VARCHAR(50) DEFAULT NULL, city VARCHAR(50) DEFAULT NULL, visited BOOLEAN NOT NULL DEFAULT 0, visited_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, UNIQUE (tournee_id, client_id))');
+        $isolated->getConnection()->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER DEFAULT NULL, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50) DEFAULT NULL, client_code VARCHAR(50) DEFAULT NULL, city VARCHAR(50) DEFAULT NULL, visited BOOLEAN NOT NULL DEFAULT 0, visited_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, visit_reason VARCHAR(80), visit_comment TEXT, UNIQUE (tournee_id, client_id))');
         $this->fixture = AsyncUiEnvironment::seed($isolated);
         $this->browser->loginUser($this->fixture['admin']);
     }

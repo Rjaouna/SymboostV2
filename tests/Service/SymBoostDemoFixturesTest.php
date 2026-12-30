@@ -46,7 +46,7 @@ final class SymBoostDemoFixturesTest extends TestCase
         });
         $manager = new EntityManager($connection, $manager->getConfiguration());
         SurpriseGiftEnvironment::schema($manager);
-        $connection->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50), client_code VARCHAR(50), city VARCHAR(50), visited INTEGER NOT NULL, visited_at DATETIME, recorded_at DATETIME NOT NULL, UNIQUE(tournee_id, client_id))');
+        $connection->executeStatement('CREATE TABLE tournee_client_history (id INTEGER PRIMARY KEY AUTOINCREMENT, tournee_id INTEGER NOT NULL, client_id INTEGER, client_name VARCHAR(170) NOT NULL, company_name VARCHAR(50), client_code VARCHAR(50), city VARCHAR(50), visited INTEGER NOT NULL, visited_at DATETIME, recorded_at DATETIME NOT NULL, visit_reason VARCHAR(80), visit_comment TEXT, UNIQUE(tournee_id, client_id))');
         $hasher = $this->createMock(UserPasswordHasherInterface::class);
         $hasher->method('hashPassword')->willReturn('test-hash');
         $kernel = $this->createMock(KernelInterface::class);

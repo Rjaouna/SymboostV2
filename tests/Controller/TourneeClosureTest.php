@@ -31,7 +31,8 @@ final class TourneeClosureTest extends TestCase
         $fixture['reseller']->setTournee(null)->setDelivered(true); $tour->setCompleted(true); $entityManager->flush();
         $history = new \App\Service\TourneeHistoryRecorder($entityManager);
         $visits = new CommercialVisitCompletion($entityManager, $history);
-        $workspace = new \App\Service\CommercialWorkspace($entityManager, $this->createMock(\App\Repository\UserRepository::class), new \Symfony\Bundle\SecurityBundle\Security(new Container()));
+        $security = new \Symfony\Bundle\SecurityBundle\Security(new Container());
+        $workspace = new \App\Service\CommercialWorkspace($entityManager, $this->createMock(\App\Repository\UserRepository::class), $security, new \App\Service\CommercialAccess($security));
         $lifecycle = new TourneeLifecycle($entityManager, $visits, new TourneeOverview($entityManager), $history,
             new \App\Service\FieldSaleCancellation($entityManager, $workspace, $visits));
 

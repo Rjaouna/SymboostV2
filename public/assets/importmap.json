@@ -1,10 +1,12 @@
 {
+    "\/assets\/controllers\/tour_visit_controller.js": {"path":"\/assets\/controllers\/tour_visit_controller-bcxOMrw.js","type":"js"},
+
     "app": {
         "path": "\/assets\/app-Tm9JsqC.js",
         "type": "js"
     },
     "\/assets\/bootstrap.js": {
-        "path": "\/assets\/bootstrap-wBq74VH.js",
+        "path": "\/assets\/bootstrap-7BKwjoF.js",
         "type": "js"
     },
     "\/assets\/@symfony\/stimulus-bundle\/controllers.js": {
@@ -328,7 +330,7 @@
         "type": "css"
     },
     "\/assets\/styles\/tour_pilot.css": {
-        "path": "\/assets\/styles\/tour_pilot-4qPalu7.css",
+        "path": "\/assets\/styles\/tour_pilot-287Maeg.css",
         "type": "css"
     },
     "\/assets\/styles\/monitoring.css": {

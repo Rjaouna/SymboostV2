@@ -33,6 +33,7 @@ import SurpriseWizardController from './controllers/surprise_wizard_controller.j
 import SurpriseAdminController from './controllers/surprise_admin_controller.js';
 import SurpriseGiftController from './controllers/surprise_gift_controller.js';
 import TourneePositionController from './controllers/tournee_position_controller.js';
+import TourVisitController from './controllers/tour_visit_controller.js';
 import SimCardFormController from './controllers/sim_card_form_controller.js';
 import LegacyScanController from './controllers/legacy_scan_controller.js';
 import ImagePreviewController from './controllers/image_preview_controller.js';
@@ -92,6 +93,7 @@ if (!window.__symBoostStimulusApp) {
     app.register('surprise-admin', SurpriseAdminController);
     app.register('surprise-gift', SurpriseGiftController);
     app.register('tournee-position', TourneePositionController);
+    app.register('tour-visit', TourVisitController);
     app.register('sim-card-form', SimCardFormController);
     app.register('legacy-scan', LegacyScanController);
     app.register('image-preview', ImagePreviewController);

@@ -2,10 +2,10 @@
     {% set percent = max(0, min(100, progress.percent)) %}
     <div class="sb-commercial-today-heading">
         <h2>Tournée du jour</h2>
-        <p><strong>{{ progress.served }}/{{ progress.total }}</strong> <span>clients servis</span></p>
+        <p><strong>{{ progress.served + progress.withoutSale|default(0) }}/{{ progress.total }}</strong> <span>visites traitées</span></p>
     </div>
     <div class="sb-commercial-today-progress">
-        <div class="sb-commercial-today-track" role="progressbar" aria-label="Clients servis aujourd’hui"
+        <div class="sb-commercial-today-track" role="progressbar" aria-label="Visites traitées aujourd’hui"
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}" style="--progress: {{ percent }}%">
             {% set segments = max(1, min(12, progress.total)) %}
             {% for index in 1..segments %}
@@ -16,6 +16,7 @@
         </div>
         <span class="sb-commercial-today-percent">{{ percent|number_format(percent == percent|round ? 0 : 1, ',', ' ') }} %</span>
     </div>
+    {% if progress.withoutSale|default(0) %}<p class="small text-muted">{{ progress.served }} servis · {{ progress.withoutSale }} sans vente ou décideur absent</p>{% endif %}
     {% if progress.next %}
         {% set client = progress.next %}
         {% set destination = client.latitude is defined and client.longitude is defined and client.latitude is not null and client.longitude is not null ? client.latitude ~ ',' ~ client.longitude : client.address|default('') %}

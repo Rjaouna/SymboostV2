@@ -19,6 +19,7 @@ use App\Email\ManagedMailer;
 use Symfony\Component\Mime\Email;
 use App\Service\DistanceCalculator;
 use App\Service\CommercialVisitCompletion;
+use App\Service\TourVisitWithoutSale;
 use App\Service\CommercialDeliverySummary;
 use App\Service\{TourneeLifecycle, TourneeOverview};
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -27,6 +28,29 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/tournee')]
 class TourneeController extends AbstractController
 {
+    #[Route('/{id}/visite-sans-vente', name: 'tournee_visit_without_sale', methods: ['POST'], requirements: ['id' => '\\d+'])]
+    public function visitWithoutSale(Tournee $tournee, Request $request, TourVisitWithoutSale $visits): Response
+    {
+        $this->denyAccessUnlessCanManageTournee($tournee);
+        if (!$this->isCsrfTokenValid('visit_without_sale_'.$tournee->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+        try {
+            $visits->finish($tournee, $request->request->getInt('client_id'), $request->request->getString('reason'), $request->request->getString('comment'));
+            $this->addFlash('success', 'Visite sans vente enregistrée.');
+        } catch (\DomainException $error) {
+            $this->addFlash('error', $error->getMessage());
+        }
+        return $this->redirectToRoute('tournee_show', ['id' => $tournee->getId()], 303);
+    }
+
+    #[Route('/{id}/recapitulatif', name: 'tournee_recap', methods: ['GET'], requirements: ['id' => '\\d+'])]
+    public function recap(Tournee $tournee, EntityManagerInterface $manager): Response
+    {
+        $this->denyAccessUnlessCanManageTournee($tournee);
+        $rows = $manager->getConnection()->fetchAllAssociative('SELECT client_name, company_name, client_code, visited, visited_at, visit_reason, visit_comment FROM tournee_client_history WHERE tournee_id = ? ORDER BY visited_at DESC, client_name', [$tournee->getId()]);
+        return $this->render('tournee/_recap.html.twig', ['tournee' => $tournee, 'rows' => $rows, 'reasons' => TourVisitWithoutSale::REASONS]);
+    }
 
 	#[Route('/', name: 'tournee_index', methods: ['GET'])]
 	public function index(TourneeRepository $tourneeRepository, CommercialRepository $commercialRepository, TourneeOverview $overview, \App\Service\CommercialAccess $access): Response
@@ -187,7 +211,9 @@ class TourneeController extends AbstractController
 		$summarySql = "SELECT COUNT(DISTINCT t.id) AS total,
 			COUNT(DISTINCT CASE WHEN t.completed = 1 THEN t.id END) AS completed,
 			COUNT(DISTINCT CASE WHEN t.completed = 0 THEN t.id END) AS cancelled,
-			COUNT(DISTINCT CASE WHEN h.visited = 1 THEN h.id END) AS visited_clients
+			COUNT(DISTINCT CASE WHEN h.visited = 1 AND (h.visit_reason IS NULL OR h.visit_reason <> 'absent') THEN h.id END) AS visited_clients,
+            COUNT(DISTINCT CASE WHEN h.visited = 1 AND h.visit_reason IS NOT NULL AND h.visit_reason <> 'absent' THEN h.id END) AS without_sale,
+            COUNT(DISTINCT CASE WHEN h.visited = 1 AND h.visit_reason = 'absent' THEN h.id END) AS absent_clients
 			$joins WHERE t.status = 'closed'";
 		$summaryParams = [];
 		if ($commercialId !== null) {
@@ -199,7 +225,8 @@ class TourneeController extends AbstractController
 		$tours = $connection->fetchAllAssociative("SELECT t.id, t.completed, t.started_at, t.closed_at,
 			z.id AS zone_id, z.nom AS zone_name, c.nom AS commercial_name,
 			COUNT(DISTINCT h.id) AS client_count,
-			COUNT(DISTINCT CASE WHEN h.visited = 1 THEN h.id END) AS visited_count,
+			COUNT(DISTINCT CASE WHEN h.visited = 1 AND (h.visit_reason IS NULL OR h.visit_reason <> 'absent') THEN h.id END) AS visited_count,
+            COUNT(DISTINCT CASE WHEN h.visited = 1 THEN h.id END) AS handled_count,
 			MAX(h.visited_at) AS latest_visit_at, sales.latest_sale_at,
 			COALESCE(t.closed_at, MAX(h.visited_at), sales.latest_sale_at) AS activity_at
 			$joins WHERE $where
@@ -212,7 +239,7 @@ class TourneeController extends AbstractController
 		if ($tourIds !== []) {
 			$placeholders = implode(', ', array_fill(0, count($tourIds), '?'));
 			$clientRows = $connection->fetchAllAssociative(
-				"SELECT tournee_id, client_id, client_name, company_name, client_code, city, visited, visited_at
+				"SELECT tournee_id, client_id, client_name, company_name, client_code, city, visited, visited_at, visit_reason, visit_comment
 				FROM tournee_client_history WHERE tournee_id IN ($placeholders)
 				ORDER BY COALESCE(company_name, client_name), client_name",
 				array_values($tourIds),
@@ -234,6 +261,7 @@ class TourneeController extends AbstractController
 			'pages' => $pages,
 			'q' => $search,
 			'status' => $status,
+            'reasons' => TourVisitWithoutSale::REASONS,
 		]);
 	}
 
@@ -402,7 +430,7 @@ class TourneeController extends AbstractController
     }
 
 	#[Route('/tournee/{id}', name: 'tournee_show', methods: ['GET'])]
-	public function show(Tournee $tournee, DistanceCalculator $distanceCalculator, CommercialDeliverySummary $summaries): Response
+	public function show(Tournee $tournee, DistanceCalculator $distanceCalculator, CommercialDeliverySummary $summaries, EntityManagerInterface $manager): Response
 	{
 		$this->denyAccessUnlessCanManageTournee($tournee);
 
@@ -431,9 +459,15 @@ class TourneeController extends AbstractController
 			return ($a->getDistanceFromUser() ?? INF) <=> ($b->getDistanceFromUser() ?? INF);
 		});
 
+        $visitCounts = $manager->getConnection()->fetchAssociative(
+            'SELECT COUNT(*) AS handled, SUM(CASE WHEN visit_reason IS NULL THEN 1 ELSE 0 END) AS served FROM tournee_client_history WHERE tournee_id = ? AND visited = 1',
+            [$tournee->getId()],
+        );
 		return $this->render('tournee/show.html.twig', [
 			'tournee' => $tournee,
 			'clients' => $clients,
+            'visit_counts' => $visitCounts,
+            'visit_reasons' => TourVisitWithoutSale::REASONS,
 			'hasCurrentPosition' => $canCalculateDistance,
             'client_summaries' => $this->isGranted('ROLE_COMMERCIAL') && $this->getUser() instanceof User
                 ? $summaries->forClients(array_map(static fn (User $client) => $client->getId(), $clients), $this->getUser()) : [],

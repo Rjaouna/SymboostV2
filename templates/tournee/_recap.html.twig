@@ -1,0 +1,55 @@
+{% set served = 0 %}
+{% set without_sale = 0 %}
+{% set absent = 0 %}
+{% for row in rows %}
+    {% if row.visited %}
+        {% if row.visit_reason == 'absent' %}{% set absent = absent + 1 %}
+        {% elseif row.visit_reason %}{% set without_sale = without_sale + 1 %}
+        {% else %}{% set served = served + 1 %}{% endif %}
+    {% endif %}
+{% endfor %}
+<div class="sb-tour-recap">
+    <section class="app-card sb-tour-recap-summary">
+        <div class="sb-tour-recap-heading">
+            <span class="sb-tour-recap-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+            <div>
+                <h3>Tournée #{{ tournee.id }}</h3>
+                <p>{{ tournee.zone.nom }} · {{ tournee.commercial.nom }}</p>
+            </div>
+        </div>
+        {% if tournee.startedAt or tournee.closedAt %}
+            <p class="sb-tour-recap-dates">
+                {% if tournee.startedAt %}<span><i class="bi bi-clock" aria-hidden="true"></i> Début · {{ tournee.startedAt|date('d/m/Y H:i') }}</span>{% endif %}
+                {% if tournee.closedAt %}<span><i class="bi bi-archive" aria-hidden="true"></i> Clôture · {{ tournee.closedAt|date('d/m/Y H:i') }}</span>{% endif %}
+            </p>
+        {% endif %}
+        <div class="sb-tour-recap-stats">
+            <div><i class="bi bi-check-circle" aria-hidden="true"></i><strong>{{ served }}</strong><span>Servis</span></div>
+            <div><i class="bi bi-clipboard-x" aria-hidden="true"></i><strong>{{ without_sale }}</strong><span>Sans vente</span></div>
+            <div><i class="bi bi-person-x" aria-hidden="true"></i><strong>{{ absent }}</strong><span>Décideur absent</span></div>
+            <div><i class="bi bi-hourglass" aria-hidden="true"></i><strong>{{ rows|length - served - without_sale - absent }}</strong><span>À visiter</span></div>
+        </div>
+    </section>
+    <section class="app-card sb-tour-recap-clients">
+        <h3>Clients de la tournée <span class="sb-tour-recap-count">{{ rows|length }}</span></h3>
+        <div class="sb-tour-recap-list">
+            {% for row in rows %}
+                <article class="sb-tour-recap-row">
+                    <span class="sb-tour-recap-client-icon"><i class="bi bi-shop" aria-hidden="true"></i></span>
+                    <div class="sb-tour-recap-identity">
+                        <strong>{{ row.company_name ?: row.client_name }}</strong>
+                        <small>{{ row.client_code }}{% if row.visited_at %} · {{ row.visited_at|date('d/m/Y H:i') }}{% endif %}</small>
+                        {% if row.visit_comment %}<p>{{ row.visit_comment }}</p>{% endif %}
+                    </div>
+                    {% set status = not row.visited ? 'pending' : (row.visit_reason ? 'no-sale' : 'served') %}
+                    <span class="sb-tour-recap-status is-{{ status }}">
+                        <i class="bi {{ status == 'served' ? 'bi-check-circle' : (status == 'no-sale' ? 'bi-clipboard-x' : 'bi-clock') }}" aria-hidden="true"></i>
+                        {{ not row.visited ? 'À visiter' : (row.visit_reason ? 'Sans vente · ' ~ reasons[row.visit_reason]|default(row.visit_reason) : 'Servi') }}
+                    </span>
+                </article>
+            {% else %}
+                <p class="app-empty-state">Aucun client archivé pour cette tournée.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>

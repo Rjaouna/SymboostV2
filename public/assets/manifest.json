@@ -1,4 +1,6 @@
 {
+    "controllers\/tour_visit_controller.js": "\/assets\/controllers\/tour_visit_controller-bcxOMrw.js",
+
     "@symfony\/stimulus-bundle\/controllers.js": "\/assets\/@symfony\/stimulus-bundle\/controllers-zvqz1dE.js",
     "@symfony\/stimulus-bundle\/loader.js": "\/assets\/@symfony\/stimulus-bundle\/loader-IOzBDLu.js",
     "@symfony\/ux-turbo\/turbo_controller.js": "\/assets\/@symfony\/ux-turbo\/turbo_controller-bFCo5ub.js",
@@ -7,7 +9,7 @@
     "bootstrap-icons\/bootstrap-icons.css": "\/assets\/bootstrap-icons\/bootstrap-icons-AW5ZrWg.css",
     "bootstrap-icons\/fonts\/bootstrap-icons.woff": "\/assets\/bootstrap-icons\/fonts\/bootstrap-icons-0aH-QtJ.woff",
     "bootstrap-icons\/fonts\/bootstrap-icons.woff2": "\/assets\/bootstrap-icons\/fonts\/bootstrap-icons-XwkzJPS.woff2",
-    "bootstrap.js": "\/assets\/bootstrap-wBq74VH.js",
+    "bootstrap.js": "\/assets\/bootstrap-7BKwjoF.js",
     "controllers\/account_notifications_controller.js": "\/assets\/controllers\/account_notifications_controller-VIP2X_Q.js",
     "controllers\/account_status_controller.js": "\/assets\/controllers\/account_status_controller-jGNaNfv.js",
     "controllers\/admin_navigation_controller.js": "\/assets\/controllers\/admin_navigation_controller-FssXREP.js",
@@ -128,7 +130,7 @@
     "styles\/territory_workspace.css": "\/assets\/styles\/territory_workspace-vUA2eYs.css",
     "styles\/tour_cards.css": "\/assets\/styles\/tour_cards-1SlLH1z.css",
     "styles\/tour_detail.css": "\/assets\/styles\/tour_detail--O_rdXu.css",
-    "styles\/tour_pilot.css": "\/assets\/styles\/tour_pilot-4qPalu7.css",
+    "styles\/tour_pilot.css": "\/assets\/styles\/tour_pilot-287Maeg.css",
     "styles\/zone_cards.css": "\/assets\/styles\/zone_cards-jKrTqPP.css",
     "vendor\/@hotwired\/stimulus\/stimulus.index.js": "\/assets\/vendor\/@hotwired\/stimulus\/stimulus.index-tbHQDkJ.js",
     "vendor\/@hotwired\/turbo\/turbo.index.js": "\/assets\/vendor\/@hotwired\/turbo\/turbo.index-gQ9E7xo.js",
