@@ -65,7 +65,7 @@
                                     {% include 'interfaces_commercial/_client_card.html.twig' with {
                                         client: {id: client.id, company: client.nomSociete, name: client.nomResponsable, code: client.codeClient, address: client.adresse, latitude: client.latitude, longitude: client.longitude, tourId: tournee.id, distance: client.distanceFromUser},
                                         recap: client_summaries[client.id], show_address: true, visit_without_sale: can_serve,
-                                        status: client.isDelivered() ? 'Livré' : 'À livrer',
+                                        status: client.isDelivered() ? 'Livré' : '',
                                         action_label: can_serve ? 'Servir ce client' : '',
                                         action_url: can_serve ? path('advinced_biper_commande_comptoir', {clientId: client.id}) : '',
                                         action_icon: 'bi-upc-scan'
@@ -77,7 +77,7 @@
                                         <div class="sb-commercial-tour-client-heading">
                                             <strong>{{ entity_link('user', client.id, client.nomSociete) }}</strong>
                                             <div class="commercial-client-tools">
-                                                <span class="sb-commercial-tour-client-status {{ client.isDelivered() ? 'is-delivered' : 'is-pending' }}"><i aria-hidden="true"></i>{{ client.isDelivered() ? 'Livré' : 'À livrer' }}</span>
+                                                {% if client.isDelivered() %}<span class="sb-commercial-tour-client-status is-delivered"><i aria-hidden="true"></i>Livré</span>{% endif %}
                                                 {% if not client.isDelivered() and not tournee.isCompleted() and tournee.status != 'closed' and is_granted('ROLE_ADMIN') %}
                                                     <button type="button" class="commercial-client-location commercial-client-no-sale" data-action="tour-visit#openClient" data-client-id="{{ client.id }}" data-client-name="{{ client.nomSociete ?: client.nomResponsable }}" aria-label="Terminer la visite sans vente pour {{ client.nomSociete ?: client.nomResponsable }}" title="Terminer sans vente"><i class="bi bi-clipboard-x" aria-hidden="true"></i></button>
                                                 {% endif %}

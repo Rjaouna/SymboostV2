@@ -1,7 +1,14 @@
 /* Tour-specific composition; all visual primitives come from the shared system. */
 .commercial-client-tools { display: flex; align-items: center; gap: var(--app-space-2); }
-.commercial-client-no-sale { cursor: pointer; color: var(--app-primary); background: var(--app-primary-soft); border-color: var(--app-primary-border); }
-.commercial-client-no-sale:hover { background: var(--app-primary); color: var(--app-on-primary); border-color: var(--app-primary); }
+.commercial-client-no-sale {
+    display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
+    cursor: pointer; color: var(--app-primary); background: var(--app-primary-soft);
+    border: 1px solid var(--app-primary-border); border-radius: var(--app-radius-lg);
+    font-size: 1.25rem; box-shadow: var(--app-shadow-sm);
+    transition: background-color var(--app-transition), color var(--app-transition), border-color var(--app-transition);
+}
+.commercial-client-no-sale:hover, .commercial-client-no-sale:active { background: var(--app-primary); color: var(--app-on-primary); border-color: var(--app-primary); }
+.commercial-client-no-sale:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 3px; }
 .sb-commercial-tour-client-heading .commercial-client-tools { flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 380px) {
     .commercial-client-tools { gap: var(--app-space-1); }
