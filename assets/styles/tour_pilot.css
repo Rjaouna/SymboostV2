@@ -1,4 +1,11 @@
 /* Tour-specific composition; all visual primitives come from the shared system. */
+.commercial-client-tools { display: flex; align-items: center; gap: var(--app-space-2); }
+.commercial-client-no-sale { cursor: pointer; color: var(--app-primary); background: var(--app-primary-soft); border-color: var(--app-primary-border); }
+.commercial-client-no-sale:hover { background: var(--app-primary); color: var(--app-on-primary); border-color: var(--app-primary); }
+.sb-commercial-tour-client-heading .commercial-client-tools { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 380px) {
+    .commercial-client-tools { gap: var(--app-space-1); }
+}
 /* Full-screen dialogs follow the shared application modal layout. */
 .sb-tour-visit-dialog.sb-confirm-dialog,
 .sb-commercial-app .sb-tour-visit-dialog.sb-confirm-dialog {

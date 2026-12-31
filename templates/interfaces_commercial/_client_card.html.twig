@@ -14,8 +14,17 @@
             {% endif %}
             {% if status|default('') %}<span class="commercial-client-status">{{ status }}</span>{% endif %}
         </div>
-        {% if destination %}
-            <a class="commercial-client-location" href="https://waze.com/ul?{{ coordinates ? 'll' : 'q' }}={{ destination|url_encode }}&amp;navigate=yes" target="_blank" rel="noopener noreferrer" aria-label="Itinéraire Waze vers {{ title }}" title="Ouvrir dans Waze"><i class="bi bi-geo-alt" aria-hidden="true"></i></a>
+        {% if destination or visit_without_sale|default(false) %}
+            <div class="commercial-client-tools">
+                {% if visit_without_sale|default(false) %}
+                    <button type="button" class="commercial-client-location commercial-client-no-sale" data-action="tour-visit#openClient" data-client-id="{{ client.id }}" data-client-name="{{ title }}" aria-label="Terminer la visite sans vente pour {{ title }}" title="Terminer sans vente">
+                        <i class="bi bi-clipboard-x" aria-hidden="true"></i>
+                    </button>
+                {% endif %}
+                {% if destination %}
+                    <a class="commercial-client-location" href="https://waze.com/ul?{{ coordinates ? 'll' : 'q' }}={{ destination|url_encode }}&amp;navigate=yes" target="_blank" rel="noopener noreferrer" aria-label="Itinéraire Waze vers {{ title }}" title="Ouvrir dans Waze"><i class="bi bi-geo-alt" aria-hidden="true"></i></a>
+                {% endif %}
+            </div>
         {% endif %}
     </header>
     {% if recap is defined and recap is not null %}

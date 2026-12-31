@@ -1,12 +1,14 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['client', 'clientId', 'clientName', 'dialog', 'comment', 'recapDialog', 'recapContent'];
-    open() {
-        const option = this.clientTarget.selectedOptions[0];
-        if (!option?.value) { this.clientTarget.reportValidity(); this.clientTarget.focus(); return; }
-        this.clientIdTarget.value = option.value;
-        this.clientNameTarget.textContent = option.textContent;
+    static targets = ['clientId', 'clientName', 'dialog', 'comment', 'recapDialog', 'recapContent'];
+    openClient(event) {
+        const { clientId, clientName } = event.currentTarget.dataset;
+        if (!clientId) return;
+        this.dialogTarget.querySelector('form').reset();
+        this.commentTarget.required = false;
+        this.clientIdTarget.value = clientId;
+        this.clientNameTarget.textContent = clientName;
         this.dialogTarget.showModal();
     }
     reason(event) {
